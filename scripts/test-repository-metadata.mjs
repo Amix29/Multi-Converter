@@ -21,6 +21,10 @@ for (const keyword of [
   "no-account-required",
   "desktop-app",
   "tauri",
+  "tauri-v2",
+  "rust",
+  "react",
+  "typescript",
   "windows",
   "windows-app",
   "macos",
@@ -30,6 +34,9 @@ for (const keyword of [
   "universal-dmg",
   "apple-silicon",
   "intel-mac",
+  "linux",
+  "linux-app",
+  "linux-desktop",
   "pdf-converter",
   "video-converter",
   "image-converter",
@@ -43,5 +50,29 @@ assert.match(readme, /\|\s*.*Linux\s*\|\s*.*In development\s*\|/, "README must s
 assert.match(readme, /npm run tauri:build:macos/, "README must document the macOS build command");
 assert.match(readme, /refuses this command on Windows\/Linux/, "README must explain that macOS DMG builds are refused on non-macOS hosts");
 assert.match(readme, /Advanced macOS engines must not be advertised until/, "README must not overclaim advanced macOS engines");
+
+for (const topic of [
+  "file-converter",
+  "desktop-converter",
+  "batch-conversion",
+  "multi-format",
+  "offline-converter",
+  "local-first",
+  "privacy-first",
+  "tauri",
+  "tauri-app",
+  "rust",
+  "react",
+  "windows",
+  "windows-app",
+  "macos",
+  "macos-app",
+  "macos-universal",
+  "apple-silicon",
+  "intel-mac",
+  "linux",
+]) {
+  assert.ok(keywords.has(topic), `recommended GitHub topic is missing from package keywords: ${topic}`);
+}
 
 console.log("Repository metadata tests passed.");
