@@ -23,12 +23,20 @@ assert.match(packageJson.scripts.check, /npm run test:production-config/, "main 
 
 for (const keyword of [
   "file-converter",
+  "file-conversion",
+  "free-file-converter",
   "batch-conversion",
   "multi-format",
   "offline-converter",
+  "no-upload",
+  "no-cloud",
   "local-first",
   "privacy-first",
+  "private-file-converter",
+  "secure-file-converter",
   "no-account-required",
+  "open-source-converter",
+  "cross-platform",
   "desktop-app",
   "tauri",
   "tauri-v2",
@@ -36,17 +44,29 @@ for (const keyword of [
   "react",
   "typescript",
   "windows",
+  "windows-converter",
   "windows-app",
+  "windows-file-converter",
+  "windows-installer",
   "macos",
+  "macos-converter",
   "macos-app",
+  "macos-desktop-app",
   "macos-universal",
   "macos-dmg",
+  "mac-file-converter",
   "universal-dmg",
   "apple-silicon",
   "intel-mac",
   "linux",
+  "linux-converter",
   "linux-app",
   "linux-desktop",
+  "linux-desktop-app",
+  "linux-file-converter",
+  "appimage",
+  "appimage-converter",
+  "linux-appimage",
   "pdf-converter",
   "video-converter",
   "image-converter",
@@ -55,11 +75,13 @@ for (const keyword of [
 }
 
 assert.match(readme, /\|\s*.*Windows x64\s*\|\s*.*Available\s*\|/, "README must show Windows x64 as available");
-assert.match(readme, /\|\s*.*macOS\s*\|\s*.*In development for v1\.0\.5\s*\|/, "README must show macOS as in development for v1.0.5");
-assert.match(readme, /\|\s*.*Linux\s*\|\s*.*In development\s*\|/, "README must show Linux as in development");
+assert.match(readme, /\|\s*.*macOS.*\|\s*.*Available\s*\|/, "README must show macOS as available");
+assert.match(readme, /\|\s*.*Linux x64\s*\|\s*.*Available\s*\|/, "README must show Linux x64 as available");
+assert.match(readme, /Multi-Converter_linux-x64\.AppImage/, "README must link the stable latest Linux AppImage");
 assert.match(readme, /npm run tauri:build:macos/, "README must document the macOS build command");
+assert.match(readme, /npm run tauri:build:linux/, "README must document the Linux build command");
 assert.match(readme, /refuses this command on Windows\/Linux/, "README must explain that macOS DMG builds are refused on non-macOS hosts");
-assert.match(readme, /Advanced macOS engines must not be advertised until/, "README must not overclaim advanced macOS engines");
+assert.match(readme, /Advanced macOS engines must not be advertised unless/, "README must not overclaim advanced macOS engines");
 assert.match(readme, /private vulnerability reporting/, "README security section must prefer private vulnerability reporting");
 assert.doesNotMatch(readme, /open a \*\*GitHub issue\*\*/i, "README must not tell users to post vulnerability details in a public issue");
 assert.match(securityPolicy, /Do not post exploit details/, "security policy must warn against public exploit disclosure");
@@ -68,33 +90,45 @@ assert.match(securityPolicy, /minimal public issue/, "security policy must keep 
 
 for (const topic of [
   "file-converter",
+  "file-conversion",
   "desktop-converter",
   "batch-conversion",
   "multi-format",
   "offline-converter",
   "local-first",
   "privacy-first",
+  "no-upload",
+  "open-source-converter",
   "tauri",
-  "tauri-app",
   "rust",
-  "react",
   "windows",
-  "windows-app",
+  "windows-file-converter",
   "macos",
-  "macos-app",
   "macos-universal",
   "apple-silicon",
-  "intel-mac",
   "linux",
+  "linux-appimage",
+  "appimage",
 ]) {
   assert.ok(keywords.has(topic), `recommended GitHub topic is missing from package keywords: ${topic}`);
+}
+
+for (const secondaryTopic of ["free-file-converter", "private-file-converter", "no-cloud", "windows-converter", "macos-converter", "linux-converter"]) {
+  assert.ok(keywords.has(secondaryTopic), `secondary GitHub discovery term is missing from package keywords: ${secondaryTopic}`);
 }
 
 assert.match(testingDocs, /npm run status:v1\.0\.5/, "testing docs must document the V1.0.5 status audit command");
 assert.match(testingDocs, /npm run test:secret-leaks/, "testing docs must document the secret leak scan");
 assert.match(testingDocs, /npm run test:production-config/, "testing docs must document the production config test");
-assert.match(testingDocs, /current preparation state[\s\S]*`releaseReady` should remain false/, "testing docs must state that current V1.0.5 readiness remains false until real macOS validation");
-assert.match(testingDocs, /same audit can report `releaseReady: true`/, "testing docs must allow the status audit to pass once final macOS proof exists");
+assert.match(testingDocs, /npm run test:linux:ci/, "testing docs must document the Linux CI gate");
+assert.match(testingDocs, /npm run test:linux:environment/, "testing docs must document the Linux environment gate");
+assert.match(testingDocs, /npm run test:linux:host/, "testing docs must document the Linux host gate");
+assert.match(testingDocs, /npm run test:linux:conversions/, "testing docs must document the full Linux conversion gate");
+assert.match(testingDocs, /npm run verify:linux-appimage/, "testing docs must document the Linux AppImage verification gate");
+assert.match(testingDocs, /Linux AppImage Build/, "testing docs must document the Linux AppImage workflow");
+assert.match(testingDocs, /linux-x86_64/, "testing docs must document the Linux updater platform key");
+assert.match(testingDocs, /current preparation state[\s\S]*`releaseReady` should remain false[\s\S]*Linux AppImage[\s\S]*evidence/, "testing docs must state that current V1.0.5 readiness remains false until final macOS and Linux proof exists");
+assert.match(testingDocs, /same audit can report `releaseReady: true`/, "testing docs must allow the status audit to pass once final release proof exists");
 assert.match(testingDocs, /two-architecture `macOS Conversion Matrix`[\s\S]*Apple Silicon[\s\S]*Intel/, "testing docs must require macOS conversion evidence on both architectures");
 assert.match(testingDocs, /single-run macOS conversion evidence[\s\S]*not enough for final v1\.0\.5 readiness/, "testing docs must not let the older single-run matrix unlock final readiness");
 assert.doesNotMatch(testingDocs, /strict gate is expected to fail until real macOS sidecars/i, "testing docs must not describe the current macOS conversion matrix as still waiting on staged engines");
