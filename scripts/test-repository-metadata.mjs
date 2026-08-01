@@ -138,8 +138,11 @@ assert.match(testingDocs, /two-architecture `macOS Conversion Matrix`[\s\S]*Appl
 assert.match(v107Plan, /document editor powered by the open-source Tiptap\/ProseMirror stack[\s\S]*PP-OCRv6_medium/, "V1.0.7 plan must preserve both official objectives");
 assert.match(v107Plan, /repository version remains `1\.0\.6` until both objectives are implemented/, "V1.0.7 plan must keep version metadata gated");
 assert.match(v107Validation, /Overall gate:\s*\*\*blocked\*\*/, "V1.0.7 validation must not claim release readiness");
-assert.match(v107Ocr, /Implementation status:\s*\*\*not started\*\*/, "OCR documentation must not claim the engine is implemented");
-assert.match(v107Ocr, /PDF to text formats[\s\S]*Copy text from an image/, "OCR documentation must cover both required user outcomes");
+assert.match(v107Ocr, /Windows implementation:\s*\*\*development checkpoint, real Tauri runtime exercised\*\*/, "OCR documentation must record the implemented Windows development boundary");
+assert.match(v107Ocr, /Windows NSIS build:\s*\*\*passed locally with compressed runtime resources\*\*/, "OCR documentation must record the verified local Windows build");
+assert.match(v107Ocr, /Windows packaged application behavior matrix:\s*\*\*pending\*\*/, "OCR documentation must keep installed Windows behavior proof open");
+assert.match(v107Ocr, /macOS universal and Linux x64 runtimes:\s*\*\*not built or host-tested\*\*/, "OCR documentation must keep untested platform claims blocked");
+assert.match(v107Ocr, /PDF Flow[\s\S]*Image Flow And Clipboard/, "OCR documentation must cover both required user outcomes");
 assert.doesNotMatch(testingDocs, /strict gate is expected to fail until real macOS sidecars/i, "testing docs must not describe the current macOS conversion matrix as still waiting on staged engines");
 assert.match(macosChecklist, /workflow must fail if any required `macos-universal` advanced engine entry is missing/, "macOS checklist must describe missing engines as a failure condition, not as the current expected state");
 assert.match(macosChecklist, /Apple Silicon[\s\S]*Intel/, "macOS checklist must require final conversion validation on both macOS architectures");
