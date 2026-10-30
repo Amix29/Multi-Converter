@@ -3,7 +3,7 @@
 ## Handoff
 
 The maintainer requested all remaining locally achievable audit work and continuous
-documentation updates. The isolated work branch is `codex/audit-follow-through`,
+documentation updates. The audit used isolated branch `codex/audit-follow-through`,
 based on `41459c23`. Local integration remains `codex/test`; `main` and remote
 branches are untouched. V1.0.7 is unpublished. Application source through
 `8b510138` is locally integrated on `codex/test`; it includes authenticated OCR
@@ -496,9 +496,8 @@ built independently using native HFS+ UDZO layout NONE and passed image checks.
 | Linux AppImage | 1,176,459,768 | `795330fcf46cb3c34d7a98f78945bcb5028412d5424e885a1d16c0787e2d016a` | [Linux](audits/2026-10-30/linux-appimage-build-8b510138.json) |
 | Apple Silicon DMG | 912,946,631 | `cdbe9362ebc17ff338cfa7013f4168c4fa599cd5f9822787bbfc7fd93f431c5b` | [Mac](audits/2026-10-30/macos-dmg-build-8b510138.json) |
 
-All payloads are preserved on Windows in the audit task worktree's
-`tmp/local-audit-8b510138/`. Use `git worktree list` to locate the
-`codex/audit-follow-through` checkout; generated payloads are not versioned.
+All payloads are preserved on Windows in the standalone primary checkout's
+`tmp/local-audit-8b510138/`; generated payloads are not versioned.
 Each host's project LICENSE/NOTICE and OCR runtime were checked. Windows has no
 Authenticode or updater signature; the Mac app passes deep strict ad-hoc signature
 verification, has an arm64 main executable and declares macOS 15.0. Its DMG passes
