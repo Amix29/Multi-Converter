@@ -7,6 +7,9 @@
 - V1.0.7 targets: Windows x64, Apple Silicon macOS 15+ and Linux x64
 - Repository surfaces: desktop application, static marketing site and branding kit
 - Development release: **V1.0.7**
+- Approved next desktop architecture: Svelte 5 + Tailwind 4 + shadcn-svelte,
+  with the existing Rust/Tauri backend. [Svelte migration](MIGRATION_SVELTE_EXECUTION.md)
+  prepared; implementation has not started. The site is outside scope.
 - Functional UI source checkpoint: **`853aa081`**, integrated locally on **`codex/test`**; maintenance branch: **`codex/app-design-system`**. Later documentation-only commits do not change this application-source checkpoint. V1.0.7 remains unpublished and its release gate is open.
 - Current interface: approved light/dark design, system appearance preference,
   custom selectors, micro-interactions, scroll-dependent glass navigation and
@@ -43,6 +46,9 @@ no product fixes were applied by this audit. Raw evidence is in
 
 ## Project Architecture
 
+- [`TAILWIND_4_UBUNTU_VALIDATION.md`](TAILWIND_4_UBUNTU_VALIDATION.md) records the
+  isolated Tailwind 4 compatibility tests before a desktop-only Svelte migration
+  decision. It does not change the active framework or release readiness.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) defines the desktop, site, branding,
   conversion, OCR and standalone repository boundaries.
 - [`SECURITY.md`](SECURITY.md) documents the local desktop threat model, the
