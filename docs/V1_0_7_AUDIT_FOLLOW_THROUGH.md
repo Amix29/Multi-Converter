@@ -518,3 +518,19 @@ receipts and exact effective engine/OCR metadata on Windows: 34,359,738,368 byte
 (32 GiB) released. Only early synthetic probes/bootstrap files remain in the
 owned private temporary parent; the installed application and real home profile
 were not modified.
+
+## 2026-11-01 — Desktop themes and interaction polish
+
+The converter now consumes the approved brand tokens, with a local
+system/light/dark preference in all six interface languages. The former vendor
+palette is no longer loaded. Quality/media menus share the catalogue's custom
+control treatment and retain keyboard selection, Escape and focus behavior.
+The navigation panel blends into the paper at the top and appears as a blurred
+surface after page/list scrolling. Hover, press, menu, dialogue and catalogue
+reveal transitions respect reduced-motion and forced-color settings.
+
+Initial browser checks pass in both themes at five widths; the 56 unit tests
+and existing browser regression suite (12 passed, 10 planned project skips)
+also pass. The [UI validation](audits/2026-11-01/application-design-system.json) records final
+checks and the Open Design synchronization. These checks use preview APIs;
+they do not renew installed-package or native-engine acceptance receipts.
