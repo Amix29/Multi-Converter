@@ -42,10 +42,10 @@
   targeted correction does not resume Linux/macOS staging or installed acceptance.
 - Historical NSIS/AppImage/DMG candidates at `8b510138` and the initial Svelte
   NSIS candidate at `adf7b8ce` remain preserved. The current private Windows NSIS
-  candidate was refreshed on 2026-11-07 from `1c066776`, including the native
-  title-bar fix and lighter OCR/LibreOffice resources;
-  [build/integrity receipt](audits/2026-11-07/engine-lot3/windows-candidate.json).
-  The preceding 2026-11-06 candidate remains archived by move.
+  candidate was refreshed on 2026-11-08 from `2e907a86`: **341.52 MB**, with
+  native offline OCR, the existing title-bar fix and Office v3 resources;
+  [build/integrity receipt](audits/2026-11-08/engine-lot4/windows-candidate.json).
+  The preceding 2026-11-06 and lot 3 candidates remain preserved by move.
   Installed acceptance and new migrated AppImage/DMG packages remain open.
   No candidate is published.
 - macOS targets Apple Silicon on macOS 15 and later; Windows x64 and Linux x64 remain supported.
