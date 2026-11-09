@@ -16,6 +16,36 @@ for (const [count, warning] of [
   });
 }
 
+test("keeps the extension and image actions visible on narrow and wide cards", async ({ page }) => {
+  await openPreview(page, "/?mockOcrImage=1");
+  await page.getByRole("button", { name: "Parcourir" }).click();
+  const card = page.locator(".file-ticket");
+  const name = card.locator(".file-ticket-name");
+  const fullName = await name.getAttribute("title");
+  expect(fullName).toMatch(/\.png$/);
+  await expect(name).toHaveText(fullName!);
+  const remove = card.getByRole("button", { name: `Retirer ${fullName}` });
+  for (const width of [375, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const bounds = (await card.boundingBox())!;
+    const suffix = await name.evaluate(element => {
+      const range = document.createRange();
+      range.selectNodeContents(element.lastChild!);
+      return range.getBoundingClientRect().right;
+    });
+    const removeBounds = (await remove.boundingBox())!;
+    expect(suffix).toBeLessThanOrEqual(removeBounds.x);
+    expect(removeBounds.width).toBeGreaterThanOrEqual(44);
+    expect(removeBounds.height).toBeGreaterThanOrEqual(44);
+    const ocr = (await card.getByRole("button", { name: "Extraire le texte" }).boundingBox())!;
+    expect(ocr.x + ocr.width).toBeLessThanOrEqual(removeBounds.x);
+    expect(ocr.y + ocr.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+  }
+  await remove.focus();
+  await page.keyboard.press("Enter");
+  await expect(card).toHaveCount(0);
+});
+
 test("virtualizes a large output list while keeping filters and cancellation available", async ({ page }, testInfo) => {
   skipUnlessDesktop(testInfo);
   await openPreview(page, "/?mockLargeBatch=120&mockSlowConversion=1");
@@ -23,9 +53,21 @@ test("virtualizes a large output list while keeping filters and cancellation ava
   await page.getByRole("button", { name: "Parcourir" }).click();
   const lane = page.locator(".file-lane");
   await expect(lane).toHaveCSS("overflow-y", "auto");
-  expect((await lane.boundingBox())!.height).toBeLessThanOrEqual(421);
+  const firstCard = lane.locator(".file-ticket").first();
+  await expect(firstCard).toBeVisible();
+  const cardHeight = (await firstCard.boundingBox())!.height;
+  const rowGap = await lane.locator(".virtual-file-grid-window").evaluate(
+    grid => parseFloat(getComputedStyle(grid).rowGap),
+  );
+  expect(cardHeight).toBeLessThanOrEqual(88);
+  const threeRows = 3 * cardHeight + 2 * rowGap;
+  await expect(lane).toHaveCSS("max-height", `${threeRows}px`);
+  expect((await lane.boundingBox())!.height).toBeLessThanOrEqual(threeRows + 1);
   await expect(page.getByTestId("virtual-file-grid")).toHaveAttribute("data-total-count", "120");
   expect(await page.locator(".file-ticket").count()).toBeLessThan(50);
+  await lane.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect(lane.getByTitle("conversion-0120.png")).toBeInViewport();
+  await lane.evaluate(element => { element.scrollTop = 0; });
 
   await page.getByRole("button", { name: "Préparer la conversion" }).click();
   await expect(page.getByTestId("virtual-format-rail")).toHaveAttribute("data-total-count", "120");

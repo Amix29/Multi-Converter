@@ -57,7 +57,7 @@ assert.match(largeListModel, /for \(const file of files\)[\s\S]*?supported[\s\S]
 assert.match(progressScreen, /progress\.filterAll[\s\S]*?progress\.filterErrors/, "output status filters are missing");
 assert.match(virtualizedJobList, /props\.files\.slice\(\s*windowState\.startIndex,\s*windowState\.endIndex,?\s*\)/, "output jobs must mount only the visible virtual window");
 assert.match(virtualizedJobList, /data-total-count={props\.files\.length}/, "the virtual output list must expose its complete item count for QA");
-assert.match(fileCardsCss, /max-height:\s*calc\(3 \* 132px \+ 2 \* 12px\);/, "the file lane must show at most three card rows");
+assert.match(fileCardsCss, /max-height:\s*calc\(3 \* var\(--file-card-height\) \+ 2 \* var\(--file-grid-gap\)\);/, "the file lane must show at most three card rows");
 assert.doesNotMatch(fileCardsCss, /animation\s*:/, "large file-card lists must not animate each card on entry");
 
 assert.doesNotMatch(app + appTopbar + fileWorkflow, /EditorWorkspace|onAppMode|editorDropRequest/, "removed editor navigation must not return");
