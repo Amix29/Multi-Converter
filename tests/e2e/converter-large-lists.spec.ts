@@ -24,10 +24,17 @@ test("keeps the extension and image actions visible on narrow and wide cards", a
   const fullName = await name.getAttribute("title");
   expect(fullName).toMatch(/\.png$/);
   await expect(name).toHaveText(fullName!);
+  const format = card.locator(".file-ticket-format");
+  await expect(format).toHaveText("PNG");
   const remove = card.getByRole("button", { name: `Retirer ${fullName}` });
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const bounds = (await card.boundingBox())!;
+    if (width === 375) {
+      expect(await name.locator("span").evaluate(stem => stem.scrollWidth > stem.clientWidth)).toBe(true);
+    }
+    await expect(format).toBeInViewport({ ratio: 1 });
+    expect(await format.evaluate(label => label.clientWidth >= label.scrollWidth)).toBe(true);
     const suffix = await name.evaluate(element => {
       const range = document.createRange();
       range.selectNodeContents(element.lastChild!);

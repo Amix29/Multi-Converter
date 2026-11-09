@@ -9,7 +9,8 @@ focus returned to its trigger and removed the selected document in both themes.
 See the native light and
 dark captures.
 
-The preview suite checked extension visibility and action geometry at 375, 768,
+The preview suite checked that the image format label stays fully visible beside
+the size when the filename is truncated. It checked action geometry at 375, 768,
 1024 and 1440 pixels under desktop and touch emulation. The large-batch check
 scrolled to the 120th imported file while keeping the number of mounted cards
 below 50.
