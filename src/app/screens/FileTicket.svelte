@@ -24,6 +24,7 @@
   let Icon = $derived(icons[group]);
   let stem = $derived(displayFileName(file));
   let suffix = $derived(file.name.slice(stem.length));
+  let formatLabel = $derived((file.extension || file.sourceFormat || "").replace(/^\./, "").toUpperCase());
   let canExtract = $derived(ocrExtensions.has(file.extension.toLowerCase().replace(/^\./, "")));
   let details = $derived([
     formatBytes(file.size, language),
@@ -37,6 +38,9 @@
   <div class="file-ticket-body">
     <strong class="file-ticket-name" title={file.name}><span>{stem}</span>{suffix}</strong>
     <div class="file-ticket-details">
+      {#if formatLabel}
+        <span class="file-ticket-format">{formatLabel}</span>
+      {/if}
       <span title={details}>{details}</span>
       {#if canExtract}
         <button class="file-ticket-ocr" type="button" onclick={() => props.onExtractText(file)}>
