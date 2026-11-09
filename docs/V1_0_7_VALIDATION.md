@@ -10,7 +10,8 @@ See the native [light](audits/2026-11-09/imported-files/light.png) and
 [dark](audits/2026-11-09/imported-files/dark.png) captures.
 
 The preview suite checked that the image format label stays fully visible beside
-the size when the filename is truncated. It checked action geometry at 375, 768,
+the size when the full filename is truncated at the end. Short filenames retain
+their extension. It checked action geometry at 375, 768,
 1024 and 1440 pixels under desktop and touch emulation. The large-batch check
 scrolled to the 120th imported file while keeping the number of mounted cards
 below 50.

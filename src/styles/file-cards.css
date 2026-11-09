@@ -74,18 +74,15 @@
 }
 
 .file-ticket-name {
-  display: flex;
-  align-items: baseline;
   min-width: 0;
   color: var(--fg);
   font-size: 15px;
   font-weight: 650;
   letter-spacing: -.015em;
   line-height: 1.35;
-  white-space: nowrap;
 }
 
-.file-ticket-name span,
+.file-ticket-name,
 .file-ticket-details > span {
   overflow: hidden;
   text-overflow: ellipsis;

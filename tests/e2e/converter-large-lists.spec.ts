@@ -16,7 +16,7 @@ for (const [count, warning] of [
   });
 }
 
-test("keeps the extension and image actions visible on narrow and wide cards", async ({ page }) => {
+test("truncates the whole filename while keeping the format and image actions visible", async ({ page }) => {
   await openPreview(page, "/?mockOcrImage=1");
   await page.getByRole("button", { name: "Parcourir" }).click();
   const card = page.locator(".file-ticket");
@@ -31,17 +31,20 @@ test("keeps the extension and image actions visible on narrow and wide cards", a
     await page.setViewportSize({ width, height: 900 });
     const bounds = (await card.boundingBox())!;
     if (width === 375) {
-      expect(await name.locator("span").evaluate(stem => stem.scrollWidth > stem.clientWidth)).toBe(true);
+      await expect(name).toHaveCSS("overflow", "hidden");
+      await expect(name).toHaveCSS("text-overflow", "ellipsis");
+      const suffixOutsideTitle = await name.evaluate(title => {
+        const range = document.createRange();
+        range.selectNodeContents(title.lastChild!);
+        return range.getBoundingClientRect().right > title.getBoundingClientRect().right;
+      });
+      expect(suffixOutsideTitle).toBe(true);
     }
     await expect(format).toBeInViewport({ ratio: 1 });
     expect(await format.evaluate(label => label.clientWidth >= label.scrollWidth)).toBe(true);
-    const suffix = await name.evaluate(element => {
-      const range = document.createRange();
-      range.selectNodeContents(element.lastChild!);
-      return range.getBoundingClientRect().right;
-    });
+    const nameBounds = (await name.boundingBox())!;
     const removeBounds = (await remove.boundingBox())!;
-    expect(suffix).toBeLessThanOrEqual(removeBounds.x);
+    expect(nameBounds.x + nameBounds.width).toBeLessThanOrEqual(removeBounds.x);
     expect(removeBounds.width).toBeGreaterThanOrEqual(44);
     expect(removeBounds.height).toBeGreaterThanOrEqual(44);
     const ocr = (await card.getByRole("button", { name: "Extraire le texte" }).boundingBox())!;
@@ -51,6 +54,12 @@ test("keeps the extension and image actions visible on narrow and wide cards", a
   await remove.focus();
   await page.keyboard.press("Enter");
   await expect(card).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 900 });
+  await openPreview(page, "/?mockSingleFile=1");
+  await page.getByRole("button", { name: "Parcourir" }).click();
+  await expect(name).toHaveText("test.md");
+  expect(await name.evaluate(title => title.scrollWidth <= title.clientWidth)).toBe(true);
 });
 
 test("virtualizes a large output list while keeping filters and cancellation available", async ({ page }, testInfo) => {
