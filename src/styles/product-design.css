@@ -26,7 +26,7 @@ body { background-image:url('../../branding-kit/08_design-system/assets/paper-gr
 .drop-zone { background:var(--surface); }
 .drop-zone strong { font-weight:850; letter-spacing:-.025em; }
 .drop-zone.is-over { border-color:var(--accent-strong); background:var(--accent-soft); transform:translateY(-2px); }
-.file-ticket,.format-card,.rail-button,.update-settings-card,.engine-diagnostics { border-radius:18px; }
+.format-card,.rail-button,.update-settings-card,.engine-diagnostics { border-radius:18px; }
 .primary-button,.secondary-button,.ghost-button,.icon-button { transition:transform 160ms cubic-bezier(.19,1,.22,1),background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease; }
 .primary-button { font-weight:850; box-shadow:2px 3px 0 color-mix(in srgb,var(--accent) 28%,transparent); }
 .primary-button:active:not(:disabled) { background:var(--vlm-primary-pressed); }

@@ -51,7 +51,7 @@ export function updateFileSelection(file: FileItem, format: string): FileItem {
   };
 }
 
-export function fileGroupId(file: FileDescription) {
+export function fileGroupId(file: FileDescription): "documents" | "images" | "audio" | "video" | "other" {
   if (file.categoryId === "documents") return "documents";
   if (file.categoryId === "images") return "images";
   if (file.categoryId === "audio") return "audio";
@@ -302,7 +302,7 @@ export function compactFileMeta(file: FileDescription, language: LanguageCode) {
   return [extension, formatBytes(file.size, language), ...warnings].join(" · ");
 }
 
-function fileWarningText(code: string, language: LanguageCode) {
+export function fileWarningText(code: string, language: LanguageCode) {
   if (code === "largeFile") return t(language, "file.warningLarge");
   if (code === "memoryIntensive") return t(language, "file.warningMemory");
   if (code === "partialFolderImport") return t(language, "file.warningPartialImport");

@@ -1,5 +1,19 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-11-09 — Imported file cards
+
+A Windows x64 Tauri development build imported a Markdown document, a PNG scan
+and a WAV file with a long name. The WebView displayed the complete filenames
+on hover. Keyboard checks opened image OCR, dismissed it with Escape, confirmed
+focus returned to its trigger and removed the selected document in both themes.
+See the native [light](audits/2026-11-09/imported-files/light.png) and
+[dark](audits/2026-11-09/imported-files/dark.png) captures.
+
+The preview suite checked extension visibility and action geometry at 375, 768,
+1024 and 1440 pixels under desktop and touch emulation. The large-batch check
+scrolled to the 120th imported file while keeping the number of mounted cards
+below 50.
+
 ## 2026-11-08 — Advertised format pairs
 
 The first full Windows x64 run reported 28 failing pairs out of 589. Investigation
