@@ -2,6 +2,34 @@ use super::catalog::{PDF_TEXT_TARGETS, formats, get_format_by_extension};
 use super::contracts::{Format, TargetFormat};
 use super::routing::get_engine;
 
+pub fn supports_compression(format: &str) -> bool {
+    matches!(
+        format,
+        "jpg"
+            | "png"
+            | "webp"
+            | "tiff"
+            | "mp3"
+            | "m4a"
+            | "ogg"
+            | "wma"
+            | "opus"
+            | "ac3"
+            | "mp2"
+            | "flac"
+            | "alac"
+            | "mp4"
+            | "mkv"
+            | "webm"
+            | "mov"
+            | "avi"
+            | "wmv"
+            | "mts"
+            | "mpeg2"
+            | "ogv"
+    )
+}
+
 pub fn get_targets_for_extension(extension: &str) -> Vec<TargetFormat> {
     let Some(source) = get_format_by_extension(extension) else {
         return Vec::new();
@@ -12,7 +40,7 @@ pub fn get_targets_for_extension(extension: &str) -> Vec<TargetFormat> {
         .clone()
         .into_iter()
         .filter(|target| {
-            if target.id == source.id || target.id == "doc" {
+            if (target.id == source.id && !supports_compression(source.id)) || target.id == "doc" {
                 return false;
             }
             if source.id == "pdf" {

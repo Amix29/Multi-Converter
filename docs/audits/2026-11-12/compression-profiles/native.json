@@ -1,0 +1,650 @@
+{
+  "platform": "win32",
+  "lossless": [
+    {
+      "target": "m4a",
+      "audioSamplesEqual": true,
+      "codec": "alac"
+    },
+    {
+      "target": "ogg",
+      "audioSamplesEqual": true,
+      "codec": "flac"
+    },
+    {
+      "target": "mp4",
+      "pixelsEqual": true,
+      "audioSamplesEqual": true
+    },
+    {
+      "target": "mkv",
+      "pixelsEqual": true,
+      "audioSamplesEqual": true
+    },
+    {
+      "target": "mov",
+      "pixelsEqual": true,
+      "audioSamplesEqual": true
+    },
+    {
+      "target": "avi",
+      "pixelsEqual": true,
+      "audioSamplesEqual": true
+    },
+    {
+      "target": "webm",
+      "pixelsEqual": true,
+      "audioSamplesEqual": true
+    },
+    {
+      "target": "mts",
+      "pixelsEqual": true,
+      "audioSamplesEqual": true
+    },
+    {
+      "target": "mkv",
+      "depth": 10,
+      "pixelsEqual": true
+    },
+    {
+      "target": "mp4",
+      "depth": 10,
+      "pixelsEqual": true
+    },
+    {
+      "target": "webm",
+      "depth": 10,
+      "pixelsEqual": true
+    },
+    {
+      "target": "mkv",
+      "alphaPreserved": true
+    }
+  ],
+  "compression": [
+    {
+      "format": "png",
+      "input": 922331,
+      "output": 3080
+    },
+    {
+      "format": "webp",
+      "input": 942,
+      "output": 942
+    },
+    {
+      "format": "tiff",
+      "input": 921754,
+      "output": 7394
+    },
+    {
+      "format": "jpg",
+      "input": 31519,
+      "output": 8294
+    },
+    {
+      "format": "png",
+      "quality": "compact",
+      "input": 393667,
+      "output": 155554,
+      "meanPixelError": 1.4890721638997395,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "png",
+      "quality": "balanced",
+      "input": 393667,
+      "output": 195642,
+      "meanPixelError": 0.74560546875,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "png",
+      "quality": "high",
+      "input": 393667,
+      "output": 236218,
+      "meanPixelError": 0.37288665771484375,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "png",
+      "quality": "lossless",
+      "input": 393667,
+      "output": 272715,
+      "meanPixelError": 0.0,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "webp",
+      "quality": "compact",
+      "input": 239192,
+      "output": 21718,
+      "meanPixelError": 13.331199645996094,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "webp",
+      "quality": "balanced",
+      "input": 239192,
+      "output": 32924,
+      "meanPixelError": 12.537974039713541,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "webp",
+      "quality": "high",
+      "input": 239192,
+      "output": 68092,
+      "meanPixelError": 11.652453104654947,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "webp",
+      "quality": "lossless",
+      "input": 239192,
+      "output": 219866,
+      "meanPixelError": 0.0,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "tiff",
+      "quality": "compact",
+      "input": 393370,
+      "output": 152368,
+      "meanPixelError": 1.4890721638997395,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "tiff",
+      "quality": "balanced",
+      "input": 393370,
+      "output": 197056,
+      "meanPixelError": 0.74560546875,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "tiff",
+      "quality": "high",
+      "input": 393370,
+      "output": 238988,
+      "meanPixelError": 0.37288665771484375,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "tiff",
+      "quality": "lossless",
+      "input": 393370,
+      "output": 273920,
+      "meanPixelError": 0.0,
+      "calculatedBytesMatch": true
+    },
+    {
+      "format": "png",
+      "quality": "high",
+      "depthPreserved": 16
+    },
+    {
+      "format": "png",
+      "quality": "lossless",
+      "depthPreserved": 16
+    },
+    {
+      "format": "tiff",
+      "quality": "high",
+      "depthPreserved": 16
+    },
+    {
+      "format": "tiff",
+      "quality": "lossless",
+      "depthPreserved": 16
+    },
+    {
+      "format": "jpeg",
+      "largerCandidateDiscarded": true,
+      "originalBytesPreserved": true
+    },
+    {
+      "format": "mp4",
+      "quality": "compact",
+      "input": 33474,
+      "output": 33474
+    },
+    {
+      "format": "mp4",
+      "quality": "balanced",
+      "input": 33474,
+      "output": 33474
+    },
+    {
+      "format": "mp4",
+      "quality": "high",
+      "input": 33474,
+      "output": 33474
+    },
+    {
+      "format": "mp4",
+      "quality": "lossless",
+      "input": 33474,
+      "output": 33474
+    },
+    {
+      "format": "flac",
+      "samplesEqual": true,
+      "input": 135613,
+      "output": 66556
+    },
+    {
+      "format": "ac3",
+      "quality": "compact",
+      "input": 9612,
+      "output": 9612
+    },
+    {
+      "format": "ac3",
+      "quality": "balanced",
+      "input": 9612,
+      "output": 9612
+    },
+    {
+      "format": "ac3",
+      "quality": "high",
+      "input": 9612,
+      "output": 9612
+    },
+    {
+      "format": "alac",
+      "quality": "compact",
+      "input": 17490,
+      "output": 17490
+    },
+    {
+      "format": "alac",
+      "quality": "balanced",
+      "input": 17490,
+      "output": 17381
+    },
+    {
+      "format": "alac",
+      "quality": "high",
+      "input": 17490,
+      "output": 17490
+    },
+    {
+      "format": "avi",
+      "quality": "compact",
+      "input": 52660,
+      "output": 31986
+    },
+    {
+      "format": "avi",
+      "quality": "balanced",
+      "input": 52660,
+      "output": 44102
+    },
+    {
+      "format": "avi",
+      "quality": "high",
+      "input": 52660,
+      "output": 52660
+    },
+    {
+      "format": "flac",
+      "quality": "compact",
+      "input": 18537,
+      "output": 18260
+    },
+    {
+      "format": "flac",
+      "quality": "balanced",
+      "input": 18537,
+      "output": 18429
+    },
+    {
+      "format": "flac",
+      "quality": "high",
+      "input": 18537,
+      "output": 18537
+    },
+    {
+      "format": "jpg",
+      "quality": "compact",
+      "input": 718,
+      "output": 718
+    },
+    {
+      "format": "jpg",
+      "quality": "balanced",
+      "input": 718,
+      "output": 718
+    },
+    {
+      "format": "jpg",
+      "quality": "high",
+      "input": 718,
+      "output": 718
+    },
+    {
+      "format": "m4a",
+      "quality": "compact",
+      "input": 7939,
+      "output": 7939
+    },
+    {
+      "format": "m4a",
+      "quality": "balanced",
+      "input": 7939,
+      "output": 7939
+    },
+    {
+      "format": "m4a",
+      "quality": "high",
+      "input": 7939,
+      "output": 7939
+    },
+    {
+      "format": "mkv",
+      "quality": "compact",
+      "input": 14923,
+      "output": 14923
+    },
+    {
+      "format": "mkv",
+      "quality": "balanced",
+      "input": 14923,
+      "output": 14923
+    },
+    {
+      "format": "mkv",
+      "quality": "high",
+      "input": 14923,
+      "output": 14923
+    },
+    {
+      "format": "mov",
+      "quality": "compact",
+      "input": 15863,
+      "output": 15863
+    },
+    {
+      "format": "mov",
+      "quality": "balanced",
+      "input": 15863,
+      "output": 15863
+    },
+    {
+      "format": "mov",
+      "quality": "high",
+      "input": 15863,
+      "output": 15863
+    },
+    {
+      "format": "mp2",
+      "quality": "compact",
+      "input": 38870,
+      "output": 12956
+    },
+    {
+      "format": "mp2",
+      "quality": "balanced",
+      "input": 38870,
+      "output": 19435
+    },
+    {
+      "format": "mp2",
+      "quality": "high",
+      "input": 38870,
+      "output": 25913
+    },
+    {
+      "format": "mp3",
+      "quality": "compact",
+      "input": 6914,
+      "output": 4155
+    },
+    {
+      "format": "mp3",
+      "quality": "balanced",
+      "input": 6914,
+      "output": 4546
+    },
+    {
+      "format": "mp3",
+      "quality": "high",
+      "input": 6914,
+      "output": 6914
+    },
+    {
+      "format": "mp4",
+      "quality": "compact",
+      "input": 15812,
+      "output": 15812
+    },
+    {
+      "format": "mp4",
+      "quality": "balanced",
+      "input": 15812,
+      "output": 15812
+    },
+    {
+      "format": "mp4",
+      "quality": "high",
+      "input": 15812,
+      "output": 15812
+    },
+    {
+      "format": "mpeg2",
+      "quality": "compact",
+      "input": 79872,
+      "output": 24576
+    },
+    {
+      "format": "mpeg2",
+      "quality": "balanced",
+      "input": 79872,
+      "output": 49152
+    },
+    {
+      "format": "mpeg2",
+      "quality": "high",
+      "input": 79872,
+      "output": 69632
+    },
+    {
+      "format": "mts",
+      "quality": "compact",
+      "input": 19928,
+      "output": 19928
+    },
+    {
+      "format": "mts",
+      "quality": "balanced",
+      "input": 19928,
+      "output": 19928
+    },
+    {
+      "format": "mts",
+      "quality": "high",
+      "input": 19928,
+      "output": 19928
+    },
+    {
+      "format": "ogg",
+      "quality": "compact",
+      "input": 5046,
+      "output": 5008
+    },
+    {
+      "format": "ogg",
+      "quality": "balanced",
+      "input": 5046,
+      "output": 5046
+    },
+    {
+      "format": "ogg",
+      "quality": "high",
+      "input": 5046,
+      "output": 5046
+    },
+    {
+      "format": "ogv",
+      "quality": "compact",
+      "input": 31649,
+      "output": 16516
+    },
+    {
+      "format": "ogv",
+      "quality": "balanced",
+      "input": 31649,
+      "output": 24162
+    },
+    {
+      "format": "ogv",
+      "quality": "high",
+      "input": 31649,
+      "output": 30147
+    },
+    {
+      "format": "opus",
+      "quality": "compact",
+      "input": 8064,
+      "output": 7923
+    },
+    {
+      "format": "opus",
+      "quality": "balanced",
+      "input": 8064,
+      "output": 8064
+    },
+    {
+      "format": "opus",
+      "quality": "high",
+      "input": 8064,
+      "output": 8064
+    },
+    {
+      "format": "png",
+      "quality": "compact",
+      "input": 210,
+      "output": 164
+    },
+    {
+      "format": "png",
+      "quality": "balanced",
+      "input": 210,
+      "output": 164
+    },
+    {
+      "format": "png",
+      "quality": "high",
+      "input": 210,
+      "output": 164
+    },
+    {
+      "format": "tiff",
+      "quality": "compact",
+      "input": 12428,
+      "output": 334
+    },
+    {
+      "format": "tiff",
+      "quality": "balanced",
+      "input": 12428,
+      "output": 334
+    },
+    {
+      "format": "tiff",
+      "quality": "high",
+      "input": 12428,
+      "output": 334
+    },
+    {
+      "format": "webm",
+      "quality": "compact",
+      "input": 15724,
+      "output": 15724
+    },
+    {
+      "format": "webm",
+      "quality": "balanced",
+      "input": 15724,
+      "output": 15724
+    },
+    {
+      "format": "webm",
+      "quality": "high",
+      "input": 15724,
+      "output": 15724
+    },
+    {
+      "format": "webp",
+      "quality": "compact",
+      "input": 144,
+      "output": 144
+    },
+    {
+      "format": "webp",
+      "quality": "balanced",
+      "input": 144,
+      "output": 144
+    },
+    {
+      "format": "webp",
+      "quality": "high",
+      "input": 144,
+      "output": 144
+    },
+    {
+      "format": "wma",
+      "quality": "compact",
+      "input": 16544,
+      "output": 13344
+    },
+    {
+      "format": "wma",
+      "quality": "balanced",
+      "input": 16544,
+      "output": 16544
+    },
+    {
+      "format": "wma",
+      "quality": "high",
+      "input": 16544,
+      "output": 16544
+    },
+    {
+      "format": "wmv",
+      "quality": "compact",
+      "input": 55295,
+      "output": 48895
+    },
+    {
+      "format": "wmv",
+      "quality": "balanced",
+      "input": 55295,
+      "output": 55295
+    },
+    {
+      "format": "wmv",
+      "quality": "high",
+      "input": 55295,
+      "output": 55295
+    }
+  ],
+  "rejections": [
+    "MTS cannot discard AAC priming metadata",
+    "runtime verifier rejects altered pixels",
+    "runtime verifier rejects altered samples",
+    "alpha must not be discarded for MP4",
+    "float to ALAC cannot silently quantize",
+    "32-bit to FLAC cannot silently truncate",
+    "no fake lossless mp3",
+    "no fake lossless wav",
+    "no fake lossless aac",
+    "no fake lossless wma",
+    "compression may not change format",
+    "no misleading image preset jpg",
+    "no misleading image preset png",
+    "no misleading image preset webp",
+    "no misleading image preset tiff"
+  ]
+}

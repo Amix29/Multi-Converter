@@ -3,7 +3,7 @@ mod storage;
 mod tests;
 
 use super::CommandResult;
-use crate::converters::{ImportOriginV1, MediaMode, QualityProfile};
+use crate::converters::{ConversionOperation, ImportOriginV1, MediaMode, QualityProfile};
 use serde::{Deserialize, Serialize};
 use std::{
     path::{Path, PathBuf},
@@ -18,7 +18,11 @@ static RECOVERY_LOCK: Mutex<()> = Mutex::new(());
 pub(crate) struct RecoveryFile {
     path: String,
     target_format: String,
+    #[serde(default)]
+    quality_profile: Option<QualityProfile>,
     media_mode: MediaMode,
+    #[serde(default)]
+    operation: ConversionOperation,
     import_origin: Option<ImportOriginV1>,
 }
 

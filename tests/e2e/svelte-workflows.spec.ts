@@ -22,14 +22,18 @@ test("recovery consent, report, folder export and re-export preserve the complet
   await expect(consent).not.toBeChecked();
   await consent.check();
   await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", {
+      name: "Convertir Changer le format de vos fichiers.",
+    })
+    .click();
   await page.getByRole("button", { name: "Parcourir" }).click();
-  await page.getByRole("button", { name: "Préparer la conversion" }).click();
-  await page.locator(".format-card").first().click();
-  await page.getByRole("button", { name: "Lancer la conversion" }).click();
+  await page.getByRole("button", { name: "Convertir", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Conversion terminée", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Exporter le bilan du lot" }).click();
+  await page.getByRole("button", { name: "Autres actions" }).click();
+  await page.getByRole("menuitem", { name: "Exporter le bilan du lot" }).click();
   await expect(
     page.getByText("Bilan du lot exporté.", { exact: true }),
   ).toBeVisible();
@@ -47,11 +51,16 @@ test("recovery consent, report, folder export and re-export preserve the complet
   ).toBeEnabled();
   await expect(page.locator(".job-row")).toHaveCount(1);
   await page.reload();
+  await page
+    .getByRole("button", {
+      name: "Convertir Changer le format de vos fichiers.",
+    })
+    .click();
   await page.getByRole("button", { name: "Recharger les originaux" }).click();
   await expect(
-    page.getByRole("heading", { name: "Choisissez les formats" }),
+    page.getByRole("heading", { name: "Convertir", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".rail-format.is-selected")).toHaveText("PDF");
+  await expect(page.getByRole("combobox").first()).toHaveValue("PDF");
   await expect(page.locator(".job-state.is-done, .job-summary")).toHaveCount(0);
   await expect(page.locator(".progress-screen.is-active")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -74,17 +83,14 @@ test("implicit paste imports only in Files and Formats and ignores editable fiel
       );
     }, text);
   await paste("body", "Texte local de démonstration.");
-  await expect(page.locator(".file-ticket")).toHaveCount(1);
-  await page.getByRole("button", { name: "Préparer la conversion" }).click();
-  await paste(".search-box input", "This text belongs in the search field.");
-  await expect(page.locator(".rail-button")).toHaveCount(1);
+  await expect(page.locator(".workspace-file")).toHaveCount(1);
+  await page.getByRole("button", { name: "Paramètres", exact: true }).click();
+  await paste(".settings-panel", "Ignored inside a modal.");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".workspace-file")).toHaveCount(1);
   await paste("body", "Autre texte local.");
-  await expect(page.locator(".rail-button")).toHaveCount(2);
-  await page.locator(".format-card").first().click();
-  await page
-    .getByRole("button", { name: /^Appliquer aux .*compatibles$/ })
-    .click();
-  await page.getByRole("button", { name: "Lancer la conversion" }).click();
+  await expect(page.locator(".workspace-file")).toHaveCount(2);
+  await page.getByRole("button", { name: "Convertir", exact: true }).click();
   await paste("body", "Ignored during output.");
   await expect(page.getByTestId("virtual-job-list")).toHaveAttribute(
     "data-total-count",

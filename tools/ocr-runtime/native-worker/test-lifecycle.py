@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import struct
 import subprocess
 import threading
 import time
@@ -82,7 +83,25 @@ try:
     send(process,'retry',image,target)
     reply=messages.get(timeout=180)
     assert reply['type']=='completed' and reply['jobId']=='retry'
-    assert json.loads(target.read_text(encoding='utf-8'))['text'].strip()
+    result=json.loads(target.read_text(encoding='utf-8'))
+    assert result['text'].strip()
+    page=result['pages'][0]
+    preview=target.with_suffix('.preview.png')
+    header=preview.read_bytes()[:24]
+    assert header[:8]==b'\x89PNG\r\n\x1a\n'
+    assert struct.unpack('>II',header[16:24])==(page['width'],page['height'])
+    assert page['coordinateSpace'] in ('source','rectified') and page['blocks']
+    for block in page['blocks']:
+        box=block['boundingBox']
+        assert 0<=box['x']<page['width'] and 0<=box['y']<page['height']
+        assert 0<box['width']<=page['width']-box['x']+1
+        assert 0<box['height']<=page['height']-box['y']+1
+    protected=(output/'protected.preview.png').resolve()
+    protected.write_bytes(b'existing user data')
+    send(process,'protected-preview',image,protected.with_name('protected.json'))
+    assert messages.get(timeout=180)['type']=='failed'
+    assert protected.read_bytes()==b'existing user data'
+    assert not protected.with_name('protected.json').exists()
     before=digest(target)
     send(process,'existing',image,target)
     assert messages.get(timeout=10)['type']=='failed' and digest(target)==before
@@ -102,7 +121,8 @@ assert probe.returncode!=0 and '"type":"ready"' not in probe.stdout
 assert digest(image)==original
 report=dict(workerSha256=digest(worker),missingInput='failed without output',malformedRequest='failed; worker alive',
     sourceProtection='original input unchanged',cancel='terminated after 250ms; no final/partial file',
-    restartRetry='completed',existingOutput='rejected; output unchanged',oversizedRequest='rejected with bounded read',
+    restartRetry='completed',selectionFrame='PNG dimensions and all block bounds verified',
+    existingPreview='rejected; existing bytes unchanged',existingOutput='rejected; output unchanged',oversizedRequest='rejected with bounded read',
     missingLocalDll='failed; no diagnostic/environment fallback',loadedRuntimeModules=loaded_modules,
     scope='Real worker protocol and loaded local DLL paths; not a GUI installation test')
 args.report.parent.mkdir(parents=True,exist_ok=True)

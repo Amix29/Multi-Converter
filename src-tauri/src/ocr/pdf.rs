@@ -207,7 +207,7 @@ fn recognize_scanned_page(
         &temporary.join(format!("page-{page_number:04}-cropped.png")),
     )?;
     ensure_not_canceled(&canceled)?;
-    let prepared = validation::prepare_image(&cropped.to_string_lossy())?;
+    let prepared = validation::prepare_image(&cropped.path.to_string_lossy())?;
     ensure_not_canceled(&canceled)?;
     let output = temporary.join(format!("page-{page_number:04}-ocr.json"));
     state.execute_worker(selected, &prepared.path, &output, job_id, canceled.clone())?;
@@ -221,20 +221,38 @@ fn recognize_scanned_page(
         .next()
         .ok_or_else(|| "OCR_RESULT_INVALID:Le moteur n’a renvoyé aucune page.".to_string())?;
     page.page_number = page_number;
-    page.width = prepared.width;
-    page.height = prepared.height;
+    super::pdf_image::restore_selection_page(&mut page, &output, &rendered, &cropped)?;
+    super::selection::capture(&mut page, &output, source)?;
+    let width = inspected.width_points.max(1.0).round() as u32;
+    let height = inspected.height_points.max(1.0).round() as u32;
+    if page.selection_preview.is_some() {
+        for block in &mut page.blocks {
+            block.bounding_box.x *= f64::from(width) / f64::from(page.width);
+            block.bounding_box.width *= f64::from(width) / f64::from(page.width);
+            block.bounding_box.y *= f64::from(height) / f64::from(page.height);
+            block.bounding_box.height *= f64::from(height) / f64::from(page.height);
+        }
+    }
+    page.width = width;
+    page.height = height;
     if page.text.trim().is_empty() && inspected.alphanumeric_characters > 0 {
-        page.text = normalize::normalize_text(&inspected.text);
-        page.blocks = native_blocks(&page.text, prepared.width, prepared.height);
-        page.source = "native-fallback".to_string();
-        page.warnings.push(OcrWarningV1 {
-            code: "ocr-empty-native-fallback".to_string(),
-            message: "L’OCR de cette page est vide ; le fragment de texte natif a été conservé."
-                .to_string(),
-            page_number: Some(page_number),
-        });
+        preserve_native_fragment(&mut page, &inspected.text);
     }
     Ok(page)
+}
+
+fn preserve_native_fragment(page: &mut OcrPageResultV1, text: &str) {
+    page.text = normalize::normalize_text(text);
+    page.blocks = native_blocks(&page.text, page.width, page.height);
+    page.coordinate_space = None;
+    page.selection_preview = None;
+    page.source = "native-fallback".to_string();
+    page.warnings.push(OcrWarningV1 {
+        code: "ocr-empty-native-fallback".to_string(),
+        message: "L’OCR de cette page est vide ; le fragment de texte natif a été conservé."
+            .to_string(),
+        page_number: Some(page.page_number),
+    });
 }
 
 fn map_runtime_progress(phase: &str, value: u8) -> u8 {
@@ -252,6 +270,8 @@ fn native_page(inspected: PdfTextPage, page_number: u32) -> OcrPageResultV1 {
     let width = inspected.width_points.max(0.0).round() as u32;
     let height = inspected.height_points.max(0.0).round() as u32;
     OcrPageResultV1 {
+        coordinate_space: None,
+        selection_preview: None,
         page_number,
         source: "native".to_string(),
         width,
@@ -278,7 +298,7 @@ fn native_blocks(text: &str, width: u32, height: u32) -> Vec<OcrTextBlockV1> {
     }]
 }
 
-fn validate_pdf(source: &Path) -> Result<(), String> {
+pub(super) fn validate_pdf(source: &Path) -> Result<(), String> {
     if !source.is_absolute() || !source.is_file() {
         return Err("OCR_SOURCE_INVALID:Le PDF est introuvable.".to_string());
     }
@@ -376,5 +396,28 @@ mod tests {
         assert_eq!(map_runtime_progress("extracting-runtime", 100), 14);
         assert_eq!(map_runtime_progress("verifying-runtime", 100), 16);
         assert_eq!(map_runtime_progress("verifying-models", 100), 18);
+    }
+
+    #[test]
+    fn native_fragment_cannot_reuse_the_empty_ocr_selection_plane() {
+        let mut page = OcrPageResultV1 {
+            page_number: 2,
+            source: "ocr".into(),
+            width: 595,
+            height: 842,
+            text: String::new(),
+            blocks: Vec::new(),
+            warnings: Vec::new(),
+            coordinate_space: Some("rectified".into()),
+            selection_preview: Some("old-frame".into()),
+        };
+        preserve_native_fragment(&mut page, "Été 2026");
+        assert_eq!(page.text, "Été 2026");
+        assert_eq!(page.source, "native-fallback");
+        assert!(page.selection_preview.is_none());
+        assert!(page.coordinate_space.is_none());
+        assert_eq!(page.blocks[0].bounding_box.width, 595.0);
+        assert_eq!(page.blocks[0].bounding_box.height, 842.0);
+        assert_eq!(page.warnings[0].page_number, Some(2));
     }
 }

@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-11",
+  "platform": "windows-x64",
+  "surface": "Tauri development app, real native APIs",
+  "branch": "codex/native-test-reliability",
+  "sources": ["tests/fixtures/ocr/phase-6/clean-fr.png", "tests/fixtures/ocr/phase-6/pdf-scanned.pdf"],
+  "observations": [
+    "Imported both local fixtures through the native file picker",
+    "Observed image preview, file 1/2, recognition phase and native batch progress of 12 percent",
+    "Cancelled while the second file was starting; image result remained ready",
+    "Observed stopped state with real PDF preview, one ready file and Resume / View results actions",
+    "Resumed from file 2/2 and 50 percent without restarting image OCR",
+    "Both results opened in the reader after completion",
+    "Image and scanned PDF text views preserved French accents",
+    "Copy text returned the Copied confirmation for the PDF",
+    "Escape closed the reader and restored visible focus to Extract text"
+  ],
+  "recognizedText": "Multi Converter protège vos fichiers locaux\nÉdition précise et conversion rapide\nDocument numéro 2026 avec accents français",
+  "limits": [
+    "The clipboard was not independently read back during this follow-up",
+    "Partial failure is exercised in the preview suite; native verification covers cancellation and resume",
+    "This is a development app, not a rebuilt installer or macOS/Linux acceptance",
+    "No OCR model, engine or runtime packaging change"
+  ]
+}

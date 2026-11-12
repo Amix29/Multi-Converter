@@ -8,27 +8,61 @@
   import FeedbackDialog from "./app/feedback/FeedbackDialog.svelte";
   import FeedbackPrivacyDialog from "./app/feedback/FeedbackPrivacyDialog.svelte";
   import AppTopbar from "./app/layout/AppTopbar.svelte";
+  import GoalHome from "./app/workspace/GoalHome.svelte";
+  import ConversionWorkspace from "./app/workspace/ConversionWorkspace.svelte";
+  import OcrImageWorkspace from "./app/workspace/OcrImageWorkspace.svelte";
+  import { canReadText } from "./app/workspace/objectives";
   import FilesScreen from "./app/screens/FilesScreen.svelte";
-  import FormatScreen from "./app/screens/FormatScreen.svelte";
   import ProgressScreen from "./app/screens/ProgressScreen.svelte";
   import UpdateDialog from "./components/UpdateDialog.svelte";
   import UpdateInstallDialog from "./components/UpdateInstallDialog.svelte";
   import UpdateReminder from "./components/UpdateReminder.svelte";
   import { createApplication } from "./app/application.svelte.js";
   const application = createApplication();
+  let hasResults = $derived(
+    application.objective === "ocr"
+      ? application.fileWorkflow.files.some(
+          (file) => !!application.ocrResults[file.path],
+        )
+      : application.fileWorkflow.files.some((file) =>
+          [
+            "working",
+            "queued",
+            "done",
+            "error",
+            "canceled",
+            "canceling",
+          ].includes(file.status),
+        ),
+  );
+  function showResults() {
+    if (!hasResults) return;
+    if (application.objective === "ocr") {
+      const file = application.fileWorkflow.files.find(
+        (file) => application.ocrResults[file.path],
+      );
+      if (file) application.setOcrFile(file);
+    } else application.fileWorkflow.setStep(3);
+  }
 </script>
 
 <main
   class={`app-shell ${application.notice ? "has-page-notice" : ""} ${application.updateReminderActive ? "has-update-reminder" : ""} ${application.importToastActive ? "has-import-toast" : ""}`}
 >
   <AppTopbar
+    onHome={() => application.chooseObjective(null)}
+    objective={application.objective}
+    {hasResults}
+    onPrepare={application.showOutputSettings}
+    onResults={showResults}
     step={application.fileWorkflow.step}
     language={application.language}
-    isConverting={application.conversionWorkflow.isConverting}
+    isConverting={application.conversionWorkflow.isConverting ||
+      application.conversionWorkflow.isExporting ||
+      Boolean(application.ocrJobId)}
     feedbackVisible={application.feedbackLauncherActive}
     onFeedback={application.openFeedback}
     onSettings={application.openSettings}
-    onStep={application.fileWorkflow.setStep}
   />
   <SessionGuardDialog
     isOpen={application.sessionGuard.isOpen}
@@ -116,6 +150,11 @@
   {#if application.ocrFile}{#await import("./ocr/ImageOcrDialog.svelte")}<span
         role="status">{t(application.language, "common.loading")}</span
       >{:then loaded}<loaded.default
+        files={application.objective === "ocr"
+          ? application.fileWorkflow.files.filter(canReadText)
+          : [application.ocrFile]}
+        initialResults={application.ocrResults}
+        onResult={application.rememberOcr}
         isOpen={Boolean(application.ocrFile)}
         language={application.language}
         fileName={application.ocrFile?.name ?? ""}
@@ -124,47 +163,75 @@
         onNotice={application.showNotice}
         onTask={application.registerOcrTask}
       />{/await}{/if}
-  <FilesScreen
-    isActive={application.fileWorkflow.step === 1}
-    language={application.language}
-    files={application.fileWorkflow.files}
-    isConverting={application.conversionWorkflow.isConverting}
-    isDragOver={application.fileWorkflow.isDragOver}
-    onAddFiles={application.fileWorkflow.addPickedFiles}
-    onClear={() =>
-      application.sessionGuard.request(async () => {
-        await application.conversionWorkflow.resetAll();
-        application.fileWorkflow.resetFiles();
-      })}
-    onDragOver={application.fileWorkflow.setIsDragOver}
-    onDrop={application.fileWorkflow.handleHtmlDrop}
-    onFormats={application.showFormats}
-    onExtractText={application.setOcrFile}
-    onRemove={application.fileWorkflow.removeFile}
-    >{#snippet recoveryContent()}{#if application.recovery.pending}<RecoveryBanner
+  {#if !application.objective}
+    <GoalHome
+      language={application.language}
+      onChoose={application.chooseObjective}
+    />
+  {:else if application.fileWorkflow.step !== 3}
+    {#if application.objective === "ocr" && application.fileWorkflow.files.length === 1 && application.fileWorkflow.files[0].categoryId === "images"}
+      <OcrImageWorkspace
+        file={application.fileWorkflow.files[0]}
+        language={application.language}
+        onAdd={application.fileWorkflow.addPickedFiles}
+        onRemove={application.fileWorkflow.removeFile}
+        onStart={() =>
+          application.setOcrFile(application.fileWorkflow.files[0])}
+      />
+    {:else if application.objective === "ocr" || !application.fileWorkflow.files.length}
+      <div class="goal-import">
+        <h2>
+          {t(
+            application.language,
+            `goal.${application.objective ?? "convert"}`,
+          )}
+        </h2>
+        <FilesScreen
+          isActive={true}
           language={application.language}
-          count={application.recovery.pending.files.length}
-          isBusy={application.recovery.isBusy}
-          onRestore={application.restoreBatch}
-          onForget={application.recovery.clear}
-        />{/if}{/snippet}</FilesScreen
-  >
+          files={application.fileWorkflow.files}
+          isConverting={application.conversionWorkflow.isConverting}
+          isDragOver={application.fileWorkflow.isDragOver}
+          onAddFiles={application.fileWorkflow.addPickedFiles}
+          onClear={() =>
+            application.sessionGuard.request(async () => {
+              await application.conversionWorkflow.resetAll();
+              application.fileWorkflow.resetFiles();
+            })}
+          onDragOver={application.fileWorkflow.setIsDragOver}
+          onDrop={application.fileWorkflow.handleHtmlDrop}
+          onFormats={() => {
+            const file = application.fileWorkflow.files.find(canReadText);
+            if (file) application.setOcrFile(file);
+          }}
+          onRemove={application.fileWorkflow.removeFile}
+          >{#snippet recoveryContent()}{#if application.recovery.pending}<RecoveryBanner
+                language={application.language}
+                count={application.recovery.pending.files.length}
+                isBusy={application.recovery.isBusy}
+                onRestore={application.restoreBatch}
+                onForget={application.recovery.clear}
+              />{/if}{/snippet}</FilesScreen
+        >
+      </div>
+    {:else}
+      <ConversionWorkspace
+        files={application.fileWorkflow.files}
+        language={application.language}
+        goal={application.objective ?? "convert"}
+        quality={application.conversionWorkflow.qualityProfile}
+        onAdd={application.fileWorkflow.addPickedFiles}
+        onStart={application.startConversion}
+        onRemove={application.fileWorkflow.removeFile}
+        onFormat={application.fileWorkflow.applyFileFormat}
+        onQuality={application.fileWorkflow.applyQuality}
+        onMediaMode={application.fileWorkflow.applyMediaMode}
+      />
+    {/if}
+  {/if}
   <ImportToast
     language={application.language}
     feedback={application.fileWorkflow.importFeedback}
-  />
-  <FormatScreen
-    isActive={application.fileWorkflow.step === 2}
-    language={application.language}
-    files={application.fileWorkflow.files}
-    isConverting={application.conversionWorkflow.isConverting}
-    onBack={application.showFiles}
-    onChooseFileFormat={application.fileWorkflow.applyFileFormat}
-    onApplyCompatibleFormat={application.fileWorkflow.applyCompatibleFormat}
-    qualityProfile={application.conversionWorkflow.qualityProfile}
-    onQualityProfile={application.conversionWorkflow.setQualityProfile}
-    onMediaMode={application.fileWorkflow.applyMediaMode}
-    onStart={application.startConversion}
   />
   <ProgressScreen
     isActive={application.fileWorkflow.step === 3}

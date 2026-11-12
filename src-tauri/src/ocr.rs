@@ -2,10 +2,14 @@ mod contracts;
 mod normalize;
 pub(crate) mod pdf;
 mod pdf_image;
+mod pdf_selection;
+pub mod preview;
 mod runtime;
 mod runtime_archive;
+pub(crate) mod selection;
 mod supervisor;
 mod validation;
+mod worker_platform;
 
 pub use contracts::{OcrDocumentResultV1, OcrRuntimeInfoV1};
 pub use supervisor::OcrState;
@@ -25,9 +29,19 @@ pub async fn recognize_image(
     job_id: String,
 ) -> Result<OcrDocumentResultV1, String> {
     let state = state.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || state.recognize_image(&app, &path, &job_id))
-        .await
-        .map_err(|error| format!("OCR_TASK_FAILED:{error}"))?
+    tauri::async_runtime::spawn_blocking(move || {
+        let source = std::path::Path::new(&path);
+        if source
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
+        {
+            state.recognize_pdf(&app, source, &job_id)
+        } else {
+            state.recognize_image(&app, &path, &job_id)
+        }
+    })
+    .await
+    .map_err(|error| format!("OCR_TASK_FAILED:{error}"))?
 }
 
 #[tauri::command]

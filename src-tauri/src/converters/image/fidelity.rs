@@ -52,7 +52,7 @@ pub(super) fn tiff_profile(input: &Path) -> Result<Option<Vec<u8>>> {
         .map_err(|_| ConvertError::Message("Profil ICC TIFF illisible.".to_string()))
 }
 
-pub(super) fn output_warnings(
+pub(in crate::converters) fn output_warnings(
     image: &image::DynamicImage,
     target: &str,
     profile: Option<&[u8]>,
@@ -84,7 +84,7 @@ pub(super) fn output_warnings(
         .collect()
 }
 
-pub(super) fn encode_with_profile(
+pub(in crate::converters) fn encode_with_profile(
     image: image::DynamicImage,
     mut encoder: impl ImageEncoder,
     profile: Option<Vec<u8>>,
