@@ -14,8 +14,9 @@ engine vulnerabilities outside its enforced packaging and invocation boundaries.
 
 ## Native And Filesystem Boundaries
 
-The typed frontend facade exposes only conversion, OCR, export, onboarding and
-external-link operations. The Tauri handler registers 19 commands. Document/PDF
+The typed frontend facade exposes conversion, source inspection, OCR, export,
+preferences and external-link operations. The Tauri handler registers 27
+commands as of 2026-11-11. Document/PDF
 editing, asset/draft management and system font-enumeration commands are removed.
 Old drafts are left untouched; removal does not authorize deleting user data.
 
@@ -29,6 +30,16 @@ validated and atomically published without overwriting source files. Clipboard
 imports use private temporary files with bounded sizes and validated formats.
 DOCX/EPUB/ODT text readers, engine archives and OCR archives enforce their own
 entry, path, type, compression and expanded-size limits before parsing/extraction.
+
+Background size inspection accepts a local source and supported conversion
+settings, never an output directory. Image/document inputs are capped at
+128 MiB and use the production conversion path in a private disposable
+directory. Media inspection samples at most three seconds, caps the sample at
+64 MiB and bounds each encoder attempt to 12 seconds. Inspection requests
+cancellation after 20 seconds; operations without cancellation support may
+finish later. Only one sizing task and one image preview run at a time.
+Image previews use the existing image memory budget and return a PNG data URL
+bounded to 1200 by 900 pixels and 8 MiB. None of these operations uploads input.
 
 ## Local OCR Boundary
 
@@ -53,7 +64,7 @@ fixtures, license inventory and native proof limits.
 
 ## Content And Network Boundaries
 
-The WebView renders release-note Markdown with React elements and constrained
+The WebView renders release-note Markdown with Svelte elements and constrained
 links; application content is not inserted as arbitrary HTML. Editor HTML
 imports, DOMPurify, Tiptap/ProseMirror, docx.js workers and editor asset URLs no
 longer exist in the application frontend.

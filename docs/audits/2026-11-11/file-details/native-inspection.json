@@ -1,0 +1,145 @@
+{
+  "platform": "win32",
+  "previews": [
+    {
+      "source": "png",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "jpg",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "webp",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "tif",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "bmp",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "gif",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "ico",
+      "width": 64,
+      "height": 64
+    },
+    {
+      "source": "svg",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "measurements": [
+    {
+      "source": "png",
+      "target": "jpg",
+      "quality": "compact",
+      "calculated": 889,
+      "actual": 889,
+      "estimated": false
+    },
+    {
+      "source": "png",
+      "target": "jpg",
+      "quality": "balanced",
+      "calculated": 897,
+      "actual": 897,
+      "estimated": false
+    },
+    {
+      "source": "png",
+      "target": "jpg",
+      "quality": "high",
+      "calculated": 996,
+      "actual": 996,
+      "estimated": false
+    },
+    {
+      "source": "md",
+      "target": "html",
+      "quality": "compact",
+      "calculated": 72,
+      "actual": 72,
+      "estimated": false
+    },
+    {
+      "source": "md",
+      "target": "html",
+      "quality": "balanced",
+      "calculated": 72,
+      "actual": 72,
+      "estimated": false
+    },
+    {
+      "source": "md",
+      "target": "html",
+      "quality": "high",
+      "calculated": 72,
+      "actual": 72,
+      "estimated": false
+    },
+    {
+      "source": "wav",
+      "target": "m4a",
+      "quality": "compact",
+      "calculated": 11107,
+      "actual": 11107,
+      "estimated": true
+    },
+    {
+      "source": "wav",
+      "target": "m4a",
+      "quality": "balanced",
+      "calculated": 14639,
+      "actual": 14639,
+      "estimated": true
+    },
+    {
+      "source": "wav",
+      "target": "m4a",
+      "quality": "high",
+      "calculated": 14873,
+      "actual": 14873,
+      "estimated": true
+    },
+    {
+      "source": "mp4",
+      "target": "webm",
+      "quality": "compact",
+      "calculated": 18819,
+      "actual": 18742,
+      "estimated": true
+    },
+    {
+      "source": "mp4",
+      "target": "webm",
+      "quality": "balanced",
+      "calculated": 26840,
+      "actual": 26711,
+      "estimated": true
+    },
+    {
+      "source": "mp4",
+      "target": "webm",
+      "quality": "high",
+      "calculated": 39017,
+      "actual": 38809,
+      "estimated": true
+    }
+  ],
+  "cancellationAndRetry": true,
+  "outputDirectoryInjectionRejected": true
+}

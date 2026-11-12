@@ -26,6 +26,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  native-platforms:
+    name: Native platform validation (${{ matrix.platform }})
+    if: github.ref == 'refs/heads/codex/test' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.conversion_platform == 'full'))
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [macos-aarch64, linux-x64]
+    uses: ./.github/workflows/native-format-tests.yml
+    with:
+      platform: ${{ matrix.platform }}
+
   conversions:
     if: github.event_name == 'workflow_dispatch' && inputs.conversion_platform != 'full' && inputs.conversion_platform != 'installed-windows'
     uses: ./.github/workflows/native-format-tests.yml
@@ -150,6 +161,16 @@ jobs:
           name: format-pairs-windows-x64
           path: test-results/native-formats/windows-x64.json
           if-no-files-found: error
+
+      - name: Retain compression and inspection results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-compression-inspection
+          path: |
+            test-results/lossless-compression/windows-x64.json
+            test-results/inspection/windows-x64.json
+          if-no-files-found: warn
 
   installed-windows:
     name: Install and exercise the verified Windows package

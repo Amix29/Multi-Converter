@@ -19,7 +19,9 @@ use commands::*;
 // Only the opt-in native test binary needs access to these desktop entry points.
 #[cfg(feature = "native-format-tests")]
 pub mod format_test_api {
+    pub use crate::converters::cancel_conversion as cancel_estimate;
     pub use crate::converters::describe_file_with_app;
+    pub use crate::converters::verify_lossless_for_test;
     pub use crate::engines::resolve_tool;
     pub use crate::ocr::OcrState;
     pub use crate::registry::formats;
@@ -31,6 +33,20 @@ pub mod format_test_api {
         let job = serde_json::from_value(job).map_err(|e| e.to_string())?;
         let result = crate::commands::start_conversion(app, job).await?;
         serde_json::to_value(result).map_err(|e| e.to_string())
+    }
+
+    pub async fn estimate(
+        app: tauri::AppHandle,
+        request: serde_json::Value,
+    ) -> Result<serde_json::Value, String> {
+        let request = serde_json::from_value(request).map_err(|e| e.to_string())?;
+        serde_json::to_value(crate::commands::estimate_output_size(app, request).await?)
+            .map_err(|e| e.to_string())
+    }
+
+    pub async fn preview(app: tauri::AppHandle, path: String) -> Result<serde_json::Value, String> {
+        serde_json::to_value(crate::commands::preview_source_image(app, path).await?)
+            .map_err(|e| e.to_string())
     }
 }
 
@@ -62,20 +78,29 @@ pub fn run() {
             engine_statuses,
             start_conversion,
             cancel_conversion,
+            estimate_output_size,
+            preview_source_image,
             ocr::get_ocr_runtime_info,
             ocr::recognize_image,
+            ocr::preview::preview_ocr_page,
             ocr::cancel_ocr,
             reveal_file,
             open_external_url,
             export_to_downloads,
             export_to_folder,
             export_batch_report,
+            export_ocr_text,
             load_batch_recovery,
             set_batch_recovery_enabled,
             save_batch_recovery,
             clear_batch_recovery,
             window_theme::sync_window_theme,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Multi-Converter");
+        .build(tauri::generate_context!())
+        .expect("error while building Multi-Converter")
+        .run(|_, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                ocr::selection::clear();
+            }
+        });
 }

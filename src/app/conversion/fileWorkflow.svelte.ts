@@ -2,8 +2,14 @@ import { resolveStateUpdate, type StateSetter } from "../../lib/stateUpdate";
 import { untrack } from "svelte";
 
 import { api, type FileDescription, type MediaMode } from "../../lib/api";
+import {
+  canReadText,
+  objectiveTargets,
+  type Objective,
+} from "../workspace/objectives";
+import { updateQuality } from "../workspace/objectives";
 import { updateMediaMode } from "./mediaOptions";
-import { translateBackendMessage, type LanguageCode } from "../../i18n";
+import { t, translateBackendMessage, type LanguageCode } from "../../i18n";
 import type { FileItem, ImportFeedback, NoticeTone, Step } from "../types";
 import {
   applyProgressBatch,
@@ -24,6 +30,7 @@ import {
 
 export function createFileWorkflow(options: {
   language: LanguageCode;
+  objective?: Objective;
   showNotice(tone: NoticeTone, message: string): void;
 }) {
   let step = $state.raw<Step>(1);
@@ -99,6 +106,7 @@ export function createFileWorkflow(options: {
         id: crypto.randomUUID(),
         jobId: crypto.randomUUID(),
         selectedFormat: null,
+        operation: options.objective === "compress" ? "compress" : "convert",
         progress: 0,
         phase: "phase.waiting",
         status: "pending",
@@ -106,6 +114,18 @@ export function createFileWorkflow(options: {
         convertedFormat: null,
         error: null,
       }));
+      for (const file of incoming) {
+        const target = objectiveTargets(
+          file,
+          options.objective ?? "convert",
+        )[0];
+        if (target) {
+          file.selectedFormat = target.format;
+          file.status = "ready";
+        }
+        file.qualityProfile =
+          options.objective === "compress" ? "compact" : "balanced";
+      }
       return incoming.length
         ? [...promotedExisting, ...incoming]
         : promotedExisting;
@@ -128,7 +148,20 @@ export function createFileWorkflow(options: {
     }
     try {
       const descriptions = await loader();
-      addedInBatch += addFiles(descriptions);
+      const supported =
+        options.objective === "ocr"
+          ? descriptions.filter(canReadText)
+          : options.objective === "compress"
+            ? descriptions.filter((f) => objectiveTargets(f, "compress").length)
+            : descriptions;
+      if (supported.length < descriptions.length)
+        options.showNotice(
+          "info",
+          t(options.language, "workspace.skipped", {
+            count: descriptions.length - supported.length,
+          }),
+        );
+      addedInBatch += addFiles(supported);
     } catch (error) {
       options.showNotice(
         "error",
@@ -140,15 +173,24 @@ export function createFileWorkflow(options: {
     } finally {
       if (--importsInFlight === 0) {
         window.clearTimeout(feedbackTimer);
-        const showDone = addedInBatch > 0 && (importFeedback?.state === "analyzing" || addedInBatch > 6);
-        setImportFeedback(showDone ? { state: "done", count: addedInBatch, visible: true } : null);
+        const showDone =
+          addedInBatch > 0 &&
+          (importFeedback?.state === "analyzing" || addedInBatch > 6);
+        setImportFeedback(
+          showDone
+            ? { state: "done", count: addedInBatch, visible: true }
+            : null,
+        );
       }
     }
   };
   const describePaths = async (paths: string[]) => {
     const result = await api.describePaths(paths);
     const notices: string[] = [];
-    if (result.unsupportedCount) notices.push(unsupportedFilesText(options.language, result.unsupportedCount));
+    if (result.unsupportedCount)
+      notices.push(
+        unsupportedFilesText(options.language, result.unsupportedCount),
+      );
     if (result.rejected.length) {
       const details = result.rejected
         .slice(0, 5)
@@ -157,11 +199,21 @@ export function createFileWorkflow(options: {
             `${failure.path.split(/[\\/]/).pop()}: ${translateBackendMessage(options.language, failure.message)}`,
         )
         .join(" · ");
-      notices.push(`${skippedFilesText(options.language, result.rejected.length)} ${details}`);
-    } else if (!result.unsupportedCount && !result.files.length && paths.length) {
+      notices.push(
+        `${skippedFilesText(options.language, result.rejected.length)} ${details}`,
+      );
+    } else if (
+      !result.unsupportedCount &&
+      !result.files.length &&
+      paths.length
+    ) {
       notices.push(skippedFilesText(options.language, paths.length));
     }
-    if (notices.length) options.showNotice(result.rejected.length ? "error" : "info", notices.join(" "));
+    if (notices.length)
+      options.showNotice(
+        result.rejected.length ? "error" : "info",
+        notices.join(" "),
+      );
     return result.files;
   };
   const addFilePaths = async (paths: string[]) => {
@@ -195,21 +247,28 @@ export function createFileWorkflow(options: {
         }),
       );
     }
-    await importFiles(nativePaths.length ? null : localFiles.length, async () => {
-      const savedPaths = localFiles.length
-        ? await api.saveClipboardFiles(
-            await Promise.all(localFiles.map(toClipboardFileInput)),
-          )
-        : [];
-      const paths = [...nativePaths, ...savedPaths];
-      return describePaths(paths);
-    });
+    await importFiles(
+      nativePaths.length ? null : localFiles.length,
+      async () => {
+        const savedPaths = localFiles.length
+          ? await api.saveClipboardFiles(
+              await Promise.all(localFiles.map(toClipboardFileInput)),
+            )
+          : [];
+        const paths = [...nativePaths, ...savedPaths];
+        return describePaths(paths);
+      },
+    );
   };
   $effect(() => {
     void [importClipboardContent];
     return untrack(() => {
       function onPaste(event: ClipboardEvent) {
-        if (!canImportDroppedFiles || isEditablePasteTarget(event.target))
+        if (
+          !canImportDroppedFiles ||
+          document.querySelector("[data-mc-modal]") ||
+          isEditablePasteTarget(event.target)
+        )
           return;
         const pastedFiles = clipboardEventFiles(event.clipboardData);
         const text = event.clipboardData?.getData("text/plain") ?? "";
@@ -251,7 +310,10 @@ export function createFileWorkflow(options: {
       void api
         .onFileDrop(async (paths) => {
           if (disposed || !paths.length) return;
-          if (canImportDroppedFiles) {
+          if (
+            canImportDroppedFiles &&
+            !document.querySelector("[data-mc-modal]")
+          ) {
             await addFilePaths(paths);
           }
         })
@@ -291,7 +353,8 @@ export function createFileWorkflow(options: {
   ) => {
     event.preventDefault();
     setIsDragOver(false);
-    if (!canImportDroppedFiles) return;
+    if (!canImportDroppedFiles || document.querySelector("[data-mc-modal]"))
+      return;
     const paths = Array.from(event.dataTransfer?.files ?? [])
       .map(
         (file) =>
@@ -339,7 +402,18 @@ export function createFileWorkflow(options: {
       ),
     );
   };
+  const applyQuality = (
+    id: string,
+    quality: import("../../lib/api").QualityProfile,
+  ) => {
+    setFiles((items) =>
+      items.map((file) =>
+        file.id === id ? updateQuality(file, quality) : file,
+      ),
+    );
+  };
   return {
+    applyQuality,
     get addPickedFiles() {
       return addPickedFiles;
     },

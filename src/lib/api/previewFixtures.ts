@@ -5,10 +5,10 @@ export const PREVIEW_TEMP = `${PREVIEW_ROOT}\\AppData\\Local\\Temp\\multi-conver
 
 const audioTargets = [
   previewTarget("mp3", "MP3", "Audio", "Audio compressé universel", 1),
-  previewTarget("m4a", "AAC (M4A)", "Audio", "Streaming, Apple, YouTube", 2),
+  previewTarget("m4a", "M4A", "Audio", "Streaming, Apple, YouTube", 2),
   previewTarget("flac", "FLAC", "Audio", "Lossless audiophile", 3),
   previewTarget("wav", "WAV", "Audio", "Studio, Windows", 4),
-  previewTarget("ogg", "OGG Vorbis", "Audio", "Jeux, streaming libre", 5),
+  previewTarget("ogg", "OGG", "Audio", "Jeux, streaming libre", 5),
 ];
 
 const videoTargets = [

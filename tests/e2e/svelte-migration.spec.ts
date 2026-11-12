@@ -15,10 +15,15 @@ test("Bits select supports keyboard, typeahead, dismissal and stream-copy state"
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?mockMediaFiles=1");
+  await page
+    .getByRole("button", {
+      name: /^(Convertir Changer|Extraire le texte Copier)/,
+    })
+    .nth((await page.url()).includes("mockOcr") ? 1 : 0)
+    .click();
   await page.getByRole("button", { name: "Parcourir" }).click();
-  await page.getByRole("button", { name: "Préparer la conversion" }).click();
-  await page.locator(".format-card").first().click();
-  const mode = page.getByRole("combobox").first();
+  const row = page.getByTestId("workspace-file").first();
+  const mode = row.getByRole("combobox", { name: /Traitement/ });
   await mode.focus();
   await page.keyboard.press("Space");
   await expect(page.getByRole("listbox")).toBeVisible();
@@ -29,7 +34,7 @@ test("Bits select supports keyboard, typeahead, dismissal and stream-copy state"
   await page.keyboard.press("Enter");
   await expect(mode).toContainText("Copier");
   await expect(mode).toBeFocused();
-  await expect(page.getByRole("combobox")).toHaveCount(1);
+  await expect(row.getByRole("combobox")).toHaveCount(2);
   await mode.click();
   await page.keyboard.press("Home");
   await page.keyboard.press("Enter");
@@ -131,6 +136,12 @@ test("twenty overlay cycles release focus traps, DOM and owned global listeners"
       ).migrationListenerCount(),
     );
   await page.goto("/?mockOcrImage=1&mockSlowOcr=1");
+  await page
+    .getByRole("button", {
+      name: /^(Convertir Changer|Extraire le texte Copier)/,
+    })
+    .nth((await page.url()).includes("mockOcr") ? 1 : 0)
+    .click();
   await page.getByRole("button", { name: "Parcourir" }).click();
   const trigger = page.getByRole("button", { name: "Paramètres" });
   for (let cycle = 0; cycle < 2; cycle++) {
@@ -139,6 +150,15 @@ test("twenty overlay cycles release focus traps, DOM and owned global listeners"
     await page.keyboard.press("Escape");
   }
   await expect(page.locator("[data-mc-modal]")).toHaveCount(0);
+  // Svelte installs delegated event types once on the first lazy reader mount.
+  // Warm that boundary before measuring repeated mounts for leaks.
+  const warmup = page
+    .getByRole("button", { name: "Extraire le texte", exact: true })
+    .last();
+  await warmup.click();
+  await expect(page.locator(".ocr-reader")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(warmup).toBeFocused();
   const before = await count();
   for (let cycle = 0; cycle < 20; cycle++) {
     await trigger.click();
@@ -149,12 +169,12 @@ test("twenty overlay cycles release focus traps, DOM and owned global listeners"
   await expect(page.locator("[data-mc-modal]")).toHaveCount(0);
   await expect(page.locator("body")).not.toHaveClass(/has-open-modal/);
   expect(await count()).toBe(before);
-  const extract = page.getByRole("button", { name: "Extraire le texte" });
+  const extract = page
+    .getByRole("button", { name: "Extraire le texte", exact: true })
+    .last();
   for (let cycle = 0; cycle < 20; cycle++) {
     await extract.click();
-    await expect(
-      page.getByRole("dialog", { name: "Texte de l’image" }),
-    ).toBeVisible();
+    await expect(page.locator(".ocr-reader")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(extract).toBeFocused();
   }
@@ -175,14 +195,13 @@ test("dark and light product captures preserve actions at reference widths", asy
     for (const width of [375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/?mockMediaFiles=1");
+      await page
+        .getByRole("button", {
+          name: /^(Convertir Changer|Extraire le texte Copier)/,
+        })
+        .nth((await page.url()).includes("mockOcr") ? 1 : 0)
+        .click();
       await page.getByRole("button", { name: "Parcourir" }).click();
-      await page
-        .getByRole("button", { name: "Préparer la conversion" })
-        .click();
-      await page.locator(".format-card").first().click();
-      await page
-        .getByRole("button", { name: /^Appliquer aux .*compatibles$/ })
-        .click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       expect(
         await page.evaluate(
@@ -190,10 +209,19 @@ test("dark and light product captures preserve actions at reference widths", asy
         ),
       ).toBeLessThanOrEqual(1);
       await expect(
-        page.getByRole("button", { name: "Lancer la conversion" }),
+        page.getByRole("button", { name: "Convertir", exact: true }),
       ).toBeVisible();
+      for (const row of await page.getByTestId("workspace-file").all()) {
+        const bounds = (await row.boundingBox())!;
+        for (const control of await row.getByRole("combobox").all()) {
+          const controlBounds = (await control.boundingBox())!;
+          expect(controlBounds.y + controlBounds.height).toBeLessThanOrEqual(
+            bounds.y + bounds.height,
+          );
+        }
+      }
       await page.screenshot({
-        path: `docs/audits/2026-11-01/svelte-migration/svelte-${theme}-${width}.png`,
+        path: `docs/audits/2026-11-11/navigation/svelte-${theme}-${width}.png`,
         fullPage: true,
       });
     }

@@ -30,11 +30,13 @@ const MAX_INTEGRATED_IMAGE_DIMENSION: u32 = 32_768;
 const MAX_FFMPEG_PROGRESS_LOG_CHARS: usize = 64 * 1024;
 
 mod cancellation;
+mod compression;
 mod contracts;
 mod describe;
 mod external;
 #[path = "converters/image.rs"]
 mod image_conversion;
+pub(crate) mod inspection;
 mod media;
 mod orchestrator;
 mod output;
@@ -61,14 +63,25 @@ use text::{
 pub use cancellation::cancel_conversion;
 pub(crate) use cancellation::{ActiveConversion, begin_conversion};
 pub use contracts::{
-    ConversionJob, ConversionResult, ConversionWarning, ConvertError, FileDescription, FileWarning,
-    ImportBatchResult, ImportOriginKind, ImportOriginV1, ImportRejection, ImportedFileDescription,
-    MediaMode, ProgressPayload, QualityProfile, Result,
+    ConversionJob, ConversionOperation, ConversionResult, ConversionWarning, ConvertError,
+    FileDescription, FileWarning, ImportBatchResult, ImportOriginKind, ImportOriginV1,
+    ImportRejection, ImportedFileDescription, MediaMode, ProgressPayload, QualityProfile, Result,
 };
 #[cfg(any(test, feature = "native-format-tests"))]
 pub use describe::describe_file_with_app;
 pub(crate) use describe::describe_for_import;
 pub(crate) use orchestrator::convert_registered;
+
+#[cfg(feature = "native-format-tests")]
+pub fn verify_lossless_for_test(
+    app: &AppHandle,
+    input: &Path,
+    output: &Path,
+    target: &str,
+) -> Result<()> {
+    let _registration = begin_conversion("lossless-negative-control")?;
+    media::lossless::verify(app, "lossless-negative-control", input, output, target)
+}
 
 pub(crate) use external::{
     ExternalCommandProgress, engine_command, engine_path, run_external_command_with_progress,

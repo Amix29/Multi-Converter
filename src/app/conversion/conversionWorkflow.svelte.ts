@@ -285,8 +285,9 @@ export function createConversionWorkflow(options: {
             targetFormat: file.selectedFormat as string,
             outputDir: targetOutputDir,
             batchConcurrency: concurrency,
-            qualityProfile,
+            qualityProfile: file.qualityProfile ?? qualityProfile,
             mediaMode: file.mediaMode ?? "convert",
+            operation: file.operation ?? "convert",
           });
           options.setFiles((items) =>
             items.map((item) =>

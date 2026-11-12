@@ -13,6 +13,17 @@ colors:
 
 # Multi-Converter
 
+## Application intégrée — 11 novembre 2026
+
+Le parcours commence par Convertir, Compresser, Extraire le texte. Un fichier
+utilise des réglages directs ; plusieurs fichiers utilisent un tableau réglable
+ligne par ligne. Les composants conservent les tokens de ce document et les
+icônes Lucide de la stack Svelte. Le lecteur OCR occupe la fenêtre : il privilégie
+le document, alterne document et texte, distingue pages PDF et fichiers du lot,
+et réserve le déplacement libre aux images. Les transitions de survol/appui sont
+courtes et désactivées en mouvement réduit. Le lecteur n'est pas un éditeur.
+Voir [l'intégration](../../docs/REDESIGN_INTEGRATION_2026_11_11.md).
+
 ## 1. Identité et intention
 
 Multi-Converter est un convertisseur local de documents, images, audio et vidéo,

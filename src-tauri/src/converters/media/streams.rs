@@ -14,7 +14,7 @@ pub(in crate::converters) fn source_warnings(
     inspect(&probe(app, input)?, video)
 }
 
-pub(super) fn probe(app: &AppHandle, input: &Path) -> Result<Value> {
+pub(in crate::converters) fn probe(app: &AppHandle, input: &Path) -> Result<Value> {
     let ffprobe = engines::resolve_tool(Some(app), "ffprobe").ok_or_else(|| {
         ConvertError::Message("ffprobe est requis pour vérifier les pistes du média.".to_string())
     })?;
@@ -26,7 +26,7 @@ pub(super) fn probe(app: &AppHandle, input: &Path) -> Result<Value> {
             "-protocol_whitelist",
             INPUT_PROTOCOLS,
             "-show_entries",
-            "stream=index,codec_name,codec_type,color_transfer:stream_disposition=attached_pic",
+            "format=format_name:stream=index,codec_name,codec_type,color_transfer,pix_fmt,sample_fmt,bits_per_sample,bits_per_raw_sample:stream_disposition=attached_pic",
             "-of",
             "json",
         ])

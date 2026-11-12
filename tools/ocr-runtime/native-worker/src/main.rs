@@ -214,8 +214,23 @@ fn recognize(pipeline: &OAROCR, request: &Request) -> Result<(), String> {
         .filter_map(|b| b["text"].as_str())
         .collect::<Vec<_>>()
         .join("\n");
+    // Keep the exact coordinate plane used by the five-model pipeline. UVDoc
+    // coordinates cannot safely be overlaid on the unrectified source pixels.
+    let selection_image = page.rectified_img.as_ref().unwrap_or(&page.input_img);
+    if let Some(parent) = request.output.parent() {
+        fs::create_dir_all(parent).map_err(display)?;
+    }
+    // Reserve our companion output without overwriting any existing user file.
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(request.output.with_extension("preview.png"))
+        .map_err(display)?;
+    selection_image
+        .save(request.output.with_extension("preview.png"))
+        .map_err(display)?;
     let result = json!({"schemaVersion":1,"jobId":request.job_id,"text":text,
-        "pages":[{"pageNumber":1,"source":"ocr","width":0,"height":0,"text":text,"blocks":blocks,"warnings":[]}],"warnings":[]});
+        "pages":[{"pageNumber":1,"source":"ocr","coordinateSpace":if page.rectified_img.is_some(){"rectified"}else{"source"},"width":selection_image.width(),"height":selection_image.height(),"text":text,"blocks":blocks,"warnings":[]}],"warnings":[]});
     if let Some(parent) = request.output.parent() {
         fs::create_dir_all(parent).map_err(display)?;
     }

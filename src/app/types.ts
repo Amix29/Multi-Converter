@@ -15,6 +15,8 @@ export interface FileItem extends FileDescription {
   id: string;
   jobId: string;
   selectedFormat: string | null;
+  qualityProfile?: import("../lib/api").QualityProfile;
+  operation?: import("../lib/api").ConversionOperation;
   mediaMode?: MediaMode;
   progress: number;
   phase: string;
