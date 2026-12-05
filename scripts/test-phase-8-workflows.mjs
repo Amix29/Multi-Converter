@@ -22,7 +22,7 @@ assert.match(staging, /UV_VERSION: 0\.11\.21/);
 assert.match(staging, /windows-x64[\s\S]*windows-latest/);
 assert.match(staging, /paddle\.utils\.run_check/);
 assert.match(staging, /--verify-reproducible/);
-assert.match(staging, /name: ocr-models[\s\S]*include-hidden-files: true/);
+assert.match(staging, /name: \$\{\{ inputs\.platform && format\('ocr-models-\{0\}', inputs\.platform\) \|\| 'ocr-models' \}\}[\s\S]*include-hidden-files: true/);
 assert.match(staging, /inventory:ocr-runtime-licenses/);
 assert.doesNotMatch(staging, /CoreML|OpenVINO|DirectML/);
 assert.doesNotMatch(staging, /gh release (create|upload)/);
