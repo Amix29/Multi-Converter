@@ -125,6 +125,7 @@ jobs:
           python tools/ocr-runtime/native-worker/test-lifecycle.py --worker src-tauri/bundled-engine-profiles/windows-x64/native-v1/ocr/runtime/windows-x64/ocr-worker.exe --models src-tauri/bundled-engine-profiles/windows-x64/native-v1/ocr/models --report tmp/native-ocr-lifecycle-ci.json
       - run: cargo install cargo-audit --locked
         if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
+      - run: python -m pip install Pillow==13.0.0
       - run: npm run test:windows:ci
 
       - name: Verify the Windows installer payload
