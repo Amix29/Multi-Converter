@@ -108,6 +108,13 @@ def main():
         high_depth = root / "ten-bit.mkv"
         ff("-i", video, "-an", "-c:v", "ffv1", "-pix_fmt", "yuv420p10le", high_depth)
         for target in ["mkv", "mp4", "webm"]:
+            encoder = {"mkv": "ffv1", "mp4": "libx264", "webm": "libvpx-vp9"}[target]
+            capabilities = ff("-hide_banner", "-h", f"encoder={encoder}").decode()
+            advertised = next((line.split(":", 1)[1].split() for line in capabilities.splitlines()
+                               if "Supported pixel formats:" in line), [])
+            if target != "mkv" and "yuv420p10le" not in advertised:
+                reject(f"{target} cannot silently reduce unsupported 10-bit pixels", high_depth, target)
+                continue
             output, _ = convert(high_depth, target)
             assert probe(output)[0]["pix_fmt"] == "yuv420p10le"
             assert raw(high_depth, "video") == raw(output, "video")

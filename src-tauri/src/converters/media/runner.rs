@@ -252,7 +252,26 @@ fn parse_ffmpeg_time_ms(value: &str) -> Option<u64> {
 fn clean_ffmpeg_error(stderr: &str) -> String {
     let lines: Vec<_> = stderr
         .lines()
-        .filter(|line| !line.trim().is_empty())
+        .filter(|line| {
+            let line = line.trim();
+            !line.is_empty()
+                && !line.split_once('=').is_some_and(|(key, _)| {
+                    matches!(
+                        key,
+                        "frame"
+                            | "fps"
+                            | "bitrate"
+                            | "total_size"
+                            | "out_time_us"
+                            | "out_time_ms"
+                            | "out_time"
+                            | "dup_frames"
+                            | "drop_frames"
+                            | "speed"
+                            | "progress"
+                    ) || key.starts_with("stream_") && key.ends_with("_q")
+                })
+        })
         .collect();
     let tail = lines
         .iter()
