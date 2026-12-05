@@ -30,6 +30,36 @@ fn dispatch(app: &tauri::AppHandle, request: Value) -> Result<Value, String> {
         Some("convert") => {
             tauri::async_runtime::block_on(desktop::convert(app.clone(), request["job"].clone()))
         }
+        Some("verifyLossless") => {
+            desktop::verify_lossless_for_test(
+                app,
+                std::path::Path::new(request["input"].as_str().ok_or("Missing input")?),
+                std::path::Path::new(request["output"].as_str().ok_or("Missing output")?),
+                request["target"].as_str().ok_or("Missing target")?,
+            )
+            .map_err(|error| error.to_string())?;
+            Ok(json!(true))
+        }
+        Some("estimate") => {
+            if let Some(delay) = request["cancelAfterMs"].as_u64() {
+                let id = request["request"]["id"]
+                    .as_str()
+                    .ok_or("Missing job ID")?
+                    .to_owned();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(delay));
+                    desktop::cancel_estimate(&id);
+                });
+            }
+            tauri::async_runtime::block_on(desktop::estimate(
+                app.clone(),
+                request["request"].clone(),
+            ))
+        }
+        Some("preview") => tauri::async_runtime::block_on(desktop::preview(
+            app.clone(),
+            request["input"].as_str().ok_or("Missing source")?.into(),
+        )),
         _ => Err("Unknown native test request".into()),
     }
 }

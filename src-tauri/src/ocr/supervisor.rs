@@ -1,4 +1,5 @@
 use super::contracts::{OcrDocumentResultV1, OcrProgressV1};
+use super::worker_platform::configure_runtime_library_path;
 use super::{normalize, runtime, validation};
 use serde::Deserialize;
 use serde_json::json;
@@ -168,10 +169,13 @@ impl OcrState {
                 "OCR_RESULT_JOB:Le résultat OCR ne correspond pas au travail demandé.".to_string(),
             );
         }
-        if let Some(page) = result.pages.first_mut() {
-            page.width = prepared.width;
-            page.height = prepared.height;
-        }
+        super::selection::attach_image(
+            &mut result,
+            &output,
+            source,
+            prepared.width,
+            prepared.height,
+        )?;
         normalize::normalize_result(&mut result)?;
         emit(app, OcrProgressV1::image(job_id, 100, "completed"));
         Ok(result)
@@ -461,33 +465,6 @@ fn terminate_child(child: &mut Child) {
     kill_process_tree(child.id());
     let _ = child.kill();
     let _ = child.wait();
-}
-
-#[cfg(target_os = "linux")]
-fn configure_runtime_library_path(
-    command: &mut Command,
-    runtime: &runtime::ResolvedRuntime,
-) -> Result<(), String> {
-    let library_dir = runtime
-        .executable
-        .parent()
-        .ok_or_else(|| "OCR_RUNTIME_INVALID:Répertoire du moteur introuvable.".to_string())?
-        .join("_internal")
-        .join("paddle")
-        .join("libs");
-    if !library_dir.is_dir() {
-        return Err("OCR_RUNTIME_INVALID:Bibliothèques Paddle absentes.".to_string());
-    }
-    command.env("LD_LIBRARY_PATH", library_dir);
-    Ok(())
-}
-
-#[cfg(not(target_os = "linux"))]
-fn configure_runtime_library_path(
-    _command: &mut Command,
-    _runtime: &runtime::ResolvedRuntime,
-) -> Result<(), String> {
-    Ok(())
 }
 
 fn stop_worker(worker: Option<WorkerProcess>) {

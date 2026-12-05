@@ -1,5 +1,83 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-11-12 — Compression byte limits and lossless content
+
+Windows native tests pass 12 lossless cases, 92 compression cases and 15
+rejection controls, including deliberately altered pixel/audio outputs and
+byte-identical fallback for oversized compression candidates. All 22 supported
+compression formats pass under compact, balanced and high profiles.
+The expanded PNG/WebP/TIFF cases verify four genuinely different profiles,
+size-calculation parity, fidelity differences and retained 16-bit image depth.
+Rust passes 225 tests (15 heavy cases ignored); frontend passes 84 unit tests
+and 24 focused browser tests (two project-specific skips).
+See [the exact contract and receipt](LOSSLESS_COMPRESSION.md). The added CI gate
+has not yet run on macOS/Linux; no new installer or full-matrix result is claimed.
+
+## 2026-11-11 — OCR waiting-state redesign
+
+The dedicated processing view replaces the old bare progress bar, showing a
+real source preview, current phase, file/page counters and per-file status.
+Native Windows GUI verification imported an image and scanned PDF, cancelled
+during the PDF, resumed only that remaining file, opened both recognized texts,
+copied the PDF text and closed with focus restored. Partial failures and
+responsive/reduced-motion states have separate browser evidence. See the
+[follow-up ledger](REDESIGN_INTEGRATION_2026_11_11.md#ocr-processing-follow-up--2026-11-11).
+No OCR runtime, model or installer change is claimed.
+
+## 2026-11-11 — File previews, format search and size calculations
+
+Single-image workspaces now show the source preview; removal moves to the
+upper-right corner and the redundant OCR card action is removed. Format search
+supports keyboard entry and extension aliases. Source/output sizes follow the
+selected quality, with sampled audio/video sizes explicitly approximate and a
+non-blocking fallback when calculation is unavailable.
+
+The native Windows driver passes eight decoded previews and twelve
+measurement/conversion comparisons across three qualities, plus source
+integrity, cancellation/retry and output-directory rejection. The focused
+browser rerun passes 23 tests with five intentional skips; Svelte/i18n and the
+production frontend build pass. See [the evidence and boundaries](REDESIGN_INTEGRATION_2026_11_11.md#file-details-follow-up--2026-11-11).
+Manual Windows GUI acceptance was interrupted by the user after launch. This
+does not qualify a new installer or another operating system.
+
+## 2026-11-11 — Navigation and format-menu follow-up
+
+Home / Prepare / Results navigation is integrated into the redesigned header,
+with Files / Extracted text for OCR. Individual format menus no longer contain
+the empty "Choose a format" item; bulk quality edits can retain current formats.
+The narrow layout correction keeps controls inside each virtualized file row.
+All six focused navigation cases pass on desktop/touch preview. The broad
+browser run covers the remaining workflows and responsive themes; see the
+[follow-up evidence](REDESIGN_INTEGRATION_2026_11_11.md#navigation-follow-up--2026-11-11).
+This is frontend preview validation, not a new native or installer acceptance.
+
+## 2026-11-11 — Goal-based redesign: local Windows acceptance
+
+The production Svelte/Tauri flow now uses objectives, adaptive settings and a
+full-window OCR reader. Windows GUI checks cover image/scan selection, mixed PDF
+navigation, TXT export, libvips conversion and native folder export. The real
+40-case OCR corpus, worker lifecycle, 213 Rust tests and 73 frontend unit tests
+pass; browser evidence covers 41 scenarios with seven project-specific skips.
+The final complete `npm run check` and production frontend build also pass.
+See [the implementation and acceptance ledger](REDESIGN_INTEGRATION_2026_11_11.md).
+This is unreleased work, not new installer or cross-platform acceptance.
+
+## 2026-11-09 — Imported file cards
+
+A Windows x64 Tauri development build imported a Markdown document, a PNG scan
+and a WAV file with a long name. The WebView displayed the complete filenames
+on hover. Keyboard checks opened image OCR, dismissed it with Escape, confirmed
+focus returned to its trigger and removed the selected document in both themes.
+See the native [light](audits/2026-11-09/imported-files/light.png) and
+[dark](audits/2026-11-09/imported-files/dark.png) captures.
+
+The preview suite checked that the image format label stays fully visible beside
+the size when the full filename is truncated at the end. Short filenames retain
+their extension. It checked action geometry at 375, 768,
+1024 and 1440 pixels under desktop and touch emulation. The large-batch check
+scrolled to the 120th imported file while keeping the number of mounted cards
+below 50.
+
 ## 2026-11-08 — Advertised format pairs
 
 The first full Windows x64 run reported 28 failing pairs out of 589. Investigation

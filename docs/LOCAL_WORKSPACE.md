@@ -1,5 +1,31 @@
 # Standalone Local Workspace
 
+## 2026-11-11 — Active redesign worktree
+
+The redesign is integrated in
+`%USERPROFILE%\.codex\worktrees\native-test-reliability\Multi-Converter`,
+branch `codex/native-test-reliability`. See [the acceptance ledger](REDESIGN_INTEGRATION_2026_11_11.md).
+This entry supersedes older active-design branch references below, not their
+historical receipts. No push, release or installed-app replacement was performed.
+
+This worktree originally shared staged engines through junctions. Local OCR
+runtime staging is now isolated under `src-tauri/bundled-engine-profiles` while
+unchanged models remain linked to the original tree. Its former junction is
+preserved as `tmp/redesign-integration/original-profile-junction`.
+
+The global check found shared Office profile additions and a development PDFium
+wrapper differing from the locked binaries. `bundled-engines` was isolated into
+local copies; the exact locked PDFium wrapper was restored from the existing
+verified source. The v3 Office profile was rebuilt from its hash-verified original
+archive into a local directory. Former engine/Office junctions and intermediate
+junctions remain under `tmp/redesign-integration/original-*-junction`.
+Shared source trees, old installers and user data were preserved. Do not remove
+these backups or write through them as part of routine cleanup.
+
+The staged OCR binary must match `windows-native-ocr-profile.json`; rerun
+`npm run prepare:windows-native-ocr -- --check` before reusing it. Its source change
+adds selection-frame output without changing model precision or inference.
+
 ## Location and ownership
 
 On 2026-10-30 the maintainer requested relocating the independent repository to

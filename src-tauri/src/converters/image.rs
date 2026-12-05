@@ -41,7 +41,7 @@ pub(in crate::converters) fn read_integrated_image(
     Ok(read_integrated_image_with_profile(input_path)?.0)
 }
 
-fn read_integrated_image_with_profile(
+pub(in crate::converters) fn read_integrated_image_with_profile(
     input_path: &Path,
 ) -> Result<(::image::DynamicImage, Option<Vec<u8>>, bool)> {
     if input_path
@@ -128,7 +128,7 @@ fn write_image_with_profile(
         };
         let encoder = ::image::codecs::jpeg::JpegEncoder::new_with_quality(
             File::create(output_path)?,
-            quality.jpeg_quality(),
+            quality.jpeg_quality()?,
         );
         fidelity::encode_with_profile(pixels, encoder, profile)?;
     } else if matches!(target_format, "png" | "webp" | "tiff") {

@@ -4,7 +4,82 @@ This document describes the current desktop release test split by platform. The 
 
 Historical V1.0.5 and V1.0.6 status commands remain documented where release workflows still use their recorded evidence. They are not the current V1.0.7 completion gate.
 
+## Goal-based workspace and OCR reader
+
+`tests/e2e/ocr-processing.spec.ts` explicitly covers the processing view, not
+only the completed reader: image/PDF previews, distinct file/page counters,
+batch progress, hidden premature actions, cancellation/resume, partial error
+with preserved results, retry, preview failure and reduced motion. Clock-driven
+fixtures exercise file transitions deterministically. Responsive captures cover
+375/768/1024/1440 in both themes. Native Windows import, cancellation during the
+second file, resume, completed text views and copy confirmation are recorded in
+[the OCR processing receipt](audits/2026-11-11/ocr-processing/native-ui.json).
+
+The 2026-11-11 integration ledger records [current evidence and limits](REDESIGN_INTEGRATION_2026_11_11.md).
+`tests/e2e/redesign-reader.spec.ts` checks 9:16 multipage layout, selection,
+editable page/zoom, rotation, page preservation across views, file navigation,
+free image pan and anchored zoom. Workspace suites check direct/batch controls,
+2000-file virtualization, recovery, modal import isolation, abort/retry and export.
+These run against the preview adapter, not native conversion/OCR.
+
+Rust covers source-bound frame geometry, PDF crop restoration, native glyph
+positions and UTF-8 collision-safe export. The real native-worker lifecycle also
+checks companion PNG dimensions, box bounds and non-clobbering reservations.
+For native acceptance import images, scans and a mixed PDF through Tauri; select
+text on the document, change pages/zoom/rotation, copy and read back TXT, then
+convert and decode an exported file. Repeat this on each release platform with
+its rebuilt runtime. A passed Windows corpus does not qualify macOS or Linux.
+
 ## Native format-pair matrix
+
+On `codex/test`, a code push now runs the full Windows quality/installer gate
+and native Apple Silicon/Linux x64 conversion jobs automatically. The reusable
+jobs keep their model artifacts scoped by platform so simultaneous calls cannot
+overwrite one another. Manual single-platform dispatch remains available.
+
+The exact installed Windows candidate is checked through its real WebView:
+Home navigation, OCR text, recursive supported-only folder import, four PNG
+compression profiles and the delivered output size. The IPC observer records
+real command responses; it does not replace the backend. Clean installation,
+legacy-resource upgrade and active-runtime tampering are separate checks.
+Compression/inspection JSON receipts are retained alongside the format matrix.
+
+### Lossless and compression regression gate
+
+Run `npm run test:lossless-compression -- <report.json>` after staging real host
+engines. It checks all 22 same-format compression routes with compact/balanced/high,
+decoded-content equality for compatible lossless codecs, alpha and high depth,
+unchanged originals, exact-copy no-gain fallback and deliberately altered outputs.
+PNG/WebP/TIFF additionally exercise all four profiles on detailed translucent
+pixels: measured size differences, bounded pixel error, High retaining more
+detail than Compact, and exact byte-size parity with the native calculation.
+PNG/TIFF 16-bit fixtures catch silent depth reduction. Rust low-bit/alpha
+mutations must fail lossless verification. Browser tests cover profile menus,
+recalculation, no-gain feedback, batch settings and Home/recovery persistence;
+their mock sizes are not native encoding evidence.
+The reusable native workflow runs this gate on its selected Windows, macOS or
+Linux host and retains a `lossless-compression-<platform>` artifact.
+See [the contract and bounded Windows evidence](LOSSLESS_COMPRESSION.md).
+
+### Image previews and output-size inspection
+
+`tests/e2e/file-details.spec.ts` covers single-image previews in all three
+workspaces, corner removal, the single OCR action, searchable format aliases,
+keyboard dismissal, rapidly changed quality, failed inspection and responsive
+light/dark layouts. These use synthetic preview results. The estimator unit
+suite checks cancellation, queued work, cache keys and retry after failure.
+
+Run `python -B tools/format-tests/verify_inspection.py <report.json>` on a host
+with staged real engines, Pillow and the native driver prerequisites below.
+It decodes previews for eight image formats and compares measurements against
+actual PNG-to-JPEG, Markdown-to-HTML, WAV-to-M4A and MP4-to-WebM conversions in
+all three quality profiles. It also checks unchanged source hashes,
+cancellation/retry and rejection of a caller-supplied output directory. A
+short homogeneous media fixture only tests a sanity bound for the estimate;
+it does not establish accuracy for arbitrary long recordings. This targeted
+inspection test does not replace the full format-pair matrix.
+
+### Complete conversion routes
 
 `npm run test:formats` opens the 46 checksum-pinned synthetic inputs through
 the Tauri file-description and conversion commands. The expected routes are
@@ -12,10 +87,12 @@ reviewed separately from the runtime registry in `tools/format-tests/expectation
 The suite requires an exact match for each source, including static and animated
 GIF. Missing engines, missing routes and invalid outputs fail the run.
 
-Windows x64 and Linux x64 each have 589 expected routes. Apple Silicon has
-553 because AMR import and export are disabled. Each host repeats all 11 PDF
+Windows x64 and Linux x64 each have 611 expected routes, including the 22
+same-format routes required by compression. Apple Silicon has
+575 because AMR import and export are disabled. Each host repeats all 11 PDF
 targets with a second fixture whose short second page requires the OCR worker.
-This gives 600 scenarios on Windows and Linux and 564 on macOS. The runner uses the staged
+This gives 622 scenarios on Windows and Linux and 586 on macOS. These are current
+expected counts, not a newly passed complete-matrix receipt. The runner uses the staged
 platform engines. Linux also needs a display or Xvfb. Each GitHub native
 conversion job retains its JSON result under the `format-pairs-<platform>`
 artifact. A targeted run such as `npm run test:formats -- --source pdf`

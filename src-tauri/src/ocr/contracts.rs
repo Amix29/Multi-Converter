@@ -41,6 +41,10 @@ pub struct OcrWarningV1 {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OcrPageResultV1 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coordinate_space: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selection_preview: Option<String>,
     pub page_number: u32,
     pub source: String,
     pub width: u32,

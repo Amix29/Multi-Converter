@@ -1,5 +1,90 @@
 # Multi-Converter Decisions
 
+## 2026-11-12 — Same-format compression and verified lossless presets
+
+Expose a working compression profile for every supported input, including
+Compact/Balanced/High/Lossless for PNG, WebP and TIFF. Their existing engines
+perform actual color-precision or encoder-quality changes; no new engine is
+needed. FLAC/ALAC use three honestly named effort levels without audio loss.
+Recalculate size on profile changes and preserve settings across Home/recovery.
+Images use a complete disposable encode; sampled audio/video sizes remain
+explicitly approximate. Do not confuse a capped prediction with the final guard.
+
+Compress keeps the source format and extension. Its native atomic-output guard
+must never publish a larger file: retain an exact source copy with a no-gain
+notice when optimization cannot reduce size. Reuse Rust image, libvips and
+FFmpeg; add no engine. Keep format-changing conversion a separate operation.
+Add Lossless only to compatible existing quality menus and reject silent depth,
+alpha or audio precision loss. Verify decoded source/output hashes before
+publishing lossless results. See [the contract and evidence](LOSSLESS_COMPRESSION.md).
+Place batch-report export in the secondary Results ellipsis menu.
+
+## 2026-11-11 — OCR processing is a first-class view
+
+Replace the bare native progress element with a document preview and a dedicated
+processing panel in the existing brand system. Hide reader modes, copy/export
+and previous/next controls while extraction is running. Show the actual active
+file, PDF page when known, native phase and aggregate batch progress; never
+invent time remaining or animate a percentage independently of native events.
+Only returned results count as ready. The last worker event cannot advertise
+100 percent before the result has arrived.
+
+Cancellation keeps successful files and offers resume or access to results.
+An incomplete batch uses the same layout, preserves successes and offers retry
+with expandable error details. Keep queue rendering bounded to four nearby
+files and retain keyboard access, focus return, both themes and reduced motion.
+Image/PDF previews use existing local inspection APIs without running extra OCR.
+
+## 2026-11-11 — Image previews, searchable formats and output size
+
+Use the actual image in the single-file Convert, Compress and Extract text
+workspace. Keep file removal in the card's upper-right corner and one OCR
+action for the batch, outside individual file cards. Replace the format-only
+dropdown with a keyboard-accessible Bits UI combobox, with a search icon,
+format names and extension aliases. Keep the existing theme and Lucide icons.
+
+Show source size followed by output size for the selected format and quality.
+Images/documents use a disposable production conversion in a private temporary
+directory; audio/video use a short sample with the same encoding settings and
+are explicitly approximate. Some formats do not vary with quality. A failed
+calculation leaves conversion available and defers size to the final result.
+Debounce and serialize background work, cancel obsolete requests and discard
+late results. Do not upload sources, alter originals or promise a smaller file.
+
+## 2026-11-11 — Compact workspace navigation
+
+Restore a persistent, compact header navigation: Home, Prepare, Results. Files
+and format settings share one adaptive workspace, so they do not become separate
+screens again. The OCR path uses Files and Extracted text; completed recognition
+reopens in the existing full-window reader. Navigation preserves the batch and
+settings, disables unavailable results, and prevents leaving preparation/results
+while work is running. Home continues to use the existing session guard.
+
+Remove the empty "Choose a format" item from individual format selectors. Bulk
+settings retain an explicit "Keep current formats" action so quality can change
+without replacing individual target formats. Translate all navigation labels
+across the six supported languages and retain Lucide, focus and motion tokens.
+
+## 2026-11-11 — Objectives and a read-only OCR reader
+
+Integrate the maintainer-approved interaction into the existing Svelte/Tauri
+application and canonical brand system. Order objectives Convert, Compress,
+Extract text. Use direct controls for one file and a virtualized per-file table
+for batches; persist individual quality with legacy batch fallback. Keep native
+imports, conversion, cancellation, recovery and export as the owning runtime.
+
+Use one full-window document/text view at a time, real PDF thumbnails/continuous
+pages, manual page/zoom, fit and left rotation. Images use a free canvas instead
+of fixed PDF orientation controls. Keep previous/next file controls lateral and
+inset with no bottom bar. Lucide icons and existing theme/motion tokens remain.
+
+Selection must follow actual recognition geometry. Return a companion preview
+from the unchanged OCR pipeline, validate it, and bound its private lifetime.
+Do not project rectified boxes onto mismatched original pixels. Preserve every
+official FP32 model. This is a read-only viewer, not an editor. Native acceptance
+and installed/release qualification remain distinct; see the
+[integration ledger](REDESIGN_INTEGRATION_2026_11_11.md).
+
 ## 2026-11-08 — Native Windows OCR with lossless model storage
 
 The maintainer renews the 300–350 MB target while retaining every format,

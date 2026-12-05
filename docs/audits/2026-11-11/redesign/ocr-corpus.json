@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "partial": false,
+  "distinctInputFiles": 20,
+  "recognitionRequests": 19,
+  "platform": "windows-x64",
+  "runtimeArchiveSha256": null,
+  "directExecutable": "src-tauri/bundled-engine-profiles/windows-x64/native-v1/ocr/runtime/windows-x64/ocr-worker.exe",
+  "directExecutableSha256": "6778f64cd94f588f77f005c2f6dfbf5f0f9206ca8129ba49cc3c2efeb23ac9b1",
+  "workerPrefix": [],
+  "modelsDirectory": "src-tauri/bundled-engine-profiles/windows-x64/native-v1/ocr/models",
+  "runtimeExtractionMs": 0,
+  "runtimeInitializationMs": 1167,
+  "peakWorkerWorkingSetBytes": 236408832,
+  "memoryMeasurement": "Maximum of sampled main-process RSS/working-set values; child processes excluded.",
+  "medianRecognitionMs": 2958,
+  "cleanMean": 1,
+  "difficultMean": 1,
+  "networkSamples": 71,
+  "observedWorkerConnections": [],
+  "results": [
+    {
+      "id": "clean-fr-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 3058,
+      "workerWorkingSetBytes": 232316928,
+      "actual": "multi converter protège vos fichiers locaux"
+    },
+    {
+      "id": "clean-fr-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 232316928,
+      "actual": "édition précise et conversion rapide"
+    },
+    {
+      "id": "clean-fr-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 232316928,
+      "actual": "document numéro 2026 avec accents français"
+    },
+    {
+      "id": "clean-en-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2860,
+      "workerWorkingSetBytes": 233066496,
+      "actual": "local conversion keeps every document private"
+    },
+    {
+      "id": "clean-en-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233066496,
+      "actual": "accurate editing and reliable text extraction"
+    },
+    {
+      "id": "clean-en-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233066496,
+      "actual": "document number 2026 remains on this device"
+    },
+    {
+      "id": "clean-es-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2938,
+      "workerWorkingSetBytes": 232632320,
+      "actual": "la conversión local protege cada documento"
+    },
+    {
+      "id": "clean-es-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 232632320,
+      "actual": "edición precisa y extracción de texto fiable"
+    },
+    {
+      "id": "clean-es-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 232632320,
+      "actual": "documento número 2026 con acentos españoles"
+    },
+    {
+      "id": "clean-de-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2913,
+      "workerWorkingSetBytes": 232673280,
+      "actual": "lokale konvertierung schützt jedes dokument"
+    },
+    {
+      "id": "clean-de-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 232673280,
+      "actual": "präzise bearbeitung und sichere texterkennung"
+    },
+    {
+      "id": "clean-de-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 232673280,
+      "actual": "dokument nummer 2026 bleibt auf diesem gerät"
+    },
+    {
+      "id": "clean-it-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2893,
+      "workerWorkingSetBytes": 233250816,
+      "actual": "la conversione locale protegge ogni documento"
+    },
+    {
+      "id": "clean-it-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233250816,
+      "actual": "modifica precisa ed estrazione del testo"
+    },
+    {
+      "id": "clean-it-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233250816,
+      "actual": "documento numero 2026 conservato sul dispositivo"
+    },
+    {
+      "id": "clean-pt-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2958,
+      "workerWorkingSetBytes": 233172992,
+      "actual": "a conversão local protege cada documento"
+    },
+    {
+      "id": "clean-pt-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233172992,
+      "actual": "edição precisa e extração de texto confiável"
+    },
+    {
+      "id": "clean-pt-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233172992,
+      "actual": "documento número 2026 permanece neste dispositivo"
+    },
+    {
+      "id": "clean-ja-1",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2517,
+      "workerWorkingSetBytes": 234909696,
+      "actual": "文書変換は安全で高品質です"
+    },
+    {
+      "id": "clean-ja-2",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 234909696,
+      "actual": "画像から文字を正確に読み取ります"
+    },
+    {
+      "id": "clean-ja-3",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 234909696,
+      "actual": "端末内のファイルを安全に処理します"
+    },
+    {
+      "id": "rotation-positive",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 3889,
+      "workerWorkingSetBytes": 233295872,
+      "actual": "texte français tourné et toujours lisible"
+    },
+    {
+      "id": "rotation-negative",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233295872,
+      "actual": "reliable local text rotated to the left"
+    },
+    {
+      "id": "inclination-positive",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233295872,
+      "actual": "texto inclinado para una prueba precisa"
+    },
+    {
+      "id": "inclination-negative",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 233295872,
+      "actual": "schräger text bleibt vollständig lesbar"
+    },
+    {
+      "id": "low-contrast",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2812,
+      "workerWorkingSetBytes": 235020288,
+      "actual": "faible contraste mais reconnaissance locale"
+    },
+    {
+      "id": "noise",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 235020288,
+      "actual": "rumore visivo con testo italiano leggibile"
+    },
+    {
+      "id": "soft-focus",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 235020288,
+      "actual": "texto português levemente desfocado"
+    },
+    {
+      "id": "perspective-horizontal",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2504,
+      "workerWorkingSetBytes": 234168320,
+      "actual": "photo en perspective pour ocr local"
+    },
+    {
+      "id": "perspective-combined",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 234168320,
+      "actual": "perspective image remains readable"
+    },
+    {
+      "id": "structured-multiline",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 2149,
+      "workerWorkingSetBytes": 233705472,
+      "actual": "référence 2026 première ligne structurée deuxième ligne structurée"
+    },
+    {
+      "id": "blank",
+      "kind": "ocr-image",
+      "accuracy": 1,
+      "elapsedMs": 1606,
+      "workerWorkingSetBytes": 235110400,
+      "actual": ""
+    },
+    {
+      "id": "pdf-native",
+      "kind": "pdf-hybrid",
+      "accuracy": 1,
+      "elapsedMs": 0,
+      "workerWorkingSetBytes": 235110400,
+      "actual": "native pdf text remains directly extractable"
+    },
+    {
+      "id": "pdf-scanned",
+      "kind": "pdf-hybrid",
+      "accuracy": 1,
+      "elapsedMs": 6139,
+      "workerWorkingSetBytes": 232865792,
+      "actual": "multi converter protège vos fichiers locaux édition précise et conversion rapide document numéro 2026 avec accents français"
+    },
+    {
+      "id": "pdf-mixed-multipage",
+      "kind": "pdf-hybrid",
+      "accuracy": 1,
+      "elapsedMs": 6488,
+      "workerWorkingSetBytes": 235401216,
+      "actual": "mixed pdf native first page multi converter protège vos fichiers locaux édition précise et conversion rapide document numéro 2026 avec accents français"
+    },
+    {
+      "id": "normalization-png",
+      "kind": "rust-normalization",
+      "accuracy": 1,
+      "elapsedMs": 4061,
+      "workerWorkingSetBytes": 235655168,
+      "actual": "local conversion keeps every document private accurate editing and reliable text extraction document number 2026 remains on this device"
+    },
+    {
+      "id": "normalization-jpeg",
+      "kind": "rust-normalization",
+      "accuracy": 1,
+      "elapsedMs": 4310,
+      "workerWorkingSetBytes": 236408832,
+      "actual": "local conversion keeps every document private accurate editing and reliable text extraction document number 2026 remains on this device"
+    },
+    {
+      "id": "normalization-webp",
+      "kind": "rust-normalization",
+      "accuracy": 1,
+      "elapsedMs": 3999,
+      "workerWorkingSetBytes": 232955904,
+      "actual": "local conversion keeps every document private accurate editing and reliable text extraction document number 2026 remains on this device"
+    },
+    {
+      "id": "normalization-tiff",
+      "kind": "rust-normalization",
+      "accuracy": 1,
+      "elapsedMs": 3535,
+      "workerWorkingSetBytes": 234926080,
+      "actual": "local conversion keeps every document private accurate editing and reliable text extraction document number 2026 remains on this device"
+    },
+    {
+      "id": "normalization-bmp",
+      "kind": "rust-normalization",
+      "accuracy": 1,
+      "elapsedMs": 3566,
+      "workerWorkingSetBytes": 235089920,
+      "actual": "local conversion keeps every document private accurate editing and reliable text extraction document number 2026 remains on this device"
+    }
+  ]
+}

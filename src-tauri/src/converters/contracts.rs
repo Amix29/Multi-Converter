@@ -96,6 +96,16 @@ pub struct ConversionJob {
     pub quality_profile: QualityProfile,
     #[serde(default)]
     pub media_mode: MediaMode,
+    #[serde(default)]
+    pub operation: ConversionOperation,
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum ConversionOperation {
+    #[default]
+    Convert,
+    Compress,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -113,6 +123,7 @@ pub enum QualityProfile {
     #[default]
     Balanced,
     High,
+    Lossless,
 }
 
 #[derive(Clone, Debug, Serialize)]

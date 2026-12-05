@@ -1,0 +1,319 @@
+/* Goal-based desktop workspace, using the canonical theme tokens. */
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+.app-shell {
+  grid-template-rows: 76px minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell.has-page-notice {
+  grid-template-rows: 76px auto minmax(0, 1fr);
+}
+.topbar {
+  grid-template-columns: 1fr auto auto;
+}
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.goal-home {
+  width: min(740px, 100%);
+  align-self: center;
+  justify-self: center;
+  padding: 32px 8px;
+  overflow: auto;
+  max-height: 100%;
+}
+.goal-home h2 {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  margin: 0 0 32px;
+}
+.goal-list {
+  display: grid;
+  gap: 14px;
+}
+.goal-card {
+  display: grid;
+  grid-template-columns: 64px 1fr 24px;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--border);
+  transition:
+    transform 160ms,
+    border-color 160ms;
+}
+.goal-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-strong);
+}
+.goal-card:active {
+  transform: translateY(1px);
+}
+.goal-icon,
+.workspace-glyph {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  width: 56px;
+  height: 56px;
+}
+.goal-card strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 850;
+}
+.goal-card small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.goal-workspace,
+.goal-import {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 20px;
+  padding: 16px 0;
+}
+.goal-import > .screen {
+  flex: 1;
+  min-height: 0;
+}
+.goal-import > h2 {
+  margin: 0;
+  font-size: 30px;
+}
+.workspace-heading,
+.workspace-batch-heading,
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.workspace-heading h2 {
+  margin: 0;
+  font-size: 32px;
+  letter-spacing: -0.035em;
+}
+.workspace-heading button,
+.workspace-actions button,
+.workspace-batch-heading button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.workspace-actions {
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.workspace-file {
+  height: 128px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.5fr) 44px;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.workspace-file.direct {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  max-height: 560px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: clamp(20px, 4vw, 48px);
+  overflow: auto;
+}
+.workspace-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.workspace-identity > div {
+  min-width: 0;
+}
+.workspace-identity strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-identity small {
+  color: var(--muted);
+  display: block;
+  margin-top: 6px;
+}
+.workspace-glyph {
+  flex-shrink: 0;
+  width: 44px;
+  height: 48px;
+}
+.direct .workspace-glyph {
+  width: 64px;
+  height: 80px;
+}
+.workspace-file-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.workspace-file-settings > .quality-options,
+.workspace-file-settings > .media-mode-options {
+  min-width: 0;
+}
+.workspace-file.direct .workspace-file-settings {
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.workspace-file-settings .quality-options p {
+  display: none;
+}
+.workspace-file-settings .quality-options.lossless p,
+.workspace-file-settings .quality-options.effort p {
+  display: block;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.compression-detail {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.workspace-file.compression .workspace-file-settings {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace-file-settings .quality-options {
+  margin: 0;
+}
+.workspace-table {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.goal-import > .screen {
+  overflow: auto;
+}
+.workspace-heading,
+.workspace-batch-heading {
+  flex-shrink: 0;
+}
+.app-shell > .progress-screen {
+  height: 100%;
+  min-height: 0;
+}
+.workspace-bulk {
+  width: min(560px, calc(100vw - 32px));
+  padding: 28px;
+  display: grid;
+  gap: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+}
+@media (max-width: 767px) {
+  .workspace-file {
+    height: 280px;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 10px;
+    padding: 12px;
+  }
+  .workspace-file-settings {
+    grid-column: 1/-1;
+    grid-row: 2;
+    grid-template-columns: 1fr 1fr;
+  }
+  .workspace-remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .workspace-heading {
+    align-items: flex-end;
+  }
+  .workspace-heading h2 {
+    font-size: 26px;
+  }
+  .goal-card {
+    grid-template-columns: 44px 1fr 20px;
+    padding: 18px;
+    gap: 12px;
+  }
+  .goal-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .goal-card strong {
+    font-size: 19px;
+  }
+  .workspace-home {
+    display: none;
+  }
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+  .goal-workspace {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .goal-card {
+    transition: none;
+  }
+  .goal-card:hover {
+    transform: none;
+  }
+}
+.workspace-file-settings .quality-options .choice-select {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.workspace-file-settings .choice-select label {
+  line-height: 1.3;
+}
+.workspace-heading h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+.workspace-heading .ghost-button {
+  width: auto;
+}
+.workspace-file-settings {
+  align-items: start;
+}
+
+.goal-import > h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+}

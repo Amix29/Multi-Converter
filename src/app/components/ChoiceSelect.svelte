@@ -15,7 +15,8 @@
   const id = $props.id();
   let open = $state(false);
   let selectedLabel = $derived(
-    props.options.find((option) => option.value === props.value)?.label ?? "",
+    props.options.find((option) => option.value === props.value)?.label ??
+      props.label,
   );
 </script>
 
@@ -27,6 +28,7 @@
     onValueChange={props.onChange}
     bind:open
     items={[...props.options]}
+    disabled={props.options.length === 0}
     loop
   >
     <Select.Trigger

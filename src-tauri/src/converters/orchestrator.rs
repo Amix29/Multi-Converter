@@ -30,7 +30,8 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
 
     let input_path = PathBuf::from(&job.input_path);
     ensure_source_file_available(&input_path)?;
-    let input_bytes = fs::metadata(&input_path)?.len();
+    let input_metadata = fs::metadata(&input_path)?;
+    let input_bytes = input_metadata.len();
     let target_format = job.target_format.to_ascii_lowercase();
     let extension = input_path
         .extension()
@@ -41,6 +42,18 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
         .ok_or_else(|| ConvertError::Message(format!("Format .{} non reconnu.", extension)))?;
     let target = get_format_by_id(&target_format)
         .ok_or_else(|| ConvertError::Message(format!("Format {} non reconnu.", target_format)))?;
+    if job.operation == ConversionOperation::Compress {
+        compression::validate(source_format.id, target.id, job.media_mode)?;
+    }
+    if job.quality_profile == QualityProfile::Lossless
+        && job.media_mode != MediaMode::Copy
+        && (!(media::lossless::supported(target.id)
+            || job.operation == ConversionOperation::Compress
+                && matches!(target.id, "png" | "webp" | "tiff"))
+            || source_format.id == "gif")
+    {
+        return Err(media::lossless::unavailable());
+    }
     if target.id == "doc" {
         return Err(ConvertError::Message(
             "La sortie DOC historique est désactivée. Choisissez DOCX pour générer le format moderne."
@@ -83,11 +96,15 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
             "La copie des flux est réservée aux conteneurs vidéo compatibles.".to_string(),
         ));
     }
-    let output_extension = get_targets_for_extension(&extension)
-        .into_iter()
-        .find(|item| item.format == target.id)
-        .map(|item| item.extension)
-        .unwrap_or_else(|| target.extension.to_string());
+    let output_extension = if job.operation == ConversionOperation::Compress {
+        extension.clone()
+    } else {
+        get_targets_for_extension(&extension)
+            .into_iter()
+            .find(|item| item.format == target.id)
+            .map(|item| item.extension)
+            .unwrap_or_else(|| target.extension.to_string())
+    };
     let final_output_path =
         super::available_output_path(&input_path, &output_dir, &output_extension);
     let staged_output = AtomicOutput::new(&final_output_path)?;
@@ -103,6 +120,11 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
         image_conversion::fidelity::ensure_single_image(&input_path)?;
     }
     match engine.id.as_str() {
+        _ if job.operation == ConversionOperation::Compress
+            && matches!(target.id, "png" | "webp" | "tiff") =>
+        {
+            warnings = compression::image(app, &job, &input_path, &output_path, target.id)?;
+        }
         "ffmpeg" if job.media_mode == MediaMode::Copy => {
             media::copy_streams(app, &job.id, &input_path, &output_path, target.id)?;
         }
@@ -119,15 +141,7 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
                     job.quality_profile,
                 )?;
             } else {
-                convert_audio(
-                    app,
-                    &job.id,
-                    &input_path,
-                    &output_path,
-                    target.id,
-                    batch_concurrency,
-                    job.quality_profile,
-                )?;
+                convert_audio(app, &job, &input_path, &output_path, target.id)?;
             }
         }
         engine_id if uses_integrated_image_pipeline(engine_id) => {
@@ -194,6 +208,7 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
             &output_path,
             job.quality_profile,
             batch_concurrency,
+            false,
         )?,
         _ => {
             return Err(ConvertError::Message(format!(
@@ -208,12 +223,32 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
 
     validate_conversion_output(app, &output_path, &output_extension, target.category_id)?;
     check_cancelled(&job.id)?;
+    if job.operation == ConversionOperation::Compress {
+        compression::keep_smaller(&input_path, &output_path, &input_metadata, &mut warnings)?;
+    }
+    if job.quality_profile == QualityProfile::Lossless
+        && job.media_mode == MediaMode::Convert
+        && !warnings
+            .iter()
+            .any(|warning| warning.code == "compression-no-gain")
+    {
+        if target.category_id == "images" {
+            compression::verify_image(&input_path, &output_path)?;
+        } else {
+            media::lossless::verify(app, &job.id, &input_path, &output_path, target.id)?;
+        }
+    }
+    check_cancelled(&job.id)?;
     let output_path = staged_output.commit()?;
     let output_bytes = fs::metadata(&output_path)?.len();
     emit_progress(app, &job.id, 100, "Terminé");
     Ok(ConversionResult {
         output_path: output_path.to_string_lossy().to_string(),
-        engine: if job.media_mode == MediaMode::Copy {
+        engine: if job.operation == ConversionOperation::Compress
+            && matches!(target.id, "webp" | "tiff")
+        {
+            "libvips".into()
+        } else if job.media_mode == MediaMode::Copy {
             "ffmpeg-copy".to_string()
         } else if warnings
             .iter()

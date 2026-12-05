@@ -1,20 +1,22 @@
-use super::QualityProfile;
+use super::{QualityProfile, Result, media::lossless::unavailable};
 
 impl QualityProfile {
-    pub(super) fn jpeg_quality(self) -> u8 {
-        match self {
+    pub(super) fn jpeg_quality(self) -> Result<u8> {
+        Ok(match self {
             Self::Compact => 70,
             Self::Balanced => 85,
             Self::High => 95,
-        }
+            Self::Lossless => return Err(unavailable()),
+        })
     }
 
-    pub(super) fn pdf_dpi(self) -> &'static str {
-        match self {
+    pub(super) fn pdf_dpi(self) -> Result<&'static str> {
+        Ok(match self {
             Self::Compact => "150",
             Self::Balanced => "220",
             Self::High => "300",
-        }
+            Self::Lossless => return Err(unavailable()),
+        })
     }
 }
 
@@ -22,12 +24,15 @@ pub(super) fn audio_arguments(
     mut args: Vec<String>,
     target: &str,
     quality: QualityProfile,
-) -> Vec<String> {
+) -> Result<Vec<String>> {
+    if quality == QualityProfile::Lossless {
+        return Err(unavailable());
+    }
     if !matches!(
         target,
         "mp3" | "m4a" | "ogg" | "wma" | "opus" | "ac3" | "aac" | "mp2"
     ) {
-        return args;
+        return Ok(args);
     }
     let compact = quality == QualityProfile::Compact;
     let high = quality == QualityProfile::High;
@@ -65,14 +70,20 @@ pub(super) fn audio_arguments(
             ("mp2", QualityProfile::High) => "256k",
             (_, QualityProfile::Compact) => "96k",
             (_, QualityProfile::High) => "256k",
-            _ => return args,
+            _ => return Ok(args),
         };
         replace_option(&mut args, "-b:a", bitrate);
     }
-    args
+    Ok(args)
 }
 
-pub(super) fn video_arguments(mut args: Vec<String>, quality: QualityProfile) -> Vec<String> {
+pub(super) fn video_arguments(
+    mut args: Vec<String>,
+    quality: QualityProfile,
+) -> Result<Vec<String>> {
+    if quality == QualityProfile::Lossless {
+        return Err(unavailable());
+    }
     let compact = quality == QualityProfile::Compact;
     let high = quality == QualityProfile::High;
     if let Some(index) = args.iter().position(|arg| arg == "-crf") {
@@ -84,6 +95,7 @@ pub(super) fn video_arguments(mut args: Vec<String>, quality: QualityProfile) ->
             (false, QualityProfile::Compact) => "28",
             (false, QualityProfile::Balanced) => "23",
             (false, QualityProfile::High) => "18",
+            (_, QualityProfile::Lossless) => return Err(unavailable()),
         };
         args[index + 1] = crf.to_string();
     }
@@ -121,7 +133,7 @@ pub(super) fn video_arguments(mut args: Vec<String>, quality: QualityProfile) ->
             "160k"
         },
     );
-    args
+    Ok(args)
 }
 
 fn replace_option(args: &mut [String], flag: &str, value: &str) {
@@ -168,7 +180,7 @@ mod tests {
             .into_iter()
             .zip(expected)
             {
-                let args = video_arguments(cpu_video_args(target).unwrap(), profile);
+                let args = video_arguments(cpu_video_args(target).unwrap(), profile).unwrap();
                 assert!(
                     args.windows(2).any(|pair| pair == [flag, value]),
                     "{target}/{profile:?}: {args:?}"
@@ -201,7 +213,8 @@ mod tests {
                     base.iter().map(|s| s.to_string()).collect(),
                     target,
                     profile,
-                );
+                )
+                .unwrap();
                 assert!(
                     args.windows(2).any(|pair| pair == [flag, value]),
                     "{target}/{profile:?}: {args:?}"
@@ -214,7 +227,7 @@ mod tests {
     fn lossless_audio_parameters_are_unchanged_by_profiles() {
         let args = ["-vn", "-codec:a", "flac"].map(String::from).to_vec();
         assert_eq!(
-            audio_arguments(args.clone(), "flac", QualityProfile::Compact),
+            audio_arguments(args.clone(), "flac", QualityProfile::Compact).unwrap(),
             args
         );
     }
@@ -224,7 +237,7 @@ mod tests {
         let args = ["-codec:v", "libvpx-vp9", "-b:v", "0", "-crf", "32"]
             .map(String::from)
             .to_vec();
-        let high = video_arguments(args, QualityProfile::High);
+        let high = video_arguments(args, QualityProfile::High).unwrap();
         assert_eq!(high[3], "0");
         assert_eq!(high[5], "24");
     }

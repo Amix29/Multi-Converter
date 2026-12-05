@@ -1,358 +1,248 @@
 <script lang="ts">
-  import { Button } from "../components/ui/button/index.js";
-  import { resolveStateUpdate, type StateSetter } from "../lib/stateUpdate";
-
-  import ModalSurface from "../components/ModalSurface.svelte";
-  import { untrack } from "svelte";
-  import { styleString } from "../lib/styleString";
+  import { onMount, untrack, tick } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { t, type LanguageCode, type TranslationKey } from "../i18n";
-  import {
-    api,
-    type OcrDocumentResultV1,
-    type OcrProgressV1,
-  } from "../lib/api";
-
-  function ocrPhaseLabel(language: LanguageCode, phase: string) {
-    const keyByPhase: Record<string, string> = {
-      starting: "ocr.phase.starting",
-      "locating-runtime": "ocr.phase.preparing",
-      "extracting-runtime": "ocr.phase.extracting",
-      "verifying-runtime": "ocr.phase.verifying",
-      "verifying-models": "ocr.phase.verifying",
-      preparing: "ocr.phase.preparingImage",
-      "preparing-image": "ocr.phase.preparingImage",
-      recognizing: "ocr.phase.recognizing",
-      normalizing: "ocr.phase.normalizing",
-      completed: "ocr.phase.completed",
-      canceling: "ocr.phase.cancelling",
-    };
-    return t(
-      language,
-      (keyByPhase[phase] || "ocr.processing") as TranslationKey,
-    );
-  }
-  function cleanOcrError(reason: unknown) {
-    const message = reason instanceof Error ? reason.message : String(reason);
-    return message.replace(/^[A-Z][A-Z0-9_]+:/, "");
-  }
+  import { api } from "../lib/api";
+  import Download from "@lucide/svelte/icons/download";
+  import X from "@lucide/svelte/icons/x";
+  import Copy from "@lucide/svelte/icons/copy";
+  import Image from "@lucide/svelte/icons/image";
+  import TextAlignStart from "@lucide/svelte/icons/text-align-start";
+  import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+  import ArrowRight from "@lucide/svelte/icons/arrow-right";
+  import ScanText from "@lucide/svelte/icons/scan-text";
+  import ModalSurface from "../components/ModalSurface.svelte";
+  import { t, type LanguageCode } from "../i18n";
+  import type { FileItem } from "../app/types";
+  import { createOcrBatch } from "./batch.svelte";
+  import ReaderCanvas from "./ReaderCanvas.svelte";
+  import PdfReader from "./PdfReader.svelte";
+  import OcrProcessing from "./OcrProcessing.svelte";
   let props: {
     isOpen: boolean;
     language: LanguageCode;
+    files: FileItem[];
     fileName: string;
     path: string;
+    initialResults?: Record<string, import("../lib/api").OcrDocumentResultV1>;
+    onResult?(
+      path: string,
+      result: import("../lib/api").OcrDocumentResultV1,
+    ): void;
     onClose(): void;
-    onTask?(task: { jobId: string; completion: Promise<void> }): void;
     onNotice(tone: "info" | "success" | "error", message: string): void;
+    onTask?(task: {
+      jobId: string;
+      completion: Promise<void>;
+      cancel?: () => Promise<void>;
+    }): void;
   } = $props();
-  const surfaceRef: { current: HTMLDivElement | null } = $state({
-    current: null,
-  });
-  const closeButtonRef: { current: HTMLButtonElement | null } = $state({
-    current: null,
-  });
-  const cancelButtonRef: { current: HTMLButtonElement | null } = $state({
-    current: null,
-  });
-  const retryButtonRef: { current: HTMLButtonElement | null } = $state({
-    current: null,
-  });
-  const jobIdRef = { current: "" };
-  const taskRef: { current: Promise<void> | null | null } = { current: null };
-  const sequenceRef = { current: 0 };
-  const cancelledJobs = { current: new Set<string>() };
-  let attempt = $state.raw(0);
-  const setAttempt: StateSetter<typeof attempt> = (value) => {
-    attempt = resolveStateUpdate(value, attempt);
-  };
-  let result = $state.raw<OcrDocumentResultV1 | null>(null);
-  const setResult: StateSetter<typeof result> = (value) => {
-    result = resolveStateUpdate(value, result);
-  };
-  let progress = $state.raw<OcrProgressV1 | null>(null);
-  const setProgress: StateSetter<typeof progress> = (value) => {
-    progress = resolveStateUpdate(value, progress);
-  };
-  let error = $state.raw<string | null>(null);
-  const setError: StateSetter<typeof error> = (value) => {
-    error = resolveStateUpdate(value, error);
-  };
-  let running = $state.raw(false);
-  const setRunning: StateSetter<boolean> = (value) => {
-    running = resolveStateUpdate(value, running);
-  };
-  let cancelling = $state.raw(false);
-  const setCancelling: StateSetter<boolean> = (value) => {
-    cancelling = resolveStateUpdate(value, cancelling);
-  };
-  let cancelled = $state.raw(false);
-  const setCancelled: StateSetter<boolean> = (value) => {
-    cancelled = resolveStateUpdate(value, cancelled);
-  };
-  $effect(() => {
-    void [attempt, props.isOpen, props.path];
-    return untrack(() => {
-      if (!props.isOpen) return;
-      const sequence = ++sequenceRef.current;
-      const jobId = crypto.randomUUID();
-      jobIdRef.current = jobId;
-      setResult(null);
-      setProgress({
-        schemaVersion: 1,
-        jobId,
-        progress: 0,
-        phase: "starting",
-        pageNumber: 1,
-        pageCount: 1,
-      });
-      setError(null);
-      setCancelled(false);
-      setCancelling(false);
-      setRunning(true);
-      let disposed = false;
-      let unlisten: (() => void) | undefined;
-      void api
-        .onOcrProgress((payload) => {
-          if (
-            !disposed &&
-            sequenceRef.current === sequence &&
-            payload.jobId === jobId &&
-            !cancelledJobs.current.has(jobId)
-          ) {
-            setProgress(payload);
-          }
-        })
-        .then((listener) => {
-          if (disposed) listener();
-          else unlisten = listener;
-        });
-      const completion = api
-        .recognizeImage(props.path, jobId)
-        .then((value) => {
-          if (
-            !disposed &&
-            sequenceRef.current === sequence &&
-            !cancelledJobs.current.has(jobId)
-          )
-            setResult(value);
-        })
-        .catch((reason: unknown) => {
-          if (
-            disposed ||
-            sequenceRef.current !== sequence ||
-            cancelledJobs.current.has(jobId)
-          )
-            return;
-          setError(cleanOcrError(reason));
-        })
-        .finally(() => {
-          if (!disposed && sequenceRef.current === sequence) {
-            setRunning(false);
-            setCancelling(false);
-          }
-        });
-      taskRef.current = completion;
-      props.onTask?.({ jobId, completion });
-      return () => {
-        disposed = true;
-        unlisten?.();
-      };
-    });
-  });
-  $effect(() => {
-    void [props.isOpen, running];
-    return untrack(() => {
-      if (props.isOpen && running) cancelButtonRef.current?.focus();
-    });
-  });
-  $effect(() => {
-    void [cancelled, cancelling, error, props.isOpen, running];
-    return untrack(() => {
-      if (props.isOpen && !running && !cancelling && (cancelled || error)) {
-        retryButtonRef.current?.focus();
+  let index = $state(0),
+    mode = $state<"original" | "text">("original");
+  let exporting = $state(false);
+  let notice = $state<{ tone: "success" | "error"; text: string } | null>(null);
+  function notify(tone: "success" | "error", text: string) {
+    notice = { tone, text };
+  }
+  async function exportText() {
+    if (!result?.text || exporting) return;
+    const text = result.text;
+    exporting = true;
+    try {
+      const folder = await api.pickOutputFolder();
+      if (folder) {
+        await api.exportOcrText(text, folder);
+        notify("success", t(props.language, "reader.exported"));
       }
-    });
+    } catch (e) {
+      notify("error", String(e));
+    } finally {
+      exporting = false;
+    }
+  }
+  let copied = $state(false),
+    copyTimer: ReturnType<typeof setTimeout>;
+  const batch = createOcrBatch({
+    initialResults: untrack(() => props.initialResults),
+    onResult: (path, result) => props.onResult?.(path, result),
+    onTask: (task) => props.onTask?.(task),
   });
-  async function copyResult() {
+  let file = $derived(props.files[index]);
+  let result = $derived(file ? batch.results[file.path] : undefined);
+  let showProcessing = $state(untrack(() => !props.files.every(file => props.initialResults?.[file.path])));
+  let waiting = $derived(showProcessing || !result);
+  let processingFile = $derived(
+    showProcessing
+      ? props.files.find(item => item.path === batch.activePath && !batch.results[item.path])
+        ?? props.files.find(item => !batch.results[item.path]) ?? file
+      : file,
+  );
+  let closeButton = $state<HTMLButtonElement>();
+  async function showResults() {
+    index = Math.max(0, props.files.findIndex(item => batch.results[item.path]));
+    showProcessing = false;
+    mode = "original";
+    await tick();
+    closeButton?.focus();
+  }
+  async function runBatch() {
+    showProcessing = true;
+    await batch.run(props.files);
+    if (props.files.every(item => batch.results[item.path])) await showResults();
+  }
+  onMount(() => {
+    index = Math.max(
+      0,
+      props.files.findIndex((f) => f.path === props.path),
+    );
+    if (showProcessing) void runBatch();
+    return () => {
+      clearTimeout(copyTimer);
+      void batch.cancel().catch(() => {});
+    };
+  });
+  async function cancel() {
+    try {
+      await batch.cancel();
+    } catch (error) {
+      notify("error", String(error));
+    }
+  }
+  async function close() {
+    try {
+      await batch.cancel();
+      props.onClose();
+    } catch (error) {
+      notify("error", String(error));
+    }
+  }
+  async function copy() {
     if (!result?.text) return;
     try {
       if ("__TAURI_INTERNALS__" in window) await writeText(result.text);
       else await navigator.clipboard.writeText(result.text);
-      props.onNotice("success", t(props.language, "ocr.copied"));
-    } catch (reason) {
-      props.onNotice(
-        "error",
-        reason instanceof Error ? reason.message : String(reason),
-      );
+      copied = true;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => (copied = false), 1500);
+    } catch (e) {
+      notify("error", String(e));
     }
   }
-  async function cancel(closeAfter = false) {
-    const jobId = jobIdRef.current;
-    const completion = taskRef.current;
-    if (!jobId || (!running && !cancelling)) {
-      if (closeAfter) props.onClose();
-      return;
-    }
-    cancelledJobs.current.add(jobId);
-    sequenceRef.current += 1;
-    setCancelling(true);
-    setCancelled(true);
-    setRunning(false);
-    if (closeAfter) props.onClose();
-    try {
-      await api.cancelOcr(jobId);
-      await completion;
-    } catch (reason) {
-      props.onNotice("error", cleanOcrError(reason));
-    } finally {
-      setCancelling(false);
-      if (!closeAfter) {
-        window.requestAnimationFrame(() => retryButtonRef.current?.focus());
-      }
-    }
-  }
-  let phase = $derived(
-    cancelling ? "canceling" : progress?.phase || "starting",
-  );
-  let indeterminate = $derived(
-    phase === "starting" || phase === "recognizing" || phase === "canceling",
-  );
-  let percentage = $derived(
-    Math.min(100, Math.max(0, progress?.progress ?? 0)),
-  );
 </script>
 
-{#if !!props.isOpen}<ModalSurface
-    bind:ref={surfaceRef.current}
-    class="ocr-dialog"
-    role="dialog"
+{#if props.isOpen}
+  <ModalSurface
+    open
+    class="ocr-reader"
+    overlayClass="reader-backdrop"
     aria-labelledby="ocr-title"
-    open={props.isOpen}
-    overlayClass="ocr-backdrop"
-    initialFocus={() => cancelButtonRef.current}
-    onEscape={() => {
-      if (running || cancelling) void cancel(true);
-      else props.onClose();
-    }}
+    onEscape={() => void close()}
   >
-    <header class="ocr-dialog-header">
-      <div>
-        <span>{t(props.language, "ocr.eyebrow")}</span>
-        <h2 id="ocr-title">{t(props.language, "ocr.title")}</h2>
-        <p title={props.fileName}>{props.fileName}</p>
+    <header class="reader-header" class:processing-header={waiting}>
+      <h2 id="ocr-title" title={file?.name ?? props.fileName}>
+        {#if waiting}<ScanText size={21} aria-hidden="true" />{t(props.language, "goal.ocr")}{:else}{file?.name ?? props.fileName}{/if}
+      </h2>
+      {#if !waiting}
+      <div
+        class="reader-modes"
+        role="group"
+        aria-label={t(props.language, "ocr.result")}
+      >
+        <button
+          aria-pressed={mode === "original"}
+          onclick={() => (mode = "original")}
+          ><Image size={18} />{t(props.language, "reader.original")}</button
+        >
+        <button aria-pressed={mode === "text"} onclick={() => (mode = "text")}
+          ><TextAlignStart size={18} />{t(
+            props.language,
+            "reader.text",
+          )}</button
+        >
       </div>
+      <div class="reader-copy-actions">
+        <button
+          class="icon-button"
+          disabled={!result?.text || exporting}
+          aria-label={t(props.language, "reader.export")}
+          title={t(props.language, "reader.export")}
+          onclick={() => void exportText()}><Download size={18} /></button
+        >
+        <button
+          class="primary-button reader-copy"
+          disabled={!result?.text}
+          onclick={() => void copy()}
+          ><Copy size={18} />{t(
+            props.language,
+            copied ? "reader.copied" : "ocr.copy",
+          )}</button
+        >
+      </div>
+      {/if}
       <button
-        bind:this={closeButtonRef.current}
+        bind:this={closeButton}
         class="icon-button"
-        type="button"
-        onclick={() => {
-          if (running || cancelling) void cancel(true);
-          else props.onClose();
-        }}
-        aria-label={t(props.language, "common.close")}>×</button
+        disabled={batch.cancelling}
+        onclick={() => void close()}
+        aria-label={t(props.language, "common.close")}><X size={20} /></button
       >
     </header>
-    {#if running || cancelling}<section class="ocr-progress" aria-live="polite">
-        <div class="ocr-progress-heading">
-          <span class="ocr-progress-phase"
-            >{ocrPhaseLabel(props.language, phase)}</span
-          >
-          {#if !indeterminate}<strong>{percentage}%</strong>{/if}
-        </div>
-        <div
-          class={`ocr-progress-track ${indeterminate ? "is-indeterminate" : ""}`}
-          role="progressbar"
-          aria-label={ocrPhaseLabel(props.language, phase)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={indeterminate ? undefined : percentage}
-        >
-          <span
-            style={styleString(
-              indeterminate ? undefined : { width: `${percentage}%` },
-            )}
-          ></span>
-        </div>
-        <p class="ocr-progress-hint">
-          {indeterminate
-            ? t(props.language, "ocr.progressIndeterminate")
-            : t(props.language, "ocr.progressPreparing")}
-        </p>
-        <Button
-          variant="unstyled"
-          size="inherit"
-          bind:ref={cancelButtonRef.current}
-          class="ghost-button"
-          type="button"
-          disabled={cancelling}
-          onclick={() => void cancel(false)}
-        >
-          {cancelling
-            ? t(props.language, "ocr.cancelling")
-            : t(props.language, "common.cancel")}
-        </Button>
-      </section>{/if}
-    {#if error}<div class="ocr-error" role="alert">
-        <strong>{t(props.language, "ocr.failed")}</strong>
-        <p>{error}</p>
-        <Button
-          variant="unstyled"
-          size="inherit"
-          bind:ref={retryButtonRef.current}
-          class="ghost-button"
-          type="button"
-          onclick={() => setAttempt((value) => value + 1)}
-          >{t(props.language, "ocr.retry")}</Button
-        >
-      </div>{/if}
-    {#if cancelled && !cancelling && !result && !error}<div
-        class="ocr-cancelled"
-        role="status"
+    {#if notice}
+      <div
+        class="reader-notice"
+        class:error={notice.tone === "error"}
+        role={notice.tone === "error" ? "alert" : "status"}
       >
-        <strong>{t(props.language, "ocr.cancelled")}</strong>
-        <Button
-          variant="unstyled"
-          size="inherit"
-          bind:ref={retryButtonRef.current}
-          class="ghost-button"
-          type="button"
-          onclick={() => setAttempt((value) => value + 1)}
-          >{t(props.language, "ocr.retry")}</Button
+        <span>{notice.text}</span>
+        <button
+          aria-label={t(props.language, "common.close")}
+          onclick={() => (notice = null)}><X size={16} /></button
         >
-      </div>{/if}
-    {#if result}<section class="ocr-result">
-        <label for="ocr-text">{t(props.language, "ocr.result")}</label>
-        <textarea id="ocr-text" readonly value={result.text} rows={14}
-        ></textarea>
-        {#if !result.text}<p class="ocr-empty-result" role="status">
-            {t(props.language, "ocr.empty")}
-          </p>{/if}
-        {#if result.warnings.length > 0}<ul>
-            {#each result.warnings as warning, index (`${warning.code}-${index}`)}<li
-              >
-                {warning.message}
-              </li>{/each}
-          </ul>{/if}
-      </section>{/if}
-    <footer class="ocr-actions">
-      <Button
-        variant="unstyled"
-        size="inherit"
-        class="ghost-button"
-        type="button"
-        onclick={() => {
-          if (running || cancelling) void cancel(true);
-          else props.onClose();
-        }}>{t(props.language, "common.close")}</Button
+      </div>
+    {/if}
+    {#if waiting && processingFile}
+      <OcrProcessing
+        file={processingFile}
+        files={props.files}
+        language={props.language}
+        results={batch.results}
+        errors={batch.errors}
+        progress={batch.progress}
+        running={batch.running}
+        cancelling={batch.cancelling}
+        onCancel={() => void cancel()}
+        onRetry={() => void runBatch()}
+        onResults={() => void showResults()}
+      />
+    {:else if result && file}
+      {#key file.path}{#if /\.pdf$/i.test(file.path)}<PdfReader
+            {result}
+            path={file.path}
+            {mode}
+            language={props.language}
+          />{:else}<ReaderCanvas
+            {result}
+            path={file.path}
+            {mode}
+            language={props.language}
+          />{/if}{/key}
+    {/if}
+    {#if !waiting && props.files.length > 1}
+      <button
+        class="reader-file-nav reader-prev"
+        disabled={index === 0}
+        onclick={() => index--}
+        ><ArrowLeft size={18} /><span
+          >{t(props.language, "reader.previous")}</span
+        ></button
       >
-      <Button
-        variant="unstyled"
-        size="inherit"
-        class="primary-button"
-        type="button"
-        disabled={!result?.text || running || cancelling}
-        onclick={() => void copyResult()}
-        >{t(props.language, "ocr.copy")}</Button
+      <button
+        class="reader-file-nav reader-next"
+        disabled={index === props.files.length - 1}
+        onclick={() => index++}
+        ><span>{t(props.language, "reader.next")}</span><ArrowRight
+          size={18}
+        /></button
       >
-    </footer>
-  </ModalSurface>{/if}
+    {/if}
+  </ModalSurface>
+{/if}

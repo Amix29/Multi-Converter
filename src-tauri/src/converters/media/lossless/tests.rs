@@ -1,0 +1,53 @@
+use super::*;
+use serde_json::json;
+
+#[test]
+fn lossless_video_never_uses_gpu_lossy_audio_or_implicit_pixel_conversion() {
+    let probe = json!({"streams":[{"codec_type":"video","pix_fmt":"yuv420p10le"},
+        {"codec_type":"audio","codec_name":"pcm_s24le","sample_fmt":"s32","bits_per_raw_sample":"24"}]});
+    for target in ["mp4", "mkv", "mov", "avi"] {
+        let args = arguments(&probe, target).unwrap();
+        assert!(args.windows(2).any(|pair| pair == ["-pix_fmt", "+"]));
+        assert!(!args.iter().any(|arg| matches!(
+            arg.as_str(),
+            "aac" | "libopus" | "-b:a" | "h264_nvenc" | "h264_amf" | "h264_qsv"
+        )));
+    }
+    assert!(arguments(&probe, "webm").is_err());
+    assert!(arguments(&probe, "mts").is_err());
+}
+
+#[test]
+fn lossless_audio_refuses_float_and_32bit_quantization() {
+    for (samples, bits) in [("flt", "32"), ("dbl", "64"), ("s32", "32"), ("s32", "0")] {
+        let probe = json!({"streams":[{"codec_type":"audio","codec_name":"pcm", "sample_fmt":samples,"bits_per_raw_sample":bits}]});
+        for target in ["m4a", "ogg"] {
+            assert!(arguments(&probe, target).is_err());
+        }
+    }
+    for codec in ["vorbis", "opus"] {
+        let probe =
+            json!({"streams":[{"codec_type":"audio","codec_name":codec,"sample_fmt":"fltp"}]});
+        assert!(
+            arguments(&probe, "ogg")
+                .unwrap()
+                .windows(2)
+                .any(|pair| pair == ["-codec:a", "copy"])
+        );
+    }
+}
+
+#[test]
+fn lossless_cannot_fall_through_to_a_normal_quality_profile() {
+    for target in [
+        "jpg", "png", "webp", "tiff", "mp3", "aac", "wma", "opus", "ac3", "mp2", "wmv", "mpeg2",
+        "ogv", "wav", "flac",
+    ] {
+        assert!(!supported(target));
+        assert!(arguments(&json!({"streams":[]}), target).is_err());
+    }
+    assert!(QualityProfile::Lossless.jpeg_quality().is_err());
+    assert!(QualityProfile::Lossless.pdf_dpi().is_err());
+    assert!(quality::audio_arguments(vec![], "m4a", QualityProfile::Lossless).is_err());
+    assert!(quality::video_arguments(vec![], QualityProfile::Lossless).is_err());
+}

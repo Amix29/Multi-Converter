@@ -1,8 +1,9 @@
 use super::*;
 
+pub(super) mod lossless;
 pub(super) mod remux;
 mod runner;
-mod streams;
+pub(super) mod streams;
 pub(super) use remux::copy_streams;
 pub(super) use streams::{INPUT_PROTOCOLS, source_warnings};
 
@@ -36,16 +37,37 @@ pub(in crate::converters) fn x264_preset() -> &'static str {
 
 pub(in crate::converters) fn convert_audio(
     app: &AppHandle,
-    job_id: &str,
+    job: &ConversionJob,
     input_path: &Path,
     output_path: &Path,
     target_format: &str,
-    batch_concurrency: usize,
-    quality: QualityProfile,
 ) -> Result<()> {
-    let args = quality::audio_arguments(
-        owned_args(&audio_args(target_format)?),
+    let job_id = &job.id;
+    let quality = job.quality_profile;
+    let operation = job.operation;
+    let batch_concurrency = job.batch_concurrency.unwrap_or(1).max(1);
+    if quality == QualityProfile::Lossless {
+        let args = lossless::prepare(app, input_path, target_format)?;
+        return run_ffmpeg(
+            app,
+            job_id,
+            input_path,
+            output_path,
+            &args,
+            FfmpegRunOptions {
+                phase_label: "Compression sans perte",
+                batch_concurrency,
+            },
+        );
+    }
+    let args = compression_arguments(
         target_format,
+        quality::audio_arguments(
+            owned_args(&audio_args(target_format)?),
+            target_format,
+            quality,
+        )?,
+        operation,
         quality,
     );
     run_ffmpeg(
@@ -59,6 +81,33 @@ pub(in crate::converters) fn convert_audio(
             batch_concurrency,
         },
     )
+}
+
+pub(in crate::converters) fn compression_arguments(
+    target: &str,
+    mut args: Vec<String>,
+    operation: ConversionOperation,
+    quality: QualityProfile,
+) -> Vec<String> {
+    if operation == ConversionOperation::Compress {
+        if target == "flac" {
+            let level = match quality {
+                QualityProfile::Compact => "12",
+                QualityProfile::Balanced => "6",
+                _ => "0",
+            };
+            args.extend(owned_args(&["-compression_level", level]));
+        }
+        if target == "alac" {
+            let order = match quality {
+                QualityProfile::Compact => "30",
+                QualityProfile::Balanced => "15",
+                _ => "6",
+            };
+            args.extend(owned_args(&["-max_prediction_order", order]));
+        }
+    }
+    args
 }
 
 pub(in crate::converters) fn audio_args(target_format: &str) -> Result<Vec<&'static str>> {
@@ -109,9 +158,23 @@ pub(in crate::converters) fn convert_video(
     batch_concurrency: usize,
     quality: QualityProfile,
 ) -> Result<()> {
+    if quality == QualityProfile::Lossless {
+        let args = lossless::prepare(app, input_path, target_format)?;
+        return run_ffmpeg(
+            app,
+            job_id,
+            input_path,
+            output_path,
+            &args,
+            FfmpegRunOptions {
+                phase_label: "Compression sans perte",
+                batch_concurrency,
+            },
+        );
+    }
     let mut gpu_attempted = false;
     for args in gpu_video_args(app, target_format) {
-        let args = quality::video_arguments(args, quality);
+        let args = quality::video_arguments(args, quality)?;
         gpu_attempted = true;
         check_cancelled(job_id)?;
         if run_ffmpeg(
@@ -140,7 +203,7 @@ pub(in crate::converters) fn convert_video(
         );
     }
 
-    let args = quality::video_arguments(cpu_video_args(target_format)?, quality);
+    let args = quality::video_arguments(cpu_video_args(target_format)?, quality)?;
     run_ffmpeg(
         app,
         job_id,

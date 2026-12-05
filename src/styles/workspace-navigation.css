@@ -1,0 +1,141 @@
+.topbar {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "brand context actions";
+  gap: 16px;
+}
+.topbar > .brand {
+  grid-area: brand;
+}
+.topbar-actions {
+  grid-area: actions;
+}
+.journey-nav {
+  grid-area: context;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+.journey-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.journey-link::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  left: 18px;
+  right: 18px;
+  bottom: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+.journey-link:hover:not(:disabled):not(.current) {
+  background: var(--surface-raised, var(--surface));
+  color: var(--fg);
+}
+.journey-link.current {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.journey-link.current::after {
+  transform: scaleX(1);
+}
+.journey-link:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.journey-link:disabled {
+  cursor: default;
+}
+.journey-link:disabled:not(.current) {
+  opacity: 0.48;
+}
+.journey-number {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.journey-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+@media (max-width: 1100px) {
+  .app-shell {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .app-shell.has-page-notice {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand actions"
+      "context context";
+    gap: 10px;
+  }
+  .journey-nav {
+    max-width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .journey-nav {
+    width: 100%;
+  }
+  .journey-link {
+    flex: 1;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .journey-home {
+    flex: 0 0 44px;
+    padding: 0;
+  }
+  .journey-home > span {
+    display: none;
+  }
+  .journey-home::after {
+    left: 14px;
+    right: 14px;
+  }
+  .journey-divider {
+    margin: 0 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-link,
+  .journey-link::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .journey-nav {
+    border-color: ButtonText;
+  }
+  .journey-link.current {
+    outline: 1px solid Highlight;
+  }
+}

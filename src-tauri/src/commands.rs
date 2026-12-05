@@ -3,7 +3,11 @@ mod conversion;
 mod engines;
 mod export;
 mod files;
+mod inspection;
+pub(crate) use inspection::{estimate_output_size, preview_source_image};
+mod ocr_text;
 mod recovery;
+pub(crate) use ocr_text::export_ocr_text;
 mod system;
 mod temp_output;
 

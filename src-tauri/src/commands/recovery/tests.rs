@@ -6,12 +6,42 @@ fn plan(path: &Path) -> RecoveryPlan {
         schema_version: 1,
         quality_profile: QualityProfile::High,
         files: vec![RecoveryFile {
+            operation: ConversionOperation::Convert,
             path: path.to_string_lossy().into_owned(),
             target_format: "txt".into(),
+            quality_profile: None,
             media_mode: MediaMode::Convert,
             import_origin: None,
         }],
     }
+}
+
+#[test]
+fn recovery_preserves_compression_and_lossless_and_defaults_legacy_operations() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().join("state");
+    let source = directory.path().join("source.mp4");
+    fs::write(&source, "local fixture").unwrap();
+    let mut value = plan(&source);
+    value.files[0].operation = ConversionOperation::Compress;
+    value.files[0].target_format = "mp4".into();
+    value.files[0].quality_profile = Some(QualityProfile::Lossless);
+    storage::set_enabled(&root, true).unwrap();
+    storage::save(&root, value).unwrap();
+    let restored = storage::load(&root).unwrap().plan.unwrap();
+    assert_eq!(restored.files[0].operation, ConversionOperation::Compress);
+    assert_eq!(
+        restored.files[0].quality_profile,
+        Some(QualityProfile::Lossless)
+    );
+    let mut legacy = serde_json::to_value(&restored.files[0]).unwrap();
+    legacy.as_object_mut().unwrap().remove("operation");
+    assert_eq!(
+        serde_json::from_value::<RecoveryFile>(legacy)
+            .unwrap()
+            .operation,
+        ConversionOperation::Convert
+    );
 }
 
 #[test]

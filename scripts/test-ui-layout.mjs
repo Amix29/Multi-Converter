@@ -7,7 +7,7 @@ const composition = fs.readFileSync(path.join(root, "src", "app", "application.s
 const app = fs.readFileSync(path.join(root, "src", "App.svelte"), "utf8").replaceAll("application.", "");
 const appTopbar = fs.readFileSync(path.join(root, "src", "app", "layout", "AppTopbar.svelte"), "utf8");
 const filesScreen = fs.readFileSync(path.join(root, "src", "app", "screens", "FilesScreen.svelte"), "utf8");
-const formatScreen = fs.readFileSync(path.join(root, "src", "app", "screens", "FormatScreen.svelte"), "utf8");
+const conversionWorkspace = fs.readFileSync(path.join(root, "src", "app", "workspace", "ConversionWorkspace.svelte"), "utf8");
 const progressScreen = fs.readFileSync(path.join(root, "src", "app", "screens", "ProgressScreen.svelte"), "utf8");
 const virtualizedJobList = fs.readFileSync(path.join(root, "src", "app", "screens", "VirtualizedJobList.svelte"), "utf8");
 const largeListModel = fs.readFileSync(path.join(root, "src", "app", "conversion", "largeListModel.ts"), "utf8");
@@ -45,19 +45,20 @@ assert.match(feedbackOverlays, /data-testid="feedback-launcher"/, "feedback laun
 assert.match(updateFlow, /data-testid="update-reminder"/, "update reminder test id is missing");
 assert.match(fileWorkflow, /window\.addEventListener\("paste", onPaste\)/, "clipboard paste listener is missing");
 assert.match(fileWorkflow, /canImportDroppedFiles\s*=\s*\$derived\(step === 1 \|\| step === 2\)/, "paste and drop imports must be limited to converter Files and Formats");
-assert.match(fileWorkflow, /canImportDroppedFiles\)\s*{\s*await addFilePaths\(paths\);/, "native converter drops must remain limited to import steps");
-assert.match(fileWorkflow, /if \(!canImportDroppedFiles\) return;/, "HTML file drops must be ignored outside import steps");
+assert.match(fileWorkflow, /canImportDroppedFiles\s*&&\s*!document\.querySelector\(['"]\[data-mc-modal\]['"]\)\s*\)\s*{\s*await addFilePaths\(paths\);/, "native drops require an import step and no modal");
+assert.match(fileWorkflow, /if\s*\(\s*!canImportDroppedFiles\s*\|\|\s*document\.querySelector\(['"]\[data-mc-modal\]['"]\)\s*\)\s*return;/, "HTML drops require an import step and no modal");
 assert.match(fileWorkflow, /api\.saveClipboardFiles/, "clipboard files must be saved locally before analysis");
 assert.doesNotMatch(app + appTopbar + fileWorkflow, /pasteFromClipboard|clipboard-button/, "clipboard import must remain implicit without a dedicated UI button");
 assert.match(api, /saveClipboardFiles\(files: ClipboardFileInput\[\]\)/, "clipboard API contract is missing");
 assert.match(composition, /untrack[\s\S]*?bootStarted\.current[\s\S]*?bootstrapDependencies\(\)/, "engine bootstrap must be isolated from language dependencies");
 assert.match(fileWorkflow, /untrack[\s\S]*?onProgress[\s\S]*?disposed/, "native listeners must own teardown and avoid implicit language tracking");
-assert.match(formatScreen, /stablePartitionBySupport/, "Formats must keep compatible files before unsupported files");
+assert.match(conversionWorkspace, /objectiveTargets/, "the active workspace must offer goal-compatible formats");
+assert.match(conversionWorkspace, /createVirtualWindow/, "batch settings must keep a bounded rendered list");
 assert.match(largeListModel, /for \(const file of files\)[\s\S]*?supported[\s\S]*?unsupported/, "the supported-first partition must remain stable");
 assert.match(progressScreen, /progress\.filterAll[\s\S]*?progress\.filterErrors/, "output status filters are missing");
 assert.match(virtualizedJobList, /props\.files\.slice\(\s*windowState\.startIndex,\s*windowState\.endIndex,?\s*\)/, "output jobs must mount only the visible virtual window");
 assert.match(virtualizedJobList, /data-total-count={props\.files\.length}/, "the virtual output list must expose its complete item count for QA");
-assert.match(fileCardsCss, /max-height:\s*calc\(3 \* 132px \+ 2 \* 12px\);/, "the file lane must show at most three card rows");
+assert.match(fileCardsCss, /max-height:\s*calc\(3 \* var\(--file-card-height\) \+ 2 \* var\(--file-grid-gap\)\);/, "the file lane must show at most three card rows");
 assert.doesNotMatch(fileCardsCss, /animation\s*:/, "large file-card lists must not animate each card on entry");
 
 assert.doesNotMatch(app + appTopbar + fileWorkflow, /EditorWorkspace|onAppMode|editorDropRequest/, "removed editor navigation must not return");

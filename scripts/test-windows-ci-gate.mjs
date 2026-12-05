@@ -32,6 +32,8 @@ const commands = [
   ["npm", ["run", "validate:engines"]],
   ["npm", ["run", "test:rust"]],
   ["npm", ["run", "test:conversions"]],
+  ["npm", ["run", "test:lossless-compression", "--", "test-results/lossless-compression/windows-x64.json"]],
+  ["python", ["-B", "tools/format-tests/verify_inspection.py", "test-results/inspection/windows-x64.json"]],
   ["npm", ["run", "test:bundled-engine-archive"]],
   ["npm", ["run", "test:pdfium-wrapper"]],
   ["npm", ["run", "clippy:pdfium-wrapper"]],

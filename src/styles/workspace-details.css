@@ -1,0 +1,188 @@
+/* Source preview and settings share a card; removal belongs to its corner. */
+.workspace-file {
+  height: 160px;
+}
+.workspace-source {
+  min-width: 0;
+}
+.workspace-file.direct {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding: 64px clamp(20px, 3vw, 44px) 28px;
+}
+.workspace-file.direct > .workspace-remove {
+  position: absolute;
+  grid-area: auto;
+  top: 14px;
+  right: 14px;
+}
+.workspace-source.has-preview {
+  display: grid;
+  gap: 18px;
+}
+.source-preview {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  height: clamp(160px, 33vh, 320px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(45deg, var(--surface) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface) 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+.source-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.source-preview-fallback {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.workspace-file.ocr-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ocr-single .workspace-source {
+  width: min(760px, 100%);
+  justify-self: center;
+}
+.ocr-single .source-preview {
+  height: clamp(180px, 40vh, 380px);
+}
+.size-comparison {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.size-comparison strong {
+  color: var(--fg);
+  font-weight: 650;
+}
+.size-comparison strong.pending {
+  color: var(--muted);
+  font-weight: 500;
+}
+.size-comparison small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.format-search-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--control-border);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border) 40%, transparent);
+}
+.format-search-control:focus-within {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.format-search-control input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fg);
+  outline: 0;
+}
+.format-search-icon,
+.format-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+}
+.format-search-icon:hover,
+.format-toggle:hover {
+  color: var(--accent-strong);
+}
+.format-search-icon:focus-visible,
+.format-toggle:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -4px;
+}
+.format-menu {
+  width: min(380px, calc(100vw - 28px));
+  min-width: 160px;
+  max-height: min(280px, var(--bits-combobox-content-available-height));
+}
+.format-menu [data-highlighted] {
+  background: var(--accent-soft);
+  outline: none;
+}
+.format-empty {
+  padding: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .workspace-file {
+    height: 320px;
+  }
+  .workspace-file.direct {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 64px 20px 24px;
+  }
+  .workspace-file.direct .workspace-source {
+    grid-column: 1/-1;
+  }
+  .workspace-file.direct .workspace-file-settings {
+    grid-row: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .source-preview {
+    height: 160px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .source-preview img {
+    animation: source-preview-in 150ms ease-out;
+  }
+  @keyframes source-preview-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

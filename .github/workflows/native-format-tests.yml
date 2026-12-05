@@ -41,7 +41,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: ocr-models
+          name: ocr-models-${{ inputs.platform }}
           path: ${{ runner.temp }}/ocr-models
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -139,6 +139,24 @@ jobs:
 
       - name: Run conversions and decoded-content checks
         run: npm run test:conversions
+      - name: Verify lossless content and compression size bounds
+        run: npm run test:lossless-compression -- test-results/lossless-compression/${{ inputs.platform }}.json
+      - name: Verify real previews and calculated output sizes
+        run: python tools/format-tests/verify_inspection.py test-results/inspection/${{ inputs.platform }}.json
+      - name: Retain native inspection evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-inspection-${{ inputs.platform }}
+          path: test-results/inspection/${{ inputs.platform }}.json
+          if-no-files-found: warn
+      - name: Retain lossless and compression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lossless-compression-${{ inputs.platform }}
+          path: test-results/lossless-compression/${{ inputs.platform }}.json
+          if-no-files-found: warn
       - name: Retain native format-pair results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -1,6 +1,7 @@
 import { t, translateBackendMessage, type LanguageCode, type TranslationKey } from "../../i18n";
 
 const keys: Record<string, TranslationKey> = {
+  "compression-no-gain": "compression.noGain",
   "integrated-text-fallback": "fidelity.textFallback",
   "single-column-table": "fidelity.singleColumn",
   "text-layout": "fidelity.textLayout",

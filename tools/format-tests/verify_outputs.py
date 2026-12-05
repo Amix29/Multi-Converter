@@ -159,7 +159,7 @@ def verify_media(path, source, target, tools, quality):
         container, acodec = AUDIO_TYPES[target]
         require(not video, "audio export contains video")
         cbr = {"mp2": (128000, 192000, 256000), "ac3": (192000, 448000, 640000)}
-        if target in cbr:
+        if target in cbr and quality is not None:
             expected = cbr[target][("compact", "balanced", "high").index(quality)]
             require(len(audio) == 1 and int(audio[0]["bit_rate"]) == expected,
                     f"{target}/{quality}: wrong encoded bitrate")

@@ -39,7 +39,7 @@
   <div class="job-main">
     <strong title={props.file.name}>{displayFileName(props.file)}</strong>
     <span
-      >→ {(
+      >{props.file.operation === "compress" ? "" : "→ "}{(
         props.file.convertedFormat ||
         props.file.selectedFormat ||
         ""

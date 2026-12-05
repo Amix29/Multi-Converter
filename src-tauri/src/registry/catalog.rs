@@ -85,20 +85,10 @@ const CATEGORIES: &[Category] = &[
         label: "Audio",
         formats: &[
             ("mp3", "MP3", &["mp3"], "Compression universelle"),
-            (
-                "m4a",
-                "AAC (M4A)",
-                &["m4a", "aac"],
-                "Streaming, Apple, YouTube",
-            ),
+            ("m4a", "M4A", &["m4a", "aac"], "Streaming, Apple, YouTube"),
             ("flac", "FLAC", &["flac"], "Lossless audiophile"),
             ("wav", "WAV", &["wav"], "Studio, Windows"),
-            (
-                "ogg",
-                "OGG Vorbis",
-                &["ogg", "oga"],
-                "Jeux, streaming libre",
-            ),
+            ("ogg", "OGG", &["ogg", "oga"], "Jeux, streaming libre"),
             ("wma", "WMA", &["wma"], "Ancien Windows Media"),
             ("opus", "Opus", &["opus"], "Streaming/voix moderne"),
             (

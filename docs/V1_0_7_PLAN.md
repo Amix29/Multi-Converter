@@ -1,9 +1,26 @@
 # Multi-Converter V1.0.7 Development Plan
 
+## 2026-11-12 — Compression and lossless profiles
+
+The dedicated Compress operation keeps the source format and enforces a native
+no-growth output rule. Compatible existing quality menus gain a verified
+Lossless preset. Results moves report export to a secondary menu.
+Every compression input has individual/batch profiles; PNG, WebP and TIFF now
+include three quality levels plus Lossless, and FLAC/ALAC expose three effort
+levels. Sizes recalculate with each selection and Home preserves the profile.
+See [the contract, Windows evidence and remaining platform gates](LOSSLESS_COMPRESSION.md).
+
+## 2026-11-11 — Goal-based redesign integrated locally
+
+The approved flow is integrated into the production Svelte/Tauri application:
+adaptive single/batch settings and the full-window PDF/image OCR reader.
+See [the implementation and acceptance ledger](REDESIGN_INTEGRATION_2026_11_11.md).
+This is unreleased work, not new installer or cross-platform acceptance.
+
 ## Status
 
 - Development version: **V1.0.7**; published baseline: **V1.0.6**.
-- Last documentation review: **2026-11-08**.
+- Last documentation review: **2026-11-12**.
 - Release status: **not ready**.
 - The Windows installed-footprint work targets **750 MB** after installation
   and first use. The selected private **341.64 MB** NSIS installs **628.80 MB**

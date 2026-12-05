@@ -18,6 +18,7 @@
   } from "../conversion/model";
   import type { FileItem } from "../types";
   import VirtualizedJobList from "./VirtualizedJobList.svelte";
+  import BatchReportMenu from "./BatchReportMenu.svelte";
 
   const filterKeys: Array<{
     id: OutputFilter;
@@ -64,6 +65,7 @@
       exportResult: ExportResult | null;
       isCancelling: boolean;
       isConverting: boolean;
+      files: FileItem[];
     },
     counts: {
       canceled: number;
@@ -72,21 +74,26 @@
       total: number;
     },
   ) {
-    let title = t(props.language, "progress.pendingTitle");
-    let subtitle = t(props.language, "progress.pendingSubtitle");
+    const prefix =
+      props.files.length &&
+      props.files.every((file) => file.operation === "compress")
+        ? "compression"
+        : "progress";
+    let title = t(props.language, `${prefix}.pendingTitle`);
+    let subtitle = t(props.language, `${prefix}.pendingSubtitle`);
     if (counts.total && props.isConverting) {
       title = props.isCancelling
         ? t(props.language, "progress.cancelingTitle")
-        : t(props.language, "progress.workingTitle");
+        : t(props.language, `${prefix}.workingTitle`);
       subtitle = "";
     } else if (
       counts.canceled &&
       counts.completed + counts.failed + counts.canceled === counts.total
     ) {
-      title = t(props.language, "progress.canceledTitle");
+      title = t(props.language, `${prefix}.canceledTitle`);
       subtitle = "";
     } else if (counts.failed) {
-      title = t(props.language, "progress.errorTitle");
+      title = t(props.language, `${prefix}.errorTitle`);
       subtitle = progressErrorSummary(
         props.language,
         counts.completed,
@@ -96,7 +103,7 @@
       title = t(props.language, "progress.savedTitle");
       subtitle = t(props.language, "progress.exportReady");
     } else if (counts.completed === counts.total && counts.total > 0) {
-      title = t(props.language, "progress.doneTitle");
+      title = t(props.language, `${prefix}.doneTitle`);
       subtitle = "";
     }
     return { subtitle, title };
@@ -126,6 +133,10 @@
     filter = resolveStateUpdate(value, filter);
   };
   const summary = $derived.by(() => summarizeFiles(props.files));
+  const compression = $derived(
+    props.files.length > 0 &&
+      props.files.every((file) => file.operation === "compress"),
+  );
   let {
     canceled,
     completed,
@@ -190,6 +201,13 @@
 >
   <section class="progress-panel">
     <section class="progress-hero">
+      {#if !props.isConverting && convertibles.some((file) => file.jobId) && !props.isTempOutputCleaned}
+        <BatchReportMenu
+          language={props.language}
+          disabled={props.isExporting}
+          onExport={props.onExportReport}
+        />
+      {/if}
       <div class="progress-percentage" aria-hidden="true">{average}%</div>
       <div class="screen-copy compact">
         <h2 id="progress-title">{title}</h2>
@@ -197,13 +215,15 @@
             {exportedFilesText(props.language, props.exportResult.files.length)}
           </p>{:else}{#if subtitle}<p>{subtitle}</p>{/if}{/if}
         {#if total > 0}<p class="conversion-count">
-            {progressSummaryText(
-              props.language,
-              completed,
-              failed,
-              canceled,
-              total,
-            )}
+            {compression
+              ? t(props.language, "compression.summary", { completed, total })
+              : progressSummaryText(
+                  props.language,
+                  completed,
+                  failed,
+                  canceled,
+                  total,
+                )}
           </p>{/if}
       </div>
       <div
@@ -264,7 +284,12 @@
               type="button"
               disabled={props.isExporting}
               onclick={props.onNew}
-              >{t(props.language, "progress.newConversion")}</Button
+              >{t(
+                props.language,
+                compression
+                  ? "compression.newConversion"
+                  : "progress.newConversion",
+              )}</Button
             >{/if}
           {#if canContinue && canceled > 0}<Button
               variant="unstyled"
@@ -327,23 +352,5 @@
           {/if}
         </div>{/if}
     </footer>
-    {#if !props.isConverting && convertibles.some((file) => file.jobId) && !props.isTempOutputCleaned}<div
-        class="batch-report-action"
-      >
-        <Button
-          variant="unstyled"
-          size="inherit"
-          class="ghost-button"
-          type="button"
-          disabled={props.isExporting}
-          onclick={props.onExportReport}
-          aria-describedby="batch-report-privacy"
-        >
-          {t(props.language, "progress.report")}
-        </Button>
-        <p id="batch-report-privacy">
-          {t(props.language, "progress.reportPrivacy")}
-        </p>
-      </div>{/if}
   </section>
 </section>

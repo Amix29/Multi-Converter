@@ -1,0 +1,124 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { makePreviewFile } from "../../src/lib/api/previewFixtures";
+import type { FileItem } from "../../src/app/types";
+let model: typeof import("../../src/app/workspace/objectives");
+let recovery: typeof import("../../src/app/conversion/recoveryModel");
+beforeAll(async () => {
+  vi.stubGlobal("window", {});
+  model = await import("../../src/app/workspace/objectives");
+  recovery = await import("../../src/app/conversion/recoveryModel");
+});
+afterAll(() => vi.unstubAllGlobals());
+function file(extension = ".png"): FileItem {
+  return {
+    ...makePreviewFile("sample" + extension, extension, 100),
+    id: "1",
+    jobId: "",
+    selectedFormat: "jpg",
+    progress: 100,
+    phase: "phase.done",
+    status: "done",
+    result: { outputPath: "output.jpg" },
+    convertedFormat: "jpg",
+    error: null,
+    qualityProfile: "balanced",
+  };
+}
+describe("production objective routing", () => {
+  it("keeps the approved objective order", () =>
+    expect(model.objectives).toEqual(["convert", "compress", "ocr"]));
+  it("restricts OCR to the native supported image formats and PDFs", () => {
+    for (const ext of [".PDF", ".png", ".jpeg", ".tiff", ".webp", ".bmp"])
+      expect(model.canReadText({ sourceFormat: null, extension: ext })).toBe(
+        true,
+      );
+    for (const ext of [".svg", ".gif", ".mp4", ".docx"])
+      expect(model.canReadText({ sourceFormat: null, extension: ext })).toBe(
+        false,
+      );
+  });
+  it("compresses only the original format, including lossless image optimization", () => {
+    expect(model.objectiveTargets(file(".md"), "compress")).toEqual([]);
+    const targets = model.objectiveTargets(file(), "compress");
+    expect(targets.map((t) => t.format)).toEqual(["png"]);
+    expect(model.objectiveTargets(file(".bmp"), "compress")).toEqual([]);
+    expect(
+      model.objectiveTargets(file(), "convert").some((t) => t.format === "png"),
+    ).toBe(false);
+  });
+  it("never offers an unavailable engine as a format", () => {
+    const source = file();
+    source.targets = source.targets.map((t) => ({
+      ...t,
+      engineAvailable: false,
+    }));
+    expect(model.objectiveTargets(source, "convert")).toEqual([]);
+  });
+  it("switches operations without reusing an output from conversion", () => {
+    const source = file();
+    const compressed = model.prepareForObjective(source, "compress");
+    expect(compressed).toMatchObject({
+      operation: "compress",
+      selectedFormat: "png",
+      result: null,
+      qualityProfile: "compact",
+    });
+    const converted = model.prepareForObjective(compressed, "convert");
+    expect(converted.operation).toBe("convert");
+    expect(converted.selectedFormat).not.toBe("png");
+    expect(converted.path).toBe(source.path);
+    expect(source.result?.outputPath).toBe("output.jpg");
+  });
+  it("invalidates cached output when quality changes without touching the source", () => {
+    const original = file(),
+      changed = model.updateQuality(original, "high");
+    expect(changed).toMatchObject({
+      qualityProfile: "high",
+      status: "ready",
+      result: null,
+      convertedFormat: null,
+      progress: 0,
+    });
+    expect(changed.path).toBe(original.path);
+    expect(original.result?.outputPath).toBe("output.jpg");
+    expect(model.updateQuality(changed, "high")).toBe(changed);
+  });
+  it("round-trips distinct qualities per file across recovery", () => {
+    const first = file(),
+      second = {
+        ...file(),
+        id: "2",
+        path: "other.png",
+        qualityProfile: "compact" as const,
+      };
+    const plan = recovery.recoveryPlan([first, second], "high");
+    const restored = recovery.restoredFiles([first, second], plan);
+    expect(restored.map((f) => f.qualityProfile)).toEqual([
+      "balanced",
+      "compact",
+    ]);
+    expect(restored.every((f) => f.result === null)).toBe(true);
+  });
+  it("keeps a selected compression profile through home navigation and recovery", () => {
+    const selected = model.updateQuality(
+      model.prepareForObjective(file(), "compress"),
+      "lossless",
+    );
+    const revisited = model.prepareForObjective(selected, "compress");
+    expect(revisited.qualityProfile).toBe("lossless");
+    const plan = recovery.recoveryPlan([revisited], "balanced");
+    expect(recovery.restoredFiles([file()], plan)[0]).toMatchObject({
+      operation: "compress",
+      selectedFormat: "png",
+      qualityProfile: "lossless",
+    });
+  });
+  it("restores legacy batch quality when no per-file quality was saved", () => {
+    const first = file(),
+      plan = recovery.recoveryPlan([first], "high");
+    delete plan.files[0].qualityProfile;
+    expect(recovery.restoredFiles([first], plan)[0].qualityProfile).toBe(
+      "high",
+    );
+  });
+});

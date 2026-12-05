@@ -7,9 +7,9 @@
     "aggregateSha256": "d386f7923fbea6fe6efa407b2f00d3e99e31ee9778027a67ca32e6b14adf759c"
   },
   "artifact": {
-    "fileCount": 542,
-    "totalBytes": 24637577,
-    "aggregateSha256": "9ede857b6f7ee254c1c64bd197b3b086158e6b03293687f7f1eca1eabf46568f"
+    "fileCount": 541,
+    "totalBytes": 28822022,
+    "aggregateSha256": "a2c5017ad37414e85bf8f73499c70c99fad1d7fe1e38a107f625cfac906b2f13"
   },
   "sourceModelArtifact": {
     "fileCount": 21,
@@ -21,7 +21,7 @@
     "totalBytes": 184084883,
     "aggregateSha256": "13403729edccf21c324b077ee3ec573d11dca727c8a315d26b570d49beb3207d"
   },
-  "workerSourceSha256": "3dd46b70660d2fc2637cbd72f12876e6ab71177990e2b6054a32cf133f201fd2",
+  "workerSourceSha256": "6b07d97661e7a407cb70b2b3f5ccd61a6b09db5207660b940a0c86b09283ad64",
   "workerCargoLockSha256": "b361aae9bf8581b0889e0a479c1df1d9f993e1fc93fc9ddb381a9138e39ba119",
   "retiredFiles": [
     {

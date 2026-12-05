@@ -82,11 +82,25 @@ def bounding_box(box: Any) -> dict[str, float]:
     }
 
 
-def recognize(pipeline: Any, input_path: str, job_id: str) -> dict[str, Any]:
+def recognize(pipeline: Any, input_path: str, job_id: str, preview_path: Path | None = None) -> dict[str, Any]:
     predictions = list(pipeline.predict(input=input_path))
     blocks: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
+    width, height, coordinate_space = 0, 0, None
     for prediction in predictions:
+        # PaddleX detection and recognition both consume output_img (BGR).
+        # Keep those pixels for selection; never infer inverse UVDoc geometry.
+        if preview_path is not None:
+            import cv2
+            pixels = prediction.get("doc_preprocessor_res", {}).get("output_img")
+            if pixels is not None:
+                height, width = pixels.shape[:2]
+                ok, png = cv2.imencode(".png", pixels)
+                if not ok:
+                    raise RuntimeError("selection preview encoding failed")
+                with preview_path.open("xb") as stream:
+                    stream.write(png.tobytes())
+                coordinate_space = "rectified"
         payload = result_payload(prediction)
         texts = payload.get("rec_texts") or payload.get("texts") or []
         scores = payload.get("rec_scores") or payload.get("scores") or []
@@ -111,8 +125,9 @@ def recognize(pipeline: Any, input_path: str, job_id: str) -> dict[str, Any]:
             {
                 "pageNumber": 1,
                 "source": "ocr",
-                "width": 0,
-                "height": 0,
+                "width": width,
+                "height": height,
+                "coordinateSpace": coordinate_space,
                 "text": text,
                 "blocks": blocks,
                 "warnings": warnings,
@@ -138,7 +153,7 @@ def write_result(pipeline: Any, input_value: str, output_value: str, job_id: str
     input_path = str(Path(input_value).resolve(strict=True))
     output_path = Path(output_value).resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    result = recognize(pipeline, input_path, job_id)
+    result = recognize(pipeline, input_path, job_id, output_path.with_suffix(".preview.png"))
     temporary = output_path.with_suffix(".tmp")
     temporary.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
     temporary.replace(output_path)

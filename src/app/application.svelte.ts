@@ -4,6 +4,7 @@ import { untrack } from "svelte";
 import { createSessionGuard } from "./conversion/sessionGuard.svelte.js";
 import {
   feedbackPrivacyStorageKey,
+  updateFileSelection,
   notificationsStorageKey,
   readStoredFeedbackPrivacyAccepted,
   readStoredNotificationsEnabled,
@@ -21,8 +22,17 @@ import { t } from "../i18n";
 import { api, type DependencyBootstrap } from "../lib/api";
 
 import type { FileItem } from "./types";
+import {
+  objectiveTargets,
+  prepareForObjective,
+  updateQuality,
+  canReadText,
+} from "./workspace/objectives";
 
 export function createApplication() {
+  let objective = $state<import("./workspace/objectives").Objective | null>(
+    null,
+  );
   const isTauriRuntime = "__TAURI_INTERNALS__" in window;
   const theme = createTheme();
   const locale = createI18n();
@@ -68,6 +78,15 @@ export function createApplication() {
   const setNotice: StateSetter<typeof notice> = (value) => {
     notice = resolveStateUpdate(value, notice);
   };
+  let ocrResults = $state.raw<
+    Record<string, import("../lib/api").OcrDocumentResultV1>
+  >({});
+  const rememberOcr = (
+    path: string,
+    result: import("../lib/api").OcrDocumentResultV1,
+  ) => {
+    ocrResults = { ...ocrResults, [path]: result };
+  };
   let ocrFile = $state.raw<FileItem | null>(null);
   const setOcrFile: StateSetter<typeof ocrFile> = (value) => {
     ocrFile = resolveStateUpdate(value, ocrFile);
@@ -80,11 +99,13 @@ export function createApplication() {
     current: {
       jobId: string;
       completion: Promise<void>;
+      cancel?: () => Promise<void>;
     } | null | null;
   } = { current: null };
   const registerOcrTask = (task: {
     jobId: string;
     completion: Promise<void>;
+    cancel?: () => Promise<void>;
   }) => {
     ocrTask.current = task;
     setOcrJobId(task.jobId);
@@ -99,12 +120,30 @@ export function createApplication() {
     setNotice({ id: Date.now(), tone, message });
   };
   const fileWorkflow = createFileWorkflow({
+    get objective() {
+      return objective ?? "convert";
+    },
     get language() {
       return language;
     },
     get showNotice() {
       return showNotice;
     },
+  });
+  const importedCount = $derived(fileWorkflow.files.length);
+  $effect(() => {
+    const count = importedCount;
+    untrack(() => {
+      if (count && !objective) objective = "convert";
+    });
+  });
+  $effect(() => {
+    const paths = new Set(fileWorkflow.files.map((file) => file.path));
+    untrack(() => {
+      ocrResults = Object.fromEntries(
+        Object.entries(ocrResults).filter(([path]) => paths.has(path)),
+      );
+    });
   });
   const recovery = createBatchRecovery({
     get language() {
@@ -145,6 +184,10 @@ export function createApplication() {
     const restored = await recovery.restore();
     if (!restored) return;
     const incoming = restoredFiles(restored.descriptions, restored.plan);
+    objective =
+      incoming.length && incoming.every((file) => file.operation === "compress")
+        ? "compress"
+        : "convert";
     fileWorkflow.setFiles((current) => [
       ...current,
       ...selectUniqueImports(current, incoming).accepted,
@@ -182,7 +225,9 @@ export function createApplication() {
       await Promise.all([
         conversionWorkflow.cancelAndWait(),
         activeOcr
-          ? api.cancelOcr(activeOcr.jobId).then(() => activeOcr.completion)
+          ? activeOcr.cancel
+            ? activeOcr.cancel()
+            : api.cancelOcr(activeOcr.jobId).then(() => activeOcr.completion)
           : Promise.resolve(),
       ]);
     },
@@ -274,7 +319,45 @@ export function createApplication() {
     setIsFeedbackPrivacyOpen(false);
     setIsFeedbackOpen(true);
   }
+  const chooseObjective = (
+    value: import("./workspace/objectives").Objective | null,
+  ) =>
+    sessionGuard.request(() => {
+      objective = value;
+      if (value === null) {
+        fileWorkflow.setStep(1);
+        return;
+      }
+      if (value === "ocr" || value === "compress")
+        fileWorkflow.setFiles((files) => {
+          const supported = files.filter((file) =>
+            value === "ocr"
+              ? canReadText(file)
+              : objectiveTargets(file, value).length > 0,
+          );
+          if (supported.length < files.length)
+            showNotice(
+              "info",
+              t(language, "workspace.skipped", {
+                count: files.length - supported.length,
+              }),
+            );
+          return supported;
+        });
+      fileWorkflow.setFiles((files) =>
+        files.map((file) => prepareForObjective(file, value)),
+      );
+      fileWorkflow.setStep(1);
+    });
   return {
+    get objective() {
+      return objective;
+    },
+    chooseObjective,
+    rememberOcr,
+    get ocrResults() {
+      return ocrResults;
+    },
     get notice() {
       return notice;
     },

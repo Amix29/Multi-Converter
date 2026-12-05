@@ -1,5 +1,40 @@
 # V1.0.7 Local OCR Contract And Evidence
 
+## 2026-11-11 — Processing, cancellation and resume interface
+
+The processing view now shows the active original, native phase and aggregate
+file progress. PDF page progress remains separate from the file counter.
+Cancelling preserves completed files; resume skips them. A partial failure
+offers retry and access to successful results. Reader controls appear after
+processing, instead of remaining disabled over an empty loading screen.
+The existing native event schema and FP32 pipeline are unchanged. See the
+[native Windows interaction receipt](audits/2026-11-11/ocr-processing/native-ui.json)
+and [follow-up evidence](REDESIGN_INTEGRATION_2026_11_11.md#ocr-processing-follow-up--2026-11-11).
+
+## 2026-11-11 — Read-only PDF/image reader
+
+The approved reader is integrated without restoring an editor. `recognize_image`
+also dispatches PDFs through the existing PDF text/OCR pipeline. Optional V1 page
+fields `coordinateSpace` and `selectionPreview` describe validated selection
+geometry. Old results without these fields remain readable as extracted text.
+The Windows worker emits a reserved companion PNG in the actual recognition
+plane. The supervisor validates dimensions/boxes and stores a bounded private,
+source-bound token. No token path is exposed or persisted in recovery data.
+
+Scanned-page crops are placed back into full-page dimensions; native PDF text
+uses a positioned glyph layer where its geometry is supported. A native-text
+fallback must clear OCR geometry, never stretch a whole-page placeholder over
+the document. Evicted previews fall back to source viewing without stale boxes.
+`preview_ocr_page` and `export_ocr_text` are the two added native commands.
+
+The current local Windows runtime lock has 541 files / 28,822,022 bytes. The model
+tree remains unchanged at 184,084,883 bytes, including all five FP32 modules.
+The worker, frame lifecycle, 40-case corpus and Windows reader/export checks pass.
+See [hashes, geometry limits and evidence](REDESIGN_INTEGRATION_2026_11_11.md).
+Python worker source is adapted; macOS/Linux runtime rebuilding and native
+acceptance are still required. Historical installer receipts below do not
+qualify this new runtime or the new interface.
+
 ## Scope Update — 2026-10-29
 
 OCR remains part of conversion and image-text extraction. Document/PDF editing,
