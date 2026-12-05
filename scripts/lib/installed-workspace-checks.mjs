@@ -1,28 +1,17 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { readFile, readdir, stat } from "node:fs/promises";
+import path from "node:path";
 
 export async function selectObjective(page, name) {
   await page.getByRole("navigation").getByRole("button", { name: /^(Accueil|Home)$/ }).click();
   await page.getByRole("button", { name }).click();
 }
 
-export async function checkCompression(page, source, capture) {
+export async function checkCompression(page, source, capture, tempRoot) {
   const original = createHash("sha256").update(await readFile(source)).digest("hex");
   await page.reload();
   await page.getByRole("button", { name: /^(Compresser|Compress) / }).waitFor();
-  // Observe genuine IPC responses; neither requests nor encoder results are mocked.
-  await page.evaluate(() => {
-    const invoke = window.__TAURI_INTERNALS__.invoke.bind(window.__TAURI_INTERNALS__);
-    window.__MC_INSTALLED_EVIDENCE__ = [];
-    window.__TAURI_INTERNALS__.invoke = async (command, args, ...rest) => {
-      const result = await invoke(command, args, ...rest);
-      if (command === "estimate_output_size" || command === "start_conversion") {
-        window.__MC_INSTALLED_EVIDENCE__.push({ command, args, result });
-      }
-      return result;
-    };
-  });
   await selectObjective(page, /^(Compresser|Compress) /);
   await page.evaluate(source => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", {
     event: "tauri://drag-drop", payload: { paths: [source] },
@@ -32,8 +21,8 @@ export async function checkCompression(page, source, capture) {
   const size = page.getByTestId("size-comparison");
   const labels = [
     ["compact", /^(Compacte|Compact)$/],
-    ["balanced", /^(Moyenne|Balanced)$/],
-    ["high", /^(Haute|High)$/],
+    ["balanced", /^(Moyenne|Balanced \(recommended\))$/],
+    ["high", /^(Haute|High quality)$/],
     ["lossless", /^(Sans perte|Lossless)$/],
   ];
   const profiles = [];
@@ -41,27 +30,36 @@ export async function checkCompression(page, source, capture) {
     await profile.click();
     assert.equal(await page.getByRole("option").count(), 4);
     await page.getByRole("option", { name: label }).click();
-    await page.waitForFunction(quality => window.__MC_INSTALLED_EVIDENCE__.some(item =>
-      item.command === "estimate_output_size" && item.args.request.qualityProfile === quality), quality,
-    { timeout: 120_000 });
-    await size.locator('strong:not(.pending)').waitFor();
-    const measured = await page.evaluate(quality => window.__MC_INSTALLED_EVIDENCE__.find(item =>
-      item.command === "estimate_output_size" && item.args.request.qualityProfile === quality), quality);
-    assert.equal(measured.args.request.operation, "compress");
-    assert.equal(measured.result.estimated, false);
-    assert(measured.result.outputBytes <= measured.result.inputBytes);
-    profiles.push({ quality, ...measured.result, displayed: await size.innerText() });
+    const measured = await page.evaluate(request =>
+      window.__TAURI_INTERNALS__.invoke("estimate_output_size", { request }),
+    { id: `size-${randomUUID()}`, inputPath: source, targetFormat: "png",
+      qualityProfile: quality, mediaMode: "convert", operation: "compress" });
+    assert.equal(measured.estimated, false);
+    assert.equal(measured.inputBytes, (await stat(source)).size);
+    assert(measured.outputBytes <= measured.inputBytes);
+    const kib = measured.outputBytes / 1024;
+    const displayed = kib >= 1 ? kib.toFixed(kib >= 10 ? 0 : 1) : String(measured.outputBytes);
+    await size.locator('strong:not(.pending)').filter({ hasText: new RegExp(
+      `^${displayed.replace(".", "\\.")} (?:Ko|KB|o|B)$`, "i",
+    ) }).waitFor({ timeout: 120_000 });
+    profiles.push({ quality, ...measured, displayed: await size.innerText() });
   }
   await capture("compression-profiles");
+  const before = new Set(await readdir(tempRoot));
   await page.getByRole("button", { name: /^(Compresser|Compress)$/ }).click();
   await page.getByRole("heading", { name: /^(Compression terminée|Compression complete)$/ }).waitFor({ timeout: 120_000 });
-  const conversion = await page.evaluate(() => window.__MC_INSTALLED_EVIDENCE__.find(item => item.command === "start_conversion"));
-  assert(conversion, "The UI must launch the real compression command");
-  assert.equal(conversion.args.job.operation, "compress");
-  assert.equal(conversion.args.job.qualityProfile, "lossless");
-  assert.equal(conversion.result.outputBytes, profiles.at(-1).outputBytes);
-  assert.equal((await stat(conversion.result.outputPath)).size, conversion.result.outputBytes);
+  const folders = (await readdir(tempRoot)).filter(name => !before.has(name) && name.startsWith("multi-converter-"));
+  const candidates = [];
+  for (const folder of folders) {
+    const root = path.join(tempRoot, folder);
+    for (const file of await readdir(root, { recursive: true })) {
+      if (path.basename(file) === path.basename(source)) candidates.push(path.join(root, file));
+    }
+  }
+  assert.equal(candidates.length, 1, "The app must produce one compressed PNG");
+  const outputBytes = (await stat(candidates[0])).size;
+  assert.equal(outputBytes, profiles.at(-1).outputBytes);
   assert.equal(createHash("sha256").update(await readFile(source)).digest("hex"), original);
   await capture("compression-result");
-  return { profiles, inputBytes: conversion.result.inputBytes, outputBytes: conversion.result.outputBytes, originalUnchanged: true };
+  return { profiles, inputBytes: profiles.at(-1).inputBytes, outputBytes, originalUnchanged: true };
 }

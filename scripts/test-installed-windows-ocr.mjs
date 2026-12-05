@@ -21,7 +21,7 @@ const port = listener.address().port;
 await new Promise(resolve => listener.close(resolve));
 const child = spawn(path.resolve(executable), [], {
   cwd: path.dirname(path.resolve(executable)), windowsHide: true,
-  env: { ...process.env, WEBVIEW2_USER_DATA_FOLDER: profile,
+  env: { ...process.env, TMP: profile, TEMP: profile, WEBVIEW2_USER_DATA_FOLDER: profile,
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --remote-debugging-address=127.0.0.1` },
 });
 const exited = new Promise(resolve => child.once("exit", resolve));
@@ -81,7 +81,7 @@ try {
     await selectObjective(page, /^(Convertir|Convert) /);
     folderImport = await checkFolderImport(page, drop, profile);
     await capture("folder");
-    compression = await checkCompression(page, path.resolve(cases[0].input), capture);
+    compression = await checkCompression(page, path.resolve(cases[0].input), capture, profile);
   }
   await writeFile(report, JSON.stringify({ runtime: info.runtime, provider: info.provider,
     fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
@@ -113,10 +113,10 @@ async function checkFolderImport(page, drop, profile) {
     Number(document.querySelector('[data-testid="workspace-table"]')?.getAttribute("data-total-count")) === expected,
     mediaCount + 1, { timeout: 45_000 });
   const elapsedMs = Date.now() - started;
-  await page.getByText("2 fichiers n’ont pas pu être importés car leur format n’est pas pris en charge.", { exact: true }).waitFor();
+  await page.getByText(/^(2 fichiers n’ont pas pu être importés car leur format n’est pas pris en charge|2 files could not be imported because their formats are unsupported)\.$/).waitFor();
   await page.locator(".import-toast.is-analyzing").waitFor({ state: "hidden" });
   await drop([unsupported]);
-  await page.getByText("Un fichier n’a pas pu être importé car son format n’est pas pris en charge.", { exact: true }).waitFor();
+  await page.getByText(/^(Un fichier n’a pas pu être importé car son format n’est pas pris en charge|One file could not be imported because its format is unsupported)\.$/).waitFor();
   assert.equal(await grid.getAttribute("data-total-count"), String(mediaCount + 1));
   return { supported: mediaCount, unsupported: 2, elapsedMs };
 }
