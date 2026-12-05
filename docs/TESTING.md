@@ -39,8 +39,8 @@ overwrite one another. Manual single-platform dispatch remains available.
 
 The exact installed Windows candidate is checked through its real WebView:
 Home navigation, OCR text, recursive supported-only folder import, four PNG
-compression profiles and the delivered output size. The IPC observer records
-real command responses; it does not replace the backend. Clean installation,
+compression profiles and the delivered output size. Independent native size
+calculations are checked against the UI and against the actual encoded file. Clean installation,
 legacy-resource upgrade and active-runtime tampering are separate checks.
 Compression/inspection JSON receipts are retained alongside the format matrix.
 
