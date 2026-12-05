@@ -47,6 +47,9 @@ jobs:
     name: Windows x64 quality gate
     if: github.event_name != 'workflow_dispatch' || inputs.conversion_platform == 'full'
     runs-on: windows-2025
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 180
     env:
       CARGO_TERM_COLOR: always
@@ -126,6 +129,18 @@ jobs:
       - run: cargo install cargo-audit --locked
         if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
       - run: python -m pip install Pillow==13.0.0
+      - name: Fetch previously verified Windows PDFium payload
+        if: github.ref == 'refs/heads/codex/test'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: 13634038665
+          run-id: 42518124460
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/locked-pdfium-source
+      - name: Stage PDFium against the repository lock
+        if: github.ref == 'refs/heads/codex/test'
+        shell: pwsh
+        run: ./scripts/stage-windows-ci-pdfium.ps1
       - run: npm run test:windows:ci
 
       - name: Verify the Windows installer payload
