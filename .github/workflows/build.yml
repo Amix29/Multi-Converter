@@ -284,6 +284,7 @@ jobs:
           } finally { $stream.Dispose() }
           node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-tamper.json" 'Ressource OCR modifiée: onnxruntime.dll'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: installed-windows-ocr-receipt
           path: |

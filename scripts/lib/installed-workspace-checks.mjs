@@ -30,6 +30,11 @@ export async function checkCompression(page, source, capture, tempRoot) {
     await profile.click();
     assert.equal(await page.getByRole("option").count(), 4);
     await page.getByRole("option", { name: label }).click();
+    await size.locator("small").filter({ hasText: /^(Calculée|Calculated|Aucun gain avec ce profil|No reduction with this profile)$/i })
+      .waitFor({ timeout: 45_000 }).catch(async error => {
+        await capture(`compression-${quality}-failed`);
+        throw new Error(`Compression ${quality}: ${await size.innerText()}`, { cause: error });
+      });
     const measured = await page.evaluate(request =>
       window.__TAURI_INTERNALS__.invoke("estimate_output_size", { request }),
     { id: `size-${randomUUID()}`, inputPath: source, targetFormat: "png",
@@ -39,9 +44,11 @@ export async function checkCompression(page, source, capture, tempRoot) {
     assert(measured.outputBytes <= measured.inputBytes);
     const kib = measured.outputBytes / 1024;
     const displayed = kib >= 1 ? kib.toFixed(kib >= 10 ? 0 : 1) : String(measured.outputBytes);
-    await size.locator('strong:not(.pending)').filter({ hasText: new RegExp(
-      `^${displayed.replace(".", "\\.")} (?:Ko|KB|o|B)$`, "i",
-    ) }).waitFor({ timeout: 120_000 });
+    const expectedSize = new RegExp(`^${displayed.replace(".", "\\.")} (?:Ko|KB|o|B)$`, "i");
+    await size.locator("strong:not(.pending)").filter({ hasText: expectedSize }).waitFor({ timeout: 15_000 }).catch(async error => {
+      await capture(`compression-${quality}-mismatch`);
+      throw new Error(`Compression ${quality}: expected ${measured.outputBytes} bytes, displayed "${await size.innerText()}"`, { cause: error });
+    });
     profiles.push({ quality, ...measured, displayed: await size.innerText() });
   }
   await capture("compression-profiles");
