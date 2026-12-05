@@ -31,3 +31,22 @@ delivering a verified Windows installer. This is not a public release approval.
 
 The final source SHA, Actions receipts, installer SHA-256 and acceptance result
 must be recorded before presenting this candidate as delivered and verified.
+
+## 2026-12-05 follow-through
+
+- The Windows runner rebuilt PDFium with a different binary fingerprint.
+  The test branch now stages the engine from a previously verified Actions
+  installer and verifies the DLL and wrapper against the repository lock.
+- Linux passed all 622 conversion scenarios across Compact, Balanced and High.
+  The subsequent lossless test exposed an unsupported libvips WebP option.
+  Linux now uses the integrated lossless encoder for that profile and still
+  requires exact decoded pixels and the original size ceiling.
+- The [current three-platform run](https://github.com/Amix29/Multi-Converter/actions/runs/47494334136)
+  tests commit `151abd81b5ee6cc3244c5772e2658c99152ee3a6`.
+- Local Windows candidate from the preceding source checkpoint `6db82cb`:
+  341,829,064 bytes, SHA-256
+  `10439fd500083445be126d58cb30a83652054b6d12e02f16b1fac91a5def28d6`.
+  The payload verifier checked 10,463 files. Its extracted app passed real OCR,
+  recursive folder import, four measured PNG profiles, a legacy DLL fixture
+  and rejection of an altered active DLL. NSIS installation and upgrade are
+  separate checks in the current GitHub run.
