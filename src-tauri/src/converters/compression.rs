@@ -4,6 +4,10 @@ mod quantization;
 #[cfg(test)]
 mod tests;
 
+pub(super) fn integrated_webp(target: &str, quality: QualityProfile) -> bool {
+    cfg!(target_os = "linux") && target == "webp" && quality == QualityProfile::Lossless
+}
+
 pub(super) fn validate(source: &str, target: &str, mode: MediaMode) -> Result<()> {
     if source != target
         || !crate::registry::supports_compression(source)
@@ -21,6 +25,25 @@ pub(super) fn image(
     output: &Path,
     target: &str,
 ) -> Result<Vec<ConversionWarning>> {
+    // Older packaged Linux libvips lacks webpsave --exact. The integrated
+    // lossless encoder preserves RGB under transparent pixels as well as alpha.
+    if integrated_webp(target, job.quality_profile) {
+        ensure_integrated_memory_budget(input, "image")?;
+        let (image, profile, has_exif) =
+            image_conversion::read_integrated_image_with_profile(input)?;
+        let warnings = image_conversion::fidelity::output_warnings(
+            &image,
+            target,
+            profile.as_deref(),
+            has_exif,
+        );
+        image_conversion::fidelity::encode_with_profile(
+            image,
+            ::image::codecs::webp::WebPEncoder::new_lossless(File::create(output)?),
+            profile,
+        )?;
+        return Ok(warnings);
+    }
     if target == "webp" || target == "tiff" && job.quality_profile == QualityProfile::Lossless {
         convert_with_libvips(
             app,
