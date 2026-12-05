@@ -245,6 +245,10 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
     Ok(ConversionResult {
         output_path: output_path.to_string_lossy().to_string(),
         engine: if job.operation == ConversionOperation::Compress
+            && compression::integrated_webp(target.id, job.quality_profile)
+        {
+            "rust-image".into()
+        } else if job.operation == ConversionOperation::Compress
             && matches!(target.id, "webp" | "tiff")
         {
             "libvips".into()
