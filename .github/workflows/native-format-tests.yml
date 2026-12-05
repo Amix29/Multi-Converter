@@ -139,6 +139,8 @@ jobs:
 
       - name: Run conversions and decoded-content checks
         run: npm run test:conversions
+      - name: Install the pinned image decoder for validation
+        run: python -m pip install Pillow==13.0.0
       - name: Verify lossless content and compression size bounds
         run: npm run test:lossless-compression -- test-results/lossless-compression/${{ inputs.platform }}.json
       - name: Verify real previews and calculated output sizes
