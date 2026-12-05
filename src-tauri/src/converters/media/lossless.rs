@@ -27,7 +27,39 @@ pub(in crate::converters) fn prepare(
     {
         return Err(unavailable());
     }
-    arguments(&streams::probe(app, input)?, target)
+    let probe = streams::probe(app, input)?;
+    let args = arguments(&probe, target)?;
+    if let Some(encoder) = args
+        .windows(2)
+        .find(|pair| pair[0] == "-codec:v")
+        .map(|pair| pair[1].as_str())
+    {
+        let pixels = primary_pixel_format(&probe).ok_or_else(unavailable)?;
+        let mut command = Command::new(ffmpeg_path(app)?);
+        command.args(["-hide_banner", "-h", &format!("encoder={encoder}")]);
+        let result =
+            run_command_bounded(&mut command, Duration::from_secs(5)).map_err(|_| unavailable())?;
+        let output = String::from_utf8_lossy(&result.stdout);
+        if !result.status.success()
+            || !output.lines().any(|line| {
+                line.trim()
+                    .strip_prefix("Supported pixel formats:")
+                    .is_some_and(|formats| {
+                        formats.split_whitespace().any(|format| format == pixels)
+                    })
+            })
+        {
+            return Err(unavailable());
+        }
+    }
+    Ok(args)
+}
+
+fn primary_pixel_format(probe: &Value) -> Option<&str> {
+    probe["streams"].as_array()?.iter().find(|stream| {
+        stream["codec_type"] == "video" && stream["disposition"]["attached_pic"].as_u64() != Some(1)
+    })?["pix_fmt"]
+        .as_str()
 }
 
 pub(in crate::converters) fn arguments(probe: &Value, target: &str) -> Result<Vec<String>> {
