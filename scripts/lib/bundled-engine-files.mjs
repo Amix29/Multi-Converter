@@ -77,7 +77,12 @@ export function createBundledEngineHelpers({ root, platform, ffmpegVersion }) {
 
   function extractZipArchive(archive, destination) {
     if (process.platform === "win32") {
-      return spawnSync("powershell", ["-NoProfile", "-Command", `Expand-Archive -LiteralPath '${archive.replaceAll("'", "''")}' -DestinationPath '${destination.replaceAll("'", "''")}' -Force`], { stdio: "inherit", windowsHide: true });
+      const sevenZip = path.join(process.env.ProgramFiles ?? "C:/Program Files", "7-Zip/7z.exe");
+      const extracted = spawnSync(sevenZip, ["x", "-y", `-o${destination}`, archive],
+        { stdio: "inherit", windowsHide: true });
+      if (extracted.error?.code !== "ENOENT") return extracted;
+      const command = `$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath '${archive.replaceAll("'", "''")}' -DestinationPath '${destination.replaceAll("'", "''")}' -Force`;
+      return spawnSync("powershell", ["-NoProfile", "-Command", command], { stdio: "inherit", windowsHide: true });
     }
     return spawnSync("unzip", ["-q", archive, "-d", destination], { stdio: "inherit" });
   }
