@@ -168,7 +168,7 @@ features = ["general-category"]
 default-features = false
 
 [dependencies.zip]
-version = "=9.0.0"
+version = "=9.0.5"
 features = ["deflate-flate2"]
 default-features = false
 
