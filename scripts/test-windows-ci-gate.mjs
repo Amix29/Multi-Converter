@@ -20,9 +20,13 @@ const commands = [
   ["npm", ["audit", "--omit=dev"]],
   ["npm", ["audit"]],
   ["npm", ["run", "audit:python"]],
-  ["npm", ["run", "prepare:pdfium-engine"]],
-  ["npm", ["run", "package:pdfium-engine"]],
-  ["npm", ["run", "prepare:bundled-engines", "--", "--asset-dir", "dist-engines-advanced"]],
+  ...(process.env.MULTI_CONVERTER_CI_STAGED_PDFIUM === "1"
+    ? [["npm", ["run", "prepare:bundled-engines"]]]
+    : [
+        ["npm", ["run", "prepare:pdfium-engine"]],
+        ["npm", ["run", "package:pdfium-engine"]],
+        ["npm", ["run", "prepare:bundled-engines", "--", "--asset-dir", "dist-engines-advanced"]],
+      ]),
   ["npm", ["run", "check"]],
   ["npm", ["run", "test:ui:preview"]],
   ["npm", ["run", "fmt:rust:check"]],
