@@ -8,26 +8,21 @@
   import FeedbackButton from "../feedback/FeedbackButton.svelte";
   import type { Step } from "../types";
   import SettingsIcon from "../components/SettingsIcon.svelte";
+  import WorkspaceNavigation from "./WorkspaceNavigation.svelte";
+  import type { Objective } from "../workspace/objectives";
 
-  function stepLabels(language: LanguageCode): Array<{
-    id: Step;
-    label: string;
-    title: string;
-  }> {
-    return [
-      { id: 1, label: "01", title: t(language, "step.files") },
-      { id: 2, label: "02", title: t(language, "step.format") },
-      { id: 3, label: "03", title: t(language, "step.output") },
-    ];
-  }
   let props: {
     step: Step;
+    onHome(): void;
+    onPrepare(): void;
+    onResults(): void;
+    objective: Objective | null;
+    hasResults: boolean;
     language: LanguageCode;
     isConverting: boolean;
     feedbackVisible: boolean;
     onFeedback(): void;
     onSettings(): void;
-    onStep(step: Step): void;
   } = $props();
   let scrolled = $state.raw(false);
   const setScrolled: StateSetter<boolean> = (value) => {
@@ -40,7 +35,7 @@
       const update = () => {
         frame = 0;
         const containers = document.querySelectorAll(
-          ".screen.is-active .file-lane, .screen.is-active .rail-scroll, .screen.is-active .format-results, .screen.is-active .job-list",
+          ".screen.is-active .file-lane, .screen.is-active .rail-scroll, .screen.is-active .format-results, .screen.is-active .job-list, .workspace-table",
         );
         setScrolled(
           window.scrollY > 16 ||
@@ -72,17 +67,16 @@
       <h1>Multi-Converter</h1>
     </div>
   </div>
-  <nav class="process-strip" aria-label={t(props.language, "app.progress")}>
-    {#each stepLabels(props.language) as item (item.id)}<button
-        type="button"
-        class={`process-step ${props.step === item.id ? "is-active" : ""} ${props.step > item.id ? "is-done" : ""}`}
-        disabled={item.id > props.step || props.isConverting}
-        aria-current={props.step === item.id ? "step" : undefined}
-        onclick={() => props.onStep(item.id)}
-      >
-        <span>{item.label}</span> <strong>{item.title}</strong>
-      </button>{/each}
-  </nav>
+  <WorkspaceNavigation
+    language={props.language}
+    objective={props.objective}
+    resultsActive={props.step === 3}
+    hasResults={props.hasResults}
+    busy={props.isConverting}
+    onHome={props.onHome}
+    onPrepare={props.onPrepare}
+    onResults={props.onResults}
+  />
   <div class="topbar-actions">
     <FeedbackButton
       isVisible={props.feedbackVisible}

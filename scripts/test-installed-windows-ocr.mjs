@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { checkCompression, selectObjective } from "./lib/installed-workspace-checks.mjs";
 
 // Exercise the packaged WebView, Rust verifier and worker through the OCR dialog.
 const [executable, report, expectedError] = process.argv.slice(2);
@@ -47,8 +48,9 @@ try {
   const drop = paths => page.evaluate(paths => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", {
     event: "tauri://drag-drop", payload: { paths },
   }), paths);
-  await page.getByRole("button", { name: /Parcourir|Browse/i }).waitFor();
-  assert.equal(await page.getByRole("dialog").count(), 0, "File import must be directly available on first launch");
+  assert.equal(await page.getByRole("dialog").count(), 0, "First launch must not show onboarding");
+  await page.getByRole("button", { name: /^(Extraire le texte|Extract text) / }).click();
+  await page.getByRole("button", { name: /^(Parcourir|Browse)$/ }).waitFor();
   const capture = async name => {
     if (path.basename(report) === "app-clean.json") {
       await page.screenshot({ path: path.join(path.dirname(report), `app-clean-${name}.png`) });
@@ -56,29 +58,34 @@ try {
   };
   await capture("start");
   await drop([path.resolve(cases[0].input)]);
-  await page.locator(".file-ticket").first().waitFor();
-  await page.getByRole("button", { name: /Extraire le texte|Extract text/i }).click();
+  await page.getByTestId("workspace-file").waitFor();
+  await page.getByRole("button", { name: /^(Extraire le texte|Extract text)$/ }).click();
   const dialog = page.getByRole("dialog").filter({ has: page.locator("#ocr-title") });
-  const error = dialog.locator(".ocr-error");
-  const result = dialog.locator("#ocr-text");
-  await result.or(error).waitFor({ timeout: 180_000 });
-  let folderImport;
+  const error = dialog.locator(".ocr-processing-error");
+  const modes = dialog.locator(".reader-modes");
+  const result = dialog.locator(".reader-text pre");
+  await modes.or(error).waitFor({ timeout: 180_000 });
+  let folderImport, compression;
   if (expectedError) {
+    await error.locator("summary").click();
     assert((await error.innerText()).includes(expectedError), "Unexpected OCR integrity result");
     assert.equal(await result.count(), 0);
   } else {
     if (await error.isVisible()) throw Error(await error.innerText());
-    const text = (await result.inputValue()).normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
+    await dialog.getByRole("button", { name: /^(Texte extrait|Extracted text)$/ }).click();
+    const text = (await result.innerText()).normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
     for (const item of cases) assert(text.includes(item.expected.normalize("NFC").toLowerCase()), item.expected);
     await capture("ocr");
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
+    await selectObjective(page, /^(Convertir|Convert) /);
     folderImport = await checkFolderImport(page, drop, profile);
     await capture("folder");
+    compression = await checkCompression(page, path.resolve(cases[0].input), capture);
   }
   await writeFile(report, JSON.stringify({ runtime: info.runtime, provider: info.provider,
     fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
-    folderImport, expectedError: expectedError ?? null }, null, 2));
+    folderImport, compression, expectedError: expectedError ?? null }, null, 2));
 } finally {
   if (browser) await browser.close().catch(() => {});
   if (child.exitCode === null) child.kill();
@@ -100,10 +107,10 @@ async function checkFolderImport(page, drop, profile) {
   await drop([folder]);
   // One image was already imported by the OCR check. The folder is one dropped
   // path, but all of its supported children must appear within the time budget.
-  const grid = page.getByTestId("virtual-file-grid");
+  const grid = page.getByTestId("workspace-table");
   await grid.waitFor();
   await page.waitForFunction(expected =>
-    Number(document.querySelector('[data-testid="virtual-file-grid"]')?.getAttribute("data-total-count")) === expected,
+    Number(document.querySelector('[data-testid="workspace-table"]')?.getAttribute("data-total-count")) === expected,
     mediaCount + 1, { timeout: 45_000 });
   const elapsedMs = Date.now() - started;
   await page.getByText("2 fichiers n’ont pas pu être importés car leur format n’est pas pris en charge.", { exact: true }).waitFor();

@@ -44,6 +44,14 @@ pub(super) fn prepare_image(path: &str) -> Result<PreparedImage, String> {
     ) {
         return Err("OCR_IMAGE_TYPE:Ce format d’image n’est pas pris en charge.".to_string());
     }
+    // Check dimensions before allocating decoded pixels, including reader previews.
+    let dimensions = image::ImageReader::open(source)
+        .map_err(|e| e.to_string())?
+        .with_guessed_format()
+        .map_err(|e| e.to_string())?
+        .into_dimensions()
+        .map_err(|e| format!("OCR_IMAGE_CORRUPT:{e}"))?;
+    validate_dimensions(dimensions.0, dimensions.1)?;
     let mut image = reader
         .decode()
         .map_err(|_| "OCR_IMAGE_CORRUPT:L’image est corrompue ou incomplète.".to_string())?;

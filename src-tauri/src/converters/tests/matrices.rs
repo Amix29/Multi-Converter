@@ -148,7 +148,8 @@ fn conversion_matrix_audio_quality_profiles_encode_real_media() {
                 .collect(),
             "mp3",
             profile,
-        );
+        )
+        .unwrap();
         run_ffmpeg_conversion(&input, &output, args);
         assert_decoded_media_streams(&output, false, name);
         sizes.push(fs::metadata(output).unwrap().len());

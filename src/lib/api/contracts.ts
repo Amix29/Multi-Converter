@@ -66,10 +66,31 @@ export interface ConversionJob {
   batchConcurrency?: number;
   qualityProfile?: QualityProfile;
   mediaMode?: MediaMode;
+  operation?: ConversionOperation;
 }
 
-export type QualityProfile = "compact" | "balanced" | "high";
+export type QualityProfile = "compact" | "balanced" | "high" | "lossless";
 export type MediaMode = "convert" | "copy";
+export type ConversionOperation = "convert" | "compress";
+
+export interface SizeRequest {
+  id: string;
+  inputPath: string;
+  targetFormat: string;
+  qualityProfile: QualityProfile;
+  mediaMode: MediaMode;
+  operation?: ConversionOperation;
+}
+export interface SizeEstimate {
+  inputBytes: number;
+  outputBytes: number;
+  estimated: boolean;
+}
+export interface ImagePreview {
+  image: string;
+  width: number;
+  height: number;
+}
 
 export interface ConversionResult {
   outputPath: string;
@@ -110,7 +131,14 @@ export interface BatchReportRow {
 export interface RecoveryPlan {
   schemaVersion: 1;
   qualityProfile: QualityProfile;
-  files: { path: string; targetFormat: string; mediaMode: MediaMode; importOrigin: ImportOriginV1 | null }[];
+  files: {
+    path: string;
+    targetFormat: string;
+    qualityProfile?: QualityProfile;
+    mediaMode: MediaMode;
+    operation?: ConversionOperation;
+    importOrigin: ImportOriginV1 | null;
+  }[];
 }
 
 export interface RecoveryState {
@@ -186,6 +214,8 @@ export interface OcrWarningV1 {
 }
 
 export interface OcrPageResultV1 {
+  coordinateSpace?: "source" | "rectified";
+  selectionPreview?: string;
   pageNumber: number;
   source: "native" | "ocr" | "native-fallback";
   width: number;
@@ -230,9 +260,22 @@ export interface MultiConverterApi {
   pickOutputFolder(): Promise<string | null>;
   createTempOutputFolder(): Promise<string>;
   cleanupTempOutputFolder(folder: string): Promise<boolean>;
-  exportToDownloads(filePaths: string[], outputDir?: string | null, entries?: ExportEntryV1[] | null): Promise<ExportResult>;
-  exportToFolder(filePaths: string[], destinationDir: string, outputDir?: string | null, entries?: ExportEntryV1[] | null): Promise<ExportResult>;
-  exportBatchReport(outputDir: string, destinationDir: string, rows: BatchReportRow[]): Promise<ExportResult>;
+  exportToDownloads(
+    filePaths: string[],
+    outputDir?: string | null,
+    entries?: ExportEntryV1[] | null,
+  ): Promise<ExportResult>;
+  exportToFolder(
+    filePaths: string[],
+    destinationDir: string,
+    outputDir?: string | null,
+    entries?: ExportEntryV1[] | null,
+  ): Promise<ExportResult>;
+  exportBatchReport(
+    outputDir: string,
+    destinationDir: string,
+    rows: BatchReportRow[],
+  ): Promise<ExportResult>;
   loadBatchRecovery(): Promise<RecoveryState>;
   setBatchRecoveryEnabled(enabled: boolean): Promise<RecoveryState>;
   saveBatchRecovery(plan: RecoveryPlan): Promise<number>;
@@ -241,10 +284,26 @@ export interface MultiConverterApi {
   saveClipboardFiles(files: ClipboardFileInput[]): Promise<string[]>;
   convert(job: ConversionJob): Promise<ConversionResult>;
   cancelConversion(jobId: string): Promise<boolean>;
+  estimateOutputSize(request: SizeRequest): Promise<SizeEstimate>;
+  previewSourceImage(path: string): Promise<ImagePreview>;
   getOcrRuntimeInfo(): Promise<OcrRuntimeInfoV1>;
+  exportOcrText(text: string, destinationDir: string): Promise<ExportResult>;
+  previewOcrPage(
+    path: string,
+    page: number,
+    thumbnail?: boolean,
+    selection?: string,
+  ): Promise<{
+    image: string;
+    width: number;
+    height: number;
+    blocks?: OcrTextBlockV1[];
+  }>;
   recognizeImage(path: string, jobId: string): Promise<OcrDocumentResultV1>;
   cancelOcr(jobId: string): Promise<boolean>;
-  onOcrProgress(callback: (payload: OcrProgressV1) => void): Promise<UnlistenFn>;
+  onOcrProgress(
+    callback: (payload: OcrProgressV1) => void,
+  ): Promise<UnlistenFn>;
   revealFile(filePath: string): Promise<boolean>;
   openExternalUrl(url: string): Promise<boolean>;
   engineStatuses(): Promise<EngineStatus[]>;
@@ -265,7 +324,13 @@ export interface EngineStatus {
   version?: string | null;
   expectedVersion?: string;
   versionStatus?: string;
-  status?: "ready" | "missing" | "badVersion" | "testFailed" | "repairing" | "disabled";
+  status?:
+    | "ready"
+    | "missing"
+    | "badVersion"
+    | "testFailed"
+    | "repairing"
+    | "disabled";
   statusLabel?: string;
   estimatedSize?: string;
   installedSizeBytes?: number;

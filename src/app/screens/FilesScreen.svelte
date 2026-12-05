@@ -25,23 +25,24 @@
     onDragOver(active: boolean): void;
     onDrop(event: DragEvent & { currentTarget: HTMLElement }): void;
     onFormats(): void;
-    onExtractText(file: FileItem): void;
     onRemove(fileId: string): void;
   } = $props();
   let hasFiles = $derived(props.files.length > 0);
   let hasConvertibleFiles = $derived(props.files.some(hasAvailableTargets));
+  const cardHeight = 80;
+  const gridGap = 10;
   const controller1 = createVirtualGridWindow({
     get itemCount() {
       return props.files.length;
     },
     get rowHeight() {
-      return 144;
+      return cardHeight + gridGap;
     },
     get minimumColumnWidth() {
       return 270;
     },
     get gap() {
-      return 12;
+      return gridGap;
     },
     get overscan() {
       return 1;
@@ -113,6 +114,10 @@
   <section
     bind:this={viewportRef.current}
     class="file-lane"
+    style={styleString({
+      "--file-card-height": `${cardHeight}px`,
+      "--file-grid-gap": `${gridGap}px`,
+    })}
     aria-label={t(props.language, "upload.selectedFiles")}
     data-testid="virtual-file-grid"
     data-total-count={props.files.length}
@@ -125,7 +130,9 @@
         </div>{/if}{/if}
     {#if hasFiles}<div
         class="virtual-file-grid-content"
-        style={styleString({ height: `${windowState.totalHeight}px` })}
+        style={styleString({
+          height: `${Math.max(0, windowState.totalHeight - gridGap)}px`,
+        })}
       >
         <div
           class="virtual-file-grid-window"
@@ -137,7 +144,6 @@
           {#each visibleFiles as file (file.id)}<FileTicket
               {file}
               language={props.language}
-              onExtractText={props.onExtractText}
               onRemove={props.onRemove}
             />{/each}
         </div>
@@ -160,8 +166,7 @@
           class="primary-button"
           type="button"
           disabled={props.isConverting}
-          onclick={props.onFormats}
-          >{t(props.language, "upload.goFormat")}</Button
+          onclick={props.onFormats}>{t(props.language, "goal.ocr")}</Button
         >{/if}
     </footer>{/if}
 </section>

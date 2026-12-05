@@ -1,5 +1,6 @@
 use super::*;
 
+mod image_compression;
 mod libreoffice_profile;
 #[cfg(test)]
 mod native_tests;
@@ -208,7 +209,7 @@ pub(in crate::converters) fn convert_with_pdfium(
             .arg("--format")
             .arg(format)
             .arg("--dpi")
-            .arg(quality.pdf_dpi()),
+            .arg(quality.pdf_dpi()?),
         "PDFium",
         Duration::from_secs(240),
         ExternalCommandProgress {
@@ -266,6 +267,7 @@ pub(in crate::converters) fn convert_with_libvips(
     output_path: &Path,
     quality: QualityProfile,
     batch_concurrency: usize,
+    optimize: bool,
 ) -> Result<()> {
     let engine_input = absolute_engine_input(input_path)?;
     let vips = engine_path(app, "libvips")?;
@@ -297,13 +299,19 @@ pub(in crate::converters) fn convert_with_libvips(
     )?;
     let mut command = engine_command(&vips);
     command.env("VIPS_CONCURRENCY", &threads);
-    if output_path.extension().and_then(OsStr::to_str) == Some("jpg") {
+    let extension = output_path
+        .extension()
+        .and_then(OsStr::to_str)
+        .unwrap_or("");
+    if optimize {
+        image_compression::save(&normalized, output_path, quality, &mut command)?;
+    } else if extension == "jpg" {
         command
             .arg("jpegsave")
             .arg(&normalized)
             .arg(output_path)
             .arg("--Q")
-            .arg(quality.jpeg_quality().to_string())
+            .arg(quality.jpeg_quality()?.to_string())
             .arg("--background")
             .arg("255");
     } else {

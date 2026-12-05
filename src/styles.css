@@ -12,3 +12,8 @@
 @import "./styles/ocr.css";
 @import "./styles/product-design.css";
 @import "./styles/choice-select.css";
+@import "./styles/workspace.css";
+@import "./styles/reader.css";
+@import "./styles/workspace-navigation.css";
+@import "./styles/workspace-details.css";
+@import "./styles/ocr-processing.css";

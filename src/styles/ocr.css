@@ -159,12 +159,6 @@
   margin-top: var(--vlm-space-6);
 }
 
-.file-ticket-ocr {
-  min-height: 36px;
-  padding-inline: var(--vlm-space-3);
-  white-space: nowrap;
-}
-
 @media (max-width: 520px) {
   .ocr-backdrop { padding: 0; }
   .ocr-dialog { min-height: 100vh; max-height: 100vh; border-radius: 0; padding: var(--vlm-space-5); }

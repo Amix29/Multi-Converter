@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-11",
+  "platform": "windows-x64",
+  "surface": "Tauri development app",
+  "branch": "codex/native-test-reliability",
+  "nativeOcr": [
+    "clean-fr.png",
+    "pdf-scanned.pdf",
+    "pdf-mixed-multipage.pdf"
+  ],
+  "selectedImageText": "Multi Converter protège vos fichiers locaux",
+  "selectedScanText": "protège",
+  "pdfChecks": [
+    "real thumbnails",
+    "manual page 2/2",
+    "left 90 degree rotation",
+    "full extracted text",
+    "previous/next file"
+  ],
+  "txtExport": {
+    "encoding": "UTF-8",
+    "accentsVerified": true,
+    "sha256": "a8e9b8d034711e3d9f2750c89d94e37cd254efe55c47d117c734bf5240e9a4b8"
+  },
+  "conversion": {
+    "source": "clean-fr.png",
+    "target": "jpg",
+    "quality": "compact",
+    "engine": "libvips",
+    "exported": true,
+    "decodedFormat": "JPEG",
+    "dimensions": [
+      2000,
+      570
+    ],
+    "bytes": 52145,
+    "sha256": "52026bb7d9535b174294ffda2ee50ac1b24378ac965161787b1fdb6e80d761a7",
+    "sizeReduction": false
+  },
+  "limits": [
+    "development app, not installed package",
+    "macOS/Linux not tested",
+    "full conversion matrix not repeated",
+    "GUI proof preceded isolated restoration of locked PDFium; OCR corpus rerun afterwards"
+  ]
+}

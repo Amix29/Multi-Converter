@@ -1,56 +1,72 @@
 <script lang="ts">
-  import { Button } from "../../components/ui/button/index.js";
-
+  import File from "@lucide/svelte/icons/file";
+  import FileImage from "@lucide/svelte/icons/file-image";
+  import FileMusic from "@lucide/svelte/icons/file-music";
+  import FileText from "@lucide/svelte/icons/file-text";
+  import FileVideoCamera from "@lucide/svelte/icons/file-video-camera";
+  import X from "@lucide/svelte/icons/x";
   import { t, type LanguageCode } from "../../i18n";
-  import { compactFileMeta, hasAvailableTargets } from "../conversion/model";
+  import {
+    fileGroupId,
+    fileWarningText,
+    formatBytes,
+    hasAvailableTargets,
+  } from "../conversion/model";
   import type { FileItem } from "../types";
 
-  function isOcrImage(file: FileItem) {
-    const extension = file.extension.toLowerCase().replace(/^\./, "");
-    return ["png", "jpg", "jpeg", "webp", "tif", "tiff", "bmp"].includes(
-      extension,
-    );
-  }
+  const icons = {
+    documents: FileText,
+    images: FileImage,
+    audio: FileMusic,
+    video: FileVideoCamera,
+    other: File,
+  };
+
   let props: {
     file: FileItem;
     language: LanguageCode;
-    onExtractText(file: FileItem): void;
     onRemove(fileId: string): void;
   } = $props();
-  let { file } = $derived(props);
+  let { file, language } = $derived(props);
+  let group = $derived(fileGroupId(file));
+  let Icon = $derived(icons[group]);
+  let formatLabel = $derived(
+    (file.extension || file.sourceFormat || "")
+      .replace(/^\./, "")
+      .toUpperCase(),
+  );
+  let details = $derived(
+    [
+      formatBytes(file.size, language),
+      ...(file.warnings ?? []).map((warning) =>
+        fileWarningText(warning.code, language),
+      ),
+      ...(!hasAvailableTargets(file)
+        ? [t(language, "upload.unsupported")]
+        : []),
+    ].join(" · "),
+  );
 </script>
 
-<article class="file-ticket">
-  <header class="file-ticket-header">
-    <div class="file-ticket-identity">
-      <span class="file-ticket-type" aria-hidden="true">
-        {file.extension.replace(/^\./, "").slice(0, 5).toUpperCase() || "FILE"}
-      </span> <strong title={file.name}>{file.name}</strong>
+<article class="file-ticket" data-family={group}>
+  <span class="file-glyph" aria-hidden="true"
+    ><Icon size={26} strokeWidth={1.6} /></span
+  >
+  <div class="file-ticket-body">
+    <strong class="file-ticket-name" title={file.name}>{file.name}</strong>
+    <div class="file-ticket-details">
+      {#if formatLabel}
+        <span class="file-ticket-format">{formatLabel}</span>
+      {/if}
+      <span title={details}>{details}</span>
     </div>
-    <button
-      class="remove-file-button"
-      type="button"
-      aria-label={`${t(props.language, "upload.removeFile")} ${file.name}`}
-      onclick={() => props.onRemove(file.id)}
-    >
-      ×
-    </button>
-  </header>
-  <div class="file-ticket-meta">
-    <span>{compactFileMeta(file, props.language)}</span>
-    {#if !hasAvailableTargets(file)}<span class="ticket-status is-error"
-        >{t(props.language, "upload.unsupported")}</span
-      >{/if}
   </div>
-  {#if isOcrImage(file)}<footer class="file-ticket-actions">
-      <Button
-        variant="unstyled"
-        size="inherit"
-        class="ghost-button file-ticket-ocr"
-        type="button"
-        onclick={() => props.onExtractText(file)}
-      >
-        {t(props.language, "ocr.extract")}
-      </Button>
-    </footer>{/if}
+  <button
+    class="remove-file-button"
+    type="button"
+    aria-label={`${t(language, "upload.removeFile")} ${file.name}`}
+    title={t(language, "upload.removeFile")}
+    onclick={() => props.onRemove(file.id)}
+    ><X size={16} aria-hidden="true" /></button
+  >
 </article>
