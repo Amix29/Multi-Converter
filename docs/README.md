@@ -11,6 +11,8 @@
   existing Rust/Tauri backend. [Execution and evidence](MIGRATION_SVELTE_EXECUTION.md),
   [parity matrix](MIGRATION_SVELTE_PARITE.md). The site is unchanged.
 - Windows application checkpoint **`2e907a86`** includes the native OCR worker and title-bar themes. The selected compact installation profile is **`f15a30a1`**. The [validation ledger](V1_0_7_VALIDATION.md) records installed measurements and remaining release gates.
+- [December 11 desktop audit and screenshots](AUDIT_APP_2026_12_11.md) cover
+  batch settings, preview sizing, focus, motion and results.
 - Current interface: approved light/dark design, system appearance preference,
   custom selectors, micro-interactions, scroll-dependent glass navigation and
   warm-white primary-button labels. See the

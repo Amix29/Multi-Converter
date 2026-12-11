@@ -1,5 +1,22 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-11 — Desktop workspace audit
+
+[Illustrated report and before/after evidence](AUDIT_APP_2026_12_11.md).
+Compiled preview on Windows, desktop and touch Chromium projects, 133 passed,
+11 skipped and no failures. Three targeted regressions failed on the previous
+preview and passed after the fixes. The final menu bounds check passed ten
+consecutive runs. The repository checks passed with 90 frontend unit tests
+and seven PDFium wrapper tests. The production frontend, test typecheck, UI
+layout and structure checks passed again after the last menu adjustment.
+
+The Windows Rust suite passed 229 tests with 15 ignored by default. All 11
+ignored conversion matrix tests passed separately, as did the media HTTP
+negative control, formatting and Clippy. The CPU OCR corpus passed 40 cases
+on 20 inputs with zero remote connections observed across 553 worker samples.
+These are local browser and native checks. Installed-package behavior, actual
+updater delivery and other desktop hosts remain separate release gates.
+
 ## 2026-12-09 — Maximum video size in the workspace
 
 Windows WebView2 set the same 1 MB ceiling from the workspace for conversion

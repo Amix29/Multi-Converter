@@ -1,5 +1,16 @@
 # Standalone Local Workspace
 
+## 2026-12-11 — Desktop audit
+
+The local audit worktree is at
+%USERPROFILE%\.codex\worktrees\mc-polish\Multi-Converter on **codex/mc-polish**.
+The baseline commit **84ce260** captures the 97 pending source and documentation
+files from the November worktree, including the December video and export work.
+The original worktree remains available with its pending changes. Keep its
+engine and OCR resources in place while the audit worktree uses them locally.
+The integration target is **codex/test**. The audit does not replace an
+installed application. See [the report](AUDIT_APP_2026_12_11.md).
+
 ## 2026-11-11 — Active redesign worktree
 
 The redesign is integrated in

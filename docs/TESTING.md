@@ -2,6 +2,21 @@
 
 This document describes the current desktop release test split by platform. The published baseline is V1.0.6 on Windows x64, universal macOS and Linux x64. V1.0.7 is in development with conversion and local `PP-OCRv6_medium` OCR; see `V1_0_7_PLAN.md` for scope and `V1_0_7_VALIDATION.md` for the combined gate. Use this document to avoid false confidence from checks that ran on only one operating system.
 
+## Workspace regression checks
+
+Run **npm run test:ui:preview -- --workers=3** for the Chromium desktop and
+touch projects. To isolate the December 11 regressions, append
+**workspace-polish.spec.ts** to that command. The fixtures cover video row
+bounds at 375, 768, 1024 and 1440 px, all six languages in dark mode, keyboard
+focus, reduced motion, short dialogs, single-image previews, extension search,
+PDF and image presets, and returning to results after filtering. The migration
+suite checks the displayed build version against the package manifest.
+
+Use each Playwright test's output directory for new captures. Copy reviewed
+evidence to a dated audit directory only when documenting a checkpoint.
+Earlier captures must remain reproducible historical records. Browser fixtures
+simulate conversion and export. Use the native gates below for actual files.
+
 Historical V1.0.5 and V1.0.6 status commands remain documented where release workflows still use their recorded evidence. They are not the current V1.0.7 completion gate.
 
 ## Goal-based workspace and OCR reader
