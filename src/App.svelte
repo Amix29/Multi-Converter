@@ -11,7 +11,7 @@
   import GoalHome from "./app/workspace/GoalHome.svelte";
   import ConversionWorkspace from "./app/workspace/ConversionWorkspace.svelte";
   import OcrImageWorkspace from "./app/workspace/OcrImageWorkspace.svelte";
-  import { canReadText } from "./app/workspace/objectives";
+  import { applyBatchSettings, canReadText } from "./app/workspace/objectives";
   import FilesScreen from "./app/screens/FilesScreen.svelte";
   import ProgressScreen from "./app/screens/ProgressScreen.svelte";
   import UpdateDialog from "./components/UpdateDialog.svelte";
@@ -224,6 +224,8 @@
         onStart={application.startConversion}
         onRemove={application.fileWorkflow.removeFile}
         onFormat={application.fileWorkflow.applyFileFormat}
+        onBatch={(format, quality) => application.fileWorkflow.setFiles((files) =>
+          applyBatchSettings(files, application.objective ?? "convert", format, quality))}
         onQuality={application.fileWorkflow.applyQuality}
         onVideoSettings={application.fileWorkflow.applyVideoSettings}
         onSizeLimit={application.fileWorkflow.applySizeLimit}

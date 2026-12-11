@@ -30,7 +30,7 @@ test("navigation preserves settings and results, and locks preparation during co
     page.getByRole("option", { name: "Choisir un format", exact: true }),
   ).toHaveCount(0);
   await page.screenshot({
-    path: `docs/audits/2026-11-11/navigation/format-menu-${test.info().project.name}.png`,
+    path: test.info().outputPath(`format-menu-${test.info().project.name}.png`),
   });
   await page.getByRole("option", { name: "WebP", exact: true }).click();
   await expect(format).toHaveValue("WebP");
@@ -135,7 +135,7 @@ test("bulk quality can change without replacing individual formats", async ({
   const before = await formats.evaluateAll((nodes) =>
     nodes.map((node) => (node as HTMLInputElement).value),
   );
-  await page.locator(".workspace-batch-heading button").click();
+  await page.getByRole("button", { name: "Réglages groupés", exact: true }).click();
   const bulk = page.locator(".workspace-bulk");
   await expect(
     bulk.getByRole("combobox", { name: /^Format de sortie/ }),

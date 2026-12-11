@@ -57,7 +57,7 @@
   "notice.reportSaved": "Batch report exported.",
   "quality.title": "Output quality",
   "quality.compact": "Compact",
-  "quality.balanced": "Balanced (recommended)",
+  "quality.balanced": "Balanced",
   "quality.high": "High quality",
   "quality.detail": "Media/JPEG compression and PDF page resolution. Other formats remain unchanged.",
   "app.progress": "Progress",

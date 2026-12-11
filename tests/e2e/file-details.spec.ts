@@ -133,7 +133,7 @@ test("preview, settings and removal remain usable at reference widths", async ({
         page.getByRole("button", { name: "Convertir", exact: true }),
       ).toBeInViewport();
       await page.screenshot({
-        path: `docs/audits/2026-11-11/file-details/${theme}-${width}.png`,
+        path: test.info().outputPath(`${theme}-${width}.png`),
       });
     }
   }

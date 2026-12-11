@@ -32,7 +32,7 @@ test("PDF reader keeps 9:16 pages, thumbnails, manual controls and separate file
     .poll(() => page.evaluate(() => window.getSelection()?.toString()))
     .not.toBe("");
   await page.screenshot({
-    path: `docs/audits/2026-11-11/redesign/pdf-reader-${test.info().project.name}.png`,
+    path: test.info().outputPath(`pdf-reader-${test.info().project.name}.png`),
   });
   const number = reader.getByRole("spinbutton", { name: "Page", exact: true });
   await number.fill("3");
@@ -121,6 +121,6 @@ test("image canvas pans freely, anchors zoom and retains selectable text", async
     .toBeGreaterThan(before!.width);
   await expect(paper.locator(".reader-text-overlay")).toHaveCount(1);
   await page.screenshot({
-    path: "docs/audits/2026-11-11/redesign/image-reader.png",
+    path: test.info().outputPath("image-reader.png"),
   });
 });

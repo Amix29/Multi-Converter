@@ -69,6 +69,7 @@ test("recovery consent, report, folder export and re-export preserve the complet
 test("implicit paste imports only in Files and Formats and ignores editable fields and output", async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto("/?mockSlowConversion=1");
   const paste = async (selector: string, text: string) =>
     page.locator(selector).evaluate((target, value) => {
@@ -90,6 +91,8 @@ test("implicit paste imports only in Files and Formats and ignores editable fiel
   await expect(page.locator(".workspace-file")).toHaveCount(1);
   await paste("body", "Autre texte local.");
   await expect(page.locator(".workspace-file")).toHaveCount(2);
+  // Keep the mock conversion active while the paste and cancel assertions run.
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 5000));
   await page.getByRole("button", { name: "Convertir", exact: true }).click();
   await paste("body", "Ignored during output.");
   await expect(page.getByTestId("virtual-job-list")).toHaveAttribute(
@@ -97,6 +100,7 @@ test("implicit paste imports only in Files and Formats and ignores editable fiel
     "2",
   );
   await page.getByRole("button", { name: "Annuler", exact: true }).click();
+  await page.clock.runFor(1000);
   await expect(
     page.getByRole("heading", { name: "Conversion annulée" }),
   ).toBeVisible();

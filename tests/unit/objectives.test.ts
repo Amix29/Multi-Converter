@@ -97,6 +97,38 @@ describe("production objective routing", () => {
     expect(model.updateQuality({ ...capped, selectedFormat: "mkv" }, "lossless").videoSettings).toBeUndefined();
     expect(sizeLimit.updateVideoSizeLimit({ ...source, mediaMode: "copy" }, 8).videoSettings).toBeUndefined();
   });
+  it("updates compatible batch items without rewriting unrelated presets or copied streams", () => {
+    const regular = { ...file(), operation: "convert" as const };
+    const copy = { ...file(".mp4"), selectedFormat: "mov", mediaMode: "copy" as const };
+    const searchable = { ...file(".pdf"), selectedFormat: "pdf",
+      exportSettings: { kind: "pdf" as const, searchable: true as const } };
+    const [image, video, pdf] = model.applyBatchSettings([regular, copy, searchable], "convert", "", "high");
+    expect(image).toMatchObject({ qualityProfile: "high", result: null });
+    expect(video).toBe(copy);
+    expect(pdf).toBe(searchable);
+    expect(model.applyBatchSettings([regular], "convert", "webm", "high")[0]).toBe(regular);
+  });
+  it("applies a large format change once per file with stable identities", () => {
+    const list = Array.from({ length: 2000 }, (_, id) => ({ ...file(), id: String(id) }));
+    const applied = model.applyBatchSettings(list, "convert", "webp", "high");
+    expect(applied).toHaveLength(list.length);
+    expect(applied.every((item, index) => item.id === list[index].id && item.selectedFormat === "webp"
+      && item.result === null && list[index].selectedFormat === "jpg")).toBe(true);
+  });
+  it("invalidates the previous output even for a preset with the same format and quality", () => {
+    const source = file();
+    const settings = { kind: "image" as const, color: "preserve" as const, maxWidth: 1024,
+      maxHeight: 0, depth: 8, quality: 90, keepExif: false };
+    const next = model.applyExportPreset(source, "jpg", settings);
+    expect(next).toMatchObject({ selectedFormat: "jpg", exportSettings: settings, result: null,
+      convertedFormat: null, status: "ready", jobId: "" });
+    const png = model.applyExportPreset(source, "png", settings);
+    expect(png.selectedFormat).toBe("png");
+    const reset = model.applyExportPreset(png, "png");
+    expect(reset.selectedFormat).not.toBe("png");
+    expect(reset.exportSettings).toBeUndefined();
+    expect(model.applyExportPreset(source, "webm", settings)).toBe(source);
+  });
   it("round-trips distinct qualities per file across recovery", () => {
     const first = file(),
       second = {

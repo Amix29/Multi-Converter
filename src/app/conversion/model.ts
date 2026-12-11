@@ -19,7 +19,10 @@ import {
 import type { ConversionIntent, ExportKind, FileItem } from "../types";
 import { compatibleQuality } from "../screens/qualitySupport";
 import { eligibleSourceTarget } from "./presetTargets";
+import { formatBytes } from "./formatBytes";
 import { retargetVideoSize } from "../workspace/videoSettings";
+
+export { formatBytes };
 
 export const notificationsStorageKey = "multi-converter-notifications-enabled";
 export const feedbackPrivacyStorageKey =
@@ -350,10 +353,8 @@ export function progressSummaryText(
     parts.push(
       t(language, pluralKey("file.canceled", canceled), { count: canceled }),
     );
-  parts.push(
-    t(language, "progress.ofTotal", { total: fileCountText(language, total) }),
-  );
-  return parts.join(t(language, "progress.summarySeparator"));
+  const ofTotal = t(language, "progress.ofTotal", { total: fileCountText(language, total) });
+  return parts.join(t(language, "progress.summarySeparator")) + " " + ofTotal;
 }
 
 export function isConvertedForSelection(file: FileItem) {
@@ -515,23 +516,6 @@ export function fileWarningText(code: string, language: LanguageCode) {
   if (code === "partialFolderImport")
     return t(language, "file.warningPartialImport");
   return t(language, "file.warningGeneric");
-}
-
-export function formatBytes(bytes: number, language: LanguageCode) {
-  if (!Number.isFinite(bytes) || bytes <= 0)
-    return `0 ${t(language, "common.bytes")}`;
-  const units = [
-    t(language, "common.bytes"),
-    t(language, "common.kilobytes"),
-    t(language, "common.megabytes"),
-    t(language, "common.gigabytes"),
-  ];
-  const index = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-    units.length - 1,
-  );
-  const value = bytes / 1024 ** index;
-  return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
 export function clamp(value: number, min: number, max: number) {

@@ -315,3 +315,9 @@ function intent(target: TargetFormat, priority: number): ConversionIntent {
     priority,
   };
 }
+
+it("localizes fractional sizes and reads totals without a dangling separator", () => {
+  expect(workflow.formatBytes(1536, "fr")).toBe("1,5 Ko");
+  expect(workflow.formatBytes(1536, "en")).toBe("1.5 KB");
+  expect(workflow.progressSummaryText("fr", 1, 0, 0, 1)).toBe("1 fichier converti sur 1 fichier");
+});

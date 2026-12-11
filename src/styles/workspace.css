@@ -62,12 +62,13 @@ body,
     transform 160ms,
     border-color 160ms;
 }
-.goal-card:hover {
-  transform: translateY(-2px);
+.goal-card:focus-visible {
   border-color: var(--accent-strong);
 }
-.goal-card:active {
-  transform: translateY(1px);
+@media (hover: hover) and (pointer: fine) {
+  .goal-card:hover {
+    border-color: var(--accent-strong);
+  }
 }
 .goal-icon,
 .workspace-glyph {
@@ -132,7 +133,7 @@ body,
   flex-shrink: 0;
 }
 .workspace-file {
-  height: 128px;
+  height: var(--workspace-row-height, auto);
   padding: 16px;
   display: grid;
   grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.5fr) 44px;
@@ -182,7 +183,7 @@ body,
 }
 .workspace-file-settings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   min-width: 0;
 }
@@ -234,8 +235,11 @@ body,
   min-height: 0;
 }
 .workspace-bulk {
-  width: min(560px, calc(100vw - 32px));
-  padding: 28px;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 4vw, 28px);
   display: grid;
   gap: 24px;
   background: var(--surface);
@@ -244,7 +248,6 @@ body,
 }
 @media (max-width: 767px) {
   .workspace-file {
-    height: 280px;
     grid-template-columns: minmax(0, 1fr) 44px;
     gap: 10px;
     padding: 12px;
@@ -259,10 +262,11 @@ body,
     grid-row: 1;
   }
   .workspace-heading {
-    align-items: flex-end;
+    flex-wrap: wrap;
+    align-items: center;
   }
   .workspace-heading h2 {
-    font-size: 26px;
+    font-size: clamp(21px, 6.5vw, 26px);
   }
   .goal-card {
     grid-template-columns: 44px 1fr 20px;
@@ -282,8 +286,21 @@ body,
   .topbar {
     grid-template-columns: 1fr auto;
   }
+  .ocr-backdrop:has(.workspace-bulk) {
+    padding: 12px;
+  }
+  .workspace-bulk {
+    width: min(560px, calc(100vw - 24px), 100%);
+    max-height: calc(100dvh - 24px);
+    gap: 16px;
+  }
+  .workspace-bulk .workspace-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .goal-workspace {
     gap: 12px;
+    overflow-y: auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

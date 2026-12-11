@@ -20,7 +20,6 @@
   import QualityProfileSelector from "../screens/QualityProfileSelector.svelte";
   import {
     commonQualityProfiles,
-    compatibleQuality,
     isLosslessAudio,
   } from "../screens/qualitySupport";
   import ModalSurface from "../../components/ModalSurface.svelte";
@@ -33,6 +32,7 @@
     onStart(): void;
     onRemove(id: string): void;
     onFormat(id: string, format: string): void;
+    onBatch(format: string, quality: QualityProfile): void;
     onQuality(id: string, quality: QualityProfile): void;
     onMediaMode(id: string, mode: MediaMode): void;
     onSizeLimit(id: string, size: number | null): void;
@@ -136,12 +136,15 @@
         ),
       ),
   );
+  const detailed = $derived(hasSizeLimits || props.files.some((file) =>
+    file.qualityProfile === "lossless" || (props.goal === "compress" && isLosslessAudio(file.selectedFormat))));
+  const rowHeight = $derived(detailed ? (narrow ? 352 : 264) : (narrow ? 288 : 160));
   const virtual = createVirtualWindow({
     get itemCount() {
       return props.files.length;
     },
     get rowHeight() {
-      return hasSizeLimits ? (narrow ? 332 : 224) : (narrow ? 320 : 160);
+      return rowHeight;
     },
     isActive: true,
     get resetKey() {
@@ -152,25 +155,13 @@
   let visibleFiles = $derived(
     props.files.slice(windowState.startIndex, windowState.endIndex),
   );
+  function openBulk() {
+    bulkFormat = "";
+    bulkQuality = props.goal === "compress" ? "compact" : "balanced";
+    bulk = true;
+  }
   function applyBulk() {
-    for (const file of props.files) {
-      if (
-        bulkFormat &&
-        !objectiveTargets(file, props.goal).some((t) => t.format === bulkFormat)
-      )
-        continue;
-      if (bulkFormat) props.onFormat(file.id, bulkFormat);
-      props.onQuality(
-        file.id,
-        compatibleQuality(
-          bulkQuality,
-          bulkFormat || file.selectedFormat,
-          file.sourceFormat,
-          file.operation,
-          file.losslessMediaTargets,
-        ),
-      );
-    }
+    props.onBatch(bulkFormat, bulkQuality);
     bulk = false;
   }
 </script>
@@ -200,7 +191,7 @@
           {t(props.language, "video.batch")}
         </button>
       {/if}
-      <button class="ghost-button" onclick={() => (bulk = true)}
+      <button class="ghost-button" onclick={openBulk}
         ><SlidersHorizontal size={18} />{t(
           props.language,
           "workspace.batch",
@@ -209,7 +200,7 @@
     </div>
     <div
       class="workspace-table"
-      class:with-size-limits={hasSizeLimits}
+      style:--workspace-row-height={rowHeight + "px"}
       bind:this={virtual.viewportRef.current}
       onscroll={virtual.onScroll}
       data-testid="workspace-table"
@@ -252,8 +243,6 @@
   .workspace-export-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 8px; }
   .workspace-size-error { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--vlm-danger-text); font-size: .85rem; }
   form:empty { display: none; }
-  .with-size-limits :global(.workspace-file) { height: 224px; }
-  @media (max-width: 767px) { .with-size-limits :global(.workspace-file) { height: 332px; } }
 </style>
 {#if editFiles.length}
   <VideoSettingsDialog files={editFiles} language={props.language} goal={props.goal}
@@ -286,7 +275,7 @@
         value={bulkFormat}
         options={[
           { value: "", label: t(props.language, "workspace.keepFormats") },
-          ...targets.map((t) => ({ value: t.format, label: t.label })),
+          ...targets.map((t) => ({ value: t.format, label: t.label, keywords: t.extensions.join(" ") })),
         ]}
         onChange={(v) => (bulkFormat = v)}
       />{/if}

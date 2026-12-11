@@ -18,12 +18,14 @@
   const id = $props.id();
   let open = $state(false),
     query = $state("");
+  let control = $state<HTMLDivElement | null>(null);
   let input = $state<HTMLInputElement | null>(null);
   const normalize = (value: string) =>
     value
       .normalize("NFD")
       .replace(/\p{Diacritic}/gu, "")
       .toLowerCase()
+      .trim()
       .replace(/^\./, "")
       .trim();
   let filtered = $derived(
@@ -55,7 +57,7 @@
       if (!value) query = "";
     }}
   >
-    <div class="format-search-control">
+    <div class="format-search-control" bind:this={control}>
       <button
         type="button"
         class="format-search-icon"
@@ -92,6 +94,8 @@
     <Combobox.Portal
       ><Combobox.Content
         class="choice-menu format-menu"
+        customAnchor={control}
+        collisionPadding={12}
         sideOffset={6}
         align="start"
         preventScroll={false}

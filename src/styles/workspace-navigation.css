@@ -139,3 +139,26 @@
     outline: 1px solid Highlight;
   }
 }
+
+@media (min-width: 660px) and (max-width: 1100px) and (max-height: 570px) {
+  .app-shell {
+    padding-block: 8px;
+  }
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "brand context actions";
+    padding-block: 4px;
+  }
+  .topbar .brand h1, .feedback-launcher strong {
+    display: none;
+  }
+  .feedback-launcher {
+    width: var(--vlm-target-min);
+    min-width: var(--vlm-target-min);
+    padding: 0;
+    justify-content: center;
+  }
+  .goal-workspace {
+    padding-block: 6px;
+  }
+}
