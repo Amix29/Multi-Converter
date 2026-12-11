@@ -17,10 +17,13 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
-from expectations import ALL, DOCUMENTS, EXTENSION, FIXTURES, targets
+from expectations import ALL, COMPRESSIBLE, DOCUMENTS, EXTENSION, FIXTURES, targets
 from verify_outputs import jpeg_luma_quantization, require, run, verify
+from verify_video_profiles import exercise_video_profiles
+from verify_video_stress import exercise_video_stress
 
 ROOT = Path(__file__).resolve().parents[2]
+STANDARD_PROFILES = ("compact", "balanced", "high")
 
 
 @contextmanager
@@ -37,6 +40,8 @@ def driver():
         "--test",
         "format_matrix_driver",
     ]
+    if executable := os.environ.get("MULTI_CONVERTER_FORMAT_TEST_DRIVER"):
+        command = [str(Path(executable).resolve(strict=True))]
     # On a headless Linux runner GTK still needs a display to initialize Tauri.
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         command = ["xvfb-run", "-a", *command]
@@ -188,12 +193,21 @@ def reject_invalid_jobs(call, root, report):
         require(digest(path) == before and not list((root / "invalid").glob("*")), "failed job damaged files")
 
 
-def exercise(call, report, selected, root):
+def exercise_video(call, report, tools, root, extended):
+    report["videoProfiles"] = exercise_video_profiles(call, tools, root / "video-profiles")
+    report["videoStress"] = []
+    exercise_video_stress(call, tools, root / "video-stress", report["videoStress"], extended)
+
+
+def exercise(call, report, selected, root, profiles_only, video_stress):
     hashes = json.loads((FIXTURES / "sha256.json").read_bytes())
     catalog = call("catalog")
     check_set((fmt["id"] for fmt in catalog), ALL, "registered source formats")
     tools = call("tools")
     report["tools"] = {name: Path(path).name for name, path in tools.items()}
+    if profiles_only:
+        exercise_video(call, report, tools, root, video_stress)
+        return
     controls(tools, root, report)
     reject_invalid_jobs(call, root, report)
     for source in selected:
@@ -212,13 +226,19 @@ def exercise(call, report, selected, root):
         desc = call("describe", input=str(source_path))
         require(desc["sourceFormat"] == fmt, f"wrong imported format: {source}")
         check_set((t["format"] for t in desc["targets"]), expected, source)
+        lossless_targets = set(desc["losslessMediaTargets"])
+        require(lossless_targets <= expected, f"{source}: lossless profile for an absent route")
         for t in desc["targets"]:
             target = t["format"]
+            operation = "compress" if fmt == target and fmt in COMPRESSIBLE else "convert"
+            profiles = STANDARD_PROFILES + (("lossless",) if target in lossless_targets or
+                operation == "compress" and target in {"png", "webp", "tiff"} else ())
             pair = source + "-" + target
-            row = {"source": source, "target": target, "offeredEngine": t["engine"]}
+            row = {"source": source, "target": target, "offeredEngine": t["engine"],
+                   "operation": operation, "expectedProfiles": profiles}
             report["pairs"].append(row)
             row["profiles"] = {}
-            for quality in ("compact", "balanced", "high"):
+            for quality in profiles:
                 attempt = {}
                 row["profiles"][quality] = attempt
                 job_id = f"{pair}-{quality}"
@@ -226,7 +246,7 @@ def exercise(call, report, selected, root):
                     require(t["engineAvailable"], f"unavailable engine {t['engine']}")
                     job = {
                         "id": job_id, "inputPath": str(source_path), "outputDir": str(root),
-                        "targetFormat": target, "qualityProfile": quality,
+                        "targetFormat": target, "qualityProfile": quality, "operation": operation,
                     }
                     result = call("convert", job=job)
                     output = Path(result["outputPath"]).resolve()
@@ -235,11 +255,21 @@ def exercise(call, report, selected, root):
                     require(result["inputBytes"] == source_path.stat().st_size
                             and result["outputBytes"] == output.stat().st_size > 0, "invalid byte counts")
                     require(result["qualityProfile"] == quality, "wrong reported quality")
-                    verify(output, source, target, tools, quality)
-                    if target == "jpg" and fmt != "pdf":
+                    warnings = [w["code"] for w in result["warnings"]]
+                    unchanged = "compression-no-gain" in warnings
+                    if operation == "compress":
+                        require(result["outputBytes"] <= result["inputBytes"], "compression increased size")
+                        if unchanged:
+                            require(digest(output) == hashes[filename], "no-gain output changed bytes")
+                    if quality == "lossless" and target in lossless_targets:
+                        if not unchanged:
+                            call("verifyLossless", input=str(source_path), output=str(output), target=target)
+                    elif not unchanged:
+                        verify(output, source, target, tools, quality)
+                    if target == "jpg" and fmt != "pdf" and operation == "convert":
                         attempt["lumaQuantization"] = jpeg_luma_quantization(output)
                     attempt.update(engine=result["engine"], bytes=result["outputBytes"],
-                                   warnings=[w["code"] for w in result["warnings"]], status="pass")
+                                   warnings=warnings, status="pass")
                     if quality == "balanced":
                         row.update(engine=attempt["engine"], warnings=attempt["warnings"])
                 except (ValueError, BadZipFile, ParseError, CsvError, subprocess.TimeoutExpired) as error:
@@ -249,13 +279,15 @@ def exercise(call, report, selected, root):
                     row.update(status="fail", error="source was modified")
                     raise ValueError(f"{job_id} modified its input")
             row["status"] = "pass" if all(r["status"] == "pass" for r in row["profiles"].values()) else "fail"
-            if row["status"] == "pass" and target == "jpg" and fmt != "pdf":
-                compact, balanced, high = [row["profiles"][q]["lumaQuantization"] for q in ("compact", "balanced", "high")]
+            if row["status"] == "pass" and target == "jpg" and fmt != "pdf" and operation == "convert":
+                compact, balanced, high = [row["profiles"][q]["lumaQuantization"] for q in STANDARD_PROFILES]
                 if not compact > balanced > high:
                     row.update(status="fail", error="JPEG quantization does not follow the chosen quality")
                     print(f"FAIL {pair}: {row['error']}", flush=True)
         passed = sum(r["status"] == "pass" for r in report["pairs"] if r["source"] == source)
         print(f"{source}: {passed}/{len(expected)}", flush=True)
+    if "mov" in selected or video_stress:
+        exercise_video(call, report, tools, root, video_stress)
 
 
 def main():
@@ -263,8 +295,11 @@ def main():
     sources = ALL | {"animated-gif", "mixed-pdf"}
     parser.add_argument("--source", action="append", choices=sorted(sources))
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--video-profiles-only", action="store_true")
+    parser.add_argument("--video-stress", action="store_true",
+                        help="cross advanced codec/profile/container combinations with quality and bitrate modes")
     args = parser.parse_args()
-    selected = sorted(set(args.source or sources), key=lambda s: (s not in DOCUMENTS, s))
+    selected = [] if args.video_profiles_only else sorted(set(args.source or sources), key=lambda s: (s not in DOCUMENTS, s))
     expected = sum(len(targets(source)) for source in selected)
     host = {"win32": "windows-x64", "darwin": "macos-aarch64", "linux": "linux-x64"}[sys.platform]
     architecture = platform.machine().lower()
@@ -273,14 +308,13 @@ def main():
         "unexpected host architecture",
     )
     output = args.report or ROOT / "test-results/native-formats" / (
-        host + ("-partial" if args.source else "") + ".json"
+        host + ("-video-profiles" if args.video_profiles_only else "-partial" if args.source else "") + ".json"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     report = {
         "host": host,
-        "partial": bool(args.source),
+        "partial": bool(args.source or args.video_profiles_only),
         "expectedPairs": expected,
-        "expectedProfileConversions": 3 * expected,
         "negativeControls": [],
         "pairs": [],
         "passed": False,
@@ -288,14 +322,14 @@ def main():
     started = time.monotonic()
     try:
         with tempfile.TemporaryDirectory(prefix="mc-native-formats-") as tmp, driver() as call:
-            exercise(call, report, selected, Path(tmp).resolve())
+            exercise(call, report, selected, Path(tmp).resolve(), args.video_profiles_only, args.video_stress)
         check_set(
             (r["source"] + "-" + r["target"] for r in report["pairs"]),
             {s + "-" + t for s in selected for t in targets(s)},
             "executed pairs",
         )
         for row in report["pairs"]:
-            check_set(row["profiles"], {"compact", "balanced", "high"}, "executed quality profiles")
+            check_set(row["profiles"], set(row["expectedProfiles"]), "executed quality profiles")
         failures = [r for r in report["pairs"] if r["status"] != "pass"]
         require(not failures, f"{len(failures)} failed pairs, see {output}")
         report["passed"] = True
@@ -303,9 +337,14 @@ def main():
         report["error"] = str(error)
         raise
     finally:
+        report["expectedProfileConversions"] = sum(len(row["expectedProfiles"]) for row in report["pairs"]) + 3 * (expected - len(report["pairs"]))
         report["seconds"] = round(time.monotonic() - started, 2)
         output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"PASS {expected}/{expected} format pairs on {host}. Report: {output}")
+    if args.video_profiles_only:
+        count = len(report["videoProfiles"]) + len(report["videoStress"])
+        print(f"PASS {count} advanced video checks on {host}. Report: {output}")
+    else:
+        print(f"PASS {expected}/{expected} format pairs on {host}. Report: {output}")
 
 
 if __name__ == "__main__":

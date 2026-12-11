@@ -1,5 +1,149 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-09 — Maximum video size in the workspace
+
+Windows WebView2 set the same 1 MB ceiling from the workspace for conversion
+to VP9 WebM and same-format H.264 MP4 compression. Both jobs reflected the
+ceiling in the advanced dialog and published independently probed outputs
+below 1,000,000 bytes. The browser tests cover changes in both directions,
+clearing the field, rejected numeric values and independent settings per file.
+The focused Windows native video suite passed 43 checks.
+
+Follow-up regression tests reproduced a quality reset from the advanced
+dialog, ceilings lost on batch quality changes, and invalid input bypassed
+by scrolling its row out of view. After the fixes, 86 unit tests and 56
+Chromium scenarios passed. Two desktop-only cases were skipped in the narrow
+viewport. The Windows WebView checked that invalid input disables the start
+button and repeated both capped exports with a 9,493,199-byte source. The WebM
+conversion produced 903,925 bytes and the MP4 compression produced 964,231 bytes.
+
+The installed-app acceptance helper ran against the local standalone Windows
+executable and verified a 92,193-byte, 10-bit VP9 Profile 2 output with ffprobe.
+The local JSON reports are in `test-results/video-size-limit/audit-native/`.
+Installer qualification and native macOS and Linux checks are separate gates.
+
+## 2026-12-06 — Shared preset controls
+
+Windows WebView2 imported WAV, PNG, PDF and MP4 files and verified the same
+save icon, menu groups and keyboard saving in all four preset dialogs. The
+browser preview passed 21 scenarios, including keyboard focus after cancelling
+deletion and saved presets available to batch settings. One desktop-only
+scenario was skipped on mobile.
+
+## 2026-12-06 — Professional export presets
+
+The 28-case native Windows x64 export suite verifies WAV and FLAC sample
+depth, channel layout, measured loudness targets, output-size estimates and
+the no-growth compression rule. It decodes JPEG, WebP, PNG and TIFF to check
+ICC profiles, EXIF location removal, transparency, dimensions and depth. PDF
+tests compare the source and export pixels and extract the OCR layer from scanned
+pages, including a rotated and cropped page with an indirect stream array.
+Video tests check the editing proxy, publishing output, timecode and the fully
+decoded ProRes 4444 alpha ramp.
+
+A local Windows Tauri WebView imported a WAV and an MP3 through one batch,
+applied the audio editing preset, published both files and verified 48 kHz
+24-bit PCM with ffprobe. Desktop and mobile Chromium passed 21 scenarios with
+one desktop-only scenario skipped on mobile. Windows passed all 110 advanced
+video regression scenarios. Evidence is under `test-results/export-presets/`.
+The shared native workflow can run the export suite on the three supported
+desktop platforms. This checkpoint records Windows execution only.
+
+## 2026-12-06 — Advanced video stress testing
+
+Native tests detected an unjustified size-cap rejection, failure to encode
+5.1(side) audio to Opus, rejection of regional audio language tags and
+duration drift when changing cadence. They also exposed that DNxHR could pass
+preflight with an output below its minimum dimensions and that an incompatible
+drop-frame timecode could reach the encoder. Regressions check these cases
+through the Tauri conversion command and decode the resulting media.
+
+The reusable native workflow runs the expanded video matrix. Its JSON report
+records each attempted advanced scenario alongside the standard format matrix.
+The suite also cancels during the second encoding pass, checks for staged or
+published leftovers and retries the same job. Browser checks cover preserving
+saved presets when the name is already in use or the list is full.
+
+Windows x64 passed 110 advanced checks, including 66 combinations of codec,
+profile, container and rate mode and a separate one-minute 1080p variable-rate
+test. The latter decoded exactly 1,440 frames after conversion to 24 fps.
+The seven native format shards cover all 622 expected pairs and 1,928 profile
+executions (622 each for Compact, Balanced and High, plus 62 Lossless).
+The consolidated local report is
+`test-results/native-formats/windows-x64-2026-12-06.json`.
+The packaged runtime and 40-case OCR corpus passed, as did 92 compression
+cases, 15 lossless checks and 20 rejection controls. The browser preview
+passed 39 scenarios across desktop and mobile Chromium. This checkpoint
+uses local native tests and the packaged OCR worker. macOS and Linux
+execution and installer qualification are outside this evidence.
+
+## 2026-12-06 — Video settings interface
+
+Chromium verified the themed codec menus in light and dark mode, the dialog on
+375, 768, 1024 and 1440 px viewports, keyboard navigation and focus return,
+saving and reloading presets, batch application and invalid rate entry.
+The installed Windows acceptance script now drives the styled controls by role.
+A standalone Windows production executable imported an MP4, applied VP9
+Profile 2 through the redesigned dialog, and produced a 10-bit WebM verified
+with ffprobe.
+The standalone Windows WebView also passed preset renaming and confirmed
+deletion while preserving the active video settings. Chromium checks cover
+duplicate names, persistence after reload and keyboard focus.
+
+## 2026-12-05 — Video profiles
+
+Windows native conversion checks cover 18 advanced outputs and seven rejected
+configurations, including both two-pass encoders, PQ HDR and SDR outputs,
+decoded FFV1 frame equality, track order, metadata and timecode. Two Rust
+tests reject an impossible rate/size or level and verify the exact byte
+boundary. Five Chromium scenarios cover per-file and batch application,
+stored presets, keyboard return focus, rejected settings and narrow layouts.
+The Windows production executable additionally converted a native imported MP4
+using VP9 Profile 2 and its output probed as 10-bit WebM. The native format
+workflow includes the same advanced suite on each supported desktop host.
+The Windows format matrix passed all 622 pairs and 1,928 profile checks in
+independent native shards. The Windows OCR corpus passed
+40 cases and the native compression regression passed 92 compression cases,
+15 lossless cases and 20 rejection controls.
+
+The private NSIS candidate is 342,117,033 bytes. Its SHA-256 is
+`3cd983347c1125f09756b61b96116abc085a8bc1a21ee8a51be0557bd5b7447e`.
+The package verifier checked 10,463 files, restored and matched each of the
+five original OCR models, and verified the Tauri updater signature. The
+executable extracted from this exact NSIS passed the WebView acceptance script
+for French OCR, mixed folder import, PNG compression and VP9 Profile 2.
+The extracted OCR worker also passed cancellation, restart, DLL and output
+protection checks.
+This run used the extracted payload to leave Windows application registration
+alone. It did not exercise the NSIS installation or upgrade flow.
+
+## 2026-12-05 — Lossless preset eligibility and native regression coverage
+
+The previous UI could offer WebM Lossless for H.264 recordings with AAC audio.
+Import now populates eligible media targets from the same native encoder checks
+used at execution. The Windows regression fixture exercises three AAC tracks,
+all standard WebM profiles, lossless MKV, silent lossless WebM and rejection of
+an impossible lossless request without publishing a file.
+
+Windows validation passed 92 compression cases, 15 lossless cases, 20 negative
+controls, the 40-case OCR corpus and the native direct/archive integrity
+checks. Additional decoded-audio cases cover MP3 in M4A and trimming across
+AAC and Opus containers. The reusable platform workflow now runs both OCR
+accuracy and archive verification in addition to conversion and compression.
+All 622 Windows format pairs passed in the sharded native run, with 1,928
+profile runs including 62 lossless runs. The WebM and Opus sources were
+rerun with the final trim compatibility fix and replace their initial results.
+
+## 2026-12-05 — OCR result navigation
+
+A Windows Tauri executable built without bundling used the native CPU worker
+to extract one image, then append and process two more. The reader opened the
+first new result, allowed navigation through all three files and showed no
+transient alignment message. The navigation controls sit above the document
+viewport. The frontend passed 84 unit tests, the layout check and 36 focused
+Chromium checks (two project-specific skips), including partial failure and
+retry. This validates the standalone Windows executable and the browser UI.
+
 ## 2026-11-12 — Compression byte limits and lossless content
 
 Windows native tests pass 12 lossless cases, 92 compression cases and 15

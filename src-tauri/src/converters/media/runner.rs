@@ -10,6 +10,48 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
     codec_args: &[T],
     options: FfmpegRunOptions<'_>,
 ) -> Result<()> {
+    run_ffmpeg_in_range(
+        app,
+        job_id,
+        input_path,
+        output_path,
+        codec_args,
+        options,
+        12..=96,
+    )
+}
+
+pub(super) fn run_ffmpeg_in_range<T: AsRef<str>>(
+    app: &AppHandle,
+    job_id: &str,
+    input_path: &Path,
+    output_path: &Path,
+    codec_args: &[T],
+    options: FfmpegRunOptions<'_>,
+    range: std::ops::RangeInclusive<u8>,
+) -> Result<()> {
+    run_ffmpeg_with_log(
+        app,
+        job_id,
+        input_path,
+        output_path,
+        codec_args,
+        options,
+        range,
+    )
+    .map(|_| ())
+}
+
+pub(super) fn run_ffmpeg_with_log<T: AsRef<str>>(
+    app: &AppHandle,
+    job_id: &str,
+    input_path: &Path,
+    output_path: &Path,
+    codec_args: &[T],
+    options: FfmpegRunOptions<'_>,
+    range: std::ops::RangeInclusive<u8>,
+) -> Result<String> {
+    let (start, end) = range.into_inner();
     let mut args = vec![
         "-y".to_string(),
         "-protocol_whitelist".to_string(),
@@ -41,7 +83,7 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
         "-nostats".to_string(),
     ]);
     args.push(output_path.to_string_lossy().to_string());
-    emit_progress(app, job_id, 12, "Analyse du média");
+    emit_progress(app, job_id, start, options.phase_label);
     check_cancelled(job_id)?;
 
     let mut command = Command::new(ffmpeg_path(app)?);
@@ -65,7 +107,7 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
 
     let mut stderr_text = String::new();
     let mut duration_ms: Option<u64> = None;
-    let mut last_progress = 12u8;
+    let mut last_progress = start;
     let mut last_activity = std::time::Instant::now();
     let status = loop {
         if is_cancelled(job_id) {
@@ -82,7 +124,7 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
             handle_ffmpeg_progress_line(
                 app,
                 job_id,
-                options,
+                (options.phase_label, start, end),
                 line?,
                 &mut stderr_text,
                 &mut duration_ms,
@@ -113,7 +155,7 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
                 handle_ffmpeg_progress_line(
                     app,
                     job_id,
-                    options,
+                    (options.phase_label, start, end),
                     line?,
                     &mut stderr_text,
                     &mut duration_ms,
@@ -140,7 +182,7 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
             handle_ffmpeg_progress_line(
                 app,
                 job_id,
-                options,
+                (options.phase_label, start, end),
                 line?,
                 &mut stderr_text,
                 &mut duration_ms,
@@ -155,7 +197,7 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
         handle_ffmpeg_progress_line(
             app,
             job_id,
-            options,
+            (options.phase_label, start, end),
             line?,
             &mut stderr_text,
             &mut duration_ms,
@@ -165,8 +207,8 @@ pub(super) fn run_ffmpeg<T: AsRef<str>>(
 
     check_cancelled(job_id)?;
     if status.success() {
-        emit_progress(app, job_id, 96, options.phase_label);
-        Ok(())
+        emit_progress(app, job_id, end, options.phase_label);
+        Ok(stderr_text)
     } else {
         Err(ConvertError::Message(clean_ffmpeg_error(&stderr_text)))
     }
@@ -197,7 +239,7 @@ fn stream_stderr_chunks(stream: impl Read, sender: mpsc::SyncSender<std::io::Res
 fn handle_ffmpeg_progress_line(
     app: &AppHandle,
     job_id: &str,
-    options: FfmpegRunOptions<'_>,
+    (phase, start, end): (&str, u8, u8),
     line: String,
     stderr_text: &mut String,
     duration_ms: &mut Option<u64>,
@@ -210,10 +252,11 @@ fn handle_ffmpeg_progress_line(
     if let Some(out_time_ms) = parse_ffmpeg_out_time_ms(&line)
         && let Some(duration) = duration_ms.filter(|value| *value > 0)
     {
-        let progress = (12 + ((out_time_ms.min(duration) * 84) / duration) as u8).min(96);
+        let progress =
+            start + (out_time_ms.min(duration) * u64::from(end - start) / duration) as u8;
         if progress > *last_progress {
             *last_progress = progress;
-            emit_progress(app, job_id, progress, options.phase_label);
+            emit_progress(app, job_id, progress, phase);
         }
     }
 }

@@ -50,12 +50,16 @@ def main():
             assert result["qualityProfile"] == quality
             return output, result
 
-        def reject(label, source, target, quality="lossless", operation="convert"):
+        def reject(label, source, target, quality="lossless", operation="convert", reason=None):
             before = digest(source)
+            outputs = sorted((root / "results").rglob("*.*"))
             try:
                 convert(source, target, quality, operation)
-            except ValueError:
+            except ValueError as error:
+                if reason:
+                    assert reason in str(error), f"{label}: unexpected failure: {error}"
                 assert digest(source) == before
+                assert sorted((root / "results").rglob("*.*")) == outputs, f"{label}: published a file"
                 report["rejections"].append(label)
             else:
                 raise AssertionError(f"Invalid operation accepted: {label}")
@@ -90,6 +94,61 @@ def main():
         aac_video = root / "aac-trimming.mkv"
         ff("-i", video, "-c:v", "copy", "-c:a", "aac", aac_video)
         reject("MTS cannot discard AAC priming metadata", aac_video, "mts")
+
+        recording = root / "capture-h264-aac.mp4"
+        ff("-i", video, "-map", "0:v:0", "-map", "0:a:0", "-map", "0:a:0", "-map", "0:a:0",
+           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", recording)
+        described = call("describe", input=str(recording))
+        assert "webm" in [target["format"] for target in described["targets"]]
+        assert "losslessMediaTargets" in described, "file description must expose native lossless eligibility"
+        assert "webm" not in described["losslessMediaTargets"], "AAC cannot be copied losslessly into WebM"
+        assert "mkv" in described["losslessMediaTargets"], "compatible tracks can be preserved in MKV"
+        reject("H.264 with three AAC tracks cannot become lossless WebM", recording, "webm",
+               reason="Le mode Sans perte ne peut pas préserver")
+        for quality in ["compact", "balanced", "high"]:
+            output, result = convert(recording, "webm", quality)
+            assert [track["codec_name"] for track in probe(output)] == ["vp9", "opus"]
+            assert raw(output, "video") and raw(output, "audio")
+            assert any(w["code"] == "media-primary-streams" for w in result["warnings"])
+        output, result = convert(recording, "mkv")
+        assert raw(recording, "video") == raw(output, "video")
+        assert raw(recording, "audio", "f64le") == raw(output, "audio", "f64le")
+        assert any(w["code"] == "media-primary-streams" for w in result["warnings"])
+        report["lossless"].append({"source": "h264-with-three-aac-tracks", "target": "mkv",
+                                   "pixelsEqual": True, "audioSamplesEqual": True})
+        report["webmRecordingProfiles"] = ["compact", "balanced", "high"]
+
+        mp3_source = FIXTURES / "sample.avi"
+        assert "m4a" not in call("describe", input=str(mp3_source))["losslessMediaTargets"]
+        reject("MP3 cannot be copied into an M4A container", mp3_source, "m4a",
+               reason="Le mode Sans perte ne peut pas préserver")
+        output, _ = convert(mp3_source, "m4a", "balanced")
+        assert [track["codec_name"] for track in probe(output)] == ["aac"]
+
+        for target in ["mp4", "m4a"]:
+            assert target not in call("describe", input=str(aac_video))["losslessMediaTargets"]
+            reject(f"MKV AAC trim cannot be preserved in {target}", aac_video, target,
+                   reason="Le mode Sans perte ne peut pas préserver")
+        for target in ["mp4", "m4a"]:
+            assert target in described["losslessMediaTargets"], "native MP4 AAC timing is compatible"
+
+        opus_webm = FIXTURES / "sample.webm"
+        assert "ogg" not in call("describe", input=str(opus_webm))["losslessMediaTargets"]
+        reject("WebM Opus trim cannot be preserved in OGG", opus_webm, "ogg",
+               reason="Le mode Sans perte ne peut pas préserver")
+        opus_ogg = FIXTURES / "sample.opus"
+        assert "ogg" in call("describe", input=str(opus_ogg))["losslessMediaTargets"]
+        output, _ = convert(opus_ogg, "ogg")
+        assert raw(opus_ogg, "audio", "f64le") == raw(output, "audio", "f64le")
+        report["lossless"].append({"source": "ogg-opus", "target": "ogg", "audioSamplesEqual": True})
+
+        silent = root / "silent-h264.mp4"
+        ff("-i", recording, "-c:v", "copy", "-an", silent)
+        assert "webm" in call("describe", input=str(silent))["losslessMediaTargets"]
+        output, _ = convert(silent, "webm")
+        assert [track["codec_name"] for track in probe(output)] == ["vp9"]
+        assert raw(silent, "video") == raw(output, "video")
+        report["lossless"].append({"source": "silent-h264", "target": "webm", "pixelsEqual": True})
 
         # Try to fool the actual production lossless verifier with valid but
         # altered files. A decoder exit code alone would accept both mutants.

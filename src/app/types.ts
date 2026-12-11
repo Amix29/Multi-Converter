@@ -18,6 +18,8 @@ export interface FileItem extends FileDescription {
   qualityProfile?: import("../lib/api").QualityProfile;
   operation?: import("../lib/api").ConversionOperation;
   mediaMode?: MediaMode;
+  videoSettings?: import("../lib/api/video").VideoSettings;
+  exportSettings?: import("../lib/api/exportSettings").ExportSettings;
   progress: number;
   phase: string;
   status: Status;

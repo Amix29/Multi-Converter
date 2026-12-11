@@ -52,6 +52,13 @@ export function makePreviewFile(name: string, extension: string, size: number): 
     modifiedAt: new Date().toISOString(),
     warnings: [],
     targets: previewTargetsForExtension(normalizedExtension),
+    videoInfo: categoryId === "video" ? {
+      width: 1920, height: 1080, hdr: false, pixelFormat: "yuv420p",
+      tracks: [{ index: 1, kind: "audio", codec: "aac", language: "fra", title: "", channels: 2, cover: false }],
+    } : undefined,
+    losslessMediaTargets: categoryId === "video"
+      ? ["mp4", "mkv", "mov", "m4a", ...(normalizedExtension === ".webm" ? ["webm"] : [])]
+      : [],
   };
 }
 
@@ -62,6 +69,8 @@ export function previewExtension(name: string): string {
 
 function previewTargetsForExtension(extension: string): TargetFormat[] {
   if ([".png", ".jpg", ".jpeg", ".webp", ".tiff", ".bmp", ".svg", ".gif", ".ico"].includes(extension)) return imageTargets;
+  if (extension === ".pdf") return [...textTargets.filter((target) => target.format !== "pdf"),
+    previewTarget("png", "PNG", "Image", "Pages PDF", 8, "pdfium")];
   if ([".txt", ".md", ".pdf", ".docx", ".odt", ".html", ".csv", ".json"].includes(extension)) return textTargets;
   if ([".mp4", ".mov", ".mkv", ".webm", ".avi"].includes(extension)) return videoTargets;
   return audioTargets;

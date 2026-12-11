@@ -10,6 +10,9 @@ import { assertWindowsPdfiumWorkflowContracts } from "./lib/windows-pdfium-workf
 const root = process.cwd(), packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 assertWorkflowActionPins(root);
 const buildWorkflow = readWorkflow("build.yml");
+const nativeFormatsWorkflow = readWorkflow("native-format-tests.yml");
+const nativeGates = ["npm run test:conversions -- --video-stress", "npm run test:lossless-compression", "npm run test:ocr:runtime", "npm run test:ocr:corpus", "python -X utf8 -B tools/format-tests/verify_export_presets.py test-results/export-presets/${{ inputs.platform }}.json"];
+for (const gate of nativeGates) assert.ok(nativeFormatsWorkflow.includes(gate), `native platform validation must run ${gate}`);
 const releaseWorkflow = readWorkflow("release.yml");
 const macosEngineStagingWorkflow = readWorkflow("macos-engine-staging.yml");
 const macosLibvipsRuntimeWorkflow = readWorkflow("macos-libvips-runtime.yml");
@@ -49,7 +52,7 @@ const linuxSidecarStagingJob = workflowJob(linuxSidecarStagingWorkflow, "stage")
 const linuxAppImageBuildJob = workflowJob(linuxAppImageWorkflow, "build");
 const windowsPdfiumStagingJob = workflowJob(windowsPdfiumStagingWorkflow, "stage");
 
-assert.match(packageJson.scripts["test:conversions"], /&& npm run test:formats$/, "The conversion gate must run every advertised pair");
+assert.match(packageJson.scripts["test:conversions"], /&& npm run test:formats --$/, "The conversion gate must run every advertised pair and forward coverage options");
 for (const [job, platform] of [[windowsBuildJob, "windows-x64"], [macosConversionsJob, "macos-aarch64"], [linuxAppImageBuildJob, "linux-x64"]]) {
   assert.ok(job.includes(`path: test-results/native-formats/${platform}.json`), `Missing native format report for ${platform}`);
 }

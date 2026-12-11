@@ -26,8 +26,7 @@ fn lossless_audio_refuses_float_and_32bit_quantization() {
         }
     }
     for codec in ["vorbis", "opus"] {
-        let probe =
-            json!({"streams":[{"codec_type":"audio","codec_name":codec,"sample_fmt":"fltp"}]});
+        let probe = json!({"format":{"format_name":"ogg"},"streams":[{"codec_type":"audio","codec_name":codec,"sample_fmt":"fltp"}]});
         assert!(
             arguments(&probe, "ogg")
                 .unwrap()
@@ -35,6 +34,21 @@ fn lossless_audio_refuses_float_and_32bit_quantization() {
                 .any(|pair| pair == ["-codec:a", "copy"])
         );
     }
+}
+
+#[test]
+fn lossless_m4a_rejects_mp3_that_only_the_mp4_muxer_can_copy() {
+    let probe = json!({"streams":[
+        {"codec_type":"video","pix_fmt":"yuv420p"},
+        {"codec_type":"audio","codec_name":"mp3","sample_fmt":"fltp"}
+    ]});
+    assert!(arguments(&probe, "m4a").is_err());
+    assert!(
+        arguments(&probe, "mp4")
+            .unwrap()
+            .windows(2)
+            .any(|pair| pair == ["-codec:a", "copy"])
+    );
 }
 
 #[test]

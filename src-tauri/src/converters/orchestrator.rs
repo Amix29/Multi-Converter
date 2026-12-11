@@ -45,6 +45,9 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
     if job.operation == ConversionOperation::Compress {
         compression::validate(source_format.id, target.id, job.media_mode)?;
     }
+    if job.export_settings.is_some() {
+        presets::validate(app, &job, &source_format, &input_path)?;
+    }
     if job.quality_profile == QualityProfile::Lossless
         && job.media_mode != MediaMode::Copy
         && (!(media::lossless::supported(target.id)
@@ -90,6 +93,17 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
         builtin_engine,
     );
     let batch_concurrency = job.batch_concurrency.unwrap_or(1).max(1);
+    if job.video_settings.is_some() {
+        media::advanced::validate_job(&job)?;
+        if engine.id != "ffmpeg"
+            || target.category_id != "video"
+            || source_format.category_id != "video"
+        {
+            return Err(ConvertError::Message(
+                "Ces réglages exigent une source et une sortie vidéo compatibles.".into(),
+            ));
+        }
+    }
     if job.media_mode == MediaMode::Copy && (engine.id != "ffmpeg" || target.category_id != "video")
     {
         return Err(ConvertError::Message(
@@ -119,7 +133,16 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
     if source_format.category_id == "images" && target.category_id == "images" {
         image_conversion::fidelity::ensure_single_image(&input_path)?;
     }
+    let mut preset_engine = None;
     match engine.id.as_str() {
+        _ if job.export_settings.is_some() => {
+            let (used, result_warnings) = presets::convert(app, &job, &input_path, &output_path)?;
+            preset_engine = Some(used);
+            warnings = result_warnings;
+        }
+        "ffmpeg" if job.video_settings.is_some() => {
+            warnings = media::advanced::convert(app, &job, &input_path, &output_path, target.id)?;
+        }
         _ if job.operation == ConversionOperation::Compress
             && matches!(target.id, "png" | "webp" | "tiff") =>
         {
@@ -224,7 +247,27 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
     validate_conversion_output(app, &output_path, &output_extension, target.category_id)?;
     check_cancelled(&job.id)?;
     if job.operation == ConversionOperation::Compress {
+        if matches!(
+            job.export_settings,
+            Some(
+                ExportSettings::Image {
+                    keep_exif: false,
+                    ..
+                } | ExportSettings::Image {
+                    strip_location: true,
+                    ..
+                }
+            )
+        ) && output_path.metadata()?.len() >= input_bytes
+        {
+            return Err(presets::invalid(
+                "La compression ne réduit pas la taille. Utilisez Convertir pour exporter avec ces réglages de confidentialité.",
+            ));
+        }
         compression::keep_smaller(&input_path, &output_path, &input_metadata, &mut warnings)?;
+    }
+    if let Some(settings) = &job.video_settings {
+        media::advanced::verify_cap(settings, &output_path)?;
     }
     if job.quality_profile == QualityProfile::Lossless
         && job.media_mode == MediaMode::Convert
@@ -244,7 +287,9 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
     emit_progress(app, &job.id, 100, "Terminé");
     Ok(ConversionResult {
         output_path: output_path.to_string_lossy().to_string(),
-        engine: if job.operation == ConversionOperation::Compress
+        engine: if let Some(used) = preset_engine {
+            used.into()
+        } else if job.operation == ConversionOperation::Compress
             && compression::integrated_webp(target.id, job.quality_profile)
         {
             "rust-image".into()

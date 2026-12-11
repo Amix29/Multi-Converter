@@ -1,5 +1,6 @@
 use super::*;
 use serde_json::Value;
+use std::collections::HashMap;
 
 #[cfg(test)]
 mod tests;
@@ -9,6 +10,82 @@ pub(in crate::converters) fn supported(target: &str) -> bool {
         target,
         "m4a" | "ogg" | "mp4" | "mkv" | "mov" | "avi" | "webm" | "mts"
     )
+}
+
+#[derive(Default)]
+pub(crate) struct EncoderFormats(HashMap<String, Vec<String>>);
+
+impl EncoderFormats {
+    pub(super) fn supports(&mut self, ffmpeg: Option<&Path>, encoder: &str, pixels: &str) -> bool {
+        self.0
+            .entry(encoder.to_owned())
+            .or_insert_with(|| {
+                let Some(ffmpeg) = ffmpeg else {
+                    return Vec::new();
+                };
+                let mut command = Command::new(ffmpeg);
+                command.args(["-hide_banner", "-h", &format!("encoder={encoder}")]);
+                let Ok(result) = run_command_bounded(&mut command, Duration::from_secs(5)) else {
+                    return Vec::new();
+                };
+                if !result.status.success() {
+                    return Vec::new();
+                }
+                String::from_utf8_lossy(&result.stdout)
+                    .lines()
+                    .find_map(|line| line.trim().strip_prefix("Supported pixel formats:"))
+                    .into_iter()
+                    .flat_map(str::split_whitespace)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .iter()
+            .any(|format| format == pixels)
+    }
+
+    pub(in crate::converters) fn targets(
+        &mut self,
+        app: Option<&AppHandle>,
+        probe: &Value,
+        targets: &[crate::registry::TargetFormat],
+    ) -> Vec<String> {
+        let candidates = targets.iter().filter(|target| {
+            target.engine_available && target.engine == "ffmpeg" && supported(&target.format)
+        });
+        if candidates.clone().next().is_none() {
+            return Vec::new();
+        }
+        let ffmpeg = engines::resolve_tool(app, "ffmpeg");
+        candidates
+            .filter(|target| {
+                streams::inspect(probe, target.category_id == "video").is_ok()
+                    && self
+                        .checked_arguments(probe, &target.format, ffmpeg.as_deref())
+                        .is_ok()
+            })
+            .map(|target| target.format.clone())
+            .collect()
+    }
+
+    fn checked_arguments(
+        &mut self,
+        probe: &Value,
+        target: &str,
+        ffmpeg: Option<&Path>,
+    ) -> Result<Vec<String>> {
+        let args = arguments(probe, target)?;
+        if let Some(encoder) = args
+            .windows(2)
+            .find(|pair| pair[0] == "-codec:v")
+            .map(|pair| pair[1].as_str())
+        {
+            let pixels = primary_pixel_format(probe).ok_or_else(unavailable)?;
+            if !self.supports(ffmpeg, encoder, pixels) {
+                return Err(unavailable());
+            }
+        }
+        Ok(args)
+    }
 }
 
 pub(in crate::converters) fn unavailable() -> ConvertError {
@@ -28,31 +105,8 @@ pub(in crate::converters) fn prepare(
         return Err(unavailable());
     }
     let probe = streams::probe(app, input)?;
-    let args = arguments(&probe, target)?;
-    if let Some(encoder) = args
-        .windows(2)
-        .find(|pair| pair[0] == "-codec:v")
-        .map(|pair| pair[1].as_str())
-    {
-        let pixels = primary_pixel_format(&probe).ok_or_else(unavailable)?;
-        let mut command = Command::new(ffmpeg_path(app)?);
-        command.args(["-hide_banner", "-h", &format!("encoder={encoder}")]);
-        let result =
-            run_command_bounded(&mut command, Duration::from_secs(5)).map_err(|_| unavailable())?;
-        let output = String::from_utf8_lossy(&result.stdout);
-        if !result.status.success()
-            || !output.lines().any(|line| {
-                line.trim()
-                    .strip_prefix("Supported pixel formats:")
-                    .is_some_and(|formats| {
-                        formats.split_whitespace().any(|format| format == pixels)
-                    })
-            })
-        {
-            return Err(unavailable());
-        }
-    }
-    Ok(args)
+    let ffmpeg = engines::resolve_tool(Some(app), "ffmpeg");
+    EncoderFormats::default().checked_arguments(&probe, target, ffmpeg.as_deref())
 }
 
 fn primary_pixel_format(probe: &Value) -> Option<&str> {
@@ -128,19 +182,36 @@ pub(in crate::converters) fn arguments(probe: &Value, target: &str) -> Result<Ve
         args
     };
     if let Some(audio) = audio {
-        args.extend(audio_arguments(audio, target)?);
+        args.extend(audio_arguments(
+            audio,
+            target,
+            probe["format"]["format_name"].as_str(),
+        )?);
     } else if matches!(target, "m4a" | "ogg") {
         return Err(unavailable());
     }
     Ok(args)
 }
 
-fn audio_arguments(audio: &Value, target: &str) -> Result<Vec<String>> {
+fn audio_arguments(
+    audio: &Value,
+    target: &str,
+    source_container: Option<&str>,
+) -> Result<Vec<String>> {
     let codec = audio["codec_name"].as_str().unwrap_or("");
     let copy = match target {
-        "m4a" | "mp4" => matches!(codec, "aac" | "alac" | "mp3"),
-        "ogg" => matches!(codec, "vorbis" | "opus" | "flac"),
-        "webm" => matches!(codec, "vorbis" | "opus"),
+        // MP4 can introduce a different trim when importing AAC from outside
+        // the MOV family, even if the decoder and encoded packets are identical.
+        "m4a" | "mp4" if codec == "aac" => {
+            source_container.is_some_and(|formats| formats.split(',').any(|format| format == "mov"))
+        }
+        "m4a" => codec == "alac",
+        "mp4" => matches!(codec, "alac" | "mp3"),
+        "ogg" if codec == "opus" => source_container == Some("ogg"),
+        "ogg" => matches!(codec, "vorbis" | "flac"),
+        "webm" if codec == "opus" => source_container
+            .is_some_and(|formats| formats.split(',').any(|format| format == "webm")),
+        "webm" => codec == "vorbis",
         "mts" => matches!(codec, "aac" | "mp3" | "mp2" | "ac3" | "eac3" | "dts"),
         _ => false,
     };
@@ -239,6 +310,42 @@ pub(in crate::converters) fn verify(
         "-hash",
         "sha256",
     ]));
+    compare_hashes(app, job, input, output, &args)
+}
+
+pub(super) fn verify_video_pixels(
+    app: &AppHandle,
+    job: &str,
+    input: &Path,
+    output: &Path,
+    pixel_format: &str,
+) -> Result<()> {
+    let args = owned_args(&[
+        "-map",
+        "0:V:0",
+        "-c:v",
+        "rawvideo",
+        "-threads:v",
+        "1",
+        "-pix_fmt",
+        pixel_format,
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "streamhash",
+        "-hash",
+        "sha256",
+    ]);
+    compare_hashes(app, job, input, output, &args)
+}
+
+fn compare_hashes(
+    app: &AppHandle,
+    job: &str,
+    input: &Path,
+    output: &Path,
+    args: &[String],
+) -> Result<()> {
     let hash_root = crate::private_temp::builder("mc-lossless-check-").tempdir()?;
     let mut hashes = Vec::new();
     for path in [input, output] {
@@ -254,7 +361,7 @@ pub(in crate::converters) fn verify(
                 "-i",
             ])
             .arg(path)
-            .args(&args)
+            .args(args)
             .arg(&hash_path);
         run_external_command_with_progress(
             &mut command,

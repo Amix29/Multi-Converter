@@ -28,7 +28,7 @@
   let viewport: HTMLElement;
   let dimensions = $state<{ width: number; height: number } | null>(null);
   let source = $state(""),
-    loading = $state(false),
+    loading = $state(true),
     failed = $state(false),
     selectionAligned = $state(false);
   let current = $derived(result.pages[0]);
@@ -46,6 +46,7 @@
   let hasGeometry = $derived(
     selectionAligned &&
       (current.coordinateSpace === "source" || !!current.selectionPreview) &&
+      current.blocks.length > 0 &&
       current.blocks.every(
         (b) => b.boundingBox.width > 0 && b.boundingBox.height > 0,
       ),
@@ -267,7 +268,7 @@
           </svg>
         </div>{/if}
     </div>
-    {#if mode === "original" && !hasGeometry}<span class="reader-geometry-note"
+    {#if mode === "original" && source && !loading && !failed && current.text && !hasGeometry}<span class="reader-geometry-note"
         >{t(language, "reader.alignment")}</span
       >{/if}
   </section>

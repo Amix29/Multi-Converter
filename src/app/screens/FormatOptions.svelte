@@ -38,6 +38,7 @@
       props.file.selectedFormat,
       props.file.sourceFormat,
       props.file.operation,
+      props.file.losslessMediaTargets,
     )}
     onChange={props.onQualityProfile}
   />

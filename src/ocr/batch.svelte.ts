@@ -18,6 +18,7 @@ export function createOcrBatch(options: {
     cancelling = $state(false);
   let activePath = $state("");
   let current = "",
+    firstNewResultPath = "",
     stopped = false,
     completion: Promise<void> = Promise.resolve();
   async function cancel() {
@@ -38,6 +39,7 @@ export function createOcrBatch(options: {
     errors = {};
     progress = null;
     activePath = "";
+    firstNewResultPath = "";
     const execute = async () => {
       let unlisten: (() => void) | undefined;
       try {
@@ -55,6 +57,7 @@ export function createOcrBatch(options: {
           try {
             const result = await api.recognizeImage(file.path, current);
             if (!stopped) {
+              firstNewResultPath ||= file.path;
               results = { ...results, [file.path]: result };
               options.onResult?.(file.path, result);
             }
@@ -94,6 +97,9 @@ export function createOcrBatch(options: {
     },
     get activePath() {
       return activePath;
+    },
+    get firstNewResultPath() {
+      return firstNewResultPath;
     },
     get running() {
       return running;

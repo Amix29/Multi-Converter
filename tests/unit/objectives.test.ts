@@ -3,10 +3,12 @@ import { makePreviewFile } from "../../src/lib/api/previewFixtures";
 import type { FileItem } from "../../src/app/types";
 let model: typeof import("../../src/app/workspace/objectives");
 let recovery: typeof import("../../src/app/conversion/recoveryModel");
+let sizeLimit: typeof import("../../src/app/conversion/videoSizeLimit");
 beforeAll(async () => {
   vi.stubGlobal("window", {});
   model = await import("../../src/app/workspace/objectives");
   recovery = await import("../../src/app/conversion/recoveryModel");
+  sizeLimit = await import("../../src/app/conversion/videoSizeLimit");
 });
 afterAll(() => vi.unstubAllGlobals());
 function file(extension = ".png"): FileItem {
@@ -82,6 +84,18 @@ describe("production objective routing", () => {
     expect(changed.path).toBe(original.path);
     expect(original.result?.outputPath).toBe("output.jpg");
     expect(model.updateQuality(changed, "high")).toBe(changed);
+  });
+  it("invalidates a completed video when its ceiling changes and restores its quality when cleared", () => {
+    const source: FileItem = { ...file(".mp4"), selectedFormat: "webm", convertedFormat: "webm", qualityProfile: "high" };
+    const capped = sizeLimit.updateVideoSizeLimit(source, 8);
+    expect(capped).toMatchObject({ status: "ready", result: null, convertedFormat: null, qualityProfile: "high",
+      videoSettings: { codec: "vp9", rate: "size", value: 8 } });
+    expect(sizeLimit.updateVideoSizeLimit(capped, 0)).toBe(capped);
+    expect(sizeLimit.updateVideoSizeLimit(capped, null)).toMatchObject({ qualityProfile: "high", videoSettings: undefined });
+    const restored = recovery.restoredFiles([source], recovery.recoveryPlan([capped], "balanced"))[0];
+    expect(restored).toMatchObject({ qualityProfile: "high", videoSettings: { codec: "vp9", rate: "size", value: 8 } });
+    expect(model.updateQuality({ ...capped, selectedFormat: "mkv" }, "lossless").videoSettings).toBeUndefined();
+    expect(sizeLimit.updateVideoSizeLimit({ ...source, mediaMode: "copy" }, 8).videoSettings).toBeUndefined();
   });
   it("round-trips distinct qualities per file across recovery", () => {
     const first = file(),

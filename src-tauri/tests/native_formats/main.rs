@@ -1,6 +1,30 @@
 use multi_converter_lib::format_test_api as desktop;
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
+use tauri::Listener;
+
+fn convert(app: &tauri::AppHandle, request: &Value) -> Result<Value, String> {
+    let job = &request["job"];
+    let listener = if let Some(phase) = request["cancelAtPhase"].as_str() {
+        let id = job["id"].as_str().ok_or("Missing job ID")?.to_owned();
+        let phase = phase.to_owned();
+        Some(app.listen("convert-progress", move |event| {
+            let Ok(progress) = serde_json::from_str::<Value>(event.payload()) else {
+                return;
+            };
+            if progress["jobId"] == id && progress["phase"] == phase {
+                desktop::cancel_estimate(&id);
+            }
+        }))
+    } else {
+        None
+    };
+    let result = tauri::async_runtime::block_on(desktop::convert(app.clone(), job.clone()));
+    if let Some(listener) = listener {
+        app.unlisten(listener);
+    }
+    result
+}
 
 fn dispatch(app: &tauri::AppHandle, request: Value) -> Result<Value, String> {
     match request["op"].as_str() {
@@ -27,9 +51,7 @@ fn dispatch(app: &tauri::AppHandle, request: Value) -> Result<Value, String> {
                 .map_err(|error| error.to_string())?;
             Ok(json!(description))
         }
-        Some("convert") => {
-            tauri::async_runtime::block_on(desktop::convert(app.clone(), request["job"].clone()))
-        }
+        Some("convert") => convert(app, &request),
         Some("verifyLossless") => {
             desktop::verify_lossless_for_test(
                 app,

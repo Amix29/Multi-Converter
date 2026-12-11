@@ -35,7 +35,7 @@ try {
     assert.equal(resources["bundled-engine-profiles/windows-x64/v3/libreoffice/"], null);
     assert.deepEqual(Object.values(resources).filter(Boolean).sort(), ["engines/libreoffice/compatible/", "ocr/native-v1/"]);
     for (const key of Object.keys(resources).filter(key => resources[key])) {
-      assert.ok(!path.isAbsolute(key) && key.includes("mc-pack-"), "Resource keys must resolve from src-tauri without a drive prefix");
+      assert.match(key, /^\.mc-[pn]-\d+[/\\]/, "NSIS resource keys must start at a short junction inside src-tauri");
     }
   } else {
     assert.equal(invocation.args[0], "build");

@@ -18,12 +18,14 @@ import {
 } from "../../i18n";
 import type { ConversionIntent, ExportKind, FileItem } from "../types";
 import { compatibleQuality } from "../screens/qualitySupport";
+import { eligibleSourceTarget } from "./presetTargets";
+import { retargetVideoSize } from "../workspace/videoSettings";
 
 export const notificationsStorageKey = "multi-converter-notifications-enabled";
 export const feedbackPrivacyStorageKey =
   "multi-converter-feedback-public-warning-seen";
 
-const isTauriRuntime = "__TAURI_INTERNALS__" in window;
+const isTauriRuntime = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const maxClipboardMemoryFileBytes = 128 * 1024 * 1024;
 
 export function isAvailableTarget(target: TargetFormat) {
@@ -52,8 +54,10 @@ export function displayFileName(file: FileDescription) {
     : file.name;
 }
 
-export function availableTargetsForFile(file: FileItem) {
-  return file.targets.filter(isAvailableTarget);
+export function availableTargetsForFile(file: Pick<FileItem, "targets" | "sourceFormat" | "exportSettings">): TargetFormat[] {
+  const targets = file.targets.filter(isAvailableTarget);
+  const source = eligibleSourceTarget(file, targets);
+  return source ? [...targets, source] : targets;
 }
 
 export function targetForFormat(file: FileItem, format: string) {
@@ -65,6 +69,7 @@ export function targetForFormat(file: FileItem, format: string) {
 
 export function updateFileSelection(file: FileItem, format: string): FileItem {
   const isCached = isConvertedForSelection({ ...file, selectedFormat: format });
+  const sameTarget = format === file.selectedFormat;
   return {
     ...file,
     selectedFormat: format,
@@ -74,9 +79,12 @@ export function updateFileSelection(file: FileItem, format: string): FileItem {
           format,
           file.sourceFormat,
           file.operation,
+          file.losslessMediaTargets,
         )
       : undefined,
-    mediaMode: format === file.selectedFormat ? file.mediaMode : "convert",
+    mediaMode: sameTarget ? file.mediaMode : "convert",
+    videoSettings: sameTarget ? file.videoSettings : retargetVideoSize(file.videoSettings, format),
+    exportSettings: sameTarget ? file.exportSettings : undefined,
     progress: isCached ? 100 : 0,
     phase: isCached ? "phase.done" : "phase.waiting",
     status: isCached ? "done" : "ready",

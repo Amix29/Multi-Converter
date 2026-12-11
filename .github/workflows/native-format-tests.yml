@@ -137,10 +137,38 @@ jobs:
           done
           echo "MULTI_CONVERTER_ENGINE_MANIFEST=$PWD/$directory/engines-manifest.json" >> "$GITHUB_ENV"
 
+      - name: Install Chromium for the OCR image fixture
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium for the OCR image fixture
+        if: runner.os != 'Linux'
+        run: npx playwright install chromium
+      - name: Verify the native OCR runtime and accuracy corpus
+        run: |
+          node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml prepared_ocr_archive_extracts_and_verifies_every_resource -- --ignored --nocapture
+          npm run test:ocr:runtime
+          npm run test:ocr:corpus
+        shell: bash
+      - name: Retain native OCR accuracy evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ocr-corpus-${{ inputs.platform }}
+          path: test-results/phase-6/ocr-corpus.json
+          if-no-files-found: warn
       - name: Run conversions and decoded-content checks
-        run: npm run test:conversions
+        run: npm run test:conversions -- --video-stress
       - name: Install the pinned image decoder for validation
         run: python -m pip install Pillow==13.0.0
+      - name: Verify native professional export presets
+        run: python -X utf8 -B tools/format-tests/verify_export_presets.py test-results/export-presets/${{ inputs.platform }}.json
+      - name: Retain native preset evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: export-presets-${{ inputs.platform }}
+          path: test-results/export-presets/${{ inputs.platform }}.json
+          if-no-files-found: warn
       - name: Verify lossless content and compression size bounds
         run: npm run test:lossless-compression -- test-results/lossless-compression/${{ inputs.platform }}.json
       - name: Verify real previews and calculated output sizes

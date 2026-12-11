@@ -3,6 +3,7 @@ use super::*;
 mod archive;
 mod pdf;
 mod read;
+pub(super) mod searchable_pdf;
 mod serialize;
 mod tabular;
 pub(in crate::converters) use archive::{TEXT_ARCHIVE_LIMITS, open_validated_text_archive};

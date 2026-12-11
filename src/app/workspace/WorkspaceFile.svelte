@@ -5,15 +5,21 @@
   import Film from "@lucide/svelte/icons/film";
   import Music from "@lucide/svelte/icons/music";
   import FileText from "@lucide/svelte/icons/file-text";
+  import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
+  import { codecLabels, videoCodecs } from "./videoSettings";
+  import { exportSummary, presetTargets } from "./exportPresets";
+  import type { ExportSettings } from "../../lib/api/exportSettings";
   import type { FileItem } from "../types";
   import type { QualityProfile, MediaMode } from "../../lib/api";
   import { t, type LanguageCode } from "../../i18n";
   import { formatBytes } from "../conversion/model";
+  import { canSetVideoSizeLimit, currentVideoSizeLimit } from "../conversion/videoSizeLimit";
   import { objectiveTargets, type Objective } from "./objectives";
   import FormatOptions from "../screens/FormatOptions.svelte";
   import FormatSelect from "../components/FormatSelect.svelte";
   import ImagePreview from "./ImagePreview.svelte";
   import SizeComparison from "./SizeComparison.svelte";
+  import VideoSizeLimit from "./VideoSizeLimit.svelte";
   let {
     file,
     language,
@@ -23,6 +29,12 @@
     onQuality,
     onMediaMode,
     onRemove,
+    onVideo,
+    onSizeLimit,
+    invalidSizeLimit,
+    onInvalidSizeLimit,
+    onExport,
+    sizeForm,
     direct = false,
   }: {
     file: FileItem;
@@ -34,8 +46,20 @@
     onQuality(id: string, quality: QualityProfile): void;
     onMediaMode(id: string, mode: MediaMode): void;
     onRemove(id: string): void;
+    onVideo?(id: string): void;
+    onSizeLimit?(id: string, size: number | null): void;
+    invalidSizeLimit?: string;
+    onInvalidSizeLimit?(file: FileItem, value: string | undefined): void;
+    onExport?(kind: ExportSettings["kind"], ids: string[]): void;
+    sizeForm?: string;
   } = $props();
   let targets = $derived(objectiveTargets(file, goal));
+  const showSizeLimit = $derived(goal !== "ocr" && canSetVideoSizeLimit(file, file.qualityProfile ?? quality));
+  const sizeLimit = $derived(currentVideoSizeLimit(file));
+  const exportKind = $derived(file.categoryId === "images" ? "image" : file.sourceFormat === "pdf" ? "pdf" : "audio");
+  const showExport = $derived(presetTargets(file, goal, exportKind).length > 0
+    && (file.categoryId !== "video" || ["wav", "flac", "m4a", "mp3"].includes(file.selectedFormat ?? "")));
+  const exportLabel = $derived(t(language, exportKind === "image" ? "preset.image" : exportKind === "pdf" ? "preset.pdf" : "preset.audio"));
   let Icon = $derived(
     file.categoryId === "images"
       ? Image
@@ -48,6 +72,25 @@
             : File,
   );
 </script>
+
+{#snippet profileOptions()}
+  {#if file.selectedFormat}
+    {#if file.exportSettings}
+      <strong class="video-summary">{exportSummary(file.exportSettings, file.selectedFormat, language)}</strong>
+    {:else if file.videoSettings}
+      <strong class="video-summary">{codecLabels[file.videoSettings.codec]} · {file.videoSettings.profile}</strong>
+    {:else}
+      <FormatOptions
+        allowCopy={goal !== "compress"}
+        {file}
+        {language}
+        qualityProfile={file.qualityProfile ?? quality}
+        onQualityProfile={(value) => onQuality(file.id, value)}
+        {onMediaMode}
+      />
+    {/if}
+  {/if}
+{/snippet}
 
 <article
   class:direct
@@ -95,23 +138,52 @@
       {#if !targets.length}<p role="status">
           {t(language, "workspace.unavailable")}
         </p>{/if}
-      {#if file.selectedFormat}
-        <FormatOptions
-          allowCopy={goal !== "compress"}
-          {file}
-          {language}
-          qualityProfile={file.qualityProfile ?? quality}
-          onQualityProfile={(value) => onQuality(file.id, value)}
-          {onMediaMode}
-        />
+      {#if showSizeLimit && sizeForm && onSizeLimit}
+        <div class="workspace-profile">
+          {#key file.selectedFormat}
+            <VideoSizeLimit {language} value={sizeLimit} invalidValue={invalidSizeLimit} form={sizeForm}
+              onInvalid={(value) => onInvalidSizeLimit?.(file, value)} onChange={(size) => {
+              if (size !== sizeLimit) onSizeLimit?.(file.id, size);
+            }} />
+          {/key}
+          {@render profileOptions()}
+        </div>
+      {:else}
+        {@render profileOptions()}
       {/if}
       <SizeComparison {file} {language} {quality} />
     </div>
   {/if}
-  <button
-    class="icon-button workspace-remove"
+  <div class="workspace-remove workspace-file-actions">
+    {#if showExport && onExport}
+      <button type="button" class="icon-button video-settings-button" class:custom={!!file.exportSettings}
+        title={exportLabel} aria-label={exportLabel} onclick={() => onExport?.(exportKind, [file.id])}>
+        <SlidersHorizontal size={18} />
+      </button>
+    {:else if goal !== "ocr" && onVideo && file.videoInfo && targets.some((option) => videoCodecs(option.format).length)}
+      <button type="button" class="icon-button video-settings-button" class:custom={!!file.videoSettings}
+        title={t(language, "video.title")} aria-label={t(language, "video.title")}
+        onclick={() => onVideo?.(file.id)}>
+        <SlidersHorizontal size={18} />
+      </button>
+    {/if}
+    <button
+    type="button"
+    class="icon-button"
     onclick={() => onRemove(file.id)}
     aria-label={`${t(language, "upload.removeFile")} ${file.name}`}
     title={t(language, "upload.removeFile")}><X size={18} /></button
-  >
+    >
+  </div>
 </article>
+
+<style>
+  .workspace-file-actions { display: flex; flex-direction: column-reverse; gap: 8px; }
+  .video-settings-button.custom { background: var(--accent-soft); color: var(--accent-strong); }
+  .video-summary { font-size: .85rem; overflow-wrap: anywhere; }
+  .workspace-profile { display: grid; gap: 10px; min-width: 0; }
+  @media (max-width: 767px) {
+    .workspace-file-actions { flex-direction: row-reverse; justify-self: end; }
+    .workspace-source:has(+ .workspace-file-settings) { padding-inline-end: 48px; }
+  }
+</style>

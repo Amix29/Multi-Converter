@@ -35,7 +35,7 @@ pub(super) fn image(
             &image,
             target,
             profile.as_deref(),
-            has_exif,
+            has_exif.is_some(),
         );
         image_conversion::fidelity::encode_with_profile(
             image,
@@ -60,8 +60,12 @@ pub(super) fn image(
     let (mut image, profile, has_exif) =
         image_conversion::read_integrated_image_with_profile(input)?;
     quantization::apply(&mut image, job.quality_profile)?;
-    let warnings =
-        image_conversion::fidelity::output_warnings(&image, target, profile.as_deref(), has_exif);
+    let warnings = image_conversion::fidelity::output_warnings(
+        &image,
+        target,
+        profile.as_deref(),
+        has_exif.is_some(),
+    );
     let staging = crate::private_temp::builder("mc-compress-colors-").tempdir()?;
     let normalized = staging.path().join("colors.png");
     let encoder = ::image::codecs::png::PngEncoder::new_with_quality(

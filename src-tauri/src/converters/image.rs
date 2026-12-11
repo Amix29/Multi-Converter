@@ -7,6 +7,10 @@ pub(super) mod fidelity;
 mod fidelity_tests;
 #[path = "image/ico_png.rs"]
 mod ico_png;
+#[path = "image/preset_exif.rs"]
+mod preset_exif;
+#[path = "image/presets.rs"]
+pub(super) mod presets;
 #[path = "image/svg_resources.rs"]
 mod svg_resources;
 #[cfg(test)]
@@ -22,11 +26,19 @@ pub(in crate::converters) fn convert_image(
 ) -> Result<Vec<ConversionWarning>> {
     ensure_integrated_memory_budget(input_path, "image")?;
     progress(18, "Lecture de l'image");
-    let (image, profile, has_exif) = read_integrated_image_with_profile(input_path)?;
-    let warnings = fidelity::output_warnings(&image, target_format, profile.as_deref(), has_exif);
+    let (image, profile, exif) = read_integrated_image_with_profile(input_path)?;
+    let warnings =
+        fidelity::output_warnings(&image, target_format, profile.as_deref(), exif.is_some());
 
     progress(52, "Encodage de l'image");
-    write_image_with_profile(output_path, image, target_format, quality, profile)?;
+    write_image_with_profile(
+        output_path,
+        image,
+        target_format,
+        jpeg_quality(target_format, quality)?,
+        profile,
+        None,
+    )?;
     progress(88, "Finalisation");
     Ok(warnings)
 }
@@ -41,21 +53,23 @@ pub(in crate::converters) fn read_integrated_image(
     Ok(read_integrated_image_with_profile(input_path)?.0)
 }
 
+type DecodedImage = (::image::DynamicImage, Option<Vec<u8>>, Option<Vec<u8>>);
+
 pub(in crate::converters) fn read_integrated_image_with_profile(
     input_path: &Path,
-) -> Result<(::image::DynamicImage, Option<Vec<u8>>, bool)> {
+) -> Result<DecodedImage> {
     if input_path
         .extension()
         .and_then(OsStr::to_str)
         .is_some_and(|extension| extension.eq_ignore_ascii_case("svg"))
     {
-        Ok((read_svg_image(input_path)?, None, false))
+        Ok((read_svg_image(input_path)?, None, None))
     } else {
         let reader = image::ImageReader::open(input_path)?.with_guessed_format()?;
         if reader.format() == Some(ImageFormat::Ico)
             && let Some(frame) = ico_png::read_frame(input_path)?
         {
-            return Ok((frame, None, false));
+            return Ok((frame, None, None));
         }
         let (width, height) = reader.into_dimensions()?;
         ensure_image_dimensions(width, height, "image")?;
@@ -70,13 +84,13 @@ pub(in crate::converters) fn read_integrated_image_with_profile(
             None
         };
         let mut decoder = reader.into_decoder()?;
-        let has_exif = decoder.exif_metadata()?.is_some();
+        let exif = decoder.exif_metadata()?;
         let profile = tiff_profile.or(decoder.icc_profile()?);
         fidelity::check_profile(profile.as_deref())?;
         let orientation = decoder.orientation()?;
         let mut image = ::image::DynamicImage::from_decoder(decoder)?;
         image.apply_orientation(orientation);
-        Ok((image, profile, has_exif))
+        Ok((image, profile, exif))
     }
 }
 
@@ -96,15 +110,31 @@ fn write_integrated_image_with_quality(
     target_format: &str,
     quality: QualityProfile,
 ) -> Result<()> {
-    write_image_with_profile(output_path, image, target_format, quality, None)
+    write_image_with_profile(
+        output_path,
+        image,
+        target_format,
+        jpeg_quality(target_format, quality)?,
+        None,
+        None,
+    )
+}
+
+fn jpeg_quality(target: &str, quality: QualityProfile) -> Result<u8> {
+    if target == "jpg" {
+        quality.jpeg_quality()
+    } else {
+        Ok(85)
+    }
 }
 
 fn write_image_with_profile(
     output_path: &Path,
     image: ::image::DynamicImage,
     target_format: &str,
-    quality: QualityProfile,
+    jpeg_quality: u8,
     profile: Option<Vec<u8>>,
+    exif: Option<Vec<u8>>,
 ) -> Result<()> {
     if target_format == "ico" {
         write_windows_ico(output_path, image)?;
@@ -126,16 +156,28 @@ fn write_image_with_profile(
         } else {
             ::image::DynamicImage::ImageRgb8(pixels.into_rgb8())
         };
-        let encoder = ::image::codecs::jpeg::JpegEncoder::new_with_quality(
+        let mut encoder = ::image::codecs::jpeg::JpegEncoder::new_with_quality(
             File::create(output_path)?,
-            quality.jpeg_quality()?,
+            jpeg_quality,
         );
+        set_exif(&mut encoder, exif)?;
         fidelity::encode_with_profile(pixels, encoder, profile)?;
     } else if matches!(target_format, "png" | "webp" | "tiff") {
-        fidelity::encode_profiled_target(output_path, image, target_format, profile)?;
+        fidelity::encode_profiled_target(output_path, image, target_format, profile, exif)?;
     } else {
         let format = image_format_for_target(target_format)?;
         image.write_to(&mut File::create(output_path)?, format)?;
+    }
+    Ok(())
+}
+
+fn set_exif(encoder: &mut impl image::ImageEncoder, exif: Option<Vec<u8>>) -> Result<()> {
+    if let Some(exif) = exif {
+        encoder.set_exif_metadata(exif).map_err(|error| {
+            ConvertError::Message(format!(
+                "Les métadonnées EXIF ne peuvent pas être conservées : {error}"
+            ))
+        })?;
     }
     Ok(())
 }

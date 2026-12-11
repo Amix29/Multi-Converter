@@ -225,6 +225,9 @@
         onRemove={application.fileWorkflow.removeFile}
         onFormat={application.fileWorkflow.applyFileFormat}
         onQuality={application.fileWorkflow.applyQuality}
+        onVideoSettings={application.fileWorkflow.applyVideoSettings}
+        onSizeLimit={application.fileWorkflow.applySizeLimit}
+        onExportSettings={application.fileWorkflow.applyExportSettings}
         onMediaMode={application.fileWorkflow.applyMediaMode}
       />
     {/if}

@@ -40,7 +40,7 @@ test("long names ellipsize without hiding their format or remove control", async
     await expect(row.locator("small b")).toHaveText("PNG");
     await expect(row.locator(".workspace-remove")).toBeInViewport();
   }
-  await row.locator(".workspace-remove").click();
+  await row.getByRole("button", { name: /^Retirer/ }).click();
   await expect(row).toHaveCount(0);
 });
 for (const count of [120, 2000])

@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
-import { checkCompression, selectObjective } from "./lib/installed-workspace-checks.mjs";
+import { checkCompression, checkVideoProfile, selectObjective } from "./lib/installed-workspace-checks.mjs";
 
 // Exercise the packaged WebView, Rust verifier and worker through the OCR dialog.
 const [executable, report, expectedError] = process.argv.slice(2);
@@ -65,13 +65,15 @@ try {
   const modes = dialog.locator(".reader-modes");
   const result = dialog.locator(".reader-text pre");
   await modes.or(error).waitFor({ timeout: 180_000 });
-  let folderImport, compression;
+  let folderImport, compression, videoProfile;
   if (expectedError) {
     await error.locator("summary").click();
     assert((await error.innerText()).includes(expectedError), "Unexpected OCR integrity result");
     assert.equal(await result.count(), 0);
   } else {
     if (await error.isVisible()) throw Error(await error.innerText());
+    await dialog.locator(".reader-text-overlay").waitFor({ timeout: 15_000 });
+    assert.equal(await dialog.locator(".reader-geometry-note").count(), 0, "OCR text must be selectable on the aligned image");
     await dialog.getByRole("button", { name: /^(Texte extrait|Extracted text)$/ }).click();
     const text = (await result.innerText()).normalize("NFC").toLowerCase().replace(/\s+/gu, " ");
     for (const item of cases) assert(text.includes(item.expected.normalize("NFC").toLowerCase()), item.expected);
@@ -82,10 +84,11 @@ try {
     folderImport = await checkFolderImport(page, drop, profile);
     await capture("folder");
     compression = await checkCompression(page, path.resolve(cases[0].input), capture, profile);
+    videoProfile = await checkVideoProfile(page, executable, path.resolve("tests/fixtures/formats/sample.mp4"), capture, profile);
   }
   await writeFile(report, JSON.stringify({ runtime: info.runtime, provider: info.provider,
     fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
-    folderImport, compression, expectedError: expectedError ?? null }, null, 2));
+    folderImport, compression, videoProfile, expectedError: expectedError ?? null }, null, 2));
 } finally {
   if (browser) await browser.close().catch(() => {});
   if (child.exitCode === null) child.kill();
