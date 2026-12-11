@@ -28,6 +28,12 @@ test("lossless is a real additional choice only for compatible selectors", async
   await page.getByRole("option", { name: "Sans perte", exact: true }).click();
   await expect(quality).toContainText("Sans perte");
   await expect(row.getByText(/sans perte supplémentaire/)).toBeVisible();
+  await row.getByRole("combobox", { name: "Format de sortie", exact: true }).fill("webm");
+  await page.getByRole("option", { name: "WebM", exact: true }).click();
+  await expect(quality).toContainText("Haute");
+  await quality.click();
+  await expect(page.getByRole("option")).toHaveCount(3);
+  await expect(page.getByRole("option", { name: "Sans perte", exact: true })).toHaveCount(0);
   await open(page, "convert", "mockOcrImage=1");
   await page.getByRole("combobox", { name: /^Qualité de sortie/ }).click();
   await expect(page.getByRole("option")).toHaveCount(3);
@@ -73,7 +79,7 @@ test("compression keeps source formats, caps its estimate and works on narrow wi
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
     await page.screenshot({
-      path: `docs/audits/2026-11-11/lossless-compression/compression-${width}.png`,
+      path: info.outputPath(`compression-${width}.png`),
     });
   }
   await open(page, "compress", "mockOcrImage=1");
@@ -93,10 +99,8 @@ test("compression keeps source formats, caps its estimate and works on narrow wi
   ).toBeVisible();
 });
 
-test("image compression exposes four working profiles, updated sizes and batch settings", async ({
-  page,
-}, info) => {
-  for (const format of ["png", "webp", "tiff"]) {
+for (const format of ["png", "webp", "tiff"]) {
+  test(`${format} compression exposes four working profiles and updates the size`, async ({ page }) => {
     await open(
       page,
       "compress",
@@ -128,11 +132,10 @@ test("image compression exposes four working profiles, updated sizes and batch s
     await expect(profile).toContainText("Sans perte");
     await expect(size).toHaveAttribute("aria-busy", "false");
     await expect(size).toContainText("Aucun gain avec ce profil");
-    if (format === "png")
-      await page.screenshot({
-        path: `docs/audits/2026-11-12/compression-profiles/png-${info.project.name}.png`,
-      });
-  }
+  });
+}
+
+test("image compression applies a batch profile to all compatible files", async ({ page }) => {
   await open(page, "compress", "mockCompressionFormats=png,webp,tiff");
   await page
     .getByRole("button", { name: "Réglages groupés", exact: true })
@@ -179,7 +182,7 @@ test("the batch report is secondary and its menu restores keyboard focus", async
     page.getByRole("menuitem", { name: "Exporter le bilan du lot" }),
   ).toBeVisible();
   await page.screenshot({
-    path: `docs/audits/2026-11-11/lossless-compression/results-menu-${info.project.name}.png`,
+    path: info.outputPath("results-menu.png"),
   });
   await page.keyboard.press("Escape");
   await expect(more).toBeFocused();

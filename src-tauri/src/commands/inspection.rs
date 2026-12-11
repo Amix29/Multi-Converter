@@ -11,6 +11,7 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager};
 
 static SIZING: Mutex<()> = Mutex::new(());
+static VALIDATION: Mutex<()> = Mutex::new(());
 static PREVIEW: Mutex<()> = Mutex::new(());
 
 #[tauri::command]
@@ -23,7 +24,12 @@ pub(crate) async fn estimate_output_size(
     }
     let registration = converters::begin_conversion(&request.id).map_err(|e| e.to_string())?;
     tauri::async_runtime::spawn_blocking(move || {
-        let _slot = SIZING.try_lock().map_err(|_| "Sizing is busy")?;
+        let slot = if request.validate_only {
+            &VALIDATION
+        } else {
+            &SIZING
+        };
+        let _slot = slot.try_lock().map_err(|_| "Sizing is busy")?;
         let (done, receiver) = mpsc::channel::<()>();
         let deadline_app = app.clone();
         let id = request.id.clone();

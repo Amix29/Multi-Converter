@@ -1,4 +1,6 @@
 import type { UnlistenFn } from "@tauri-apps/api/event";
+import type { VideoInfo, VideoSettings } from "./video";
+import type { ExportSettings } from "./exportSettings";
 
 export type Engine = string;
 export interface TargetFormat {
@@ -29,6 +31,8 @@ export interface FileDescription {
   modifiedAt: string;
   warnings: FileWarning[];
   targets: TargetFormat[];
+  losslessMediaTargets?: string[];
+  videoInfo?: VideoInfo;
   importOrigin?: ImportOriginV1 | null;
 }
 
@@ -67,6 +71,8 @@ export interface ConversionJob {
   qualityProfile?: QualityProfile;
   mediaMode?: MediaMode;
   operation?: ConversionOperation;
+  videoSettings?: VideoSettings;
+  exportSettings?: ExportSettings;
 }
 
 export type QualityProfile = "compact" | "balanced" | "high" | "lossless";
@@ -80,6 +86,9 @@ export interface SizeRequest {
   qualityProfile: QualityProfile;
   mediaMode: MediaMode;
   operation?: ConversionOperation;
+  videoSettings?: VideoSettings;
+  exportSettings?: ExportSettings;
+  validateOnly?: boolean;
 }
 export interface SizeEstimate {
   inputBytes: number;
@@ -137,6 +146,8 @@ export interface RecoveryPlan {
     qualityProfile?: QualityProfile;
     mediaMode: MediaMode;
     operation?: ConversionOperation;
+    videoSettings?: VideoSettings;
+    exportSettings?: ExportSettings;
     importOrigin: ImportOriginV1 | null;
   }[];
 }

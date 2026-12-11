@@ -3,7 +3,9 @@ mod storage;
 mod tests;
 
 use super::CommandResult;
-use crate::converters::{ConversionOperation, ImportOriginV1, MediaMode, QualityProfile};
+use crate::converters::{
+    ConversionOperation, ExportSettings, ImportOriginV1, MediaMode, QualityProfile, VideoSettings,
+};
 use serde::{Deserialize, Serialize};
 use std::{
     path::{Path, PathBuf},
@@ -24,6 +26,10 @@ pub(crate) struct RecoveryFile {
     #[serde(default)]
     operation: ConversionOperation,
     import_origin: Option<ImportOriginV1>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    video_settings: Option<VideoSettings>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    export_settings: Option<ExportSettings>,
 }
 
 #[derive(Clone, Deserialize, Serialize)]

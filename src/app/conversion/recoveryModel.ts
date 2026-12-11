@@ -5,6 +5,7 @@ import type {
 } from "../../lib/api";
 import type { FileItem } from "../types";
 import { supportsStreamCopy } from "./mediaOptions";
+import { availableTargetsForFile } from "./model";
 import { compatibleQuality } from "../screens/qualitySupport";
 
 export function recoveryPlan(
@@ -23,6 +24,8 @@ export function recoveryPlan(
         mediaMode: file.mediaMode ?? "convert",
         importOrigin: file.importOrigin ?? null,
         operation: file.operation ?? "convert",
+        videoSettings: file.videoSettings,
+        exportSettings: file.exportSettings,
       })),
   };
 }
@@ -35,7 +38,7 @@ export function restoredFiles(
   return descriptions.map((description) => {
     const saved = selections.get(description.path);
     const selectedFormat =
-      description.targets.find(
+      availableTargetsForFile({ ...description, exportSettings: saved?.exportSettings }).find(
         (target) =>
           target.format === saved?.targetFormat &&
           target.engineAvailable &&
@@ -48,11 +51,14 @@ export function restoredFiles(
       ...description,
       importOrigin: saved?.importOrigin ?? description.importOrigin,
       operation: saved?.operation ?? "convert",
+      videoSettings: selectedFormat && description.videoInfo ? saved?.videoSettings ?? undefined : undefined,
+      exportSettings: selectedFormat ? saved?.exportSettings : undefined,
       qualityProfile: compatibleQuality(
         saved?.qualityProfile ?? plan.qualityProfile,
         selectedFormat,
         description.sourceFormat,
         saved?.operation,
+        description.losslessMediaTargets,
       ),
       id: crypto.randomUUID(),
       jobId: "",

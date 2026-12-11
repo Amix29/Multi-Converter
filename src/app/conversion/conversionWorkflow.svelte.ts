@@ -286,6 +286,8 @@ export function createConversionWorkflow(options: {
             outputDir: targetOutputDir,
             batchConcurrency: concurrency,
             qualityProfile: file.qualityProfile ?? qualityProfile,
+            videoSettings: file.videoSettings,
+            exportSettings: file.exportSettings,
             mediaMode: file.mediaMode ?? "convert",
             operation: file.operation ?? "convert",
           });

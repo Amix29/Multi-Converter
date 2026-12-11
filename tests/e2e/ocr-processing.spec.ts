@@ -46,10 +46,36 @@ test("a failed file keeps earlier results and retry only processes the remaining
   await expect(processing.getByText("Fichier 2/2", { exact: true })).toBeVisible();
   await expect(processing.getByText("1/2 fichier prêt", { exact: true })).toBeVisible();
   await expect(processing).toHaveCount(0);
-  await reader.getByRole("button", { name: "Fichier suivant", exact: true }).click();
   await expect(reader.locator("h2")).toHaveText("Notes.png");
   await reader.getByRole("button", { name: "Texte extrait", exact: true }).click();
   await expect(reader.locator("pre")).toContainText("Texte reconnu localement");
+});
+
+test("a new extraction opens its first new result and keeps earlier files navigable", async ({ page }) => {
+  await start(page, "mockOcrImage=1");
+  const reader = page.locator(".ocr-reader");
+  const firstTitle = reader.locator("h2");
+  await expect(firstTitle).toContainText("Grand Theft Auto");
+  await reader.getByRole("button", { name: "Fermer", exact: true }).click();
+  await expect(reader).toHaveCount(0);
+
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    for (const name of ["nouvelle-a.png", "nouvelle-b.png"]) {
+      data.items.add(new File(["image fixture"], name, { type: "image/png" }));
+    }
+    window.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data }));
+  });
+  await expect(page.getByText(/clipboard-2-nouvelle-b\.png/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Extraire le texte", exact: true }).last().click();
+
+  await expect(firstTitle).toHaveText("clipboard-1-nouvelle-a.png");
+  await reader.getByRole("button", { name: "Fichier précédent", exact: true }).click();
+  await expect(firstTitle).toContainText("Grand Theft Auto");
+  await reader.getByRole("button", { name: "Fichier suivant", exact: true }).click();
+  await expect(firstTitle).toHaveText("clipboard-1-nouvelle-a.png");
+  await reader.getByRole("button", { name: "Fichier suivant", exact: true }).click();
+  await expect(firstTitle).toHaveText("clipboard-2-nouvelle-b.png");
 });
 
 test("PDF progress separates page and file counts and stays below completion until results arrive", async ({ page }) => {
@@ -96,7 +122,7 @@ test("processing is readable at reference widths and respects reduced motion", a
       await expect(page.locator(".processing-header .icon-button")).toBeInViewport();
       expect(await processing.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
       await expect(processing.locator(".ocr-working-icon").first()).toHaveCSS("animation-name", "none");
-      await page.screenshot({ path: `docs/audits/2026-11-11/ocr-processing/${theme}-${width}.png` });
+      await page.screenshot({ path: info.outputPath(`${theme}-${width}.png`) });
       await page.clock.resume();
     }
   }

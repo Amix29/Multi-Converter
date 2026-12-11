@@ -33,6 +33,8 @@ image = { version = "0.25.10", default-features = true }
 tiff = "=0.11.3"
 kamadak-exif = "=0.6.1"
 pdf-extract = "0.12"
+lopdf = { version = "=0.42.0", default-features = false }
+moxcms = "=0.8.1"
 resvg = "0.47"
 roxmltree = "=0.21.1"
 rfd = "=0.17.2"

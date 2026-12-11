@@ -18,7 +18,11 @@ second file, resume, completed text views and copy confirmation are recorded in
 The 2026-11-11 integration ledger records [current evidence and limits](REDESIGN_INTEGRATION_2026_11_11.md).
 `tests/e2e/redesign-reader.spec.ts` checks 9:16 multipage layout, selection,
 editable page/zoom, rotation, page preservation across views, file navigation,
-free image pan and anchored zoom. Workspace suites check direct/batch controls,
+free image pan and anchored zoom. Adding files after an extraction must open the
+first result produced by the new run, including after a retry. The reader test
+observes DOM changes during navigation to catch transient alignment notices,
+and verifies that the file controls sit outside the document viewport.
+Workspace suites check direct/batch controls,
 2000-file virtualization, recovery, modal import isolation, abort/retry and export.
 These run against the preview adapter, not native conversion/OCR.
 
@@ -31,6 +35,24 @@ convert and decode an exported file. Repeat this on each release platform with
 its rebuilt runtime. A passed Windows corpus does not qualify macOS or Linux.
 
 ## Native format-pair matrix
+
+The native export preset gate uses the same Tauri commands to verify audio
+samples, loudness, decoded image geometry, ICC/EXIF, video timecode and alpha,
+and searchable PDF text with pixel-identical rendering. See
+[professional export presets](EXPORT_PRESETS.md#validation).
+
+The full matrix includes the advanced video profile suite. Run
+`npm run test:formats -- --video-profiles-only` to isolate the native codec,
+HDR, track, size-ceiling and rejection checks. The Windows installed-app
+acceptance helper sets a 1 MB ceiling for VP9 Profile 2. It checks that an
+invalid value blocks conversion and that the same ceiling appears in the
+workspace and the advanced dialog. It uses ffprobe to verify a 10-bit WebM
+output and checks that the file is within the byte limit.
+
+Add `--video-stress` to cover every supported codec, profile and container
+combination with the corresponding quality, bitrate or intrinsic mode.
+The tests also exercise both two-pass encoders, decoded track and channel order,
+regional language selection, and cancellation followed by retry.
 
 On `codex/test`, a code push now runs the full Windows quality/installer gate
 and native Apple Silicon/Linux x64 conversion jobs automatically. The reusable
@@ -107,7 +129,8 @@ gh workflow run build.yml --ref codex/test -f conversion_platform=macos-aarch64
 gh workflow run build.yml --ref codex/test -f conversion_platform=linux-x64
 ```
 
-Each job stages the host's conversion engines and runs `npm run test:conversions`.
+Each job stages the host's conversion engines and runs
+`npm run test:conversions -- --video-stress`.
 Download the job's format-pair artifact to inspect the engine, outcome and
 diagnostic for an individual route.
 
@@ -121,6 +144,15 @@ Each format pair runs with the compact, balanced and high job settings. Fixed-fo
 outputs are decoded under all three settings as well. The tests inspect JPEG
 quantization tables, PDF page dimensions and MP2/AC3 stream bitrates to verify
 the profile where it changes those properties.
+
+The matrix runs same-format routes through Compress and checks size and exact
+no-gain copies. It also executes the lossless profiles advertised by native
+inspection. Independent fixtures exercise both eligibility outcomes: H.264
+with three AAC tracks rejects lossless WebM, all three standard WebM profiles
+decode successfully, and lossless MKV preserves the primary streams. A silent
+H.264 source exercises lossless WebM without relying on an existing WebM file.
+The reusable native workflow also runs the packaged OCR smoke test and
+40-case accuracy corpus on every selected platform.
 
 On Windows the installed-app job drops a real French PNG into the packaged
 WebView, clicks the text-extraction button and checks three accented text lines.
@@ -485,6 +517,19 @@ empty results, cancellation/retry and legacy saved-mode startup. The mobile
 project performs a real touch on Prepare conversion at 390 x 844. Reports,
 traces and failure screenshots are written under `output/playwright/` and stay
 local.
+
+Run the focused video settings regression suite with:
+
+```bash
+npm run build:frontend:preview
+npx playwright test tests/e2e/video-settings.spec.ts
+npm run test:unit -- tests/unit/objectives.test.ts
+```
+
+The browser suite checks the shared ceiling in conversion and compression,
+quality restoration after clearing it, compatible codec and format changes,
+batch quality edits, and invalid input on a row outside the visible list.
+The unit suite checks cached-output invalidation and recovery of a valid ceiling.
 
 Production and preview builds intentionally have different API boundaries:
 

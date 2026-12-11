@@ -47,22 +47,33 @@ These compression choices do not add misleading quality controls to the
 unchanged PNG/WebP/TIFF conversion path.
 
 Image sizes come from a disposable full production encode and include the
-no-growth fallback. Audio/video sizes still use a short sample and are visibly
-marked approximate. Final delivered bytes always pass the native size guard.
+no-growth fallback. Uncapped audio and video sizes use a short sample and are
+marked approximate. A capped video uses the requested ceiling to estimate its
+output. The native engine checks the actual bytes before making the file available.
+
+For eligible H.264 and VP9 compression, **Maximum size** appears above the
+compression profile and in the advanced video settings. The published output
+must fit both the requested ceiling and the original file size. An original
+copy can be returned on no gain only if it also fits the ceiling. See
+[how to set or clear the video ceiling](VIDEO_PROFILES.md#set-a-maximum-file-size).
 
 ## Meaning of Sans perte
 
 High remains a quality preset, not a lossless promise. The extra Lossless choice
-appears only beside existing qualities, for compatible targets:
+appears only beside existing qualities when the native inspection of the
+source tracks and available encoder pixel formats permits it. The encoder
+revalidates eligibility at execution. For example, an H.264 recording with AAC
+audio can use the normal WebM profiles or Lossless MKV, while WebM Lossless
+requires compatible Opus/Vorbis audio or a silent source:
 
 | Target | Encoding policy |
 | --- | --- |
-| M4A | Copy compatible encoded audio; otherwise integer ALAC up to 24 bits |
-| OGG | Copy compatible audio; otherwise integer FLAC up to 24 bits |
+| M4A | Copy ALAC or AAC from the MOV/MP4 family; otherwise integer ALAC up to 24 bits |
+| OGG | Copy Vorbis, FLAC or Opus from an Ogg container; otherwise integer FLAC up to 24 bits |
 | MKV / AVI | FFV1 video and matching PCM audio |
 | MOV | Lossless H.264 and matching PCM audio |
-| MP4 | Lossless H.264, copied compatible audio or integer ALAC |
-| WebM | Lossless VP9; requires compatible Vorbis/Opus audio when audio exists |
+| MP4 | Lossless H.264, copied compatible audio or integer ALAC; AAC copy requires a MOV/MP4 source |
+| WebM | Lossless VP9; copies Vorbis or Opus from the Matroska/WebM family if audio exists |
 | MTS | Lossless H.264 and copied compatible audio, only from existing MPEG-TS |
 
 This preserves the selected decoded image/audio data, without additional loss.
@@ -77,6 +88,9 @@ Do not silently quantize float/32-bit audio into ALAC/FLAC, discard alpha, reduc
 chroma/depth or use a lossy hardware fallback. Incompatible cases fail clearly.
 MPEG-TS cannot preserve cross-container audio priming/trimming metadata here;
 the MTS restriction follows actual decoded-sample mismatches in native tests.
+AAC copied from MKV into M4A or MP4 can also change the decoded sample stream
+through different trimming. The profile is withheld for that route. The M4A
+muxer rejects MP3 packet copy, although the MP4 muxer accepts it.
 
 Before committing a lossless conversion, FFmpeg decodes source and candidate and
 compares SHA-256 stream hashes (original pixel format; full-width integer or

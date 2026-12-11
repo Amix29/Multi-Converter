@@ -15,9 +15,14 @@ pub(crate) async fn describe_paths(
         let mut files = Vec::new();
         let mut unsupported_count = expanded_paths.unsupported_count;
         let mut checks = crate::engines::EngineChecks::new(Some(&app));
+        let mut encoder_formats = converters::EncoderFormats::default();
         for expanded in expanded_paths.files {
-            let mut description = match converters::describe_for_import(&mut checks, &expanded.path)
-            {
+            let mut description = match converters::describe_for_import(
+                Some(&app),
+                &mut checks,
+                &mut encoder_formats,
+                &expanded.path,
+            ) {
                 Ok(description) => description,
                 Err(error) => {
                     rejected.push(ImportRejection {

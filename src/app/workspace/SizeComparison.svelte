@@ -30,11 +30,14 @@
       qualityProfile: file.qualityProfile ?? quality,
       mediaMode: file.mediaMode ?? ("convert" as const),
       operation: file.operation ?? ("convert" as const),
+      videoSettings: file.videoSettings,
+      exportSettings: file.exportSettings,
     };
     const version = `${file.modifiedAt}:${file.size}`;
     const completed = file.result?.outputBytes;
     estimate = null;
-    const shouldLoad = !completed && !!request.targetFormat;
+    const shouldLoad = !completed && !!request.targetFormat && request.exportSettings?.kind !== "pdf"
+      && !(request.exportSettings?.kind === "audio" && request.exportSettings.loudness !== null);
     loading = shouldLoad;
     if (!shouldLoad) return;
     let stale = false;

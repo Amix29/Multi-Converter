@@ -48,10 +48,11 @@ export function createPreviewApi(): MultiConverterApi {
         ),
       );
       if (largeBatchSize > 0) {
+        const extension = previewParams.has("mockLargeVideoBatch") ? "mp4" : "png";
         return Array.from(
           { length: largeBatchSize },
           (_, index) =>
-            `${PREVIEW_ROOT}\\Pictures\\conversion-${String(index + 1).padStart(4, "0")}.png`,
+            `${PREVIEW_ROOT}\\Pictures\\conversion-${String(index + 1).padStart(4, "0")}.${extension}`,
         );
       }
       if (previewParams.get("mockOcrPdf") === "1")
@@ -69,6 +70,7 @@ export function createPreviewApi(): MultiConverterApi {
         `${PREVIEW_ROOT}\\Audio\\Capture audio réunion client avec un nom beaucoup trop long.wav`,
       ];
       if (previewParams.get("mockMediaFiles") === "1") return paths.slice(3, 5);
+      if (previewParams.has("mockPresetAudio")) return [paths[6], `${PREVIEW_ROOT}\\Audio\\Voix.mp3`];
       const compressionFormats = (previewParams.get("mockCompressionFormats") ?? "").split(",")
         .filter(format => ["png", "webp", "tiff", "flac"].includes(format));
       if (compressionFormats.length) return compressionFormats.map(format => `${PREVIEW_ROOT}\\Pictures\\Photo.${format}`);
@@ -196,6 +198,8 @@ export function createPreviewApi(): MultiConverterApi {
     async estimateOutputSize(request) {
       await new Promise(resolve => setTimeout(resolve, previewParams.has("mockSlowSize") ? 800 : 100));
       if (previewParams.has("mockSizeFailure")) throw new Error("Preview sizing failure");
+      if (request.validateOnly && request.exportSettings && previewParams.has("mockPresetRejection")
+        && request.inputPath.endsWith("Voix.mp3")) throw new Error("Fréquence incompatible");
       const file = (await this.describePaths([request.inputPath])).files[0];
       if (!file) throw new Error("Unsupported preview source");
       const inputBytes = file.size;

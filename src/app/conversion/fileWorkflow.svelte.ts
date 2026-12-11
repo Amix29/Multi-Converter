@@ -8,6 +8,7 @@ import {
   type Objective,
 } from "../workspace/objectives";
 import { updateQuality } from "../workspace/objectives";
+import { updateVideoSizeLimit } from "./videoSizeLimit";
 import { updateMediaMode } from "./mediaOptions";
 import { t, translateBackendMessage, type LanguageCode } from "../../i18n";
 import type { FileItem, ImportFeedback, NoticeTone, Step } from "../types";
@@ -21,6 +22,7 @@ import {
   clipboardEventFiles,
   clipboardFileName,
   unsupportedFilesText,
+  isAvailableTarget,
   isEditablePasteTarget,
   skippedFilesText,
   targetForFormat,
@@ -414,6 +416,43 @@ export function createFileWorkflow(options: {
   };
   return {
     applyQuality,
+    applySizeLimit(id: string, size: number | null) {
+      setFiles((items) => items.map((file) => file.id === id ? updateVideoSizeLimit(file, size) : file));
+    },
+    applyExportSettings(
+      ids: string[],
+      format: string,
+      exportSettings?: import("../../lib/api/exportSettings").ExportSettings,
+    ) {
+      const selected = new Set(ids);
+      setFiles((items) => items.map((file) => {
+        if (!selected.has(file.id)) return file;
+        const simple = updateQuality(file, "balanced", false);
+        const resetTarget = file.selectedFormat && targetForFormat(simple, file.selectedFormat)
+          ? file.selectedFormat : simple.targets.find(isAvailableTarget)?.format;
+        const next = { ...simple, exportSettings };
+        const target = exportSettings ? format : resetTarget;
+        return target && targetForFormat(next, target) ? updateFileSelection({ ...next,
+          selectedFormat: target }, target) : file;
+      }));
+    },
+    applyVideoSettings(
+      ids: string[],
+      format: string,
+      videoSettings?: import("../../lib/api/video").VideoSettings,
+    ) {
+      const selected = new Set(ids);
+      setFiles((items) => items.map((file) => {
+        if (!selected.has(file.id) || !targetForFormat(file, format)) return file;
+        const selectedFormat = !videoSettings && file.sourceFormat === format && file.operation !== "compress"
+          ? objectiveTargets({ ...file, videoSettings: undefined }, "convert")[0]?.format ?? format : format;
+        const next = updateFileSelection(file, selectedFormat);
+        const fallbackQuality = (videoSettings?.rate === "size" || file.videoSettings?.rate === "size") && file.qualityProfile !== "lossless"
+          ? file.qualityProfile ?? "balanced" : "balanced";
+        const simple = updateQuality({ ...next, qualityProfile: undefined }, fallbackQuality, false);
+        return { ...simple, videoSettings };
+      }));
+    },
     get addPickedFiles() {
       return addPickedFiles;
     },

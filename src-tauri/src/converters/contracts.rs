@@ -33,6 +33,9 @@ pub struct FileDescription {
     pub modified_at: String,
     pub warnings: Vec<FileWarning>,
     pub targets: Vec<crate::registry::TargetFormat>,
+    pub lossless_media_targets: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub video_info: Option<VideoInfo>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -98,6 +101,10 @@ pub struct ConversionJob {
     pub media_mode: MediaMode,
     #[serde(default)]
     pub operation: ConversionOperation,
+    #[serde(default)]
+    pub video_settings: Option<VideoSettings>,
+    #[serde(default)]
+    pub export_settings: Option<ExportSettings>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]

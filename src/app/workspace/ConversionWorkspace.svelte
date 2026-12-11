@@ -8,7 +8,14 @@
   import type { QualityProfile, MediaMode } from "../../lib/api";
   import { objectiveTargets, type Objective } from "./objectives";
   import { createVirtualWindow } from "../conversion/virtualWindow.svelte";
+  import { canSetVideoSizeLimit, currentVideoSizeLimit } from "../conversion/videoSizeLimit";
   import WorkspaceFile from "./WorkspaceFile.svelte";
+  import VideoSettingsDialog from "./VideoSettingsDialog.svelte";
+  import ExportPresetDialog from "./ExportPresetDialog.svelte";
+  import { presetTargets } from "./exportPresets";
+  import type { ExportSettings } from "../../lib/api/exportSettings";
+  import { supportsVideoSize, videoCodecs } from "./videoSettings";
+  import type { VideoSettings } from "../../lib/api/video";
   import FormatSelect from "../components/FormatSelect.svelte";
   import QualityProfileSelector from "../screens/QualityProfileSelector.svelte";
   import {
@@ -28,7 +35,60 @@
     onFormat(id: string, format: string): void;
     onQuality(id: string, quality: QualityProfile): void;
     onMediaMode(id: string, mode: MediaMode): void;
+    onSizeLimit(id: string, size: number | null): void;
+    onVideoSettings(ids: string[], target: string, settings?: VideoSettings): void;
+    onExportSettings(ids: string[], target: string, settings?: ExportSettings): void;
   } = $props();
+  const sizeForm = $props.id();
+  let invalidSizeLimits = $state.raw(new Map<string, { target: string | null; limit: number | null; value: string }>());
+  function invalidSizeLimit(file: FileItem) {
+    const invalid = invalidSizeLimits.get(file.id);
+    if (invalid && invalid.target === file.selectedFormat && invalid.limit === currentVideoSizeLimit(file)
+      && canSetVideoSizeLimit(file, file.qualityProfile ?? props.quality)) return invalid.value;
+  }
+  function setInvalidSizeLimit(file: FileItem, value: string | undefined) {
+    if (value === undefined && !invalidSizeLimits.has(file.id)) return;
+    const next = new Map(invalidSizeLimits);
+    if (value === undefined) next.delete(file.id);
+    else next.set(file.id, { target: file.selectedFormat, limit: currentVideoSizeLimit(file), value });
+    invalidSizeLimits = next;
+  }
+  const invalidFile = $derived(props.files.find((file) => invalidSizeLimit(file) !== undefined));
+  function applyVideoSettings(ids: string[], target: string, settings?: VideoSettings) {
+    if (ids.some((id) => invalidSizeLimits.has(id))) {
+      const next = new Map(invalidSizeLimits);
+      for (const id of ids) next.delete(id);
+      invalidSizeLimits = next;
+    }
+    props.onVideoSettings(ids, target, settings);
+  }
+  $effect(() => {
+    if (!invalidSizeLimits.size) return;
+    const validEntries = props.files.filter((file) => invalidSizeLimit(file) !== undefined);
+    if (validEntries.length !== invalidSizeLimits.size) {
+      invalidSizeLimits = new Map(validEntries.map((file) => [file.id, invalidSizeLimits.get(file.id)!]));
+    }
+  });
+  const hasSizeLimits = $derived(props.goal !== "ocr" && props.files.some((file) => file.categoryId === "video"
+    && supportsVideoSize(file.selectedFormat)));
+  let editingVideo = $state<string[]>([]);
+  let editFiles = $derived(props.files.filter((file) => editingVideo.includes(file.id)));
+  let videoFiles = $derived(props.files.filter((file) => file.videoInfo &&
+    objectiveTargets(file, props.goal).some((item) => videoCodecs(item.format).length)));
+  let batchVideo = $derived(props.goal !== "ocr" && videoFiles.length > 1 &&
+    objectiveTargets(videoFiles[0], props.goal).some((target) => videoCodecs(target.format).length &&
+      videoFiles.every((file) => objectiveTargets(file, props.goal).some((item) => item.format === target.format))));
+  const openVideo = (id: string) => (editingVideo = [id]);
+  const exportKinds = ["audio", "image", "pdf"] as const;
+  let editingExport = $state<{ kind: ExportSettings["kind"]; ids: string[] }>();
+  const exportFiles = $derived(props.files.filter((file) => editingExport?.ids.includes(file.id)));
+  const exportGroups = $derived(exportKinds.map((kind) => ({
+    kind, files: props.files.filter((file) => presetTargets(file, props.goal, kind).length),
+  })).filter((group) => group.files.length > 1));
+  function openExport(kind: ExportSettings["kind"], ids: string[]) {
+    bulk = false;
+    editingExport = { kind, ids };
+  }
   let narrow = $state(false);
   onMount(() => {
     const media = matchMedia("(max-width:767px)");
@@ -70,7 +130,7 @@
   ]);
   let ready = $derived(
     props.files.length > 0 &&
-      props.files.every((f) =>
+      !invalidFile && props.files.every((f) =>
         objectiveTargets(f, props.goal).some(
           (t) => t.format === f.selectedFormat,
         ),
@@ -81,7 +141,7 @@
       return props.files.length;
     },
     get rowHeight() {
-      return narrow ? 320 : 160;
+      return hasSizeLimits ? (narrow ? 332 : 224) : (narrow ? 320 : 160);
     },
     isActive: true,
     get resetKey() {
@@ -107,6 +167,7 @@
           bulkFormat || file.selectedFormat,
           file.sourceFormat,
           file.operation,
+          file.losslessMediaTargets,
         ),
       );
     }
@@ -125,14 +186,21 @@
       {t(props.language, "compression.detail")}
     </p>{/if}
   {#if props.files.length === 1}
-    <WorkspaceFile file={props.files[0]} {...props} direct />
+    <WorkspaceFile file={props.files[0]} {...props} {sizeForm} invalidSizeLimit={invalidSizeLimit(props.files[0])}
+      onInvalidSizeLimit={setInvalidSizeLimit} onVideo={openVideo} onExport={openExport} direct />
   {:else}
     <div class="workspace-batch-heading">
       <span
         >{t(props.language, "workspace.count", {
           count: props.files.length,
         })}</span
-      ><button class="ghost-button" onclick={() => (bulk = true)}
+      >
+      {#if batchVideo}
+        <button class="ghost-button" onclick={() => (editingVideo = videoFiles.map((file) => file.id))}>
+          {t(props.language, "video.batch")}
+        </button>
+      {/if}
+      <button class="ghost-button" onclick={() => (bulk = true)}
         ><SlidersHorizontal size={18} />{t(
           props.language,
           "workspace.batch",
@@ -141,6 +209,7 @@
     </div>
     <div
       class="workspace-table"
+      class:with-size-limits={hasSizeLimits}
       bind:this={virtual.viewportRef.current}
       onscroll={virtual.onScroll}
       data-testid="workspace-table"
@@ -158,17 +227,42 @@
           {#each visibleFiles as file (file.id)}<WorkspaceFile
               {file}
               {...props}
+              {sizeForm}
+              invalidSizeLimit={invalidSizeLimit(file)}
+              onInvalidSizeLimit={setInvalidSizeLimit}
+              onVideo={openVideo}
+              onExport={openExport}
             />{/each}
         </div>
       </div>
     </div>
   {/if}
+  <form id={sizeForm} onsubmit={(event) => { event.preventDefault(); if (ready) props.onStart(); }}></form>
   <footer class="workspace-actions">
-    <button class="primary-button" disabled={!ready} onclick={props.onStart}
+    {#if invalidFile}
+      <p class="workspace-size-error" role="status">{t(props.language, "video.invalidSizeLimit", { name: invalidFile.name })}</p>
+    {/if}
+    <button type="submit" form={sizeForm} class="primary-button" disabled={!ready}
       >{t(props.language, `goal.${props.goal}`)}<ArrowRight size={18} /></button
     >
   </footer>
 </section>
+<style>
+  .workspace-batch-heading { flex-wrap: wrap; }
+  .workspace-export-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 8px; }
+  .workspace-size-error { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--vlm-danger-text); font-size: .85rem; }
+  form:empty { display: none; }
+  .with-size-limits :global(.workspace-file) { height: 224px; }
+  @media (max-width: 767px) { .with-size-limits :global(.workspace-file) { height: 332px; } }
+</style>
+{#if editFiles.length}
+  <VideoSettingsDialog files={editFiles} language={props.language} goal={props.goal}
+    onClose={() => (editingVideo = [])} onApply={applyVideoSettings} />
+{/if}
+{#if editingExport && exportFiles.length}
+  <ExportPresetDialog files={exportFiles} kind={editingExport.kind} language={props.language} goal={props.goal}
+    onClose={() => (editingExport = undefined)} onApply={props.onExportSettings} />
+{/if}
 {#if bulk}
   <ModalSurface
     open
@@ -178,6 +272,15 @@
     onEscape={() => (bulk = false)}
   >
     <h2 id="bulk-title">{t(props.language, "workspace.batch")}</h2>
+    {#if exportGroups.length}
+      <div class="workspace-export-groups">
+        {#each exportGroups as group (group.kind)}
+          <button type="button" class="ghost-button" onclick={() => openExport(group.kind, group.files.map((file) => file.id))}>
+            {t(props.language, group.kind === "audio" ? "preset.audio" : group.kind === "image" ? "preset.image" : "preset.pdf")}
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if props.goal !== "compress"}<FormatSelect
         language={props.language}
         value={bulkFormat}

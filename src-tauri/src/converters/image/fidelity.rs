@@ -105,15 +105,20 @@ pub(super) fn encode_profiled_target(
     image: image::DynamicImage,
     target: &str,
     profile: Option<Vec<u8>>,
+    exif: Option<Vec<u8>>,
 ) -> Result<()> {
     let file = File::create(output)?;
     match target {
-        "png" => encode_with_profile(image, image::codecs::png::PngEncoder::new(file), profile),
-        "webp" => encode_with_profile(
-            image,
-            image::codecs::webp::WebPEncoder::new_lossless(file),
-            profile,
-        ),
+        "png" => {
+            let mut encoder = image::codecs::png::PngEncoder::new(file);
+            super::set_exif(&mut encoder, exif)?;
+            encode_with_profile(image, encoder, profile)
+        }
+        "webp" => {
+            let mut encoder = image::codecs::webp::WebPEncoder::new_lossless(file);
+            super::set_exif(&mut encoder, exif)?;
+            encode_with_profile(image, encoder, profile)
+        }
         "tiff" => encode_with_profile(image, image::codecs::tiff::TiffEncoder::new(file), profile),
         _ => unreachable!("profiled image target is checked by the caller"),
     }
@@ -134,8 +139,9 @@ mod tests {
                 &output,
                 image::DynamicImage::new_rgb8(16, 16),
                 target,
-                QualityProfile::Balanced,
+                85,
                 Some(profile.clone()),
+                None,
             )
             .unwrap();
             let mut decoder = image::ImageReader::open(&output)
@@ -216,8 +222,7 @@ mod tests {
             }));
         for target in ["png", "tiff"] {
             let output = directory.path().join(format!("depth.{target}"));
-            write_image_with_profile(&output, source.clone(), target, QualityProfile::High, None)
-                .unwrap();
+            write_image_with_profile(&output, source.clone(), target, 95, None, None).unwrap();
             assert_eq!(
                 read_integrated_image(&output).unwrap().into_rgb16(),
                 source.to_rgb16()

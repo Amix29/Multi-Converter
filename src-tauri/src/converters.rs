@@ -40,6 +40,7 @@ pub(crate) mod inspection;
 mod media;
 mod orchestrator;
 mod output;
+mod presets;
 mod quality;
 pub(crate) mod resources;
 mod text;
@@ -70,7 +71,10 @@ pub use contracts::{
 #[cfg(any(test, feature = "native-format-tests"))]
 pub use describe::describe_file_with_app;
 pub(crate) use describe::describe_for_import;
+pub use media::advanced::{VideoInfo, VideoSettings};
+pub(crate) use media::lossless::EncoderFormats;
 pub(crate) use orchestrator::convert_registered;
+pub use presets::ExportSettings;
 
 #[cfg(feature = "native-format-tests")]
 pub fn verify_lossless_for_test(

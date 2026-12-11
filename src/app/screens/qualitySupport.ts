@@ -12,16 +12,6 @@ export const standardQualityProfiles: QualityProfile[] = [
   "balanced",
   "high",
 ];
-const losslessTargets = new Set([
-  "m4a",
-  "ogg",
-  "mp4",
-  "mkv",
-  "mov",
-  "avi",
-  "webm",
-  "mts",
-]);
 
 export function supportsQualityProfile(
   format: string | null,
@@ -61,12 +51,11 @@ export function qualityProfilesFor(
   format: string | null,
   source: string | null,
   operation: ConversionOperation = "convert",
+  losslessMediaTargets: readonly string[] = [],
 ): QualityProfile[] {
   if (!supportsQualityProfile(format, source, operation)) return [];
   return ((operation === "compress" && compressionImages.has(format ?? "")) ||
-    losslessTargets.has(format ?? "")) &&
-    source !== "gif" &&
-    (format !== "mts" || source === "mts")
+    losslessMediaTargets.includes(format ?? ""))
     ? [...standardQualityProfiles, "lossless"]
     : [...standardQualityProfiles];
 }
@@ -76,9 +65,10 @@ export function compatibleQuality(
   format: string | null,
   source: string | null,
   operation: ConversionOperation = "convert",
+  losslessMediaTargets?: readonly string[],
 ): QualityProfile {
   return quality === "lossless" &&
-    !qualityProfilesFor(format, source, operation).includes(quality)
+    !qualityProfilesFor(format, source, operation, losslessMediaTargets).includes(quality)
     ? "high"
     : quality;
 }
@@ -88,6 +78,7 @@ export function commonQualityProfiles(
     selectedFormat: string | null;
     sourceFormat: string | null;
     operation?: ConversionOperation;
+    losslessMediaTargets?: readonly string[];
   }[],
 ): QualityProfile[] {
   const choices = files
@@ -96,6 +87,7 @@ export function commonQualityProfiles(
         file.selectedFormat,
         file.sourceFormat,
         file.operation,
+        file.losslessMediaTargets,
       ),
     )
     .filter((profiles) => profiles.length);

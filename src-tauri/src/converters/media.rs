@@ -1,5 +1,7 @@
 use super::*;
 
+pub(crate) mod advanced;
+pub(super) mod audio_presets;
 pub(super) mod lossless;
 pub(super) mod remux;
 mod runner;
@@ -9,7 +11,7 @@ pub(super) use streams::{INPUT_PROTOCOLS, source_warnings};
 
 #[cfg(test)]
 pub(in crate::converters) use runner::append_limited_log;
-use runner::run_ffmpeg;
+use runner::{run_ffmpeg, run_ffmpeg_in_range};
 
 #[derive(Clone, Copy)]
 struct FfmpegRunOptions<'a> {

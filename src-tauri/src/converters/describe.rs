@@ -5,11 +5,18 @@ pub fn describe_file_with_app(
     app: Option<&AppHandle>,
     file_path: impl AsRef<Path>,
 ) -> Result<FileDescription> {
-    describe_for_import(&mut engines::EngineChecks::new(app), file_path.as_ref())
+    describe_for_import(
+        app,
+        &mut engines::EngineChecks::new(app),
+        &mut EncoderFormats::default(),
+        file_path.as_ref(),
+    )
 }
 
 pub(crate) fn describe_for_import(
+    app: Option<&AppHandle>,
     checks: &mut engines::EngineChecks<'_>,
+    encoder_formats: &mut EncoderFormats,
     file_path: &Path,
 ) -> Result<FileDescription> {
     let stat = fs::metadata(file_path)?;
@@ -46,6 +53,35 @@ pub(crate) fn describe_for_import(
             .unwrap_or_else(|| "unknown".to_string())
     };
 
+    let targets: Vec<_> = source_format
+        .as_ref()
+        .map(|source| {
+            get_targets_for_extension(&extension)
+                .into_iter()
+                .filter(|target| {
+                    source.id != "gif"
+                        || if animated_gif {
+                            target.category_id == "video"
+                        } else {
+                            target.category_id == "images"
+                        }
+                })
+                .map(|target| engines::decorate_target(checks, source, target))
+                .collect()
+        })
+        .unwrap_or_default();
+    let probe = if matches!(
+        source_format.as_ref().map(|format| format.category_id),
+        Some("audio" | "video")
+    ) {
+        media::streams::probe_for_app(app, file_path).ok()
+    } else {
+        None
+    };
+    let lossless_media_targets = probe.as_ref().map_or_else(Vec::new, |probe| {
+        encoder_formats.targets(app, probe, &targets)
+    });
+
     Ok(FileDescription {
         path: file_path.to_string_lossy().to_string(),
         name: file_path
@@ -72,23 +108,9 @@ pub(crate) fn describe_for_import(
             stat.len(),
             source_format.as_ref().map(|item| item.category_id),
         ),
-        targets: source_format
-            .as_ref()
-            .map(|source| {
-                get_targets_for_extension(&extension)
-                    .into_iter()
-                    .filter(|target| {
-                        source.id != "gif"
-                            || if animated_gif {
-                                target.category_id == "video"
-                            } else {
-                                target.category_id == "images"
-                            }
-                    })
-                    .map(|target| engines::decorate_target(checks, source, target))
-                    .collect()
-            })
-            .unwrap_or_default(),
+        targets,
+        lossless_media_targets,
+        video_info: probe.as_ref().and_then(media::advanced::video_info),
     })
 }
 

@@ -17,6 +17,12 @@ pub(crate) struct SizeRequest {
     pub media_mode: MediaMode,
     #[serde(default)]
     pub operation: ConversionOperation,
+    #[serde(default)]
+    pub video_settings: Option<VideoSettings>,
+    #[serde(default)]
+    pub export_settings: Option<ExportSettings>,
+    #[serde(default)]
+    pub validate_only: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -60,10 +66,12 @@ pub(crate) fn measure(
     if request.operation == ConversionOperation::Compress {
         compression::validate(format.id, &request.target_format, request.media_mode)?;
     }
-    if !get_targets_for_extension(extension)
+    let advertised = get_targets_for_extension(extension)
         .iter()
-        .any(|target| target.format == request.target_format)
-    {
+        .any(|target| target.format == request.target_format);
+    let custom_same_format =
+        format.id == request.target_format && request.export_settings.is_some();
+    if !(advertised || custom_same_format) {
         return Err(ConvertError::Message("Unsupported target".into()));
     }
     let media = matches!(format.category_id, "audio" | "video")
@@ -76,7 +84,43 @@ pub(crate) fn measure(
     let temp = crate::private_temp::builder("mc-size-").tempdir()?;
     let output_bytes;
     let estimated;
-    if media {
+    if request.export_settings.is_some() {
+        let job = ConversionJob {
+            id: request.id.clone(),
+            input_path: input.to_string_lossy().into_owned(),
+            target_format: request.target_format,
+            output_dir: Some(temp.path().to_string_lossy().into_owned()),
+            batch_concurrency: Some(2),
+            quality_profile: request.quality_profile,
+            media_mode: request.media_mode,
+            operation: request.operation,
+            video_settings: request.video_settings,
+            export_settings: request.export_settings,
+        };
+        if request.validate_only {
+            presets::validate(app, &job, &format, &input)?;
+            if matches!(job.export_settings, Some(ExportSettings::Pdf { .. })) {
+                text::searchable_pdf::check_document(&input)?;
+            }
+            output_bytes = 0;
+        } else {
+            output_bytes = convert_registered(app, job, registration)?.output_bytes;
+        }
+        estimated = false;
+    } else if request.video_settings.is_some() {
+        if format.category_id != "video"
+            || request.media_mode != MediaMode::Convert
+            || request.quality_profile == QualityProfile::Lossless
+        {
+            return Err(ConvertError::Message(
+                "Ces réglages exigent un réencodage vidéo.".into(),
+            ));
+        }
+        output_bytes = media::advanced::estimate(app, &request, &input, temp.path())?;
+        estimated = true;
+    } else if request.validate_only {
+        return Err(ConvertError::Message("Réglages vidéo requis.".into()));
+    } else if media {
         let duration = sample::duration(app, &input)?;
         output_bytes = sample::measure(app, &request, &input, temp.path(), duration)?;
         estimated = true;
@@ -92,6 +136,8 @@ pub(crate) fn measure(
                 quality_profile: request.quality_profile,
                 media_mode: request.media_mode,
                 operation: request.operation,
+                video_settings: None,
+                export_settings: None,
             },
             registration,
         )?

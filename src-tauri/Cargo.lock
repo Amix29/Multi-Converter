@@ -2781,6 +2781,8 @@ dependencies = [
  "html-escape",
  "image",
  "kamadak-exif",
+ "lopdf",
+ "moxcms",
  "pdf-extract",
  "resvg",
  "rfd",

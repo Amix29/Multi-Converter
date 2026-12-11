@@ -1,5 +1,29 @@
 # Multi-Converter V1.0.7 Development Plan
 
+## 2026-12-09 — Maximum video size in the workspace
+
+Eligible H.264 and VP9 files expose the existing two-pass file size ceiling
+directly above the quality controls in Convert and Compress. The field shares
+its value with the advanced dialog. Batch quality changes and compatible
+codec or format changes retain the ceiling. Invalid values block the batch
+even when the affected row is off screen. See the [video settings guide](VIDEO_PROFILES.md#set-a-maximum-file-size)
+and the [validation record](V1_0_7_VALIDATION.md#2026-12-09--maximum-video-size-in-the-workspace).
+
+## 2026-12-06 — Professional export presets
+
+The advanced workspace adds personal and batch presets for audio and images,
+three additional video delivery presets and searchable PDF output with
+configurable OCR confidence. See the [export contract](EXPORT_PRESETS.md).
+
+## 2026-12-05 — Video profiles
+
+The workspace provides advanced video settings per file or across compatible
+files in a batch. It offers export presets and locally saved presets, codec and
+profile selection, quality and average bitrate, strict two-pass size targets for
+H.264 and VP9, frame size and cadence, HDR-to-SDR, audio and subtitle selection,
+and controls for chapters, timecode and metadata. See
+[native validation and compatibility](VIDEO_PROFILES.md).
+
 ## 2026-11-12 — Compression and lossless profiles
 
 The dedicated Compress operation keeps the source format and enforces a native

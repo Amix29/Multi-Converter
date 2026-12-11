@@ -14,6 +14,11 @@ test("PDF reader keeps 9:16 pages, thumbnails, manual controls and separate file
     .last()
     .click();
   const reader = page.locator(".ocr-reader");
+  const fileSwitcher = reader.getByRole("group", { name: "Fichier 1/2" });
+  await expect(fileSwitcher).toHaveText("1/2");
+  const controls = await fileSwitcher.boundingBox();
+  const viewport = await reader.locator(".reader-viewport").boundingBox();
+  expect(controls!.y + controls!.height).toBeLessThan(viewport!.y);
   await expect(reader.locator(".pdf-page-slot")).toHaveCount(3);
   await expect(
     reader.locator(".reader-thumbnail image").first(),
@@ -58,8 +63,25 @@ test("PDF reader keeps 9:16 pages, thumbnails, manual controls and separate file
   await expect(number).toHaveValue("3");
   await expect(reader.locator('[data-page="3"]')).toBeInViewport();
   await expect(reader.locator(".reader-prev")).toBeDisabled();
+  const alignmentNotes = await page.evaluateHandle(() => {
+    const messages: string[] = [];
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          const note = node.matches(".reader-geometry-note") ? node : node.querySelector(".reader-geometry-note");
+          if (note?.textContent) messages.push(note.textContent);
+        }
+      }
+    });
+    observer.observe(document.querySelector(".ocr-reader")!, { childList: true, subtree: true });
+    return messages;
+  });
   await reader.locator(".reader-next").click();
   await expect(reader.locator("h2")).toHaveText("Notes.png");
+  await expect(reader.locator(".reader-text-overlay")).toBeVisible();
+  expect(await alignmentNotes.jsonValue()).toEqual([]);
+  await alignmentNotes.dispose();
   await expect(reader.locator(".reader-pages")).toHaveCount(0);
   await expect(reader.locator(".reader-next")).toBeDisabled();
 });

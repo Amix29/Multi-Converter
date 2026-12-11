@@ -15,7 +15,11 @@ pub(in crate::converters) fn source_warnings(
 }
 
 pub(in crate::converters) fn probe(app: &AppHandle, input: &Path) -> Result<Value> {
-    let ffprobe = engines::resolve_tool(Some(app), "ffprobe").ok_or_else(|| {
+    probe_for_app(Some(app), input)
+}
+
+pub(in crate::converters) fn probe_for_app(app: Option<&AppHandle>, input: &Path) -> Result<Value> {
+    let ffprobe = engines::resolve_tool(app, "ffprobe").ok_or_else(|| {
         ConvertError::Message("ffprobe est requis pour vérifier les pistes du média.".to_string())
     })?;
     let mut command = Command::new(ffprobe);
@@ -26,7 +30,7 @@ pub(in crate::converters) fn probe(app: &AppHandle, input: &Path) -> Result<Valu
             "-protocol_whitelist",
             INPUT_PROTOCOLS,
             "-show_entries",
-            "format=format_name:stream=index,codec_name,codec_type,color_transfer,pix_fmt,sample_fmt,bits_per_sample,bits_per_raw_sample:stream_disposition=attached_pic",
+            "format=format_name,duration:stream=index,codec_name,codec_type,width,height,r_frame_rate,sample_rate,channels,channel_layout,color_space,color_transfer,color_primaries,color_range,pix_fmt,sample_fmt,bits_per_sample,bits_per_raw_sample:stream_disposition=attached_pic:stream_tags=language,title,timecode",
             "-of",
             "json",
         ])
@@ -42,7 +46,7 @@ pub(in crate::converters) fn probe(app: &AppHandle, input: &Path) -> Result<Valu
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
-fn inspect(probe: &Value, video: bool) -> Result<Vec<ConversionWarning>> {
+pub(super) fn inspect(probe: &Value, video: bool) -> Result<Vec<ConversionWarning>> {
     let streams = probe["streams"].as_array().ok_or_else(|| {
         ConvertError::Message("La liste des pistes du média est invalide.".to_string())
     })?;

@@ -8,6 +8,6 @@ export function supportsStreamCopy(file: Pick<FileItem, "categoryId" | "selected
 export function updateMediaMode(file: FileItem, mediaMode: MediaMode): FileItem {
   if (mediaMode === "copy" && !supportsStreamCopy(file)) return file;
   if ((file.mediaMode ?? "convert") === mediaMode) return file;
-  return { ...file, mediaMode, result: null, convertedFormat: null, status: "ready",
+  return { ...file, mediaMode, videoSettings: undefined, exportSettings: undefined, result: null, convertedFormat: null, status: "ready",
     progress: 0, phase: "phase.waiting", jobId: "", error: null };
 }

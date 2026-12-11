@@ -1,6 +1,6 @@
 import type { FileItem } from "../types";
 import type { QualityProfile } from "../../lib/api";
-import { isAvailableTarget, updateFileSelection } from "../conversion/model";
+import { availableTargetsForFile, updateFileSelection } from "../conversion/model";
 import { compatibleQuality } from "../screens/qualitySupport";
 export type Objective = "convert" | "compress" | "ocr";
 export const objectives: Objective[] = ["convert", "compress", "ocr"];
@@ -36,32 +36,37 @@ export function canReadText(
   );
 }
 export function objectiveTargets(
-  file: Pick<FileItem, "targets" | "categoryId" | "sourceFormat">,
+  file: Pick<FileItem, "targets" | "categoryId" | "sourceFormat" | "exportSettings" | "videoSettings">,
   objective: Objective,
 ) {
-  return file.targets.filter(
+  return availableTargetsForFile(file).filter(
     (target) =>
-      isAvailableTarget(target) &&
       (objective === "compress"
         ? compressionFormats.has(target.format) &&
           target.format === file.sourceFormat
-        : target.format !== file.sourceFormat),
+        : target.format !== file.sourceFormat || file.exportSettings !== undefined || file.videoSettings !== undefined),
   );
 }
 export function updateQuality(
   file: FileItem,
   qualityProfile: QualityProfile,
+  preserveVideoSize = true,
 ): FileItem {
   qualityProfile = compatibleQuality(
     qualityProfile,
     file.selectedFormat,
     file.sourceFormat,
     file.operation,
+    file.losslessMediaTargets,
   );
-  if (file.qualityProfile === qualityProfile) return file;
+  const videoSettings = preserveVideoSize && qualityProfile !== "lossless" && file.videoSettings?.rate === "size"
+    ? file.videoSettings : undefined;
+  if (file.qualityProfile === qualityProfile && file.videoSettings === videoSettings && !file.exportSettings) return file;
   return {
     ...file,
     qualityProfile,
+    videoSettings,
+    exportSettings: undefined,
     mediaMode: "convert",
     result: null,
     convertedFormat: null,
@@ -83,6 +88,7 @@ export function prepareForObjective(
     file = {
       ...file,
       operation,
+      exportSettings: objective === "compress" && file.exportSettings?.kind === "pdf" ? undefined : file.exportSettings,
       result: null,
       convertedFormat: null,
       progress: 0,
