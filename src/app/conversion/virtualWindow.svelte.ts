@@ -22,7 +22,7 @@ export function createVirtualWindow<
     setViewport({ height: element.clientHeight, scrollTop: element.scrollTop });
   };
   $effect(() => {
-    void [measure, options.isActive];
+    void [viewportRef.current, options.isActive];
     return untrack(() => {
       const element = viewportRef.current;
       if (!element || !options.isActive) return;
@@ -40,7 +40,7 @@ export function createVirtualWindow<
     });
   });
   $effect(() => {
-    void [measure, options.resetKey];
+    void [viewportRef.current, options.resetKey];
     return untrack(() => {
       const element = viewportRef.current;
       if (!element) return;

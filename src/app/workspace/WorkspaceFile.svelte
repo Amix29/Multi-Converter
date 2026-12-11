@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import X from "@lucide/svelte/icons/x";
   import File from "@lucide/svelte/icons/file";
   import Image from "@lucide/svelte/icons/image";
@@ -53,6 +54,18 @@
     onExport?(kind: ExportSettings["kind"], ids: string[]): void;
     sizeForm?: string;
   } = $props();
+  async function remove(button: HTMLButtonElement) {
+    const row = button.closest(".workspace-file");
+    const rows = Array.from(document.querySelectorAll(".workspace-file"));
+    const index = row ? rows.indexOf(row) : -1;
+    const adjacent = rows[index + 1] ?? rows[index - 1];
+    onRemove(file.id);
+    await tick();
+    const next = adjacent?.isConnected ? adjacent : document.querySelector(".workspace-file");
+    const target = next?.querySelector<HTMLButtonElement>(".workspace-remove button:last-child")
+      ?? document.querySelector<HTMLButtonElement>(".drop-zone .primary-button");
+    target?.focus();
+  }
   let targets = $derived(objectiveTargets(file, goal));
   const showSizeLimit = $derived(goal !== "ocr" && canSetVideoSizeLimit(file, file.qualityProfile ?? quality));
   const sizeLimit = $derived(currentVideoSizeLimit(file));
@@ -139,18 +152,14 @@
           {t(language, "workspace.unavailable")}
         </p>{/if}
       {#if showSizeLimit && sizeForm && onSizeLimit}
-        <div class="workspace-profile">
-          {#key file.selectedFormat}
-            <VideoSizeLimit {language} value={sizeLimit} invalidValue={invalidSizeLimit} form={sizeForm}
-              onInvalid={(value) => onInvalidSizeLimit?.(file, value)} onChange={(size) => {
+        {#key file.selectedFormat}
+          <VideoSizeLimit {language} value={sizeLimit} invalidValue={invalidSizeLimit} form={sizeForm}
+            onInvalid={(value) => onInvalidSizeLimit?.(file, value)} onChange={(size) => {
               if (size !== sizeLimit) onSizeLimit?.(file.id, size);
             }} />
-          {/key}
-          {@render profileOptions()}
-        </div>
-      {:else}
-        {@render profileOptions()}
+        {/key}
       {/if}
+      {@render profileOptions()}
       <SizeComparison {file} {language} {quality} />
     </div>
   {/if}
@@ -168,11 +177,11 @@
       </button>
     {/if}
     <button
-    type="button"
-    class="icon-button"
-    onclick={() => onRemove(file.id)}
-    aria-label={`${t(language, "upload.removeFile")} ${file.name}`}
-    title={t(language, "upload.removeFile")}><X size={18} /></button
+      type="button"
+      class="icon-button"
+      onclick={(event) => void remove(event.currentTarget)}
+      aria-label={`${t(language, "upload.removeFile")} ${file.name}`}
+      title={t(language, "upload.removeFile")}><X size={18} /></button
     >
   </div>
 </article>
@@ -181,9 +190,9 @@
   .workspace-file-actions { display: flex; flex-direction: column-reverse; gap: 8px; }
   .video-settings-button.custom { background: var(--accent-soft); color: var(--accent-strong); }
   .video-summary { font-size: .85rem; overflow-wrap: anywhere; }
-  .workspace-profile { display: grid; gap: 10px; min-width: 0; }
+  .direct .workspace-file-actions { flex-direction: row; }
   @media (max-width: 767px) {
-    .workspace-file-actions { flex-direction: row-reverse; justify-self: end; }
-    .workspace-source:has(+ .workspace-file-settings) { padding-inline-end: 48px; }
+    .workspace-file-actions { flex-direction: row; justify-self: end; }
+    .workspace-file:not(.direct) .workspace-source:has(+ .workspace-file-settings) { padding-inline-end: 48px; }
   }
 </style>

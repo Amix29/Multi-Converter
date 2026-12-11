@@ -105,9 +105,19 @@
     transform var(--vlm-motion-fast) var(--vlm-ease-standard);
 }
 
-.output-filters button:hover {
-  transform: translateY(-1px);
-  border-color: var(--vlm-border-strong);
+@media (hover: hover) and (pointer: fine) {
+  .output-filters button:hover {
+    border-color: var(--vlm-border-strong);
+  }
+}
+@media (max-width: 480px) {
+  .progress-panel .output-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .output-filters button {
+    justify-content: space-between;
+  }
 }
 
 .output-filters button[aria-pressed="true"] {

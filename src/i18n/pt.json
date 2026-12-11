@@ -57,7 +57,7 @@
   "notice.reportSaved": "Relatório do lote exportado.",
   "quality.title": "Qualidade de saída",
   "quality.compact": "Compacto",
-  "quality.balanced": "Equilibrado (recomendado)",
+  "quality.balanced": "Equilibrado",
   "quality.high": "Alta qualidade",
   "quality.detail": "Compressão de multimédia/JPEG e resolução de páginas PDF. Os outros formatos não mudam.",
   "app.progress": "Progresso",

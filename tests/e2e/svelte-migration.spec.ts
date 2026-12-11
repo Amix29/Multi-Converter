@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import manifest from "../../package.json" with { type: "json" };
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -58,6 +59,7 @@ test("all six language preferences persist and both themes follow their owner", 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByRole("button", { name: "Paramètres" }).click();
   const settings = page.locator(".settings-panel");
+  await expect(settings).toContainText(manifest.version);
   for (const language of ["en", "es", "de", "pt", "it", "fr"]) {
     await settings.locator(`[data-language-option="${language}"]`).click();
     await expect(page.locator("html")).toHaveAttribute("lang", language);
@@ -186,6 +188,8 @@ test("twenty overlay cycles release focus traps, DOM and owned global listeners"
 test("dark and light product captures preserve actions at reference widths", async ({
   page,
 }) => {
+  // Eight page loads and geometry checks run in a single scenario.
+  test.slow();
   for (const theme of ["light", "dark"]) {
     await page.goto("/");
     await page.evaluate(
@@ -221,7 +225,7 @@ test("dark and light product captures preserve actions at reference widths", asy
         }
       }
       await page.screenshot({
-        path: `docs/audits/2026-11-11/navigation/svelte-${theme}-${width}.png`,
+        path: test.info().outputPath(`svelte-${theme}-${width}.png`),
         fullPage: true,
       });
     }

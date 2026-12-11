@@ -2,6 +2,7 @@ import { createUpdateSchedule } from "./updateSchedule.svelte.js";
 
 import { resolveStateUpdate, type StateSetter } from "../lib/stateUpdate";
 import { untrack } from "svelte";
+import { version as bundledVersion } from "../../package.json";
 import { getVersion } from "@tauri-apps/api/app";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { type Update } from "@tauri-apps/plugin-updater";
@@ -13,7 +14,6 @@ import {
   isMissingUpdateReleaseError,
   isUpdateCheckTimeout,
   latestReleaseUrl,
-  minimumReportVersion,
   readPendingUpdateInstallation,
   rememberUpdateInstallation,
   updateCheckErrorMessage,
@@ -31,7 +31,7 @@ interface AppUpdaterOptions {
 }
 const autoUpdateInitialDelayMs = 900;
 export function createAppUpdater(options: AppUpdaterOptions) {
-  let currentVersion = $state.raw(minimumReportVersion);
+  let currentVersion = $state.raw(bundledVersion);
   const setCurrentVersion: StateSetter<typeof currentVersion> = (value) => {
     currentVersion = resolveStateUpdate(value, currentVersion);
   };

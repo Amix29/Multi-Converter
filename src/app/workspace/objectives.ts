@@ -1,7 +1,7 @@
 import type { FileItem } from "../types";
 import type { QualityProfile } from "../../lib/api";
-import { availableTargetsForFile, updateFileSelection } from "../conversion/model";
-import { compatibleQuality } from "../screens/qualitySupport";
+import { availableTargetsForFile, targetForFormat, updateFileSelection } from "../conversion/model";
+import { compatibleQuality, supportsQualityProfile } from "../screens/qualitySupport";
 export type Objective = "convert" | "compress" | "ocr";
 export const objectives: Objective[] = ["convert", "compress", "ocr"];
 export const compressionFormats = new Set([
@@ -108,4 +108,44 @@ export function prepareForObjective(
   return objective === "compress" && changedOperation
     ? updateQuality(selected, "compact")
     : selected;
+}
+
+/** Apply one batch edit without dropping unrelated per-file settings. */
+export function applyBatchSettings(
+  files: FileItem[],
+  goal: Objective,
+  format: string,
+  quality: QualityProfile,
+): FileItem[] {
+  return files.map((file) => {
+    if (format && !objectiveTargets(file, goal).some((item) => item.format === format))
+      return file;
+    const next = format && format !== file.selectedFormat
+      ? updateFileSelection(file, format)
+      : file;
+    if (next.exportSettings || next.mediaMode === "copy" ||
+        (next.videoSettings && next.videoSettings.rate !== "size") ||
+        !supportsQualityProfile(next.selectedFormat, next.sourceFormat, next.operation))
+      return next;
+    // A same-format conversion can require an advanced preset to remain valid.
+    const changed = updateQuality(next, quality);
+    if (changed !== next && next.operation !== "compress" && next.selectedFormat === next.sourceFormat
+        && !changed.videoSettings) return next;
+    return changed;
+  });
+}
+
+export function applyExportPreset(
+  file: FileItem,
+  format: string,
+  exportSettings?: FileItem["exportSettings"],
+): FileItem {
+  // A preset changes the encoded result even if the format and quality label stay the same.
+  const simple = updateQuality({ ...file, qualityProfile: undefined }, "balanced", false);
+  const next = { ...simple, exportSettings };
+  const targets = objectiveTargets(next, next.operation === "compress" ? "compress" : "convert");
+  const target = exportSettings ? format
+    : targets.find((item) => item.format === file.selectedFormat)?.format ?? targets[0]?.format;
+  if (!target || !targetForFormat(next, target)) return file;
+  return updateFileSelection({ ...next, selectedFormat: target }, target);
 }

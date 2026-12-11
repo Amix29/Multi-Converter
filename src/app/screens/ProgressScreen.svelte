@@ -132,6 +132,9 @@
   const setFilter: StateSetter<typeof filter> = (value) => {
     filter = resolveStateUpdate(value, filter);
   };
+  $effect(() => {
+    if (!props.isActive || !props.files.length) setFilter("all");
+  });
   const summary = $derived.by(() => summarizeFiles(props.files));
   const compression = $derived(
     props.files.length > 0 &&

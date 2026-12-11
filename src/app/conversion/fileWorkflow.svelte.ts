@@ -7,7 +7,7 @@ import {
   objectiveTargets,
   type Objective,
 } from "../workspace/objectives";
-import { updateQuality } from "../workspace/objectives";
+import { applyExportPreset, updateQuality } from "../workspace/objectives";
 import { updateVideoSizeLimit } from "./videoSizeLimit";
 import { updateMediaMode } from "./mediaOptions";
 import { t, translateBackendMessage, type LanguageCode } from "../../i18n";
@@ -22,7 +22,6 @@ import {
   clipboardEventFiles,
   clipboardFileName,
   unsupportedFilesText,
-  isAvailableTarget,
   isEditablePasteTarget,
   skippedFilesText,
   targetForFormat,
@@ -425,16 +424,9 @@ export function createFileWorkflow(options: {
       exportSettings?: import("../../lib/api/exportSettings").ExportSettings,
     ) {
       const selected = new Set(ids);
-      setFiles((items) => items.map((file) => {
-        if (!selected.has(file.id)) return file;
-        const simple = updateQuality(file, "balanced", false);
-        const resetTarget = file.selectedFormat && targetForFormat(simple, file.selectedFormat)
-          ? file.selectedFormat : simple.targets.find(isAvailableTarget)?.format;
-        const next = { ...simple, exportSettings };
-        const target = exportSettings ? format : resetTarget;
-        return target && targetForFormat(next, target) ? updateFileSelection({ ...next,
-          selectedFormat: target }, target) : file;
-      }));
+      setFiles((items) => items.map((file) =>
+        selected.has(file.id) ? applyExportPreset(file, format, exportSettings) : file,
+      ));
     },
     applyVideoSettings(
       ids: string[],
