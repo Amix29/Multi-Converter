@@ -107,8 +107,10 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building Multi-Converter")
-        .run(|_, event| {
+        .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                use tauri::Manager;
+                app.state::<ocr::OcrState>().shutdown();
                 #[cfg(all(unix, not(debug_assertions)))]
                 engines::integrity::portable::release_views();
                 ocr::selection::clear();

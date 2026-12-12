@@ -20,6 +20,17 @@ fn cancellation_is_recorded_before_a_worker_pid_exists() {
 }
 
 #[test]
+fn shutdown_cancels_pending_ocr_even_if_worker_is_busy() {
+    let state = OcrState::default();
+    let canceled = state.reserve("exit-before-start").unwrap();
+    let _busy = state.worker.lock().unwrap();
+    state.shutdown();
+    assert!(canceled.load(Ordering::SeqCst));
+    state.clear("exit-before-start");
+    state.shutdown();
+}
+
+#[test]
 fn worker_start_honors_a_preexisting_cancellation() {
     let runtime = runtime::ResolvedRuntime {
         executable: PathBuf::from("worker-that-must-not-start"),

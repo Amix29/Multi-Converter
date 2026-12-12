@@ -58,6 +58,15 @@ Invoke-InstalledPhase damaged $archive
 foreach ($name in $probe + $other) {
     if ((Get-FileHash -LiteralPath "$install/$name").Hash -ne $hashes[$name]) { throw "Incorrect repair $name" }
 }
+function Get-InstalledInventory {
+    $files = @{}
+    foreach ($item in Get-ChildItem -LiteralPath $install -Recurse -File -Force) {
+        $key = [IO.Path]::GetRelativePath($install, $item.FullName)
+        $files[$key] = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
+    }
+    return $files
+}
+$cleanFiles = Get-InstalledInventory
 Assert-Uninstalled clean
 $oldSetup = Join-Path $env:RUNNER_TEMP 'Multi-Converter_1.0.6_x64-setup.exe'
 Invoke-WebRequest -Uri 'https://github.com/Amix29/Multi-Converter/releases/download/v1.0.6/Multi-Converter_1.0.6_x64-setup.exe' -OutFile $oldSetup
@@ -67,14 +76,30 @@ if ($setup.ExitCode) { throw '1.0.6 installation failed' }
 Invoke-InstalledPhase before
 node scripts/package-ci/updater.mjs update $exe $installer.FullName "$dir/package-updater.exe" "$proof/update.json"
 if ($LASTEXITCODE) { throw 'Tauri updater failed' }
+# Tauri starts a randomly named NSIS process and returns immediately. The
+# old uninstaller still exists and OCR is extracted before the document engines.
+$target = (Get-Content -Raw package.json | ConvertFrom-Json).version
+$finished = $false
 for ($i=0; $i -lt 240; $i++) {
     Start-Sleep 2
-    $binary = Get-FileHash -LiteralPath $exe -ErrorAction SilentlyContinue
-    if ($binary.Hash -eq $payload.applicationBinary.sha256 -and (Test-Path "$install/uninstall.exe") -and (Test-Path "$install/ocr/native-v1/runtime/windows-x64/ocr-worker.exe")) {
-        $running = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:RUNNER_TEMP\*setup*.exe" -or $_.Path -like "$env:TEMP\*setup*.exe" }
-        if (!$running) { break }
+    $registered = @(Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' |
+        Get-ItemProperty | Where-Object { $_.DisplayName -eq 'Multi-Converter' })
+    if ($registered.Count -ne 1 -or $registered[0].DisplayVersion -ne $target) { continue }
+    $running = Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -eq 'mc-footprint.exe' -or
+        ($_.CommandLine -match '(?i)\s/UPDATE\b' -and $_.CommandLine.Contains($install))
     }
+    if (!$running) { $finished = $true; break }
 }
+if (!$finished) { throw 'Timed out waiting for NSIS to finish the signed upgrade' }
 if ((Get-FileHash $exe).Hash -ne $payload.applicationBinary.sha256) { throw 'Installer did not update executable' }
+$upgraded = Get-InstalledInventory
+$changed = @($cleanFiles.Keys | Where-Object { $upgraded[$_] -ne $cleanFiles[$_] })
+$obsolete = @($upgraded.Keys | Where-Object { !$cleanFiles.ContainsKey($_) })
+@{clean=$cleanFiles.Count; upgraded=$upgraded.Count; changed=$changed; obsolete=$obsolete} |
+    ConvertTo-Json | Set-Content "$proof/upgrade-inventory.json"
+if ($changed.Count -or $obsolete.Count) {
+    throw "Upgrade differs from clean installation. Missing/changed $($changed | Select-Object -First 8). Obsolete $($obsolete | Select-Object -First 8)"
+}
 Invoke-InstalledPhase after
 Assert-Uninstalled upgrade

@@ -65,3 +65,23 @@ fn lossless_cannot_fall_through_to_a_normal_quality_profile() {
     assert!(quality::audio_arguments(vec![], "m4a", QualityProfile::Lossless).is_err());
     assert!(quality::video_arguments(vec![], QualityProfile::Lossless).is_err());
 }
+
+#[test]
+fn pixel_capability_list_is_exact_and_dynamic_formats_require_a_real_probe() {
+    assert_eq!(
+        listed_formats(b"Video\n   Supported pixel formats: yuv420p10le  gbrp\r\nOptions: test"),
+        ["yuv420p10le", "gbrp"]
+    );
+    assert!(listed_formats(b"Encoder libvpx-vp9\n").is_empty());
+    assert!(!probe_vp9(Path::new("unused"), "yuv420p,scale=32:32"));
+}
+
+#[test]
+#[ignore = "requires bundled FFmpeg"]
+fn bundled_vp9_encodes_exact_pixels() {
+    let path = engines::resolve_tool(None, "ffmpeg").expect("bundled FFmpeg");
+    for pixels in ["yuv420p", "yuv420p10le"] {
+        assert!(probe_vp9(&path, pixels), "VP9 failed for {pixels}");
+    }
+    assert!(!probe_vp9(&path, "rgb24"));
+}

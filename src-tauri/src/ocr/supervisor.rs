@@ -77,6 +77,24 @@ impl OcrState {
         result
     }
 
+    pub(crate) fn shutdown(&self) {
+        // Tauri may exit without dropping managed state. Reap an idle worker
+        // before an updater or another instance needs to replace its binary.
+        let active = self
+            .active
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        if let Some(job) = active {
+            self.cancel(&job.id);
+        }
+        // Never block the event loop on an active page. The recognition
+        // thread observes cancellation and drops its worker itself.
+        if let Ok(mut slot) = self.worker.try_lock() {
+            drop(slot.take());
+        }
+    }
+
     pub fn cancel(&self, job_id: &str) -> bool {
         let active = self
             .active
@@ -462,15 +480,17 @@ fn worker_runtime_error(code: &str, message: &str, tail: &Arc<Mutex<Vec<u8>>>) -
 }
 
 fn terminate_child(child: &mut Child) {
+    if matches!(child.try_wait(), Ok(Some(_))) {
+        return;
+    }
     kill_process_tree(child.id());
     let _ = child.kill();
     let _ = child.wait();
 }
 
 fn stop_worker(worker: Option<WorkerProcess>) {
-    if let Some(mut worker) = worker {
-        terminate_child(&mut worker.child);
-    }
+    // WorkerProcess::drop terminates and waits exactly once.
+    drop(worker);
 }
 
 pub(super) fn emit(app: &AppHandle, progress: OcrProgressV1) {

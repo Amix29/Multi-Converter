@@ -15,32 +15,83 @@ pub(in crate::converters) fn supported(target: &str) -> bool {
 #[derive(Default)]
 pub(crate) struct EncoderFormats(HashMap<String, Vec<String>>);
 
+// Some builds expose dynamic encoder capabilities without listing pixels
+// in the help text. Never infer support from the encoder name alone.
+fn listed_formats(output: &[u8]) -> Vec<String> {
+    String::from_utf8_lossy(output)
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("Supported pixel formats:"))
+        .into_iter()
+        .flat_map(str::split_whitespace)
+        .map(str::to_owned)
+        .collect()
+}
+
+fn probe_vp9(ffmpeg: &Path, pixels: &str) -> bool {
+    // Pixel names originate from media metadata. Never interpolate unchecked
+    // filter expressions and forbid FFmpeg's automatic pixel substitutions.
+    if pixels.is_empty()
+        || pixels.len() > 32
+        || !pixels
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'_')
+    {
+        return false;
+    }
+    let mut command = Command::new(ffmpeg);
+    command.args([
+        "-v",
+        "error",
+        "-nostdin",
+        "-f",
+        "lavfi",
+        "-i",
+        &format!("color=s=64x64:d=0.1,format={pixels}"),
+        "-frames:v",
+        "1",
+        "-c:v",
+        "libvpx-vp9",
+        "-pix_fmt",
+        &format!("+{pixels}"),
+        "-threads",
+        "1",
+        "-f",
+        "null",
+        "-",
+    ]);
+    run_command_bounded(&mut command, Duration::from_secs(5))
+        .is_ok_and(|output| output.status.success())
+}
+
 impl EncoderFormats {
     pub(super) fn supports(&mut self, ffmpeg: Option<&Path>, encoder: &str, pixels: &str) -> bool {
-        self.0
-            .entry(encoder.to_owned())
-            .or_insert_with(|| {
-                let Some(ffmpeg) = ffmpeg else {
-                    return Vec::new();
-                };
-                let mut command = Command::new(ffmpeg);
-                command.args(["-hide_banner", "-h", &format!("encoder={encoder}")]);
-                let Ok(result) = run_command_bounded(&mut command, Duration::from_secs(5)) else {
-                    return Vec::new();
-                };
-                if !result.status.success() {
-                    return Vec::new();
-                }
-                String::from_utf8_lossy(&result.stdout)
-                    .lines()
-                    .find_map(|line| line.trim().strip_prefix("Supported pixel formats:"))
-                    .into_iter()
-                    .flat_map(str::split_whitespace)
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .iter()
-            .any(|format| format == pixels)
+        let Some(ffmpeg) = ffmpeg else {
+            return false;
+        };
+        let formats = self.0.entry(encoder.to_owned()).or_insert_with(|| {
+            let mut command = Command::new(ffmpeg);
+            command.args(["-hide_banner", "-h", &format!("encoder={encoder}")]);
+            let Ok(result) = run_command_bounded(&mut command, Duration::from_secs(5)) else {
+                return Vec::new();
+            };
+            if !result.status.success() {
+                return Vec::new();
+            }
+            let formats = listed_formats(&result.stdout);
+            if formats.is_empty() {
+                listed_formats(&result.stderr)
+            } else {
+                formats
+            }
+        });
+        if formats.iter().any(|format| format == pixels) {
+            return true;
+        }
+        if encoder == "libvpx-vp9" && probe_vp9(ffmpeg, pixels) {
+            formats.push(pixels.to_owned());
+            return true;
+        }
+        false
     }
 
     pub(in crate::converters) fn targets(
