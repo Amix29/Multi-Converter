@@ -12,7 +12,13 @@ pub(crate) fn engine_statuses(app: AppHandle) -> Vec<ToolStatus> {
 }
 
 #[tauri::command]
-pub(crate) fn bootstrap_dependencies(app: AppHandle) -> CommandResult<DependencyBootstrap> {
+pub(crate) async fn bootstrap_dependencies(app: AppHandle) -> CommandResult<DependencyBootstrap> {
+    tauri::async_runtime::spawn_blocking(move || bootstrap(app))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn bootstrap(app: AppHandle) -> CommandResult<DependencyBootstrap> {
     let result = engines::bootstrap_dependencies(&app);
     match &result {
         Ok(info) => {

@@ -183,7 +183,7 @@ fn ensure_not_canceled(canceled: &AtomicBool) -> Result<(), String> {
 }
 
 #[cfg(unix)]
-fn apply_unix_mode(path: &Path, mode: Option<u32>) -> Result<(), String> {
+pub(crate) fn apply_unix_mode(path: &Path, mode: Option<u32>) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
     let Some(mode) = mode else {
         return Ok(());
@@ -193,7 +193,7 @@ fn apply_unix_mode(path: &Path, mode: Option<u32>) -> Result<(), String> {
 }
 
 #[cfg(not(unix))]
-fn apply_unix_mode(_path: &Path, _mode: Option<u32>) -> Result<(), String> {
+pub(crate) fn apply_unix_mode(_path: &Path, _mode: Option<u32>) -> Result<(), String> {
     Ok(())
 }
 

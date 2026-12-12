@@ -1,5 +1,41 @@
 use super::*;
 
+pub(super) fn model_directory(root: &Path) -> PathBuf {
+    let dir = root.join("models");
+    #[cfg(all(unix, not(debug_assertions)))]
+    let dir = crate::engines::integrity::portable::models(dir);
+    dir
+}
+
+fn trusted_link(_root: &Path, _path: &Path) -> bool {
+    #[cfg(all(unix, not(debug_assertions)))]
+    return crate::engines::integrity::portable::trusted_link(_root, _path);
+    #[cfg(any(windows, debug_assertions))]
+    false
+}
+
+pub(super) fn safe_relative_path(value: &str) -> Result<PathBuf, String> {
+    crate::path_safety::resource_relative(value)
+        .ok_or_else(|| "OCR_RUNTIME_UNVERIFIED:Chemin de ressource OCR dangereux.".to_string())
+}
+
+pub(super) fn sha256(path: &Path, canceled: &AtomicBool) -> Result<String, String> {
+    let mut file = File::open(path).map_err(|error| format!("OCR_RUNTIME_UNVERIFIED:{error}"))?;
+    let mut hash = Sha256::new();
+    let mut buffer = [0u8; 64 * 1024];
+    loop {
+        ensure_not_canceled(canceled)?;
+        let read = file
+            .read(&mut buffer)
+            .map_err(|error| format!("OCR_RUNTIME_UNVERIFIED:{error}"))?;
+        if read == 0 {
+            break;
+        }
+        hash.update(&buffer[..read]);
+    }
+    Ok(format!("{:x}", hash.finalize()))
+}
+
 pub(super) fn count_regular_files(
     root: &Path,
     manifest_path: &Path,
@@ -26,7 +62,7 @@ pub(super) fn count_regular_files(
                 .map_err(|error| format!("OCR_RUNTIME_UNVERIFIED:{error}"))?;
             if kind.is_dir() {
                 pending.push(path);
-            } else if kind.is_file() {
+            } else if kind.is_file() || (kind.is_symlink() && trusted_link(root, &path)) {
                 if path != manifest_path {
                     let relative = path
                         .strip_prefix(root)

@@ -3,8 +3,8 @@
 **Later Windows candidate, 2026-12-12.** The system-runtime build removes
 the four VC++ DLLs and the Microsoft source-package XML from this inventory.
 The [new distribution checklist](../../THIRD_PARTY_ENGINES.md#windows-repair-distribution)
-supersedes those counts. The source and notice checks for the remaining
-736 supplemental resources still apply. The following evidence is historical.
+supersedes those counts. The revised supplement is now published
+with corresponding source and notices as described in that checklist. The following evidence is historical.
 
 **Decision on 2026-12-12 — Hold the current combined ZIP.** The five official
 ONNX models allow redistribution under Apache 2.0. Four Visual C++ DLLs need

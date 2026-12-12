@@ -4,7 +4,7 @@ Preserve Multi-Converter's local, private and open-source conversion contract.
 
 - User files, images and recognized OCR text stay on the device.
 - Never add cloud conversion, cloud OCR or silent uploads. As requested on
-  2026-12-12, Windows may fetch exact missing or damaged bundled resources
+  2026-12-12, supported desktop builds may fetch exact missing or damaged bundled resources
   for repair, including original FP32 OCR assets. Verify length and SHA-256
   against the installed build before replacement. Never transmit user paths,
   document content or OCR results.

@@ -145,10 +145,14 @@ jobs:
         run: npx playwright install chromium
       - name: Verify the native OCR runtime and accuracy corpus
         run: |
+          node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml public_model_range_and_local_reuse -- --ignored --nocapture
           node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml prepared_ocr_archive_extracts_and_verifies_every_resource -- --ignored --nocapture
           npm run test:ocr:runtime
           npm run test:ocr:corpus
         shell: bash
+      - name: Compile the release-only Unix repair paths
+        if: runner.os != 'Windows'
+        run: cargo check --release --locked --lib --manifest-path src-tauri/Cargo.toml
       - name: Retain native OCR accuracy evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

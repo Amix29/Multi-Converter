@@ -272,8 +272,9 @@ jobs:
           node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-upgrade.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-          # Change one byte without changing the size. A new app process must reject it before inference.
+          # A same-size edit must be repaired from the published archive before inference.
           $active = Join-Path $install 'ocr/native-v1/runtime/windows-x64/onnxruntime.dll'
+          $expected = (Get-FileHash -LiteralPath $active -Algorithm SHA256).Hash
           $stream = [IO.File]::Open($active, 'Open', 'ReadWrite', 'None')
           try {
             $stream.Position = $stream.Length - 1
@@ -281,7 +282,11 @@ jobs:
             $stream.Position = $stream.Length - 1
             $stream.WriteByte($original -bxor 1)
           } finally { $stream.Dispose() }
-          node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-tamper.json" 'Ressource OCR modifiée: onnxruntime.dll'
+          node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-tamper.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash -LiteralPath $active -Algorithm SHA256).Hash -ne $expected) {
+            throw 'The downloaded ONNX Runtime differs from the original installer'
+          }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

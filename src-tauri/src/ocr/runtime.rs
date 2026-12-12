@@ -14,6 +14,18 @@ const MAX_MANIFEST_BYTES: u64 = 16 * 1024 * 1024;
 
 #[path = "runtime_files.rs"]
 mod files;
+use files::{safe_relative_path, sha256};
+#[cfg(any(test, all(unix, not(debug_assertions))))]
+#[path = "runtime_repair.rs"]
+mod repair;
+#[cfg(all(unix, not(debug_assertions)))]
+pub(crate) use repair::repair_cached;
+#[cfg(all(unix, not(debug_assertions)))]
+pub(crate) fn invalidate() {
+    if let Some(slot) = VERIFIED_RESOURCES.get() {
+        *slot.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    }
+}
 #[path = "runtime_info.rs"]
 mod info;
 #[path = "runtime_profile.rs"]
@@ -188,7 +200,7 @@ fn resolve_runtime(
         // selected_runtime still verifies every file against the embedded locks.
         return Ok(ResolvedRuntime {
             executable,
-            models_dir: root.join("models"),
+            models_dir: files::model_directory(&root),
             provider: selection.provider.clone(),
         });
     }
@@ -209,7 +221,7 @@ fn resolve_runtime(
         .ok_or_else(|| "OCR_RUNTIME_LOCK:Nom d’exécutable invalide.".to_string())?;
     Ok(ResolvedRuntime {
         executable: extracted.join(executable_name),
-        models_dir: root.join("models"),
+        models_dir: files::model_directory(&root),
         provider: selection.provider.clone(),
     })
 }
@@ -227,7 +239,7 @@ fn runtime_available(app: &AppHandle, selection: &PlatformSelection) -> bool {
         return PathBuf::from(executable).is_file() && models.is_dir();
     }
     resource_root(app).is_ok_and(|root| {
-        root.join("models").is_dir()
+        files::model_directory(&root).is_dir()
             && (direct_runtime(&root, selection).is_some()
                 || runtime_archive::archive_path(&root, &selection.platform).is_file())
             && selection.artifact.is_some()
@@ -461,28 +473,6 @@ fn verify_content_manifest(
     Ok(())
 }
 
-fn safe_relative_path(value: &str) -> Result<PathBuf, String> {
-    crate::path_safety::resource_relative(value)
-        .ok_or_else(|| "OCR_RUNTIME_UNVERIFIED:Chemin de ressource OCR dangereux.".to_string())
-}
-
-fn sha256(path: &Path, canceled: &AtomicBool) -> Result<String, String> {
-    let mut file = File::open(path).map_err(|error| format!("OCR_RUNTIME_UNVERIFIED:{error}"))?;
-    let mut hash = Sha256::new();
-    let mut buffer = [0u8; 64 * 1024];
-    loop {
-        ensure_not_canceled(canceled)?;
-        let read = file
-            .read(&mut buffer)
-            .map_err(|error| format!("OCR_RUNTIME_UNVERIFIED:{error}"))?;
-        if read == 0 {
-            break;
-        }
-        hash.update(&buffer[..read]);
-    }
-    Ok(format!("{:x}", hash.finalize()))
-}
-
 fn ensure_not_canceled(canceled: &AtomicBool) -> Result<(), String> {
     if canceled.load(Ordering::SeqCst) {
         Err("OCR_CANCELLED:L’OCR a été annulé.".to_string())
@@ -492,7 +482,7 @@ fn ensure_not_canceled(canceled: &AtomicBool) -> Result<(), String> {
 }
 
 fn retain_verification_result(slot: &mut Option<Result<(), String>>, result: &Result<(), String>) {
-    if !matches!(result, Err(error) if error.starts_with("OCR_CANCELLED:")) {
+    if result.is_ok() {
         *slot = Some(result.clone());
     }
 }

@@ -4,13 +4,51 @@ use tauri::AppHandle;
 
 mod expansion;
 
+fn reader_path(path: &std::path::Path) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| {
+            ["png", "jpg", "jpeg", "webp", "bmp", "tiff", "tif", "pdf"]
+                .iter()
+                .any(|x| ext.eq_ignore_ascii_case(x))
+        })
+}
+
+#[cfg(test)]
+#[test]
+fn reader_import_must_exclude_external_media_probes() {
+    for name in ["scan.PNG", "scan.tiff", "file.pdf"] {
+        assert!(reader_path(name.as_ref()));
+    }
+    for name in [
+        "scan.png/movie.mov",
+        "clip.mp4",
+        "audio.mp3",
+        "animated.gif",
+        "no-ext",
+    ] {
+        assert!(!reader_path(name.as_ref()));
+    }
+}
+
 #[tauri::command]
 pub(crate) async fn describe_paths(
     app: AppHandle,
     paths: Vec<String>,
+    reader_only: Option<bool>,
 ) -> CommandResult<ImportBatchResult> {
     tauri::async_runtime::spawn_blocking(move || {
         let expanded_paths = expansion::expand_file_paths(&paths)?;
+        // A directory can be named photo.png. Never dispatch media probes
+        // through the metadata-only path before their engines are verified.
+        if reader_only == Some(true)
+            && expanded_paths
+                .files
+                .iter()
+                .any(|entry| !reader_path(&entry.path))
+        {
+            return Err("IMPORT_REQUIRES_ENGINES".into());
+        }
         let mut rejected = expanded_paths.rejected;
         let mut files = Vec::new();
         let mut unsupported_count = expanded_paths.unsupported_count;

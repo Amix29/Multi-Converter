@@ -1,7 +1,7 @@
 mod catalog;
 mod contracts;
 mod health;
-mod integrity;
+pub(crate) mod integrity;
 #[cfg(windows)]
 pub(crate) mod visual_cpp;
 
@@ -17,17 +17,24 @@ pub(crate) struct RepairReport {
 
 #[tauri::command]
 pub(crate) async fn repair_resources(
+    app: tauri::AppHandle,
     install_visual_cpp: Option<bool>,
+    reader_only: Option<bool>,
 ) -> Result<RepairReport, String> {
+    #[cfg(any(windows, debug_assertions))]
+    let _ = &app;
     #[cfg(windows)]
     return tauri::async_runtime::spawn_blocking(move || {
         if install_visual_cpp == Some(true) {
             visual_cpp::install_if_missing()?;
         }
         #[cfg(not(debug_assertions))]
-        let report = integrity::repair()?;
+        let report = integrity::repair(reader_only)?;
         #[cfg(debug_assertions)]
-        let report = RepairReport::default();
+        let report = {
+            let _ = reader_only;
+            RepairReport::default()
+        };
         Ok(RepairReport {
             needs_visual_cpp: !visual_cpp::ready(),
             ..report
@@ -37,8 +44,13 @@ pub(crate) async fn repair_resources(
     .map_err(|e| e.to_string())?;
     #[cfg(not(windows))]
     {
-        let _ = install_visual_cpp;
-        Ok(RepairReport::default())
+        let _ = (install_visual_cpp, reader_only);
+        #[cfg(debug_assertions)]
+        return Ok(RepairReport::default());
+        #[cfg(not(debug_assertions))]
+        tauri::async_runtime::spawn_blocking(move || integrity::portable::repair(&app, reader_only))
+            .await
+            .map_err(|e| e.to_string())?
     }
 }
 

@@ -10,8 +10,10 @@ pub(super) struct Entry<'a> {
     pub name: &'a str,
     pub size: u64,
     pub hash: &'a str,
+    #[cfg_attr(all(unix, not(test)), allow(dead_code))]
     pub id: &'a str,
 }
+#[cfg(any(windows, test))]
 pub(super) fn entry(row: &str) -> io::Result<Entry<'_>> {
     let mut fields = row.split('\t');
     let name = fields.next().ok_or(io::ErrorKind::InvalidData)?;

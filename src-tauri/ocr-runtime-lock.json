@@ -11,7 +11,7 @@
     "python": "3.12.10",
     "uv": "0.11.21",
     "requirements": "tools/ocr-runtime/requirements-windows-x64.lock.txt",
-    "requirementsSha256": "bb4f0031b90bd68cc44c5e888c23212148602cfe80708ddc8e3ea956aa98246a"
+    "requirementsSha256": "82a6c07f2ad3bc28c2cd00abd7eb6c789566befaa14d4addd2680d18290360ca"
   },
   "platformBuildEnvironments": {
     "windows-x64": {

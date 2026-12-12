@@ -14,7 +14,8 @@ paths for installed clients and builds pinned to earlier manifests.
 Windows checks bundled conversion engines, OCR runtime and original FP32
 models at startup and on request in Settings. It restores only missing or
 damaged files. An upgrade retires the prior local recovery archive. The
-custom profile still needs separate distribution approval. See [the OCR contract](V1_0_7_OCR.md) and
+[Windows supplement](THIRD_PARTY_ENGINES.md#windows-repair-distribution) and
+the shared macOS and Linux FP32 archive are published separately from the app. See [the OCR contract](V1_0_7_OCR.md) and
 [installed maintenance tests](TESTING.md#installed-windows-maintenance).
 
 Selecting ICO exposes per-file sizes and color depth directly in the conversion
