@@ -102,6 +102,8 @@ pub fn run() {
         .expect("error while building Multi-Converter")
         .run(|_, event| {
             if matches!(event, tauri::RunEvent::Exit) {
+                #[cfg(all(unix, not(debug_assertions)))]
+                engines::integrity::portable::release_views();
                 ocr::selection::clear();
             }
         });

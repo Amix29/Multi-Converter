@@ -44,6 +44,9 @@ const commands = [
   ["npm", ["run", "test:ocr:runtime"]],
   ["npm", ["run", "test:ocr:corpus"]],
   ["npm", ["run", "build"]],
+  ...(process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_REF === "refs/heads/codex/test" && !dryRun
+    ? [["python", ["scripts/stage-windows-repair-profile.py"]], ["npm", ["run", "prepare:windows-native-ocr", "--", "--check"]]]
+    : []),
   ["npm", ["run", "tauri:build"]],
 ];
 

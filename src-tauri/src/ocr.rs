@@ -4,7 +4,7 @@ pub(crate) mod pdf;
 mod pdf_image;
 mod pdf_selection;
 pub mod preview;
-mod runtime;
+pub(crate) mod runtime;
 mod runtime_archive;
 pub(crate) mod selection;
 mod supervisor;

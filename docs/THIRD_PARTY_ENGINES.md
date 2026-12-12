@@ -9,9 +9,15 @@ Multi-Converter itself is licensed under AGPL-3.0-or-later. Optional or bundled 
 The [2026-12-12 review](audits/2026-12-12/windows-repair-redistribution.md)
 covers the earlier 10,458-file inventory. The revised 10,453-file inventory
 excludes the four Microsoft VC++ DLLs and their source-package metadata.
-The user can obtain the runtime directly from Microsoft. Keep the 736-entry
-supplement private until the remaining notices and corresponding source
-requirements have been addressed.
+The user can obtain the runtime directly from Microsoft. The [736-entry supplement](https://github.com/Amix29/Multi-Converter/releases/tag/repair-windows-3a03944381811ced8b921080)
+is distributed with the matching source, build instructions and notices.
+See [the inventory and source checklist](../tools/windows-footprint/REPAIR-NOTICES.md).
+Keep the companion ZIP available for as long as these binaries are served.
+Recheck every new build. This review covers the supplement only.
+
+The [Linux x64 and macOS arm64 OCR resource release](https://github.com/Amix29/Multi-Converter/releases/tag/repair-ocr-72181e9e529042be35ce4680)
+includes the original model bytes, license, attribution and publisher references.
+It contains no packaged Python distribution or third-party conversion binaries.
 
 The GitHub release titles now identify [Windows x64 conversion engines](https://github.com/Amix29/Multi-Converter/releases/tag/engines-v0.1.0-alpha.0)
 and [Windows x64 PDFium 149.0.7825.0](https://github.com/Amix29/Multi-Converter/releases/tag/engines-v0.1.1-alpha.0).

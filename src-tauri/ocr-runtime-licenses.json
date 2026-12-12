@@ -377,7 +377,7 @@
     },
     {
       "name": "filelock",
-      "version": "4.2.1",
+      "version": "4.5.1",
       "licenseExpression": "MIT",
       "license": null,
       "licenseClassifiers": [
@@ -385,13 +385,13 @@
       ],
       "projectUrls": [
         "Documentation, https://py-filelock.readthedocs.io",
-        "Homepage, https://github.com/tox-dev/py-filelock",
-        "Source, https://github.com/tox-dev/py-filelock",
-        "Tracker, https://github.com/tox-dev/py-filelock/issues"
+        "Homepage, https://github.com/tox-dev/filelock",
+        "Source, https://github.com/tox-dev/filelock",
+        "Tracker, https://github.com/tox-dev/filelock/issues"
       ],
       "licenseFiles": [
         {
-          "path": "_internal/filelock-4.2.1.dist-info/licenses/LICENSE",
+          "path": "_internal/filelock-4.5.1.dist-info/licenses/LICENSE",
           "bytes": 1088,
           "sha256": "608c89d5060ae9921adccf3236695bc654a9946e12323ef6c021dfa04e294d48"
         }

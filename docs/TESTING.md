@@ -135,14 +135,15 @@ To reproduce the repair index with Python 3.11+, run
 `python -B tools/windows-footprint/repair_index.py "<release OUT_DIR>/installed.tsv" "<archive directory>" "<private output>"`.
 Supply the six original Windows ZIPs named in the index. The pinned local
 LibreOffice archive is also accepted. Compare the generated repair-index.tsv
-byte for byte with tools/windows-footprint/repair-index.tsv. Keep the
-content-addressed supplement private until redistribution is approved.
-An optional development-only UTF-8 file
-`%LOCALAPPDATA%/com.multiconverter.desktop/repair-source.txt` can point at an
-absolute local src-tauri directory with the matching staged profile. No
-such reference is bundled. Test release downloads without that file and
-without MULTI_CONVERTER_REPAIR_PORT. The latter is a loopback-only test
-override for the supplement. Each source must pass the same file hashes.
+byte for byte with tools/windows-footprint/repair-index.tsv. Check the
+[public supplement and companion](THIRD_PARTY_ENGINES.md#windows-repair-distribution).
+Leave MULTI_CONVERTER_REPAIR_PORT unset for public tests. Local source
+directories are no longer used. Measure the first image import separately
+from inference, including during background resource verification.
+
+Run `cargo test --locked --manifest-path src-tauri/Cargo.toml public_model_range_and_local_reuse -- --ignored`
+to verify a real partial download and cache reuse. On Unix this also exercises
+the private model directory. Use the native CI jobs for host-specific checks.
 
 Run `python -B tools/windows-footprint/test_legacy.py` on Windows to exercise
 the cleanup helper independently, including a second run and a hard link.

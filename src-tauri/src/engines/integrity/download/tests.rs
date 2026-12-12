@@ -9,14 +9,14 @@ const MAP: &str = "hash\n@test\tarchive.zip\ntest\t10\t3\t0";
 fn detects_same_length_damage_and_skips_a_healthy_inventory() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
-    let parts = missing(root, ROW, MAP).unwrap();
+    let parts = missing(root, ROW, MAP, None).unwrap();
     assert_eq!(parts.len(), 1);
     assert!(apply(root, &parts[0], b"bad").is_err());
     apply(root, &parts[0], b"abc").unwrap();
-    assert!(missing(root, ROW, MAP).unwrap().is_empty());
-    assert_eq!(repair(root, ROW).unwrap().downloaded_bytes, 0);
+    assert!(missing(root, ROW, MAP, None).unwrap().is_empty());
+    assert_eq!(repair(root, ROW, None).unwrap().downloaded_bytes, 0);
     std::fs::write(root.join("ocr/model"), b"abd").unwrap();
-    assert_eq!(missing(root, ROW, MAP).unwrap().len(), 1);
+    assert_eq!(missing(root, ROW, MAP, None).unwrap().len(), 1);
 }
 
 #[test]
@@ -25,6 +25,7 @@ fn requires_exact_partial_response_and_discards_partial_output() {
         ("206 Partial Content", "10-12", "abc", true),
         ("206 Partial Content", "10-12", "ab", false),
         ("206 Partial Content", "9-11", "abc", false),
+        ("206 Partial Content", "10-12/invalid", "abc", false),
         ("200 OK", "10-12", "abc", false),
     ] {
         let server = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -51,7 +52,30 @@ fn never_combines_distinct_sources_or_large_gaps() {
     let dir = tempfile::tempdir().unwrap();
     let rows = [ROW; 4].join("\n");
     let idx = "hash\n@test\ta.zip\n@other\tb.zip\ntest\t10\t3\t0\ntest\t120\t3\t0\ntest\t800\t3\t0\nother\t810\t3\t0";
-    let parts = missing(dir.path(), &rows, idx).unwrap();
+    let parts = missing(dir.path(), &rows, idx, None).unwrap();
     assert_eq!(group_end(&parts), 2);
     assert_eq!(group_end(&parts[2..]), 1);
+}
+
+#[test]
+fn reader_phase_and_remaining_engines_are_disjoint_and_complete() {
+    for id in [
+        "ocr",
+        "pdfium",
+        "libvips",
+        "ffmpeg",
+        "ffprobe",
+        "libreoffice",
+        "pandoc",
+    ] {
+        assert!(selected(id, None));
+        assert_ne!(selected(id, Some(true)), selected(id, Some(false)));
+    }
+    let dir = tempfile::tempdir().unwrap();
+    assert!(
+        missing(dir.path(), ROW, MAP, Some(false))
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(missing(dir.path(), ROW, MAP, Some(true)).unwrap().len(), 1);
 }

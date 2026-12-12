@@ -58,14 +58,16 @@ try {
     }
   };
   await capture("start");
-  await drop([path.resolve(cases[0].input)]);
-  // A cold start can overlap the installed resource inventory check.
+  // Include dispatch while background integrity checks may still be running.
   const startedImport = Date.now();
+  await drop([path.resolve(cases[0].input)]);
   await page.getByTestId("workspace-file").waitFor({ timeout: 120_000 }).catch(async error => {
     await capture("import-timeout");
     throw error;
   });
-  console.log("First OCR file visible after", Date.now() - startedImport, "ms");
+  const firstImportMs = Date.now() - startedImport;
+  console.log("First OCR file visible after", firstImportMs, "ms");
+  assert(firstImportMs < 5000, "Image metadata waited for engine verification");
   await page.getByRole("button", { name: /^(Extraire le texte|Extract text)$/ }).click();
   const dialog = page.getByRole("dialog").filter({ has: page.locator("#ocr-title") });
   const error = dialog.locator(".ocr-processing-error");
@@ -95,7 +97,7 @@ try {
     videoProfile = await checkVideoProfile(page, executable, path.resolve("tests/fixtures/formats/sample.mp4"), capture, profile);
   }
   await writeFile(report, JSON.stringify({ runtime: info.runtime, provider: info.provider,
-    fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
+    firstImportMs, fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
     folderImport, compression, videoProfile, icons, expectedError: expectedError ?? null }, null, 2));
 } finally {
   if (browser) await browser.close().catch(() => {});

@@ -1,23 +1,16 @@
 //! Range requests for individual ZIP entries. No remote manifest, paths or
 //! compression flags are trusted. A whole-archive 200 is deliberately rejected.
+use super::http::{MAX_REQUEST, client, fetch};
 use super::{Entry, RepairReport, entry, healthy, replace};
 use flate2::read::DeflateDecoder;
-use reqwest::{
-    blocking::Client,
-    header::{CONTENT_RANGE, RANGE},
-    redirect::Policy,
-};
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs::File,
-    io::{self, Read},
-    path::{Path, PathBuf},
-    time::Duration,
+    io,
+    path::Path,
 };
 
 const INDEX: &str = include_str!("../../../../tools/windows-footprint/repair-index.tsv");
 const ORIGIN: &str = "https://github.com/Amix29/Multi-Converter/releases/download/";
-const MAX_REQUEST: u64 = 96 * 1024 * 1024;
 type Result<T> = std::result::Result<T, String>;
 
 struct Part<'a> {
@@ -28,7 +21,27 @@ struct Part<'a> {
     deflate: bool,
 }
 
-fn missing<'a>(root: &Path, inventory: &'a str, index: &'static str) -> Result<Vec<Part<'a>>> {
+fn selected(id: &str, reader_only: Option<bool>) -> bool {
+    reader_only.is_none_or(|reader| reader == matches!(id, "ocr" | "pdfium" | "libvips"))
+}
+
+#[cfg(not(debug_assertions))]
+pub(super) fn update_blocked(
+    reader_only: Option<bool>,
+    ids: impl Iterator<Item = String>,
+) -> Result<()> {
+    let mut blocked = super::BLOCKED.write().map_err(|e| e.to_string())?;
+    blocked.retain(|id| !selected(id, reader_only));
+    blocked.extend(ids);
+    Ok(())
+}
+
+fn missing<'a>(
+    root: &Path,
+    inventory: &'a str,
+    index: &'static str,
+    reader_only: Option<bool>,
+) -> Result<Vec<Part<'a>>> {
     let mut rows = index.lines().skip(1).peekable();
     let mut packages = BTreeMap::new();
     while rows.peek().is_some_and(|s| s.starts_with('@')) {
@@ -41,7 +54,7 @@ fn missing<'a>(root: &Path, inventory: &'a str, index: &'static str) -> Result<V
     for line in inventory.lines() {
         let item = entry(line).map_err(|e| e.to_string())?;
         let row = rows.next().ok_or("Incomplete repair index")?;
-        if healthy(root, &item) {
+        if !selected(item.id, reader_only) || healthy(root, &item) {
             continue;
         }
         let mut fields = row.split('\t');
@@ -72,99 +85,6 @@ fn missing<'a>(root: &Path, inventory: &'a str, index: &'static str) -> Result<V
     Ok(parts)
 }
 
-fn client(loopback: bool) -> Result<Client> {
-    // Use the same provider as the Tauri updater even when repair runs first.
-    if rustls::crypto::CryptoProvider::get_default().is_none() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
-    }
-    let builder = Client::builder()
-        .connect_timeout(Duration::from_secs(8))
-        .timeout(Duration::from_secs(120))
-        .referer(false)
-        .user_agent("Multi-Converter/repair");
-    let builder = if loopback {
-        builder.no_proxy().redirect(Policy::none())
-    } else {
-        builder.https_only(true).redirect(Policy::custom(|attempt| {
-            if attempt.previous().len() < 5
-                && attempt.url().host_str().is_some_and(|host| {
-                    host == "github.com" || host.ends_with(".githubusercontent.com")
-                })
-            {
-                attempt.follow()
-            } else {
-                attempt.stop()
-            }
-        }))
-    };
-    builder
-        .build()
-        .map_err(|_| "Repair client unavailable".into())
-}
-
-fn fetch(client: &Client, url: &str, start: u64, end: u64) -> Result<Vec<u8>> {
-    if end <= start || end - start > MAX_REQUEST {
-        return Err("Invalid bounds".into());
-    }
-    let range = format!("{start}-{}", end - 1);
-    let response = client
-        .get(url)
-        .header(RANGE, format!("bytes={range}"))
-        .header("Accept-Encoding", "identity")
-        .send()
-        .map_err(|_| "Network unavailable")?;
-    let header = response
-        .headers()
-        .get(CONTENT_RANGE)
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default();
-    if response.status() != 206
-        || !header.starts_with(&format!("bytes {range}/"))
-        || response
-            .content_length()
-            .is_some_and(|len| len != end - start)
-    {
-        return Err("Component unavailable".into());
-    }
-    let mut data = Vec::with_capacity((end - start) as usize);
-    response
-        .take(end - start + 1)
-        .read_to_end(&mut data)
-        .map_err(|_| "Incomplete response")?;
-    if data.len() as u64 != end - start {
-        return Err("Incomplete transfer".into());
-    }
-    Ok(data)
-}
-
-// An optional local, already staged development profile can serve the
-// unpublished supplement. Never accept a path from IPC or a download.
-fn staged_source() -> Option<PathBuf> {
-    let path = dirs::data_local_dir()?.join("com.multiconverter.desktop/repair-source.txt");
-    let base = PathBuf::from(std::fs::read_to_string(path).ok()?.trim());
-    if !base.is_absolute()
-        || !matches!(base.components().next()?,std::path::Component::Prefix(p)
-        if matches!(p.kind(),std::path::Prefix::Disk(_)))
-    {
-        return None;
-    }
-    Some(base)
-}
-fn local(root: &Path, base: &Path, item: &Entry) -> io::Result<()> {
-    let source = if let Some(name) = item.name.strip_prefix("ocr/native-v1/") {
-        base.join("bundled-engine-profiles/windows-x64/native-system/ocr")
-            .join(name)
-    } else if let Some(name) = item.name.strip_prefix("engines/libreoffice/compatible/") {
-        base.join("bundled-engine-profiles/windows-x64/v3/libreoffice")
-            .join(name)
-    } else if let Some(name) = item.name.strip_prefix("engines/") {
-        base.join("bundled-engines").join(name)
-    } else {
-        return Err(io::ErrorKind::NotFound.into());
-    };
-    replace(root, item, File::open(source)?)
-}
-
 fn apply(root: &Path, part: &Part, bytes: &[u8]) -> io::Result<()> {
     if part.deflate {
         replace(root, &part.item, DeflateDecoder::new(bytes))
@@ -193,12 +113,16 @@ fn group_end(parts: &[Part]) -> usize {
     count
 }
 
-pub(super) fn repair(root: &Path, inventory: &str) -> Result<RepairReport> {
-    let missing = missing(root, inventory, INDEX)?;
+pub(super) fn repair(
+    root: &Path,
+    inventory: &str,
+    reader_only: Option<bool>,
+) -> Result<RepairReport> {
+    let missing = missing(root, inventory, INDEX, reader_only)?;
     #[cfg(not(debug_assertions))]
     {
         let ids: BTreeSet<_> = missing.iter().map(|p| p.item.id.to_owned()).collect();
-        *super::BLOCKED.write().map_err(|e| e.to_string())? = ids.into_iter().collect();
+        update_blocked(reader_only, ids.into_iter())?;
     }
     run(root, missing)
 }
@@ -220,22 +144,7 @@ fn run(root: &Path, parts: Vec<Part>) -> Result<RepairReport> {
         .ok()
         .and_then(|s| s.parse::<u16>().ok());
     let local_client = mirror.map(|_| client(true)).transpose()?;
-    let source = staged_source();
-    let remaining: Vec<_> = parts
-        .into_iter()
-        .filter(|part| {
-            if part.archive.starts_with("repair-windows-")
-                && mirror.is_none()
-                && let Some(base) = &source
-                && local(root, base, &part.item).is_ok()
-            {
-                restored.insert(part.item.id.to_owned());
-                return false;
-            }
-            true
-        })
-        .collect();
-    let mut pending = remaining.as_slice();
+    let mut pending = parts.as_slice();
     while let Some(first) = pending.first() {
         let (group, rest) = pending.split_at(group_end(pending));
         pending = rest;

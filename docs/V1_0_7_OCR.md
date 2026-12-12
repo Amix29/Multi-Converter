@@ -1,5 +1,20 @@
 # V1.0.7 Local OCR Contract And Evidence
 
+## 2026-12-12 — Startup and recovery
+
+Image and PDF metadata can be imported while startup checks run. Expanded
+paths that might need a media probe must wait. OCR and page previews wait
+for their dependencies. Cancellation also applies while waiting.
+
+Linux x64 and macOS arm64 use a compiled index of original FP32 model bytes.
+If a model file is missing or damaged, request only its compressed range from
+the [model release](THIRD_PARTY_ENGINES.md#windows-repair-distribution).
+Build a private view of verified bundle files and cached replacements. Never
+write to the mounted AppImage or signed application. A damaged extracted
+runtime is repaired from its authenticated bundled ZIP. A damaged runtime
+ZIP itself still needs replacement. Check native startup and packaging on
+each host before declaring support validated.
+
 ## 2026-12-12 — Windows Visual C++ prerequisite
 
 The Windows runtime lock now contains 536 files (27,906,320 bytes). All

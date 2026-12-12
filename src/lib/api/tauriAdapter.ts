@@ -19,8 +19,46 @@ import type {
 export function createTauriApi(): MultiConverterApi {
   type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "downloadedBytes" | "selectiveRepair" | "needsVisualCpp">;
   let checking: Promise<Report> | undefined;
+  let reader: Promise<Report> | undefined;
+  const waiting = new Map<string, () => void>();
+  async function afterCheck<T>(id: string, barrier: Promise<Report> | undefined, run: () => Promise<T>) {
+    if (barrier) {
+      if (waiting.has(id)) throw new Error("Duplicate job");
+      const canceled = new Promise<never>((_, reject) => {
+        waiting.set(id, () => reject(new Error("Canceled")));
+      });
+      try {
+        await Promise.race([barrier, canceled]);
+      } finally {
+        waiting.delete(id);
+      }
+    }
+    return run();
+  }
+  async function cancel(id: string, command: string) {
+    const stop = waiting.get(id);
+    if (!stop) return invoke<boolean>(command, { jobId: id });
+    stop();
+    return true;
+  }
+  const readerPath = (path: string) => /\.(?:png|jpe?g|webp|bmp|tiff?|pdf)$/i.test(path);
+  async function startCheck(installVisualCpp: boolean): Promise<Report> {
+    reader = invoke<Report>("repair_resources", { installVisualCpp, readerOnly: true });
+    const first = await reader;
+    if (!first.selectiveRepair) return first;
+    const rest = await invoke<Report>("repair_resources", { readerOnly: false });
+    return {
+      ...first,
+      damagedResources: [...(first.damagedResources ?? []), ...(rest.damagedResources ?? [])].sort(),
+      repairedResources: [...(first.repairedResources ?? []), ...(rest.repairedResources ?? [])].sort(),
+      downloadedBytes: (first.downloadedBytes ?? 0) + (rest.downloadedBytes ?? 0),
+    };
+  }
   async function checkEngines(installVisualCpp = false) {
-    checking ??= invoke<Report>("repair_resources", { installVisualCpp }).finally(() => { checking = undefined; });
+    checking ??= startCheck(installVisualCpp).finally(() => {
+      checking = undefined;
+      reader = undefined;
+    });
     const report = await checking;
     const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
     const checks = diagnostics.checks.map((check) => report.damagedResources?.includes(check.id)
@@ -62,28 +100,42 @@ export function createTauriApi(): MultiConverterApi {
       invoke<number>("save_batch_recovery", { plan }),
     clearBatchRecovery: () => invoke<boolean>("clear_batch_recovery"),
     async describePaths(paths) {
-      // File analysis may start ffprobe. Let any startup repair finish first.
+      // Image and PDF metadata do not require external media probes.
+      if (checking && paths.every(readerPath)) {
+        try {
+          return await invoke<ImportBatchResult>("describe_paths", { paths, readerOnly: true });
+        } catch (error) {
+          if (error !== "IMPORT_REQUIRES_ENGINES") throw error;
+        }
+      }
       await checking;
       return invoke<ImportBatchResult>("describe_paths", { paths });
     },
     saveClipboardFiles: (files) =>
       invoke<string[]>("save_clipboard_files", { files }),
-    convert: (job) => invoke<ConversionResult>("start_conversion", { job }),
+    convert: (job) => afterCheck(job.id, checking,
+      () => invoke<ConversionResult>("start_conversion", { job })),
     cancelConversion: (jobId) =>
-      invoke<boolean>("cancel_conversion", { jobId }),
-    estimateOutputSize: (request) => invoke<SizeEstimate>("estimate_output_size", { request }),
-    previewSourceImage: (path) => invoke<ImagePreview>("preview_source_image", { path }),
+      cancel(jobId, "cancel_conversion"),
+    estimateOutputSize: (request) => afterCheck(request.id, checking,
+      () => invoke<SizeEstimate>("estimate_output_size", { request })),
+    async previewSourceImage(path) {
+      await reader;
+      return invoke<ImagePreview>("preview_source_image", { path });
+    },
     getOcrRuntimeInfo: () => invoke<OcrRuntimeInfoV1>("get_ocr_runtime_info"),
     exportOcrText: (text, destinationDir) =>
       invoke<ExportResult>("export_ocr_text", { text, destinationDir }),
-    previewOcrPage: (path, page, thumbnail = false, selection) =>
-      invoke<{ image: string; width: number; height: number }>(
+    async previewOcrPage(path, page, thumbnail = false, selection) {
+      await reader;
+      return invoke<{ image: string; width: number; height: number }>(
         "preview_ocr_page",
         { path, page, thumbnail, selection: selection ?? null },
-      ),
-    recognizeImage: (path, jobId) =>
-      invoke<OcrDocumentResultV1>("recognize_image", { path, jobId }),
-    cancelOcr: (jobId) => invoke<boolean>("cancel_ocr", { jobId }),
+      );
+    },
+    recognizeImage: (path, jobId) => afterCheck(jobId, reader,
+      () => invoke<OcrDocumentResultV1>("recognize_image", { path, jobId })),
+    cancelOcr: (jobId) => cancel(jobId, "cancel_ocr"),
     onOcrProgress: async (callback) =>
       listen<OcrProgressV1>("ocr-progress", (event) => callback(event.payload)),
     revealFile: (filePath) => invoke<boolean>("reveal_file", { filePath }),

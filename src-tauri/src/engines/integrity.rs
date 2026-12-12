@@ -1,14 +1,18 @@
 //! Only compiled-in paths and digests can authorize an installed file replacement.
-#[cfg(all(windows, any(test, not(debug_assertions))))]
+#[cfg(any(all(windows, test), not(debug_assertions)))]
 use super::RepairReport;
 #[cfg(all(windows, any(test, not(debug_assertions))))]
 mod download;
-#[cfg(any(test, all(windows, not(debug_assertions))))]
+#[cfg(any(test, not(debug_assertions)))]
 mod files;
+#[cfg(any(test, not(debug_assertions)))]
+mod http;
+#[cfg(any(test, all(unix, not(debug_assertions))))]
+pub(crate) mod portable;
 #[cfg(all(windows, any(test, not(debug_assertions))))]
 #[path = "../../../tools/windows-footprint/storage.rs"]
 mod storage;
-#[cfg(any(test, all(windows, not(debug_assertions))))]
+#[cfg(any(test, not(debug_assertions)))]
 use files::*;
 
 #[cfg(all(windows, not(debug_assertions)))]
@@ -33,13 +37,13 @@ fn root() -> Result<std::path::PathBuf, String> {
         .ok_or("Missing application directory".into())
 }
 #[cfg(all(windows, not(debug_assertions)))]
-pub(super) fn repair() -> Result<RepairReport, String> {
+pub(super) fn repair(reader_only: Option<bool>) -> Result<RepairReport, String> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOCK.lock().map_err(|e| e.to_string())?;
     let root = root()?;
     files::sweep(&root);
-    let report = download::repair(&root, INVENTORY)?;
-    *BLOCKED.write().map_err(|e| e.to_string())? = report.damaged_resources.clone();
+    let report = download::repair(&root, INVENTORY, reader_only)?;
+    download::update_blocked(reader_only, report.damaged_resources.iter().cloned())?;
     Ok(report)
 }
 #[cfg(all(windows, not(debug_assertions)))]

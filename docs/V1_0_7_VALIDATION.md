@@ -1,5 +1,24 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Public repair resources and first image import
+
+- Published two [resource releases](THIRD_PARTY_ENGINES.md#windows-repair-distribution).
+  The Windows inventory uses 9,717 entries in existing packs and 736 in
+  the new supplement. Microsoft setup stays upstream.
+- Windows x64 WebView, first fixture visible after drop, 15,741 ms on the
+  previous installed build and 52 ms on a local production build with a
+  disposable copy of the installed resources. This compares two runs with
+  different storage/cache conditions. It excludes text recognition.
+- No local mirror or development pointer. Removed FFmpeg and recognition
+  files and modified PDFium, ONNX Runtime, detection weights and a LibreOffice
+  registry resource on that copy. Startup restored exact hashes from GitHub
+  and displayed 134 Mo. Seven exports passed. A separate clean run checked
+  OCR, image settings, ICO and VP9. These are development receipts in
+  `output/portable`, separate from installer qualification.
+- Verified a partial download and cache reuse for the shared model release.
+  Native Linux and macOS validation is tracked in GitHub Actions. Separate
+  downloadable packs for those hosts' conversion engines are still pending.
+
 ## 2026-12-12 — Windows x64 with system Visual C++
 
 Local NSIS 1.0.7 supersedes the earlier candidate with the same version.

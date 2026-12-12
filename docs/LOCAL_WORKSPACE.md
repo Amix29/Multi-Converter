@@ -4,8 +4,8 @@
 
 The latest local NSIS installer, updater signature, checksum and selected
 receipts are in `output/windows-official-2026-12-12/` in the primary checkout.
-Use the installer SHA-256 in [validation](V1_0_7_VALIDATION.md). The local
-repair source points at that checkout's `src-tauri`. Its new
+Use the installer SHA-256 in [validation](V1_0_7_VALIDATION.md). The development repair pointer has been retired.
+The
 `bundled-engine-profiles/windows-x64/native-system/ocr` is staged from the
 verified development tree. Keep the historical `native-v1` source intact.
 The ignored `output/win-official/` in the mc-polish worktree includes private
@@ -19,7 +19,7 @@ validation ledger for the preceding installer. The private test folder
 `output/win-selective/` in mc-polish contains the staged profile, original
 ZIPs, temporary WebView profiles and Windows registration backups. Keep
 these separate from application release assets. [Testing](TESTING.md#installed-windows-maintenance)
-documents how to reproduce the profile and configure the local source.
+documents how to reproduce the profile and check the public repair assets.
 
 ## 2026-12-12 — Offline repair and ICO candidate
 

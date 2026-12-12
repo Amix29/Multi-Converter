@@ -259,7 +259,7 @@ fn canceled_verification_is_not_cached() {
 
     let failed = Err("OCR_RUNTIME_UNVERIFIED:ressource modifiée".to_string());
     retain_verification_result(&mut slot, &failed);
-    assert_eq!(slot, Some(failed));
+    assert!(slot.is_none(), "a repaired installation must be retryable");
 }
 
 #[test]

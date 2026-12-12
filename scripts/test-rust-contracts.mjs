@@ -117,13 +117,13 @@ assert.deepEqual(
 const actualSignatures = new Map(actualSignatureEntries);
 const expectedSignatures = new Map([
   ["pick_file_paths", "async fn pick_file_paths()->CommandResult<Vec<String>>"],
-  ["describe_paths", "async fn describe_paths(app:AppHandle,paths:Vec<String>)->CommandResult<ImportBatchResult>"],
+  ["describe_paths", "async fn describe_paths(app:AppHandle,paths:Vec<String>,reader_only:Option<bool>)->CommandResult<ImportBatchResult>"],
   ["save_clipboard_files", "async fn save_clipboard_files(files:Vec<ClipboardFile>)->CommandResult<Vec<String>>"],
   ["pick_output_folder", "async fn pick_output_folder()->CommandResult<Option<String>>"],
   ["create_temp_output_folder", "fn create_temp_output_folder()->CommandResult<String>"],
   ["cleanup_temp_output_folder", "fn cleanup_temp_output_folder(folder:String)->CommandResult<bool>"],
-  ["bootstrap_dependencies", "fn bootstrap_dependencies(app:AppHandle)->CommandResult<DependencyBootstrap>"],
-  ["repair_resources", "async fn repair_resources(install_visual_cpp:Option<bool>)->Result<RepairReport,String>"],
+  ["bootstrap_dependencies", "async fn bootstrap_dependencies(app:AppHandle)->CommandResult<DependencyBootstrap>"],
+  ["repair_resources", "async fn repair_resources(app:tauri::AppHandle,install_visual_cpp:Option<bool>,reader_only:Option<bool>)->Result<RepairReport,String>"],
   ["damaged_resources", "async fn damaged_resources()->Result<Vec<String>,String>"],
   ["engine_statuses", "fn engine_statuses(app:AppHandle)->Vec<ToolStatus>"],
   ["start_conversion", "async fn start_conversion(app:AppHandle,job:ConversionJob)->CommandResult<ConversionResult>"],
