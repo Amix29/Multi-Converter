@@ -40,7 +40,7 @@ pub fn generate() {
             "engines/libreoffice/compatible",
         ),
         (
-            "bundled-engine-profiles/windows-x64/native-v1/ocr",
+            "bundled-engine-profiles/windows-x64/native-system/ocr",
             "ocr/native-v1",
         ),
     ] {

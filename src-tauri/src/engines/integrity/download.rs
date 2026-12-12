@@ -152,7 +152,7 @@ fn staged_source() -> Option<PathBuf> {
 }
 fn local(root: &Path, base: &Path, item: &Entry) -> io::Result<()> {
     let source = if let Some(name) = item.name.strip_prefix("ocr/native-v1/") {
-        base.join("bundled-engine-profiles/windows-x64/native-v1/ocr")
+        base.join("bundled-engine-profiles/windows-x64/native-system/ocr")
             .join(name)
     } else if let Some(name) = item.name.strip_prefix("engines/libreoffice/compatible/") {
         base.join("bundled-engine-profiles/windows-x64/v3/libreoffice")

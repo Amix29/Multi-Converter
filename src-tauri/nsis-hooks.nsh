@@ -7,7 +7,13 @@ SetCompressorDictSize 128
 
 !macro NSIS_HOOK_POSTINSTALL
   InitPluginsDir
-  ; Retire only the previous application's private reserve.
+  ; Retire only known files from the previous app-local VC++ profile.
+  Delete "$INSTDIR\ocr\native-v1\runtime\windows-x64\MSVCP140.dll"
+  Delete "$INSTDIR\ocr\native-v1\runtime\windows-x64\MSVCP140_1.dll"
+  Delete "$INSTDIR\ocr\native-v1\runtime\windows-x64\VCRUNTIME140.dll"
+  Delete "$INSTDIR\ocr\native-v1\runtime\windows-x64\VCRUNTIME140_1.dll"
+  Delete "$INSTDIR\ocr\native-v1\runtime\windows-x64\licenses\microsoft\source-package-metadata.xml"
+  RMDir "$INSTDIR\ocr\native-v1\runtime\windows-x64\licenses\microsoft"
   Delete "$INSTDIR\mc-recovery.bin"
   File "/oname=$PLUGINSDIR\mc-footprint.exe" "${MC_FOOTPRINT_TOOL}"
   !delfile "${MC_FOOTPRINT_TOOL}"

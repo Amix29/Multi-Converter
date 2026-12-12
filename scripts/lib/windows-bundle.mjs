@@ -11,7 +11,7 @@ export function bundleWindows(invoke, env) {
   // receives the shorter path even from a deeply nested worktree.
   const alias = path.join(source, `.mc-p-${process.pid}`);
   const target = path.resolve("src-tauri/bundled-engine-profiles/windows-x64/v3");
-  const nativeTarget = path.resolve("src-tauri/bundled-engine-profiles/windows-x64/native-v1");
+  const nativeTarget = path.resolve("src-tauri/bundled-engine-profiles/windows-x64/native-system");
   const nativeAlias = path.join(source, `.mc-n-${process.pid}`);
   const config = path.join(os.tmpdir(), `mc-tauri-bundle-${process.pid}.json`);
   fs.symlinkSync(target, alias, "junction");
@@ -21,7 +21,7 @@ export function bundleWindows(invoke, env) {
       createUpdaterArtifacts: Boolean(env.TAURI_SIGNING_PRIVATE_KEY?.trim()),
       resources: {
         "bundled-engine-profiles/windows-x64/v3/libreoffice/": null,
-        "bundled-engine-profiles/windows-x64/native-v1/ocr/": null,
+        "bundled-engine-profiles/windows-x64/native-system/ocr/": null,
         [path.relative(source, path.join(alias, "libreoffice"))]: "engines/libreoffice/compatible/",
         [path.relative(source, path.join(nativeAlias, "ocr"))]: "ocr/native-v1/",
       },

@@ -308,7 +308,7 @@ rejection. The canonical Windows engine validator checks the prepared direct
 profile and every retained OCR runtime/model file against the embedded locks.
 The original `windows-headless-v1` archive remains a historical reproducible lot;
 Windows packaging keeps `windows-conversion-direct-v3` Office data in the v3
-tree and uses `windows-native-ocr-v1` under `windows-x64/native-v1/ocr` for OCR.
+tree and uses `windows-native-ocr-v1` under `windows-x64/native-system/ocr` for OCR.
 The previous OCR runtime and model trees remain provenance/recovery inputs.
 The [native worker guide](../tools/ocr-runtime/native-worker/README.md) describes
 explicit source preparation; its five official FP32 ONNX files are stored with
@@ -362,10 +362,14 @@ mixed native/legacy model/runtime markers fail. The original global locks and
 the other platforms remain unchanged. `test-lifecycle.py` exercises the real
 worker's cancellation/retry, malformed/oversized requests and source/output
 protection; run native worker Rust tests and Clippy separately from app gates.
-`audit-runtime-imports.py` checks normal/delayed PE imports and rejects MSVC
-resolved only from the host. The lifecycle probe also verifies actual loaded
-Microsoft/ONNX module paths. `prepare-microsoft-runtime.py` decodes the pinned
-signed source package without running its installer; see the worker guide.
+The installed location remains `ocr/native-v1`. The PE audit checks normal and
+delayed imports. The lifecycle test verifies that the four declared Visual C++
+libraries resolve from System32 and ONNX Runtime from the worker directory.
+Run `cargo test --manifest-path src-tauri/Cargo.toml microsoft_download_and_cleanup -- --ignored`
+on Windows to verify the pinned Microsoft download and temporary cleanup.
+This test never launches setup. Use a disposable clean Windows VM without
+the x64 runtime to test consent, cancellation, elevation, restart and OCR
+after installation. Never remove the host's shared runtime for this test.
 
 `verify:windows-engine-package` hashes every decoded file without extracting
 the installed tree. Its executable comparison reproduces only Tauri 2.11.2's

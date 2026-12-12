@@ -405,6 +405,8 @@
   "session.stay": "Rester",
   "session.discard": "Abandonner et continuer",
   "session.busy": "Une opération est encore en cours ou la fermeture a échoué. Réessayez après sa fin.",
+  "diagnostics.microsoft": "L’OCR nécessite Visual C++ x64. Le programme d’installation sera téléchargé auprès de Microsoft et vérifié avant son ouverture.",
+  "diagnostics.installMicrosoft": "Installer Visual C++",
   "diagnostics.title": "Moteurs de conversion",
   "diagnostics.help": "Un moteur indisponible ne bloque que les conversions qui en dépendent. Réinstallez l’application si une ressource embarquée manque.",
   "diagnostics.ready": "Prêt",

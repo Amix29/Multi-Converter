@@ -3,7 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileHash, safeResourcePath, verifyContent } from "./direct-engine-resources.mjs";
 
-export const nativeOcrRoot = "src-tauri/bundled-engine-profiles/windows-x64/native-v1/ocr";
+export const nativeOcrRoot = "src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr";
 export const nativeOcrPolicy = "src-tauri/windows-native-ocr-profile.json";
 export const nativeWorkerSource = "tools/ocr-runtime/native-worker";
 
@@ -95,10 +95,43 @@ export async function verifyNativeOcr(root = nativeOcrRoot) {
     || JSON.stringify(policy.sourceModelArtifact) !== JSON.stringify(source.modelArtifact)
     || policy.workerSourceSha256 !== await compiledSourceHash()) throw Error("Native OCR origin/source changed; rebuild and review the profile");
   const runtime = await verifyContent(path.join(root, "runtime/windows-x64"), "runtime-manifest.json", policy.artifact);
+  if (runtime.files.some(({ path }) => /^(?:msvcp|vcruntime|licenses\/microsoft\/)/i.test(path))) {
+    throw Error("Microsoft Visual C++ is a system prerequisite");
+  }
   const models = await verifyContent(path.join(root, "models"), "models-lock.json", policy.modelArtifact);
   if (runtime.distributionProfile !== policy.profileId || models.distributionProfile !== policy.profileId
     || runtime.sourceAggregateSha256 !== original.artifact.aggregateSha256
     || models.sourceAggregateSha256 !== source.modelArtifact.aggregateSha256
     || models.encoding !== "byte-shuffle4-v1") throw Error("Unknown native OCR distribution marker");
   return policy;
+}
+
+// Reuse a previously verified development profile without editing the old
+// hardlinks. The shipping lock independently checks the derived resources.
+export async function stageSystemOcr() {
+  const legacy = nativeOcrRoot.replace("/native-system/", "/native-v1/");
+  if (await fs.stat(nativeOcrRoot).then(() => true, error => {
+    if (error.code !== "ENOENT") throw error;
+    return false;
+  })) return;
+  const dir = "runtime/windows-x64";
+  const name = "runtime-manifest.json";
+  const manifest = JSON.parse(await fs.readFile(path.join(legacy, dir, name), "utf8"));
+  verifyManifestOrigin(manifest, {
+    fileCount: 541, totalBytes: 28822022,
+    aggregateSha256: "30f547b15da90df7c1ca753e6cc6512a6e6f705658a34ddfbc956d948f3452f0",
+  });
+  const staging = await fs.mkdtemp(path.join(path.dirname(path.dirname(nativeOcrRoot)), ".system-ocr-"));
+  const root = path.join(staging, "ocr");
+  for (const relative of await regularFiles(legacy)) {
+    if (relative === dir + "/" + name || relative.startsWith(dir + "/") &&
+        /^(?:msvcp|vcruntime|licenses\/microsoft\/)/i.test(relative.slice(dir.length + 1))) continue;
+    await linkVerified(path.join(legacy, relative), path.join(root, relative));
+  }
+  const { distributionProfile, sourceAggregateSha256, runtime, provider, sourceWheel } = manifest;
+  await createContentManifest(path.join(root, dir), name, {
+    distributionProfile, sourceAggregateSha256, runtime, provider, sourceWheel,
+  });
+  await verifyNativeOcr(root);
+  await fs.rename(staging, path.dirname(nativeOcrRoot));
 }

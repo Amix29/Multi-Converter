@@ -1,5 +1,22 @@
 # V1.0.7 Local OCR Contract And Evidence
 
+## 2026-12-12 — Windows Visual C++ prerequisite
+
+The Windows runtime lock now contains 536 files (27,906,320 bytes). All
+11 model files (184,084,883 bytes) are unchanged. ONNX Runtime loads from the
+worker directory. Windows supplies msvcp140, msvcp140_1, vcruntime140 and
+vcruntime140_1 from System32. The application probes the libraries before OCR.
+A failed probe enables the Visual C++ installation action in engine diagnostics.
+No conversion or OCR input is sent to Microsoft.
+
+The action downloads the pinned Microsoft-signed x64 installer 14.51.36247.0
+directly from the HTTPS URL in [the source lock](../tools/ocr-runtime/native-worker/microsoft-runtime-sources.json).
+It checks the size and SHA-256, verifies the temporary file again with writes
+and deletion denied, then starts the interactive installer with `/norestart`.
+Windows handles elevation. Recheck availability after setup and restart if
+required. Do not remove the shared runtime on application uninstall. The
+older app-local DLL receipts below refer to previous candidates.
+
 ## 2026-11-11 — Processing, cancellation and resume interface
 
 The processing view now shows the active original, native phase and aggregate
@@ -27,7 +44,7 @@ fallback must clear OCR geometry, never stretch a whole-page placeholder over
 the document. Evicted previews fall back to source viewing without stale boxes.
 `preview_ocr_page` and `export_ocr_text` are the two added native commands.
 
-The current local Windows runtime lock has 541 files / 28,822,022 bytes. The model
+The November Windows runtime lock had 541 files / 28,822,022 bytes. The model
 tree remains unchanged at 184,084,883 bytes, including all five FP32 modules.
 The worker, frame lifecycle, 40-case corpus and Windows reader/export checks pass.
 See [hashes, geometry limits and evidence](REDESIGN_INTEGRATION_2026_11_11.md).

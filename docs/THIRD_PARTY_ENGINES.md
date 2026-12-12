@@ -7,10 +7,17 @@ Multi-Converter itself is licensed under AGPL-3.0-or-later. Optional or bundled 
 ## Windows repair distribution
 
 The [2026-12-12 review](audits/2026-12-12/windows-repair-redistribution.md)
-covers the 10,458 indexed resources of the native Windows build. Keep the
-combined 741-entry supplement private until the Microsoft distribution
-grant, notices and corresponding source are resolved. Earlier Python
-runtime inventories below describe a different build.
+covers the earlier 10,458-file inventory. The revised 10,453-file inventory
+excludes the four Microsoft VC++ DLLs and their source-package metadata.
+The user can obtain the runtime directly from Microsoft. Keep the 736-entry
+supplement private until the remaining notices and corresponding source
+requirements have been addressed.
+
+The GitHub release titles now identify [Windows x64 conversion engines](https://github.com/Amix29/Multi-Converter/releases/tag/engines-v0.1.0-alpha.0)
+and [Windows x64 PDFium 149.0.7825.0](https://github.com/Amix29/Multi-Converter/releases/tag/engines-v0.1.1-alpha.0).
+Keep both historical tag names in download paths. Neither qpdf nor Tesseract
+is a current repair dependency. Their obsolete archives were retired on
+2026-12-12. Earlier Python runtime inventories below describe a different build.
 
 ## Required release rule
 

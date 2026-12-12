@@ -114,6 +114,10 @@ pub(super) fn selected_runtime(
     ensure_not_canceled(canceled)?;
     let lock = parse_lock()?;
     let selection = selection(&lock)?;
+    #[cfg(windows)]
+    if !crate::engines::visual_cpp::ready() {
+        return Err("OCR_RUNTIME_MISSING:Visual C++ x64 · Paramètres".to_owned());
+    }
     let resolved = resolve_runtime(app, &selection, canceled, progress)?;
     if !resolved.executable.is_file() || !resolved.models_dir.is_dir() {
         return Err(
@@ -211,6 +215,10 @@ fn resolve_runtime(
 }
 
 fn runtime_available(app: &AppHandle, selection: &PlatformSelection) -> bool {
+    #[cfg(windows)]
+    if !crate::engines::visual_cpp::ready() {
+        return false;
+    }
     #[cfg(debug_assertions)]
     if let Some(executable) = std::env::var_os("MULTI_CONVERTER_OCR_WORKER") {
         let models = std::env::var_os("MULTI_CONVERTER_OCR_MODELS")
@@ -238,7 +246,7 @@ fn resource_root(app: &AppHandle) -> Result<PathBuf, String> {
         #[cfg(target_os = "windows")]
         {
             let native = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("bundled-engine-profiles/windows-x64/native-v1/ocr");
+                .join("bundled-engine-profiles/windows-x64/native-system/ocr");
             if native.is_dir() {
                 return Ok(native);
             }

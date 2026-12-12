@@ -37,7 +37,7 @@
     refreshing = true;
     failed = false;
     try {
-      props.onDiagnostics(await api.refreshEngineDiagnostics());
+      props.onDiagnostics(await api.refreshEngineDiagnostics(diagnostics?.needsVisualCpp === true));
     } catch {
       failed = true;
     } finally {
@@ -91,6 +91,9 @@
   {#if !busy && diagnostics?.damagedResources?.length}
     <p role="alert">{t(props.language, "diagnostics.repair")}</p>
   {/if}
+  {#if diagnostics?.needsVisualCpp}
+    <p role="alert">{t(props.language, "diagnostics.microsoft")}</p>
+  {/if}
   {#if failed}<p role="alert">{t(props.language, "diagnostics.failed")}</p>{/if}
   <Button
     variant="unstyled"
@@ -101,7 +104,7 @@
     onclick={() => void refresh()}
   >
     {#if busy}<RefreshCw size={16} class="repair-spinner" />{/if}
-    {t(props.language, busy ? "diagnostics.checking" : diagnostics?.selectiveRepair ? "diagnostics.checkRepair" : "diagnostics.refresh")}
+    {t(props.language, busy ? "diagnostics.checking" : diagnostics?.needsVisualCpp ? "diagnostics.installMicrosoft" : diagnostics?.selectiveRepair ? "diagnostics.checkRepair" : "diagnostics.refresh")}
   </Button>
 </section>
 
