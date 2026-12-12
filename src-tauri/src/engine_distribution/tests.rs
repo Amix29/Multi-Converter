@@ -25,6 +25,49 @@ fn parses_embedded_manifest_and_selects_declared_pdfium_platform() {
     assert_eq!(pdfium.archive_type, ArchiveType::Zip);
 }
 
+fn mark_launcher(path: &Path) {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    assert!(paths::usable_launcher(path));
+}
+
+#[test]
+fn rejects_missing_empty_and_non_executable_launchers_even_with_a_library_present() {
+    let dir = tempfile::tempdir().unwrap();
+    for id in [
+        "ffmpeg",
+        "ffprobe",
+        "libreoffice",
+        "libvips",
+        "pdfium",
+        "pandoc",
+    ] {
+        let root = dir.path().join(id).join("compatible");
+        fs::create_dir_all(&root).unwrap();
+        let support = root.join("lib.dylib");
+        fs::write(&support, b"support").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&support, fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let paths = ["lib.dylib".to_owned(), "tool.exe".to_owned()];
+        let resolve = || installed_binary(dir.path(), id, "compatible", &paths);
+        assert!(resolve().is_none(), "{id}: absent");
+        let file = root.join("tool.exe");
+        fs::write(&file, b"").unwrap();
+        assert!(resolve().is_none(), "{id}: truncated");
+        fs::write(&file, b"launcher").unwrap();
+        #[cfg(unix)]
+        assert!(resolve().is_none(), "{id}: missing permission");
+        mark_launcher(&file);
+        assert_eq!(resolve().unwrap(), file);
+    }
+}
+
 #[test]
 fn installed_binary_prefers_executable_over_support_files() {
     let dir = tempfile::tempdir().unwrap();
@@ -38,6 +81,7 @@ fn installed_binary_prefers_executable_over_support_files() {
     )
     .unwrap();
 
+    mark_launcher(&bin.join("pdfium-render-x86_64-pc-windows-msvc.exe"));
     let selected = installed_binary(
         root,
         "pdfium",
@@ -62,6 +106,7 @@ fn installed_binary_ignores_macos_support_libraries() {
     fs::create_dir_all(&bin).unwrap();
     fs::write(bin.join("libpdfium.dylib"), b"support dylib").unwrap();
     fs::write(bin.join("pdfium-render-universal-apple-darwin"), b"wrapper").unwrap();
+    mark_launcher(&bin.join("pdfium-render-universal-apple-darwin"));
     let selected = installed_binary(
         root,
         "pdfium",
@@ -124,6 +169,7 @@ fn libreoffice_runtime_uses_manifest_launcher() {
     fs::create_dir_all(&program).unwrap();
     fs::write(program.join("soffice.exe"), b"launcher").unwrap();
     fs::write(program.join("soffice.bin"), b"runtime").unwrap();
+    mark_launcher(&program.join("soffice.exe"));
     let selected = installed_binary(
         root,
         "libreoffice",

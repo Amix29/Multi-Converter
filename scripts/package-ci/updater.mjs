@@ -72,7 +72,7 @@ export async function update(exe, payload, bin, evidence) {
     assert.equal(code, 0, "Tauri updater host failed");
     assert.deepEqual(requests, ["/latest.json", "/update"]);
     writeFileSync(evidence, JSON.stringify({ platform, version, previous: "1.0.6",
-      sha256: digest(payload), rejectedTamper: true, requests }));
+      sha256: digest(payload), rejectedTamper: true, verificationOnly: Boolean(process.env.MC_VERIFY_ONLY), requests }));
   } finally { server.close(); }
 }
 

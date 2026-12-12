@@ -21,17 +21,7 @@ struct Part<'a> {
     deflate: bool,
 }
 
-fn selected(id: &str, scope: Option<crate::engines::RepairScope>) -> bool {
-    use crate::engines::RepairScope::*;
-    scope.is_none_or(|group| {
-        group
-            == match id {
-                "ocr" | "pdfium" | "libvips" => Reader,
-                "ffmpeg" | "ffprobe" => Media,
-                _ => Documents,
-            }
-    })
-}
+use crate::engines::selected;
 
 #[cfg(not(debug_assertions))]
 pub(super) fn update_blocked(

@@ -78,7 +78,7 @@ pub(super) fn repair(scope: Option<crate::engines::RepairScope>) -> Result<Repai
 pub(super) fn damaged() -> Result<Vec<String>, String> {
     inspect(&root()?, INVENTORY)
 }
-#[cfg(not(all(windows, not(debug_assertions))))]
+#[cfg(debug_assertions)]
 pub(super) fn damaged() -> Result<Vec<String>, String> {
     Ok(Vec::new())
 }

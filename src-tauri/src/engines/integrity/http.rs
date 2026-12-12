@@ -74,3 +74,37 @@ pub(super) fn fetch(client: &Client, url: &str, start: u64, end: u64) -> Result<
     }
     Ok(data)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{io::Write, net::TcpListener};
+    #[test]
+    fn requires_exact_partial_response_and_discards_partial_output() {
+        for (status, range, body, ok) in [
+            ("206 Partial Content", "10-12", "abc", true),
+            ("206 Partial Content", "10-12", "ab", false),
+            ("206 Partial Content", "9-11", "abc", false),
+            ("206 Partial Content", "10-12/invalid", "abc", false),
+            ("200 OK", "10-12", "abc", false),
+        ] {
+            let server = TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/component", server.local_addr().unwrap());
+            let task = std::thread::spawn(move || {
+                let (mut socket, _) = server.accept().unwrap();
+                let mut reader = std::io::BufReader::new(&socket);
+                let mut request = String::new();
+                while !request.ends_with("\r\n\r\n") {
+                    if std::io::BufRead::read_line(&mut reader, &mut request).unwrap() == 0 {
+                        break;
+                    }
+                }
+                assert!(request.to_lowercase().contains("range: bytes=10-12"));
+                write!(socket,"HTTP/1.1 {status}\r\nContent-Range: bytes {range}/33\r\nConnection: close\r\n\r\n{body}").unwrap();
+            });
+            let result = fetch(&client(true).unwrap(), &url, 10, 13);
+            task.join().unwrap();
+            assert_eq!(result.is_ok(), ok);
+        }
+    }
+}

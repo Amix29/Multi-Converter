@@ -1,5 +1,19 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Installed desktop validation
+
+- Tested the guarded launcher selection on six external tools, including an
+  absent wrapper with a companion library left in place. The Unix checks now
+  include lost execute permission. Verified the Windows library suite locally
+  (245 passed, 17 ignored), Clippy, and 28 targeted Ubuntu tests in WSL.
+- Ubuntu restored the executable bit and replaced a damaged file from an
+  authenticated OCR runtime archive. The additional network test requested
+  the locked range for one real OCR metadata file, corrupted the local copy
+  and cache without changing length, and verified a second download and reuse.
+- A local Windows test used an ephemeral key and a small signed fixture to
+  verify the Tauri updater host accepts the original and rejects tampering.
+  Installed-package results are recorded separately by GitHub Actions.
+
 ## 2026-12-12 — Linux GLib iterator backport
 
 - Ubuntu under WSL resolved the locked Tauri, GTK and WebKit graph to one

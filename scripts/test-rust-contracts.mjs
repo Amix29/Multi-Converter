@@ -143,7 +143,7 @@ const expectedSignatures = new Map([
   ["cleanup_temp_output_folder", "fn cleanup_temp_output_folder(folder:String)->CommandResult<bool>"],
   ["bootstrap_dependencies", "async fn bootstrap_dependencies(app:AppHandle)->CommandResult<DependencyBootstrap>"],
   ["repair_resources", "async fn repair_resources(app:tauri::AppHandle,install_visual_cpp:Option<bool>,scope:Option<crate::engines::RepairScope>)->Result<RepairReport,String>"],
-  ["damaged_resources", "async fn damaged_resources()->Result<Vec<String>,String>"],
+  ["damaged_resources", "async fn damaged_resources(app:AppHandle)->Result<Vec<String>,String>"],
   ["engine_statuses", "fn engine_statuses(app:AppHandle)->Vec<ToolStatus>"],
   ["start_conversion", "async fn start_conversion(app:AppHandle,job:ConversionJob)->CommandResult<ConversionResult>"],
   ["cancel_conversion", "fn cancel_conversion(job_id:String,ocr_state:tauri::State<'_,ocr::OcrState>)->CommandResult<bool>"],
