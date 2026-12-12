@@ -20,6 +20,7 @@ export function createTauriApi(): MultiConverterApi {
   type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "downloadedBytes" | "selectiveRepair" | "needsVisualCpp">;
   let checking: Promise<Report> | undefined;
   let reader: Promise<Report> | undefined;
+  let media: Promise<Report> | undefined;
   const waiting = new Map<string, () => void>();
   async function afterCheck<T>(id: string, barrier: Promise<Report> | undefined, run: () => Promise<T>) {
     if (barrier) {
@@ -43,21 +44,27 @@ export function createTauriApi(): MultiConverterApi {
   }
   const readerPath = (path: string) => /\.(?:png|jpe?g|webp|bmp|tiff?|pdf)$/i.test(path);
   async function startCheck(installVisualCpp: boolean): Promise<Report> {
-    reader = invoke<Report>("repair_resources", { installVisualCpp, readerOnly: true });
-    const first = await reader;
+    reader = invoke<Report>("repair_resources", { installVisualCpp, scope: "reader" });
+    // Set both barriers synchronously. A drop can arrive before the first IPC returns.
+    media = reader.then(first => first.selectiveRepair
+      ? invoke<Report>("repair_resources", { scope: "media" })
+      : first);
+    const [first, second] = await Promise.all([reader, media]);
     if (!first.selectiveRepair) return first;
-    const rest = await invoke<Report>("repair_resources", { readerOnly: false });
+    const documents = await invoke<Report>("repair_resources", { scope: "documents" });
+    const reports = [first, second, documents];
     return {
       ...first,
-      damagedResources: [...(first.damagedResources ?? []), ...(rest.damagedResources ?? [])].sort(),
-      repairedResources: [...(first.repairedResources ?? []), ...(rest.repairedResources ?? [])].sort(),
-      downloadedBytes: (first.downloadedBytes ?? 0) + (rest.downloadedBytes ?? 0),
+      damagedResources: reports.flatMap(report => report.damagedResources ?? []).sort(),
+      repairedResources: reports.flatMap(report => report.repairedResources ?? []).sort(),
+      downloadedBytes: reports.reduce((sum, report) => sum + (report.downloadedBytes ?? 0), 0),
     };
   }
   async function checkEngines(installVisualCpp = false) {
     checking ??= startCheck(installVisualCpp).finally(() => {
       checking = undefined;
       reader = undefined;
+      media = undefined;
     });
     const report = await checking;
     const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
@@ -108,7 +115,7 @@ export function createTauriApi(): MultiConverterApi {
           if (error !== "IMPORT_REQUIRES_ENGINES") throw error;
         }
       }
-      await checking;
+      await media;
       return invoke<ImportBatchResult>("describe_paths", { paths });
     },
     saveClipboardFiles: (files) =>
@@ -117,7 +124,7 @@ export function createTauriApi(): MultiConverterApi {
       () => invoke<ConversionResult>("start_conversion", { job })),
     cancelConversion: (jobId) =>
       cancel(jobId, "cancel_conversion"),
-    estimateOutputSize: (request) => afterCheck(request.id, checking,
+    estimateOutputSize: (request) => afterCheck(request.id, readerPath(request.inputPath) && !/\.pdf$/i.test(request.inputPath) ? media : checking,
       () => invoke<SizeEstimate>("estimate_output_size", { request })),
     async previewSourceImage(path) {
       await reader;

@@ -3,7 +3,8 @@
 ## 2026-12-12 — Startup and recovery
 
 Image and PDF metadata can be imported while startup checks run. Expanded
-paths that might need a media probe must wait. OCR and page previews wait
+paths that might need a media probe wait for FFmpeg and ffprobe. They
+can then proceed during the separate Office and Pandoc checks. OCR and page previews wait
 for their dependencies. Cancellation also applies while waiting.
 
 Linux x64 and macOS arm64 use a compiled index of original FP32 model bytes.
@@ -17,7 +18,7 @@ each host before declaring support validated.
 
 ## 2026-12-12 — Windows Visual C++ prerequisite
 
-The Windows runtime lock now contains 536 files (27,906,320 bytes). All
+The refreshed Windows runtime contains 536 files (27,905,296 bytes). All
 11 model files (184,084,883 bytes) are unchanged. ONNX Runtime loads from the
 worker directory. Windows supplies msvcp140, msvcp140_1, vcruntime140 and
 vcruntime140_1 from System32. The application probes the libraries before OCR.

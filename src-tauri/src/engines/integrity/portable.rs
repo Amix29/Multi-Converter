@@ -168,7 +168,7 @@ pub(crate) use view::{models, release_views, trusted_link};
 #[cfg(all(unix, not(debug_assertions)))]
 pub(crate) fn repair(
     app: &tauri::AppHandle,
-    reader_only: Option<bool>,
+    scope: Option<crate::engines::RepairScope>,
 ) -> Result<super::RepairReport, String> {
     use tauri::Manager;
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -177,7 +177,7 @@ pub(crate) fn repair(
         selective_repair: true,
         ..Default::default()
     };
-    if reader_only != Some(false) {
+    if scope.is_none_or(|value| value == crate::engines::RepairScope::Reader) {
         let root = app
             .path()
             .resource_dir()

@@ -15,11 +15,19 @@ pub(crate) struct RepairReport {
     needs_visual_cpp: bool,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum RepairScope {
+    Reader,
+    Media,
+    Documents,
+}
+
 #[tauri::command]
 pub(crate) async fn repair_resources(
     app: tauri::AppHandle,
     install_visual_cpp: Option<bool>,
-    reader_only: Option<bool>,
+    scope: Option<crate::engines::RepairScope>,
 ) -> Result<RepairReport, String> {
     #[cfg(any(windows, debug_assertions))]
     let _ = &app;
@@ -29,10 +37,10 @@ pub(crate) async fn repair_resources(
             visual_cpp::install_if_missing()?;
         }
         #[cfg(not(debug_assertions))]
-        let report = integrity::repair(reader_only)?;
+        let report = integrity::repair(scope)?;
         #[cfg(debug_assertions)]
         let report = {
-            let _ = reader_only;
+            let _ = scope;
             RepairReport::default()
         };
         Ok(RepairReport {
@@ -44,11 +52,11 @@ pub(crate) async fn repair_resources(
     .map_err(|e| e.to_string())?;
     #[cfg(not(windows))]
     {
-        let _ = (install_visual_cpp, reader_only);
+        let _ = (install_visual_cpp, scope);
         #[cfg(debug_assertions)]
         return Ok(RepairReport::default());
         #[cfg(not(debug_assertions))]
-        tauri::async_runtime::spawn_blocking(move || integrity::portable::repair(&app, reader_only))
+        tauri::async_runtime::spawn_blocking(move || integrity::portable::repair(&app, scope))
             .await
             .map_err(|e| e.to_string())?
     }

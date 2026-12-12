@@ -1,5 +1,23 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Media startup and dependency refresh
+
+The 80-video folder import waited over 120 seconds for the document
+inventory on a busy machine. Separate reader, media and document checks
+brought the grid back in 13.2 seconds. With one changed ONNX byte, the
+image appeared in 113 ms, the repaired DLL matched its installed hash,
+three lines were read and all 11 icon frames decoded. These are WebView
+checks on a local production build before the dependency refresh below.
+
+The Windows CI audit then flagged three serde_json advisories. Locked
+1.0.157 in the application, PDFium wrapper and worker. The new Windows
+wrapper from [run 49000592575](https://github.com/Amix29/Multi-Converter/actions/runs/49000592575)
+changed the expected fingerprint, as reported by its reproducibility gate.
+Validated the retained binary against the runner digest and rendered a
+fixture. The rebuilt native OCR worker passed its lifecycle checks. This
+changes six inventory entries. Preserve the previous repair release for
+earlier development builds. A fresh complete CI run is required.
+
 ## 2026-12-12 — Public repair resources and first image import
 
 - Published two [resource releases](THIRD_PARTY_ENGINES.md#windows-repair-distribution).

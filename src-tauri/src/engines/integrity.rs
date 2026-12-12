@@ -37,13 +37,13 @@ fn root() -> Result<std::path::PathBuf, String> {
         .ok_or("Missing application directory".into())
 }
 #[cfg(all(windows, not(debug_assertions)))]
-pub(super) fn repair(reader_only: Option<bool>) -> Result<RepairReport, String> {
+pub(super) fn repair(scope: Option<crate::engines::RepairScope>) -> Result<RepairReport, String> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOCK.lock().map_err(|e| e.to_string())?;
     let root = root()?;
     files::sweep(&root);
-    let report = download::repair(&root, INVENTORY, reader_only)?;
-    download::update_blocked(reader_only, report.damaged_resources.iter().cloned())?;
+    let report = download::repair(&root, INVENTORY, scope)?;
+    download::update_blocked(scope, report.damaged_resources.iter().cloned())?;
     Ok(report)
 }
 #[cfg(all(windows, not(debug_assertions)))]
