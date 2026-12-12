@@ -6,6 +6,23 @@ const ROW: &str = "ocr/model\t3\tba7816bf8f01cfea414140de5dae2223b00361a396177a9
 const MAP: &str = "hash\n@test\tarchive.zip\ntest\t10\t3\t0";
 
 #[test]
+fn startup_groups_cover_each_engine_once() {
+    use crate::engines::RepairScope::*;
+    for (group, ids) in [
+        (Reader, &["ocr", "pdfium", "libvips"][..]),
+        (Media, &["ffmpeg", "ffprobe"][..]),
+        (Documents, &["libreoffice", "pandoc"][..]),
+    ] {
+        for id in ids {
+            assert!(selected(id, None));
+            for candidate in [Reader, Media, Documents] {
+                assert_eq!(selected(id, Some(candidate)), candidate == group);
+            }
+        }
+    }
+}
+
+#[test]
 fn detects_same_length_damage_and_skips_a_healthy_inventory() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
@@ -58,24 +75,20 @@ fn never_combines_distinct_sources_or_large_gaps() {
 }
 
 #[test]
-fn reader_phase_and_remaining_engines_are_disjoint_and_complete() {
-    for id in [
-        "ocr",
-        "pdfium",
-        "libvips",
-        "ffmpeg",
-        "ffprobe",
-        "libreoffice",
-        "pandoc",
-    ] {
-        assert!(selected(id, None));
-        assert_ne!(selected(id, Some(true)), selected(id, Some(false)));
-    }
+fn filtered_inventory_keeps_the_correct_range() {
+    use crate::engines::RepairScope::*;
     let dir = tempfile::tempdir().unwrap();
+    let inventory = format!("{}\n{ROW}", ROW.replace("ocr/model", "ffprobe.exe"));
+    let map = "hash\n@test\tarchive.zip\ntest\t10\t3\t0\ntest\t35\t3\t0";
     assert!(
-        missing(dir.path(), ROW, MAP, Some(false))
+        missing(dir.path(), &inventory, map, Some(Documents))
             .unwrap()
             .is_empty()
     );
-    assert_eq!(missing(dir.path(), ROW, MAP, Some(true)).unwrap().len(), 1);
+    let reader = missing(dir.path(), &inventory, map, Some(Reader)).unwrap();
+    let media = missing(dir.path(), &inventory, map, Some(Media)).unwrap();
+    assert_eq!(reader.len(), 1);
+    assert_eq!(reader[0].offset, 35);
+    assert_eq!(media.len(), 1);
+    assert_eq!(media[0].offset, 10);
 }

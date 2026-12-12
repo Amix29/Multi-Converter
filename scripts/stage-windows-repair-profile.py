@@ -7,7 +7,7 @@ import tempfile
 import urllib.request
 import zipfile
 
-SHA256 = "3a03944381811ced8b921080cc51ba4fdf06415f507132426a74f0353853c0c5"
+SHA256 = "e39d82837da010a79ff4dc55c337e3546b58047647faf77bd02ab1851b9fe72b"
 URL = f"https://github.com/Amix29/Multi-Converter/releases/download/repair-windows-{SHA256[:24]}/windows-x64.zip"
 PREFIX = "ocr/native-v1/"
 

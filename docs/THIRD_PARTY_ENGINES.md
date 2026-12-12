@@ -9,7 +9,7 @@ Multi-Converter itself is licensed under AGPL-3.0-or-later. Optional or bundled 
 The [2026-12-12 review](audits/2026-12-12/windows-repair-redistribution.md)
 covers the earlier 10,458-file inventory. The revised 10,453-file inventory
 excludes the four Microsoft VC++ DLLs and their source-package metadata.
-The user can obtain the runtime directly from Microsoft. The [736-entry supplement](https://github.com/Amix29/Multi-Converter/releases/tag/repair-windows-3a03944381811ced8b921080)
+The user can obtain the runtime directly from Microsoft. The [736-entry supplement](https://github.com/Amix29/Multi-Converter/releases/tag/repair-windows-e39d82837da010a79ff4dc55)
 is distributed with the matching source, build instructions and notices.
 See [the inventory and source checklist](../tools/windows-footprint/REPAIR-NOTICES.md).
 Keep the companion ZIP available for as long as these binaries are served.

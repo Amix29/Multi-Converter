@@ -21,17 +21,25 @@ struct Part<'a> {
     deflate: bool,
 }
 
-fn selected(id: &str, reader_only: Option<bool>) -> bool {
-    reader_only.is_none_or(|reader| reader == matches!(id, "ocr" | "pdfium" | "libvips"))
+fn selected(id: &str, scope: Option<crate::engines::RepairScope>) -> bool {
+    use crate::engines::RepairScope::*;
+    scope.is_none_or(|group| {
+        group
+            == match id {
+                "ocr" | "pdfium" | "libvips" => Reader,
+                "ffmpeg" | "ffprobe" => Media,
+                _ => Documents,
+            }
+    })
 }
 
 #[cfg(not(debug_assertions))]
 pub(super) fn update_blocked(
-    reader_only: Option<bool>,
+    scope: Option<crate::engines::RepairScope>,
     ids: impl Iterator<Item = String>,
 ) -> Result<()> {
     let mut blocked = super::BLOCKED.write().map_err(|e| e.to_string())?;
-    blocked.retain(|id| !selected(id, reader_only));
+    blocked.retain(|id| !selected(id, scope));
     blocked.extend(ids);
     Ok(())
 }
@@ -40,7 +48,7 @@ fn missing<'a>(
     root: &Path,
     inventory: &'a str,
     index: &'static str,
-    reader_only: Option<bool>,
+    scope: Option<crate::engines::RepairScope>,
 ) -> Result<Vec<Part<'a>>> {
     let mut rows = index.lines().skip(1).peekable();
     let mut packages = BTreeMap::new();
@@ -54,7 +62,7 @@ fn missing<'a>(
     for line in inventory.lines() {
         let item = entry(line).map_err(|e| e.to_string())?;
         let row = rows.next().ok_or("Incomplete repair index")?;
-        if !selected(item.id, reader_only) || healthy(root, &item) {
+        if !selected(item.id, scope) || healthy(root, &item) {
             continue;
         }
         let mut fields = row.split('\t');
@@ -116,13 +124,13 @@ fn group_end(parts: &[Part]) -> usize {
 pub(super) fn repair(
     root: &Path,
     inventory: &str,
-    reader_only: Option<bool>,
+    scope: Option<crate::engines::RepairScope>,
 ) -> Result<RepairReport> {
-    let missing = missing(root, inventory, INDEX, reader_only)?;
+    let missing = missing(root, inventory, INDEX, scope)?;
     #[cfg(not(debug_assertions))]
     {
         let ids: BTreeSet<_> = missing.iter().map(|p| p.item.id.to_owned()).collect();
-        update_blocked(reader_only, ids.into_iter())?;
+        update_blocked(scope, ids.into_iter())?;
     }
     run(root, missing)
 }

@@ -8,8 +8,8 @@
   },
   "artifact": {
     "fileCount": 536,
-    "totalBytes": 27906320,
-    "aggregateSha256": "914646cec0cfd6cecabb0c90dbe40d7234080985fa7cb3e533038ec6522be26f"
+    "totalBytes": 27905296,
+    "aggregateSha256": "582fd9267cdab7c9d63dbc8ea2acb69895bd70295b585b65b5e94ce3c2629285"
   },
   "sourceModelArtifact": {
     "fileCount": 21,
@@ -21,8 +21,8 @@
     "totalBytes": 184084883,
     "aggregateSha256": "13403729edccf21c324b077ee3ec573d11dca727c8a315d26b570d49beb3207d"
   },
-  "workerSourceSha256": "086223b6f010016ae12c215c5f4ad4b335450c56adb4ff18337f761b2231c415",
-  "workerCargoLockSha256": "86a350deede9f65d2450c7eeca08473270241f7ab45e0968d051954e0d885d67",
+  "workerSourceSha256": "6009b560df312db1bd644b39bec571fbbfd73f02d85c94fc55c54f0fa6667e11",
+  "workerCargoLockSha256": "d70165e11824be46247fe75348841a9a22be35196753706368c6cf9c324de1af",
   "retiredFiles": [
     {
       "path": "_internal/_asyncio.pyd",

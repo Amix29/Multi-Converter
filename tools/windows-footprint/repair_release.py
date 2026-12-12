@@ -10,7 +10,7 @@ import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PROFILE = "3a03944381811ced8b921080cc51ba4fdf06415f507132426a74f0353853c0c5"
+PROFILE = "e39d82837da010a79ff4dc55c337e3546b58047647faf77bd02ab1851b9fe72b"
 OFFICE = ROOT / "src-tauri/bundled-engine-profiles/windows-x64/v3/libreoffice"
 NOTICE = re.compile(r"^(?:readme|copying|licen[sc]|notice|copyright|authors|unlicense|legal)", re.I)
 WORKER = "tools/ocr-runtime/native-worker"

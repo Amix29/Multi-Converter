@@ -29,7 +29,7 @@
     "buildEnvironment": "github-actions/windows-2025",
     "cargoLockSha256": "7d9a4dc0fe2efc5f10eb5661da0841e94017287a5cb7acbae554b544d97c598a",
     "binarySizeBytes": 969216,
-    "binarySha256": "1db818f6fe796ee9dab38060841b58fbc6e7bcb63dc97cd0743ea78f6e7346a2",
+    "binarySha256": "2adf31420136c6ca9121019e06a5494570aab49f060a6327d590f5167ea1384c",
     "pdfiumRenderCrateVersion": "0.9.1",
     "lopdfCrateVersion": "0.42.0",
     "license": "AGPL-3.0-or-later"
@@ -39,8 +39,8 @@
     "publicationStatus": "unpublished",
     "manifestBaseUrl": "${ENGINE_DOWNLOAD_BASE}/",
     "deterministicTimestamp": "2026-05-04T08:39:24Z",
-    "archiveSizeBytes": 3962627,
-    "archiveSha256": "85beccbc6837a16f324b79430cb7305ae496a30fe0abf10b0eb1029cbe734aee",
+    "archiveSizeBytes": 3962740,
+    "archiveSha256": "ae06ff09c283c4003efb749376faa0393a4d9f062a7684c7706486e48e892c61",
     "installedSizeBytes": 8258860
   }
 }
