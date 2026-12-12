@@ -4,9 +4,23 @@ import path from "node:path";
 import process from "node:process";
 import { reviewedRustAction } from "./lib/workflow-action-pins.mjs";
 
+import { includeMacOfficeResource } from "./lib/mac-office-resources.mjs";
+
+const framework = "Contents/Frameworks/LibreOfficePython.framework/Versions/3.12/lib/python3.12/";
+for (const name of ["site-packages/setuptools/cli-arm64.exe", "ctypes/macholib/fetch_macholib.bat",
+  "venv/scripts/common/Activate.ps1", "site-packages/pip/_vendor/distlib/t64-arm.exe"]) {
+  assert.equal(includeMacOfficeResource(framework + name), false);
+  assert.equal(includeMacOfficeResource("Contents/Resources/" + name), true);
+}
+for (const name of ["site-packages/setuptools/cli.py", "os.py", "unknown.exe"]) {
+  assert.equal(includeMacOfficeResource(framework + name), true);
+}
+
 const root = process.cwd();
 const native = read("native-format-tests.yml");
 const build = read("build.yml");
+assert.match(native, /"macos-aarch64":"macos-15"/);
+assert.doesNotMatch(native, /macos-15-intel/);
 assert.match(native, /package:\s+needs: stage[\s\S]+node scripts\/package-ci\/build-unix\.mjs/);
 assert.match(native, /installed:\s+needs: package[\s\S]+node scripts\/package-ci\/unix\.mjs/);
 assert.match(build, /installed-windows:[\s\S]+scripts\/package-ci\/windows\.ps1/);

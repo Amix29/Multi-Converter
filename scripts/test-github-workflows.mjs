@@ -350,7 +350,7 @@ assert.match(macosLibvipsRuntimeWorkflow, /workflow_dispatch:/, "macOS libvips r
 assert.match(macosLibvipsRuntimeWorkflow, /arch:\s*\n\s+description:\s+"Runtime architecture to build"/, "macOS libvips runtime workflow must allow architecture-scoped retries");
 assert.match(macosLibvipsRuntimeWorkflow, /permissions:\s*\n\s+contents:\s+write/, "macOS libvips runtime workflow must be able to upload optional test release assets");
 assert.match(macosLibvipsRuntimeJob, /vars\.MC_ENABLE_MACOS_LIBVIPS_RUNTIME == '1'/, "codex/test macOS libvips runtime push runs must require an explicit repository variable gate");
-assert.match(macosLibvipsRuntimeJob, /arch: aarch64[\s\S]*runner: macos-latest/, "macOS libvips runtime must build Apple Silicon on an arm64 macOS runner");
+assert.match(macosLibvipsRuntimeJob, /arch: aarch64[\s\S]*runner: macos-15\s/, "Build Apple Silicon libvips on the minimum supported macOS");
 assert.doesNotMatch(macosLibvipsRuntimeJob, /"arch":"x86_64","runner":"macos-15-intel"/, "Mac workflows must exclude Intel inputs and jobs");
 assert.match(macosLibvipsRuntimeJob, /brew install vips/, "macOS libvips runtime must install libvips from Homebrew before packaging");
 assert.match(macosLibvipsRuntimeJob, /build:libvips-macos-runtime/, "macOS libvips runtime must call the portable runtime builder");

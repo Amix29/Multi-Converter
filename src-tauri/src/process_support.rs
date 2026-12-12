@@ -32,6 +32,13 @@ pub(crate) fn configure_linux_portable_engine_env(command: &mut Command, path: &
     let Some(bin_dir) = path.parent() else {
         return;
     };
+    // linuxdeploy can collect UNO a second time under AppDir/usr/lib.
+    // UNO resolves unorc relative to the library it loads. The matching
+    // libraries and configuration live together beside the soffice launcher.
+    if path.file_name() == Some(OsStr::new("soffice")) && bin_dir.join("unorc").is_file() {
+        prepend_env_path(command, "LD_LIBRARY_PATH", bin_dir);
+        return;
+    }
     let Some(engine_root) = bin_dir.parent() else {
         return;
     };
@@ -355,5 +362,24 @@ mod tests {
         let error = run_command_bounded(&mut command, Duration::from_secs(1)).unwrap_err();
 
         assert!(matches!(error, ProcessRunError::Io(_)));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn appimage_uses_libreoffice_libraries_beside_unorc() {
+        let dir = tempfile::tempdir().unwrap();
+        let program = dir.path().join("office bundle/program");
+        fs::create_dir_all(&program).unwrap();
+        fs::write(program.join("unorc"), b"[Bootstrap]").unwrap();
+        let launcher = program.join("soffice");
+        let mut command = Command::new(&launcher);
+        configure_linux_portable_engine_env(&mut command, &launcher);
+        let paths = command
+            .get_envs()
+            .find(|(k, _)| *k == OsStr::new("LD_LIBRARY_PATH"))
+            .unwrap()
+            .1
+            .unwrap();
+        assert_eq!(env::split_paths(paths).next().unwrap(), program);
     }
 }

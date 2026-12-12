@@ -16,10 +16,12 @@ jobs:
     with:
       platform: ${{ inputs.platform }}
 
+  # Homebrew selects its binary deployment target from the build host.
+  # The distributed app must still run on macOS 15.
   stage:
     needs: ocr
     name: Stage native engines (${{ inputs.platform }})
-    runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-latest","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
     timeout-minutes: 120
     env:
       CARGO_INCREMENTAL: 0
@@ -140,7 +142,7 @@ jobs:
   native:
     needs: stage
     name: Native conversions (${{ inputs.platform }})
-    runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-latest","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
     timeout-minutes: 120
     env:
       CARGO_INCREMENTAL: 0
@@ -268,7 +270,7 @@ jobs:
     needs: stage
     if: inputs.platform != 'windows-x64'
     name: Build test package (${{ inputs.platform }})
-    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-22.04' || 'macos-latest' }}
+    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-22.04' || 'macos-15' }}
     timeout-minutes: 100
     env:
       CARGO_INCREMENTAL: 0
@@ -309,7 +311,7 @@ jobs:
   installed:
     needs: package
     name: Installed lifecycle (${{ inputs.platform }})
-    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-22.04' || 'macos-latest' }}
+    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-22.04' || 'macos-15' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
