@@ -4,6 +4,14 @@ This document is a maintainer release checklist for Multi-Converter V1. It is no
 
 Multi-Converter itself is licensed under AGPL-3.0-or-later. Optional or bundled conversion engines remain separate third-party software. Their licenses are not replaced by the Multi-Converter license.
 
+## Windows repair distribution
+
+The [2026-12-12 review](audits/2026-12-12/windows-repair-redistribution.md)
+covers the 10,458 indexed resources of the native Windows build. Keep the
+combined 741-entry supplement private until the Microsoft distribution
+grant, notices and corresponding source are resolved. Earlier Python
+runtime inventories below describe a different build.
+
 ## Required release rule
 
 Every published engine archive must include:
@@ -108,19 +116,22 @@ Chromium/PDFium third-party notices. Do not describe the wrapper as being
 licensed by PDFium or the Rust crate license, and do not remove the upstream
 notices when repackaging.
 
-The local Windows candidate is deliberately `unpublished`. Its wrapper is
+The following historical Windows candidate was unpublished. Its wrapper was
 compiled from the Cargo lock at SHA-256
 `6462b7bf8f748280d276316c2634f0faf8eb8ecd5c0d794ca0c445edc4decc7f`.
-The resulting 3,943,936-byte executable has SHA-256
+The historical 3,943,936-byte executable has SHA-256
 `07b3e7e61483de6e7ceb1de3596d839fa0b421118c42605de8accf62835388ec`.
 Two package runs produced the same 5,127,516-byte ZIP at SHA-256
 `6627a3ca4ff30c302838b51c3830847419a30000fc155deea07b638edc8f02ea`;
 the extracted engine tree measures 11,233,580 bytes.
-The committed application manifest continues to identify the historical
+The current repair wrapper is 969,216 bytes and is pinned by
+`tools/pdfium-windows-x64.lock.json`. The committed application manifest identifies the historical
 published 0.3.0 package until a reviewed 0.4.0 staging artifact has a real
 public URL. The engine prerelease, when authorized, contains only the versioned
-engine ZIP, its checksum and the one-entry engine manifest. It is a build-time
-resource source, not an application release or a runtime download endpoint.
+engine ZIP, its checksum and the one-entry engine manifest. The new 0.4.0
+package remains a staging input. Current Windows repair ranges use the
+published archive for 17 unchanged files and the unpublished supplement
+for the five remaining files, including the 0.4.0 wrapper.
 
 ## User-facing warning
 
