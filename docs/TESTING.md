@@ -2,6 +2,25 @@
 
 This document describes the current desktop release test split by platform. The published baseline is V1.0.6 on Windows x64, universal macOS and Linux x64. V1.0.7 is in development with conversion and local `PP-OCRv6_medium` OCR; see `V1_0_7_PLAN.md` for scope and `V1_0_7_VALIDATION.md` for the combined gate. Use this document to avoid false confidence from checks that ran on only one operating system.
 
+## Test packages on codex/test
+
+A full Build stages engine inputs once per host. The conversion matrix and
+packaging checks use those same files. The Unix candidate enables only the
+fixed scenario in `src-tauri/tests/package`. CI signs it with a disposable
+updater key. Never publish a test package or enable this feature for a release.
+The fresh runner receives the package, public test key and updater test host.
+It exercises the actual WebView, offline OCR, conversions, exports and recovery
+of the extracted worker. The Windows job drives the installed WebView2 externally.
+
+The update fixture uses the checksum-pinned published 1.0.6 install and the
+current Tauri updater in an isolated 1.0.6 host with a loopback feed. It checks
+tamper rejection before installing the signed candidate. This leaves public
+metadata and release keys untouched. The test does not run the old build's
+public update check. Proxy refusal simulates offline HTTP. A downloaded DMG
+still needs separate Gatekeeper qualification. Uninstall on macOS and Linux
+means moving the app bundle or AppImage to an isolated trash directory while
+preserving the user's data.
+
 ## Workspace regression checks
 
 Run **npm run test:ui:preview -- --workers=3** for the Chromium desktop and

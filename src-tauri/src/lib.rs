@@ -1,6 +1,10 @@
 #[cfg(all(target_os = "macos", not(target_arch = "aarch64")))]
 compile_error!("Multi-Converter supports macOS on Apple Silicon (aarch64) only.");
 
+#[cfg(all(unix, feature = "package-webview-tests"))]
+#[path = "../tests/package/webview.rs"]
+mod package_proof;
+
 mod commands;
 mod converters;
 mod engine_archive;
@@ -52,7 +56,10 @@ pub mod format_test_api {
 
 pub fn run() {
     runtime_log::install_panic_hook();
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(all(unix, feature = "package-webview-tests"))]
+    let builder = builder.plugin(package_proof::plugin());
+    builder
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_process::init())
