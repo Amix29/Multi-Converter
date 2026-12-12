@@ -286,6 +286,7 @@ export function createConversionWorkflow(options: {
             outputDir: targetOutputDir,
             batchConcurrency: concurrency,
             qualityProfile: file.qualityProfile ?? qualityProfile,
+            icoSettings: file.selectedFormat === "ico" ? file.icoSettings : undefined,
             videoSettings: file.videoSettings,
             exportSettings: file.exportSettings,
             mediaMode: file.mediaMode ?? "convert",

@@ -17,14 +17,17 @@ import type {
 } from "./contracts";
 
 export function createTauriApi(): MultiConverterApi {
+  type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "recoveryUnavailable" | "localRepair">;
+  let checking: Promise<Report> | undefined;
+  async function checkEngines() {
+    checking ??= invoke<Report>("repair_resources").finally(() => { checking = undefined; });
+    const report = await checking;
+    const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
+    return { ...diagnostics, ...report };
+  }
   return {
-    bootstrapDependencies: () =>
-      invoke<DependencyBootstrap>("bootstrap_dependencies"),
-    async refreshEngineDiagnostics() {
-      const damagedResources = await invoke<string[]>("damaged_resources");
-      const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
-      return { ...diagnostics, damagedResources };
-    },
+    bootstrapDependencies: checkEngines,
+    refreshEngineDiagnostics: checkEngines,
     pickFilePaths: () => invoke<string[]>("pick_file_paths"),
     pickOutputFolder: () => invoke<string | null>("pick_output_folder"),
     createTempOutputFolder: () => invoke<string>("create_temp_output_folder"),
@@ -55,8 +58,11 @@ export function createTauriApi(): MultiConverterApi {
     saveBatchRecovery: (plan) =>
       invoke<number>("save_batch_recovery", { plan }),
     clearBatchRecovery: () => invoke<boolean>("clear_batch_recovery"),
-    describePaths: (paths) =>
-      invoke<ImportBatchResult>("describe_paths", { paths }),
+    async describePaths(paths) {
+      // File analysis may start ffprobe. Let any startup repair finish first.
+      await checking;
+      return invoke<ImportBatchResult>("describe_paths", { paths });
+    },
     saveClipboardFiles: (files) =>
       invoke<string[]>("save_clipboard_files", { files }),
     convert: (job) => invoke<ConversionResult>("start_conversion", { job }),

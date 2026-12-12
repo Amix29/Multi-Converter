@@ -27,6 +27,8 @@ pub(crate) struct RecoveryFile {
     operation: ConversionOperation,
     import_origin: Option<ImportOriginV1>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    ico_settings: Option<crate::converters::IcoSettings>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     video_settings: Option<VideoSettings>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     export_settings: Option<ExportSettings>,

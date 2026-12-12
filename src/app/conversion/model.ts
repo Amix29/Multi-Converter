@@ -86,6 +86,7 @@ export function updateFileSelection(file: FileItem, format: string): FileItem {
         )
       : undefined,
     mediaMode: sameTarget ? file.mediaMode : "convert",
+    icoSettings: sameTarget ? file.icoSettings : undefined,
     videoSettings: sameTarget ? file.videoSettings : retargetVideoSize(file.videoSettings, format),
     exportSettings: sameTarget ? file.exportSettings : undefined,
     progress: isCached ? 100 : 0,

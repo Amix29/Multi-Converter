@@ -415,6 +415,12 @@ export function createFileWorkflow(options: {
   };
   return {
     applyQuality,
+    applyIcon(id: string, icoSettings: import("../../lib/api/contracts").IcoSettings) {
+      setFiles((items) => items.map((file): FileItem => file.id === id && file.selectedFormat === "ico"
+        ? { ...file, icoSettings, result: null, convertedFormat: null, status: "ready",
+          phase: "phase.waiting", jobId: "", error: null, progress: 0 }
+        : file));
+    },
     applySizeLimit(id: string, size: number | null) {
       setFiles((items) => items.map((file) => file.id === id ? updateVideoSizeLimit(file, size) : file));
     },

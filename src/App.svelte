@@ -228,6 +228,7 @@
           applyBatchSettings(files, application.objective ?? "convert", format, quality))}
         onQuality={application.fileWorkflow.applyQuality}
         onVideoSettings={application.fileWorkflow.applyVideoSettings}
+        onIcon={application.fileWorkflow.applyIcon}
         onSizeLimit={application.fileWorkflow.applySizeLimit}
         onExportSettings={application.fileWorkflow.applyExportSettings}
         onMediaMode={application.fileWorkflow.applyMediaMode}

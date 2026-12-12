@@ -1,5 +1,47 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Offline repair and ICO exports on Windows x64
+
+The subsequent NSIS installer is 343,225,988 bytes with SHA-256
+`2c35d389e635417359cca268a1a6438d8c4bcd79f3c97ace754c435233af3805`.
+The application SHA-256 after the NSIS marker patch is
+`72c473adb68ccf2dab2834c99e0bc9296841667ced9badedacc2d2cb3885daeb`.
+10,463 files passed payload verification. The updater signature passed
+verification and an altered signature failed. Authenticode signing is absent.
+
+The installed application created a 613,256,400-byte local reserve. In a
+disposable installation we moved FFmpeg and the text recognition model folder
+aside and changed one byte in each of PDFium, ONNX Runtime and text detection.
+With an unreachable proxy, startup reported repairs to FFmpeg, OCR and PDFium
+before any button click. All five SHA-256 values matched the original files
+again without running setup. A manual second pass found no further work.
+Seven conversion and export paths succeeded despite a failed update request.
+After repair, cancellation left no partial output and retry succeeded. The
+disposable uninstaller removed the entire test folder including the reserve.
+
+The installed WebView produced a 370,070-byte ICO with six 32-bit frames
+and a 32,606-byte ICO with five indexed 8-bit frames. Both matched the
+estimates. Win32 LoadImageW loaded all eleven requested sizes with transparent
+corners and opaque centers. System.Drawing.Icon selected the 128 px frame for a
+256 px request on the combined file on this host. It decoded the isolated
+256 px frame correctly. Selecting only 256 px avoids this reader limitation.
+The same UI test verified OCR, folder import, PNG compression and VP9 output.
+
+After these tests, the previously registered temporary copy was uninstalled.
+The normal 1.0.6 folder was upgraded with the same verified installer. The
+new application hash, Windows registration and three shortcuts matched. None
+of the 9,713 obsolete Office paths remained. Drafts and the previous batch
+recovery file retained their checksums. The seven exports, public updater
+query, UI tests and Windows icon checks passed again on the retained install.
+Both exported ICO files matched their disposable-test counterparts byte for
+byte. The final ICO test independently computes file sizes to avoid racing
+the single native estimation slot.
+
+Local checks passed including 233 Rust tests (15 ignored), formatting, Clippy,
+`npm run check`, 93 unit tests and 145 browser cases (11 skipped). The installed
+tests used isolated WebView profiles on an existing Windows user account.
+Publication, clean OS qualification and macOS/Linux behavior remain separate.
+
 ## 2026-12-12 — Windows x64 installed maintenance
 
 Local NSIS candidate `Multi-Converter_1.0.7_x64-setup.exe` (343,166,888 bytes)

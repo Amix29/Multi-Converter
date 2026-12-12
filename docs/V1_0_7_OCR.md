@@ -44,6 +44,19 @@ Runtime locks, packaged models and original-file protection are unchanged.
 
 ## 2026-11-08 — Windows native distribution profile
 
+The Windows installer now creates `mc-recovery.bin` next to the executable
+before optimizing installed files. It contains independent lossless DEFLATE
+streams for the inventory compiled into the application. This increases the
+installed footprint. At startup and on the Settings check, the app hashes
+the active files, decompresses only damaged or missing entries to temporary
+files, checks their size and SHA-256 against the executable, then replaces
+them atomically. No file names come from the reserve. A missing or corrupt
+reserve is regenerated if the active inventory is intact. When both copies of
+a resource fail validation, the app reports incomplete repair and keeps the
+existing OCR integrity checks. An official installer may then be necessary.
+The reserve is removed at uninstall. User documents and OCR output never enter
+it. This behavior applies to installed Windows release builds.
+
 The selected installed-footprint profile at `f15a30a1` uses transparent
 Windows compression. The installed worker, dictionary and encoded FP32 models
 are byte-identical to the lot 4 reference. The [installed validation](V1_0_7_VALIDATION.md)

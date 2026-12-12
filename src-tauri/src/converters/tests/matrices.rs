@@ -170,7 +170,8 @@ fn conversion_matrix_image_png_to_webp_fixture() {
     let original = fs::read(&input).unwrap();
     let expected = image::load_from_memory(&original).unwrap().into_rgba8();
 
-    convert_image(&input, &output, "webp", QualityProfile::Balanced, |_, _| {}).unwrap();
+    let quality = QualityProfile::Balanced;
+    convert_image(&input, &output, "webp", quality, None, |_, _| {}).unwrap();
 
     let bytes = fs::read(&output).unwrap();
     assert_eq!(image::guess_format(&bytes).unwrap(), ImageFormat::WebP);

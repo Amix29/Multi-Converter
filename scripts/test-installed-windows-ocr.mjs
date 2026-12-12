@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { checkIcons } from "./lib/installed-icons.mjs";
 import { checkCompression, checkVideoProfile, selectObjective } from "./lib/installed-workspace-checks.mjs";
 
 // Exercise the packaged WebView, Rust verifier and worker through the OCR dialog.
@@ -65,7 +66,7 @@ try {
   const modes = dialog.locator(".reader-modes");
   const result = dialog.locator(".reader-text pre");
   await modes.or(error).waitFor({ timeout: 180_000 });
-  let folderImport, compression, videoProfile;
+  let folderImport, compression, videoProfile, icons;
   if (expectedError) {
     await error.locator("summary").click();
     assert((await error.innerText()).includes(expectedError), "Unexpected OCR integrity result");
@@ -84,11 +85,12 @@ try {
     folderImport = await checkFolderImport(page, drop, profile);
     await capture("folder");
     compression = await checkCompression(page, path.resolve(cases[0].input), capture, profile);
+    icons = await checkIcons(page, path.resolve(cases[0].input), profile, path.dirname(report));
     videoProfile = await checkVideoProfile(page, executable, path.resolve("tests/fixtures/formats/sample.mp4"), capture, profile);
   }
   await writeFile(report, JSON.stringify({ runtime: info.runtime, provider: info.provider,
     fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
-    folderImport, compression, videoProfile, expectedError: expectedError ?? null }, null, 2));
+    folderImport, compression, videoProfile, icons, expectedError: expectedError ?? null }, null, 2));
 } finally {
   if (browser) await browser.close().catch(() => {});
   if (child.exitCode === null) child.kill();

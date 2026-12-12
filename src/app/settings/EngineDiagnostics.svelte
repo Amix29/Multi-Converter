@@ -35,10 +35,8 @@
     if (busy) return;
     setBusy(true);
     setFailed(false);
-    const [engines, runtime] = await Promise.allSettled([
-      api.refreshEngineDiagnostics(),
-      api.getOcrRuntimeInfo(),
-    ]);
+    const [engines] = await Promise.allSettled([api.refreshEngineDiagnostics()]);
+    const [runtime] = await Promise.allSettled([api.getOcrRuntimeInfo()]);
     if (engines.status === "fulfilled") setData(engines.value);
     if (runtime.status === "fulfilled") setOcr(runtime.value);
     setFailed(engines.status === "rejected" || runtime.status === "rejected");
@@ -54,7 +52,7 @@
   <strong id="engine-diagnostics-title"
     >{t(props.language, "diagnostics.title")}</strong
   >
-  <p>{t(props.language, "diagnostics.help")}</p>
+  <p>{t(props.language, diagnostics?.localRepair ? "diagnostics.auto" : "diagnostics.help")}</p>
   <dl>
     {#each diagnostics?.checks as check (check.id)}<div>
         <dt>{check.label}</dt>
@@ -78,7 +76,10 @@
         </dd>
       </div>{/if}
   </dl>
-  {#if diagnostics?.damagedResources?.length}
+  {#if diagnostics?.repairedResources?.length}
+    <p role="status">{t(props.language, "diagnostics.restored")} {diagnostics.repairedResources.join(", ")}</p>
+  {/if}
+  {#if diagnostics?.damagedResources?.length || diagnostics?.recoveryUnavailable}
     <p role="alert">{t(props.language, "diagnostics.repair")}</p>
   {/if}
   {#if failed}<p role="alert">{t(props.language, "diagnostics.failed")}</p>{/if}
@@ -90,6 +91,6 @@
     disabled={busy}
     onclick={() => void refresh()}
   >
-    {t(props.language, busy ? "diagnostics.checking" : "diagnostics.refresh")}
+    {t(props.language, busy ? "diagnostics.checking" : diagnostics?.localRepair ? "diagnostics.checkRepair" : "diagnostics.refresh")}
   </Button>
 </section>

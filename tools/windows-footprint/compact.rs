@@ -96,7 +96,7 @@ fn compress(path: &Path) -> io::Result<()> {
 
 fn optimize(root: PathBuf) -> io::Result<()> {
     let root = root.canonicalize()?;
-    let mut stored = 0u64;
+    let mut stored = stored_bytes(&root.join("mc-recovery.bin")).unwrap_or(0);
 
     for relative in MANIFEST.lines() {
         let path = root.join(relative);

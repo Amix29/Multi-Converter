@@ -35,6 +35,7 @@
     onBatch(format: string, quality: QualityProfile): void;
     onQuality(id: string, quality: QualityProfile): void;
     onMediaMode(id: string, mode: MediaMode): void;
+    onIcon(id: string, settings: import("../../lib/api/contracts").IcoSettings): void;
     onSizeLimit(id: string, size: number | null): void;
     onVideoSettings(ids: string[], target: string, settings?: VideoSettings): void;
     onExportSettings(ids: string[], target: string, settings?: ExportSettings): void;
@@ -138,7 +139,8 @@
   );
   const detailed = $derived(hasSizeLimits || props.files.some((file) =>
     file.qualityProfile === "lossless" || (props.goal === "compress" && isLosslessAudio(file.selectedFormat))));
-  const rowHeight = $derived(detailed ? (narrow ? 352 : 264) : (narrow ? 288 : 160));
+  const hasIcons = $derived(props.files.some((file) => file.selectedFormat === "ico"));
+  const rowHeight = $derived(hasIcons ? (narrow ? 440 : 356) : detailed ? (narrow ? 352 : 264) : (narrow ? 288 : 160));
   const virtual = createVirtualWindow({
     get itemCount() {
       return props.files.length;

@@ -24,6 +24,7 @@ export function recoveryPlan(
         mediaMode: file.mediaMode ?? "convert",
         importOrigin: file.importOrigin ?? null,
         operation: file.operation ?? "convert",
+        icoSettings: file.selectedFormat === "ico" ? file.icoSettings : undefined,
         videoSettings: file.videoSettings,
         exportSettings: file.exportSettings,
       })),
@@ -51,6 +52,7 @@ export function restoredFiles(
       ...description,
       importOrigin: saved?.importOrigin ?? description.importOrigin,
       operation: saved?.operation ?? "convert",
+      icoSettings: selectedFormat === "ico" ? saved?.icoSettings : undefined,
       videoSettings: selectedFormat && description.videoInfo ? saved?.videoSettings ?? undefined : undefined,
       exportSettings: selectedFormat ? saved?.exportSettings : undefined,
       qualityProfile: compatibleQuality(

@@ -30,6 +30,7 @@
       qualityProfile: file.qualityProfile ?? quality,
       mediaMode: file.mediaMode ?? ("convert" as const),
       operation: file.operation ?? ("convert" as const),
+      icoSettings: file.selectedFormat === "ico" ? file.icoSettings : undefined,
       videoSettings: file.videoSettings,
       exportSettings: file.exportSettings,
     };

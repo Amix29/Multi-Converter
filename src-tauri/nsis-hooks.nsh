@@ -7,6 +7,13 @@ SetCompressorDictSize 128
 
 !macro NSIS_HOOK_POSTINSTALL
   InitPluginsDir
+  DetailPrint "Preparing verified offline repair data..."
+  nsExec::ExecToStack '"$INSTDIR\multi-converter.exe" --prepare-local-repair'
+  Pop $0
+  Pop $1
+  ${If} $0 != 0
+    DetailPrint "Offline recovery could not be prepared ($0)."
+  ${EndIf}
   File "/oname=$PLUGINSDIR\mc-footprint.exe" "${MC_FOOTPRINT_TOOL}"
   !delfile "${MC_FOOTPRINT_TOOL}"
   DetailPrint "Optimizing installed files for this Windows volume..."
@@ -25,6 +32,7 @@ SetCompressorDictSize 128
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  Delete "$INSTDIR\mc-recovery.bin"
   ; LibreOffice creates this empty cache at first use. Never recurse here.
   RMDir "$INSTDIR\engines\libreoffice\compatible\share\uno_packages\cache\uno_packages"
   RMDir "$INSTDIR\engines\libreoffice\compatible\share\uno_packages\cache"

@@ -87,6 +87,13 @@ pub struct FileWarning {
     pub limit_bytes: Option<u64>,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct IcoSettings {
+    pub sizes: Vec<u16>,
+    pub bit_depth: u16,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConversionJob {
@@ -101,6 +108,8 @@ pub struct ConversionJob {
     pub media_mode: MediaMode,
     #[serde(default)]
     pub operation: ConversionOperation,
+    #[serde(default)]
+    pub ico_settings: Option<crate::converters::IcoSettings>,
     #[serde(default)]
     pub video_settings: Option<VideoSettings>,
     #[serde(default)]

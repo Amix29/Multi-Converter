@@ -100,16 +100,24 @@ WebView profile folder for both sides of an upgrade.
    `offline`. The latter sets an unreachable proxy for the app. It requires
    the updater request to fail while seven real exports still succeed. This
    does not establish a system-wide network block. Windows must have WebView2.
-4. Only on that disposable installation, move ffmpeg.exe aside and change
-   one byte each in the installed pdfium.dll and onnxruntime.dll. Use
-   `damaged` to check the manual diagnostic, the repair guidance and an
-   unaffected conversion. Run the installed OCR rejection test separately.
-5. Close the app and rerun the identical verified setup in the same folder.
-   Check the three restored SHA-256 values and use `repaired` to exercise
-   cancellation, cleanup, retry and exports. Run
-   `node scripts/test-installed-windows-ocr.mjs "<app.exe>" "<report.json>"`
-   before damage and after repair. Uninstall both installations, check the
-   program files and registration, then verify the preserved custom files.
+4. Close the app. In the disposable installation record the SHA-256 values
+   of ffmpeg.exe, pdfium.dll, onnxruntime.dll and both text detection and
+   text recognition models. Keep `mc-recovery.bin` in place. Move FFmpeg
+   and the recognition model directory aside. Change a single byte in each
+   DLL and in the detection model. Run the lifecycle script with `damaged`.
+   It blocks the update request, requires a repair report before any manual
+   action, checks that a second pass does no work, and runs seven exports.
+   Compare all five restored hashes without running the installer again.
+5. Run `node scripts/test-installed-windows-ocr.mjs "<app.exe>" "<report.json>"`.
+   This also selects ICO in the WebView, converts multi-resolution 32-bit and
+   8-bit outputs, compares the displayed estimates to the file sizes and checks
+   each directory entry and DIB header. Run
+   `./scripts/test-installed-icons.ps1 -Report "<report.json>"` in PowerShell
+   to decode the eleven sizes via Win32 and check transparency.
+   Use the lifecycle phase `repaired` to
+   exercise cancellation and retry. Uninstall the test copies and confirm
+   removal of the reserve and application while protecting the two custom
+   files from step 2.
 
 Run `python -B tools/windows-footprint/test_legacy.py` on Windows to exercise
 the cleanup helper independently, including a second run and a hard link.
