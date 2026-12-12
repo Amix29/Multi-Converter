@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { buildDriver, publicKey, run, signingEnv, temp, version } from "./updater.mjs";
 
@@ -11,8 +11,31 @@ const output = path.join(temp, "package");
 mkdirSync(output);
 buildDriver(output);
 const cargo = path.join(temp, "candidate");
-const env = { ...signingEnv(), CARGO_TARGET_DIR: cargo };
-run("npm", ["run", "tauri:build:" + host, "--", "--features", "package-webview-tests", "--ci"], { env });
+// These inputs are same-run artifacts, never public release URLs. Check the
+// exact staging origin instead of asking the publication gate to accept it.
+const manifest = JSON.parse(readFileSync("src-tauri/engines-manifest.json"));
+const platform = mac ? "macos-aarch64" : "linux-x64";
+const archiveRoot = "https://github.com/Amix29/Multi-Converter/actions/runs/" + process.env.GITHUB_RUN_ID + "/";
+const expected = JSON.parse(readFileSync("tools/engine-packages." + host + ".config.json"));
+assert.equal(manifest.engines.length, expected.engines.length);
+for (const spec of expected.engines) {
+  const item = manifest.engines.find(e => e.id === spec.engineId);
+  assert(item && item.platform === platform && item.required && item.mode === spec.mode);
+  assert.equal(item.downloadUrl, archiveRoot + spec.outputArchiveName);
+  assert.deepEqual(item.binaryPaths, spec.binaryPaths);
+  assert.match(item.sha256, /^[0-9a-f]{64}$/i);
+}
+manifest.engines = manifest.engines.filter(item => item.mode === "advanced");
+assert.equal(manifest.engines.length, 4);
+writeFileSync("src-tauri/engines-manifest.json", JSON.stringify(manifest));
+const prebuild = JSON.parse(readFileSync("package.json")).scripts.build.split(" && ");
+assert.equal(prebuild.filter(cmd => cmd === "npm run validate:embedded-manifest").length, 1);
+const config = path.join(temp, "fixture.json");
+writeFileSync(config, JSON.stringify({ build: {
+  beforeBuildCommand: prebuild.filter(cmd => cmd !== "npm run validate:embedded-manifest").join(" && "),
+} }));
+const env = { ...signingEnv(), CARGO_TARGET_DIR: cargo, MULTI_CONVERTER_REQUIRE_ADVANCED_ENGINES: "1" };
+run("npm", ["run", "tauri:build:" + host, "--", "--features", "package-webview-tests", "--ci", "--config", config], { env });
 const bundle = path.join(cargo, target, "release", "bundle");
 const select = (dir, suffix, targetName, signed) => {
   const files = readdirSync(path.join(bundle, dir)).filter(f => f.endsWith(suffix));

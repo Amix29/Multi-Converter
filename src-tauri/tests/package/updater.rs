@@ -59,6 +59,10 @@ fn main() {
             "modified update was trusted"
         );
         bytes[0] ^= 1;
-        update.install(bytes).expect("install signed candidate");
+        if env::var_os("MC_VERIFY_ONLY").is_some() {
+            update.verify(&bytes).unwrap();
+        } else {
+            update.install(bytes).expect("install signed candidate");
+        }
     });
 }

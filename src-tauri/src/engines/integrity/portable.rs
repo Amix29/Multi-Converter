@@ -187,6 +187,9 @@ pub(crate) fn repair(
     let _guard = LOCK.lock().map_err(|e| e.to_string())?;
     let mut report = super::RepairReport {
         selective_repair: true,
+        damaged_resources: crate::engines::missing_launchers(scope, |id| {
+            crate::engines::resolve_tool(Some(app), id).is_some()
+        }),
         ..Default::default()
     };
     if scope.is_none_or(|value| value == crate::engines::RepairScope::Reader) {
@@ -250,6 +253,22 @@ mod tests {
         resolve_models(source.path(), cache.path(), &index, &mut bytes).unwrap();
         assert_eq!(bytes, index.entries[0].compressed);
         assert!(healthy(cache.path(), &index.entries[0].entry()));
+        let cached = cache.path().join(&index.entries[0].path);
+        let mut bad = std::fs::read(&cached).unwrap();
+        bad[0] ^= 1;
+        std::fs::write(&cached, &bad).unwrap();
+        let original = source.path().join(&index.entries[0].path);
+        std::fs::create_dir_all(original.parent().unwrap()).unwrap();
+        std::fs::write(&original, &bad).unwrap();
+        let mut retry = 0;
+        resolve_models(source.path(), cache.path(), &index, &mut retry).unwrap();
+        assert_eq!(retry, index.entries[0].compressed);
+        assert!(healthy(cache.path(), &index.entries[0].entry()));
+        assert_eq!(
+            std::fs::read(&original).unwrap(),
+            bad,
+            "the bundle must remain untouched"
+        );
         resolve_models(source.path(), cache.path(), &index, &mut bytes).unwrap();
         assert_eq!(bytes, index.entries[0].compressed);
         #[cfg(unix)]

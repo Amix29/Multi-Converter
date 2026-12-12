@@ -182,3 +182,19 @@ fn sidecar_names_are_stable_for_release_platforms() {
         "ffprobe-x86_64-unknown-linux-gnu"
     );
 }
+
+#[test]
+fn missing_external_tools_are_isolated_by_repair_scope() {
+    use super::{RepairScope::*, missing_launchers};
+    for (group, ids) in [
+        (Media, ["ffmpeg", "ffprobe"]),
+        (Reader, ["libvips", "pdfium"]),
+        (Documents, ["libreoffice", "pandoc"]),
+    ] {
+        assert_eq!(missing_launchers(Some(group), |_| false), ids);
+        for id in ids {
+            assert_eq!(missing_launchers(None, |other| id != other), [id]);
+        }
+    }
+    assert!(missing_launchers(None, |_| true).is_empty());
+}

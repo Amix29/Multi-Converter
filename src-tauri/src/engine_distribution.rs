@@ -2,6 +2,7 @@ mod contracts;
 mod manifest;
 mod network;
 mod paths;
+pub(crate) use paths::usable_launcher;
 
 // Keep the domain facade stable even when some contract types are only named by tests today.
 #[allow(unused_imports)]

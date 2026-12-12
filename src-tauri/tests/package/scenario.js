@@ -46,7 +46,8 @@ async function run() {
   else check(localStorage.getItem(key) === "en", "lost language preference");
   await reader();
   const info = await invoke("get_ocr_runtime_info");
-  check(info.available && info.provider === "cpu" && info.runtime === "native", JSON.stringify(info));
+  check(info.available && info.provider === "cpu" && info.runtime === "official", JSON.stringify(info));
+  report.runtime = info.runtime;
   const idle = await invoke("repair_resources", { installVisualCpp: false });
   check(idle.downloadedBytes === 0 && !idle.damagedResources.length, JSON.stringify(idle));
   const { checks } = await invoke("bootstrap_dependencies");

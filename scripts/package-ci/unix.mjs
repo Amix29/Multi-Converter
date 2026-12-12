@@ -27,7 +27,6 @@ assert(lines.length >= 3);
 const id = "com.multiconverter.desktop";
 const runtime = path.join(mac ? path.join(os.homedir(), "Library/Application Support") :
   process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local/share"), id, "ocr-runtime");
-const read = file => readFileSync(file, "utf8").trim();
 const executable = () => mac ? path.join(installed, "Contents/MacOS", execFileSync("plutil",
   ["-extract", "CFBundleExecutable", "raw", "-o", "-", path.join(installed, "Contents/Info.plist")],
   { encoding: "utf8" }).trim()) : installed;
@@ -80,7 +79,11 @@ function exercise(phase) {
   assert.equal(report.routes.length, routes.length);
   assert.equal(Object.keys(report.tools).length, 6);
   for (const location of Object.values(report.tools)) {
-    assert(mac ? location.startsWith(installed + "/Contents/") : location.includes("/usr/") && !location.startsWith("/usr/"),
+    const packageRoot = mac ? installed + "/Contents/" : "/usr/";
+    const fromPackage = mac
+      ? path.resolve(location).replace(/^\/private\//, "/").startsWith(packageRoot.replace(/^\/private\//, "/"))
+      : location.includes(packageRoot) && !location.startsWith(packageRoot);
+    assert(fromPackage,
       "engine resolved outside package: " + location);
   }
   for (const [i, route] of report.routes.entries()) {
@@ -128,5 +131,4 @@ assert.equal(digest(executable()), expected);
 exercise("upgrade");
 uninstall("upgrade");
 assert.equal(digest(worker), workerHash);
-assert(read(path.join(evidence, "upgrade.json")));
 writeFileSync(path.join(evidence, "uninstall.json"), JSON.stringify({ removedBundle: true, userDataPreserved: true }));

@@ -5,6 +5,15 @@ import process from "node:process";
 import { reviewedRustAction } from "./lib/workflow-action-pins.mjs";
 
 const root = process.cwd();
+const native = read("native-format-tests.yml");
+const build = read("build.yml");
+assert.match(native, /package:\s+needs: stage[\s\S]+node scripts\/package-ci\/build-unix\.mjs/);
+assert.match(native, /installed:\s+needs: package[\s\S]+node scripts\/package-ci\/unix\.mjs/);
+assert.match(build, /installed-windows:[\s\S]+scripts\/package-ci\/windows\.ps1/);
+assert.doesNotMatch(native, /secrets\.TAURI_SIGNING_PRIVATE_KEY/);
+for (const name of ["release.yml", "linux-appimage.yml", "macos-dmg.yml"]) {
+  assert.doesNotMatch(read(name), /package-webview-tests|test-only-|ci-updater/, name);
+}
 const staging = read("ocr-runtime-staging.yml");
 const conversions = read("macos-conversions.yml");
 const dmg = read("macos-dmg.yml");

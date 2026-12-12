@@ -23,6 +23,35 @@ pub(crate) enum RepairScope {
     Documents,
 }
 
+#[cfg(any(test, not(debug_assertions)))]
+fn selected(id: &str, scope: Option<crate::engines::RepairScope>) -> bool {
+    use crate::engines::RepairScope::*;
+    scope.is_none_or(|group| {
+        group
+            == match id {
+                "ocr" | "pdfium" | "libvips" => Reader,
+                "ffmpeg" | "ffprobe" => Media,
+                _ => Documents,
+            }
+    })
+}
+
+#[cfg(any(test, all(unix, not(debug_assertions))))]
+fn missing_launchers(scope: Option<RepairScope>, available: impl Fn(&str) -> bool) -> Vec<String> {
+    [
+        "ffmpeg",
+        "ffprobe",
+        "libreoffice",
+        "libvips",
+        "pandoc",
+        "pdfium",
+    ]
+    .into_iter()
+    .filter(|id| selected(id, scope) && !available(id))
+    .map(String::from)
+    .collect()
+}
+
 #[tauri::command]
 pub(crate) async fn repair_resources(
     app: tauri::AppHandle,
@@ -63,10 +92,22 @@ pub(crate) async fn repair_resources(
 }
 
 #[tauri::command]
-pub(crate) async fn damaged_resources() -> Result<Vec<String>, String> {
-    tauri::async_runtime::spawn_blocking(integrity::damaged)
+pub(crate) async fn damaged_resources(app: AppHandle) -> Result<Vec<String>, String> {
+    #[cfg(all(unix, not(debug_assertions)))]
+    {
+        tauri::async_runtime::spawn_blocking(move || {
+            missing_launchers(None, |id| resolve_tool(Some(&app), id).is_some())
+        })
         .await
-        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())
+    }
+    #[cfg(any(windows, debug_assertions))]
+    {
+        let _ = app;
+        tauri::async_runtime::spawn_blocking(integrity::damaged)
+            .await
+            .map_err(|e| e.to_string())?
+    }
 }
 mod platform;
 mod policy;
@@ -121,7 +162,7 @@ fn bundled_binary(app: Option<&AppHandle>, stem: &str) -> Option<PathBuf> {
             exe_dir.join(&universal_binary_name),
             exe_dir.join(&binary_name),
         ] {
-            if candidate.exists() {
+            if engine_distribution::usable_launcher(&candidate) {
                 return Some(candidate);
             }
         }
@@ -136,7 +177,7 @@ fn bundled_binary(app: Option<&AppHandle>, stem: &str) -> Option<PathBuf> {
             resource_dir.join("binaries").join(&universal_binary_name),
             resource_dir.join("binaries").join(&binary_name),
         ] {
-            if candidate.exists() {
+            if engine_distribution::usable_launcher(&candidate) {
                 return Some(candidate);
             }
         }
@@ -150,7 +191,7 @@ fn bundled_binary(app: Option<&AppHandle>, stem: &str) -> Option<PathBuf> {
         manifest_binaries_dir.join(binary_name),
     ]
     .into_iter()
-    .find(|candidate| candidate.exists())
+    .find(|candidate| engine_distribution::usable_launcher(candidate))
 }
 
 fn binary_name(stem: &str) -> String {

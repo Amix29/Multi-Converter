@@ -4,6 +4,30 @@ use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
+// Never advertise a companion library when the launcher has disappeared.
+pub(crate) fn usable_launcher(path: &Path) -> bool {
+    if matches!(
+        path.extension()
+            .and_then(|s| s.to_str())
+            .map(str::to_ascii_lowercase)
+            .as_deref(),
+        Some("dll" | "so" | "dylib" | "a" | "traineddata")
+    ) {
+        return false;
+    }
+    let Ok(meta) = path.metadata() else {
+        return false;
+    };
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if meta.permissions().mode() & 0o111 == 0 {
+            return false;
+        }
+    }
+    meta.is_file() && meta.len() != 0
+}
+
 pub fn installed_binary(
     root: &Path,
     engine_id: &str,
@@ -13,7 +37,7 @@ pub fn installed_binary(
     binary_paths
         .iter()
         .map(|relative| root.join(engine_id).join(version).join(relative))
-        .filter(|candidate| candidate.is_file())
+        .filter(|candidate| usable_launcher(candidate))
         .max_by_key(|candidate| executable_candidate_score(candidate))
 }
 
