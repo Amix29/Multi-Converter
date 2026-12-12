@@ -1,5 +1,24 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Windows WebView reload during repair
+
+A reload during a document scan could delay a PNG preview and its size
+estimate. Separate locks now serialize checks on overlapping groups. Common
+media conversions wait only for the reader and media groups. A full check
+acquires all three locks in the same order.
+
+- Tested the local Windows production executable with the refreshed runtime
+  and a same-length corruption in ONNX Runtime. Startup recovered the original
+  DLL SHA-256 from the published supplement. The first image appeared in 38 ms
+  including drop dispatch. All three expected lines were recognized.
+- The same run imported 80 videos and rejected two unsupported files in
+  7,472 ms. After reloading the WebView, all four PNG compression profiles,
+  eleven native ICO frame decodes and the VP9 size ceiling passed.
+- 243 Rust tests passed (17 ignored), Clippy passed with warnings denied,
+  and 94 frontend unit tests passed. The [Windows PDFium job](https://github.com/Amix29/Multi-Converter/actions/runs/49001700584)
+  reproduced the package twice and passed. These checks do not qualify a
+  downloaded installer. The final cross-platform run is separate.
+
 ## 2026-12-12 — Media startup and dependency refresh
 
 The 80-video folder import waited over 120 seconds for the document

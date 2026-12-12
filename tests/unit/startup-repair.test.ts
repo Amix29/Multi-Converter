@@ -26,6 +26,7 @@ test("image imports, OCR cancellation and media analysis do not wait for Office"
       imported.push(args.paths[0]);
       return { files: [] };
     }
+    if (name === "start_conversion") return { outputPath: "out/scan.ico" };
     if (name === "bootstrap_dependencies") return { checks: [] };
     throw new Error("Unexpected native operation " + name);
   });
@@ -44,6 +45,13 @@ test("image imports, OCR cancellation and media analysis do not wait for Office"
   media.done();
   await folder;
   expect(imported).toEqual(["scan.PNG", "videos"]);
+  await expect(api.convert({
+    id: "icon", inputPath: "scan.PNG", targetFormat: "ico", outputDir: "out",
+  })).resolves.toMatchObject({ outputPath: "out/scan.ico" });
+  const doc = api.convert({ id: "office", inputPath: "note.docx", targetFormat: "pdf", outputDir: "out" });
+  const abort = expect(doc).rejects.toThrow("Canceled");
+  expect(await api.cancelConversion("office")).toBe(true);
+  await abort;
   documents.done();
   expect(await checking).toMatchObject({
     repairedResources: ["documents", "media", "reader"],

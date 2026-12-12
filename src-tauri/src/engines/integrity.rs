@@ -36,10 +36,38 @@ fn root() -> Result<std::path::PathBuf, String> {
         .map(|p| p.to_owned())
         .ok_or("Missing application directory".into())
 }
+// A WebView reload can start a reader check before the previous document
+// scan ends. Serialize overlapping resources only. A full check takes every
+// lock in a fixed order, starting with the slowest group.
+#[cfg(all(windows, any(test, not(debug_assertions))))]
+fn lock_groups(
+    scope: Option<crate::engines::RepairScope>,
+) -> Result<Vec<std::sync::MutexGuard<'static, ()>>, String> {
+    use crate::engines::RepairScope::*;
+    static LOCKS: [std::sync::Mutex<()>; 3] = [const { std::sync::Mutex::new(()) }; 3];
+    [Documents, Media, Reader]
+        .into_iter()
+        .zip(&LOCKS)
+        .filter(|(group, _)| scope.is_none_or(|value| value == *group))
+        .map(|(_, lock)| lock.lock().map_err(|e| e.to_string()))
+        .collect()
+}
+
+#[cfg(all(windows, test))]
+#[test]
+fn distinct_resource_groups_do_not_block_each_other() {
+    use crate::engines::RepairScope::*;
+    let documents = lock_groups(Some(Documents)).unwrap();
+    let media = lock_groups(Some(Media)).unwrap();
+    let reader = lock_groups(Some(Reader)).unwrap();
+    assert_eq!(documents.len() + media.len() + reader.len(), 3);
+    drop((documents, media, reader));
+    assert_eq!(lock_groups(None).unwrap().len(), 3);
+}
+
 #[cfg(all(windows, not(debug_assertions)))]
 pub(super) fn repair(scope: Option<crate::engines::RepairScope>) -> Result<RepairReport, String> {
-    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let _guard = LOCK.lock().map_err(|e| e.to_string())?;
+    let _guards = lock_groups(scope)?;
     let root = root()?;
     files::sweep(&root);
     let report = download::repair(&root, INVENTORY, scope)?;
