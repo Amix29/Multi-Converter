@@ -5,7 +5,7 @@
     "version": "149.0.7825.0",
     "tag": "chromium/7825",
     "wrapperVersion": "0.4.0",
-    "wrapperCargoLockSha256": "6462b7bf8f748280d276316c2634f0faf8eb8ecd5c0d794ca0c445edc4decc7f",
+    "wrapperCargoLockSha256": "7d9a4dc0fe2efc5f10eb5661da0841e94017287a5cb7acbae554b544d97c598a",
     "wrapperBuildRustVersion": "1.96.0",
     "platforms": {
       "macos-aarch64": {
