@@ -1,5 +1,58 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Windows x64 selective repair
+
+Local NSIS 1.0.7 replaces the offline reserve candidate below. The installer
+is 343,323,767 bytes with SHA-256
+`2c77692d840994c84ad9fffa19ba5488927951d64c70ba80e15dadfa09b425e6`.
+The installed application SHA-256 is
+`4d19fd0c1cf1e501ce994a9ec863bbf85dea7d38043d3817c588c727f8865afd`.
+Payload verification matched 10,463 files. Tauri signature verification passed
+and rejected a modified signature. This local build lacks Authenticode.
+
+- The repair inventory covers 10,458 files. Public engine assets cover 9,717.
+  The remaining 741 use a separate staged profile with SHA-256
+  `38d03bfb3352ea337f4a9859a40acffff0386962cc86cd6058de948fb6e1512d`.
+  Publication requires distribution clearance. No public recovery test for
+  the supplement is claimed. All 741 staged files also matched the primary
+  checkout byte for byte.
+- Fresh install without a reserve. In the disposable installation, remove
+  FFmpeg and the recognition model folder, change one byte each in PDFium,
+  ONNX Runtime and text detection. Startup restored the original hashes.
+  FFmpeg and PDFium came from GitHub, the four OCR ranges from a loopback
+  HTTP mirror. The app displayed 134 Mo. The subsequent check had no work.
+  Windows reported 45,469,696 bytes stored for the 101,457,920-byte FFmpeg.
+- A corrupt detection model response was rejected with no partial output.
+  Settings retried only bytes 34616007–65868362 and recovered. The matching
+  development source restored the same missing model with an unreachable
+  app proxy. All seven exports worked while the update check failed.
+- With ffprobe, soffice, vips and Pandoc executables removed, the blocked
+  proxy test reported all four unavailable. After reconnecting, the app
+  restored all four from GitHub and reported 74 Mo. Hashes matched and no
+  repair temporary files remained. The disposable uninstaller removed
+  the test directory and its registration.
+- Same-version silent NSIS /UPDATE over the previous local 1.0.7 retired
+  the 613,256,400-byte archive. Registered EstimatedSize fell from
+  1,200,964 to 602,269 KiB, matching the clean installation. One Windows
+  uninstall entry remained, three shortcuts resolved correctly and draft
+  and previous batch hashes were unchanged. The retained app passed seven
+  exports, cleared the completed update marker and reported no newer update.
+  No newer public release was downloaded or applied.
+- Installed WebView testing covered three French OCR lines, 80 supported
+  and two unsupported imports, PNG profiles, a 92,193-byte VP9 profile 2
+  10-bit WebM under a 1,000,000-byte cap, ICO exports and DOCX cancellation
+  with retry. All 94 ICO combinations matched exact estimates and six invalid
+  requests failed in both sizing and conversion. Win32 decoded the eleven
+  sample frames and verified transparency.
+- Rust unit tests passed 236 with 15 ignored. Clippy, formatting and the
+  Windows cleanup helper passed. The frontend passed 93 unit tests and
+  145 browser cases with 11 skipped. The 11 Rust conversion matrix cases
+  and media offline checks passed. The full Windows native driver passed
+  622/622 format pairs across 1,928 profile conversions and 25 video checks.
+  The test driver logged a missing window icon resource warning. The installed
+  WebView was tested separately. The final npm check passed after the document
+  matrix stopped creating temporary LibreOffice lock files in staging.
+
 ## 2026-12-12 — Offline repair and ICO exports on Windows x64
 
 The subsequent NSIS installer is 343,225,988 bytes with SHA-256

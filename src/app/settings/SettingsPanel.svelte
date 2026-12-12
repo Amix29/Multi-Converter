@@ -24,6 +24,8 @@
     onTheme(theme: ThemePreference): void;
     isOpen: boolean;
     dependencies: DependencyBootstrap | null;
+    checkingDependencies: boolean;
+    onDiagnostics(report: DependencyBootstrap): void;
     language: LanguageCode;
     notificationsEnabled: boolean;
     recoveryEnabled: boolean;
@@ -218,6 +220,8 @@
         <EngineDiagnostics
           language={props.language}
           initial={props.dependencies}
+          onDiagnostics={props.onDiagnostics}
+          checkingDependencies={props.checkingDependencies}
         />
         <section
           class="update-settings-card"

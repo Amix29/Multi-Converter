@@ -47,4 +47,22 @@ pub fn generate() {
         println!("cargo:rerun-if-changed={source}");
         collect(Path::new(source), target, &mut output);
     }
+    const INDEX: &str = "../tools/windows-footprint/repair-index.tsv";
+    println!("cargo:rerun-if-changed={INDEX}");
+    let inventory =
+        fs::read(Path::new(&std::env::var_os("OUT_DIR").unwrap()).join("installed.tsv")).unwrap();
+    let index = fs::read_to_string(INDEX).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&inventory)),
+        index.lines().next().unwrap(),
+        "Staged engine files changed. Regenerate the Windows repair index with tools/windows-footprint/repair_index.py using OUT_DIR/installed.tsv."
+    );
+    assert_eq!(
+        index
+            .lines()
+            .skip(1)
+            .filter(|row| !row.starts_with('@'))
+            .count(),
+        inventory.iter().filter(|&&b| b == b'\n').count()
+    );
 }

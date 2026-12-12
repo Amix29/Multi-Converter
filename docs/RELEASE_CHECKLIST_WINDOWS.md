@@ -34,9 +34,12 @@ is preserved. The native hardlink-overlay integrity test proves hash compatibili
 with known leftover files; it does not prove the real NSIS GUI/updater flow.
 
 Follow the [installed maintenance checks](TESTING.md#installed-windows-maintenance)
-for 1.0.6 upgrades, automatic offline recovery and uninstallation. Record the
-size of `mc-recovery.bin`, verify the restored model and engine hashes, check
-the ICO samples at both color depths and confirm removal of the reserve. The Windows build uses Python 3.11+ to read the pinned full
+for 1.0.6 upgrades, selective repair and uninstallation. Require approval for
+redistribution and verify all assets in the compiled repair index, including
+the Windows supplement, over HTTPS without the test mirror or a local source.
+Record transferred bytes, verify model and engine hashes and confirm
+`mc-recovery.bin` is absent after both fresh setup and upgrade. Check the
+ICO samples at both color depths. The Windows build uses Python 3.11+ to read the pinned full
 Office archive and prepare the retirement list. No Python installation is
 required on the destination machine.
 

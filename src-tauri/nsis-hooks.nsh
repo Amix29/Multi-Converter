@@ -7,13 +7,8 @@ SetCompressorDictSize 128
 
 !macro NSIS_HOOK_POSTINSTALL
   InitPluginsDir
-  DetailPrint "Preparing verified offline repair data..."
-  nsExec::ExecToStack '"$INSTDIR\multi-converter.exe" --prepare-local-repair'
-  Pop $0
-  Pop $1
-  ${If} $0 != 0
-    DetailPrint "Offline recovery could not be prepared ($0)."
-  ${EndIf}
+  ; Retire only the previous application's private reserve.
+  Delete "$INSTDIR\mc-recovery.bin"
   File "/oname=$PLUGINSDIR\mc-footprint.exe" "${MC_FOOTPRINT_TOOL}"
   !delfile "${MC_FOOTPRINT_TOOL}"
   DetailPrint "Optimizing installed files for this Windows volume..."

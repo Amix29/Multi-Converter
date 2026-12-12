@@ -41,6 +41,17 @@ finish later. Only one sizing task and one image preview run at a time.
 Image previews use the existing image memory budget and return a PNG data URL
 bounded to 1200 by 900 pixels and 8 MiB. None of these operations uploads input.
 
+## Windows repair boundary
+
+Windows installation checks may retrieve missing or damaged application
+resources, including exact packaged OCR files. Range requests use fixed
+release paths over HTTPS. The optional local profile and loopback test
+mirror are documented in [Testing](TESTING.md#installed-windows-maintenance).
+Downloaded content cannot supply paths or expected digests. The installer
+and application share the same optional Windows compression policy.
+A successful update is the only way to change the compiled resource hashes.
+The application sends no document metadata, input or OCR results for repair.
+
 ## Local OCR Boundary
 
 `PP-OCRv6_medium` runs from packaged, hash-verified resources with CPU selection,

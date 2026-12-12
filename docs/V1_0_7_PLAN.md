@@ -1,10 +1,11 @@
 # Multi-Converter V1.0.7 Development Plan
 
-## 2026-12-12 — Windows local repair and ICO exports
+## 2026-12-12 — Windows selective repair and ICO exports
 
-Windows NSIS installs a compressed local reserve for automatic startup repair
-of bundled conversion engines, OCR runtime and original FP32 models. Settings
-can rerun the same check. See [the OCR contract](V1_0_7_OCR.md) and
+Windows checks bundled conversion engines, OCR runtime and original FP32
+models at startup and on request in Settings. It restores only missing or
+damaged files. An upgrade retires the prior local recovery archive. The
+custom profile still needs separate distribution approval. See [the OCR contract](V1_0_7_OCR.md) and
 [installed maintenance tests](TESTING.md#installed-windows-maintenance).
 
 Selecting ICO exposes per-file sizes and color depth directly in the conversion
@@ -12,6 +13,7 @@ workspace. One file contains the selected subset of 16, 32, 48, 64, 128 and
 256 px square frames. The default stays 256 px with 32-bit alpha. The 8-bit
 palette uses a binary mask and allows up to 128 px. Switching to 8 bits keeps
 all compatible sizes, or falls back to 128 px when only 256 px was selected.
+Returning directly to 32 bits restores the previous size selection.
 Images keep their aspect ratio with transparent margins. Estimates and
 recovery plans use the same settings as the encoder.
 
@@ -138,7 +140,7 @@ until the remaining gates close.
 - Image text extraction and explicit copy through the OCR dialog.
 - PDF hybrid extraction: usable native text first; local OCR for scanned pages.
 - Packaged local `PP-OCRv6_medium` resources, CPU selection, verification, progress,
-  cancellation and cleanup, with no runtime model downloads or cloud fallback.
+  cancellation and cleanup, without fetching models during inference or using cloud OCR.
 - Import only convertible files from individual selections and nested folders. Report unsupported files with a localized count.
 - Start directly on file import, including on first launch. Keep the existing settings, feedback and update behavior.
 - Approved light/dark brand system, local system/light/dark preference, custom

@@ -2,16 +2,14 @@ mod catalog;
 mod contracts;
 mod health;
 mod integrity;
-#[cfg(all(windows, not(debug_assertions)))]
-pub(crate) use integrity::prepare_repair;
 
 #[derive(Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct RepairReport {
     repaired_resources: Vec<String>,
     damaged_resources: Vec<String>,
-    recovery_unavailable: bool,
-    local_repair: bool,
+    downloaded_bytes: u64,
+    selective_repair: bool,
 }
 
 #[tauri::command]

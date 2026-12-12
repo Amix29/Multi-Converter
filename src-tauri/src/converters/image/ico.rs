@@ -98,24 +98,59 @@ fn dib(icon: &RgbaImage, depth: u16) -> Vec<u8> {
     data
 }
 
+impl Default for IcoSettings {
+    fn default() -> Self {
+        Self {
+            sizes: vec![256],
+            bit_depth: 32,
+        }
+    }
+}
+
+impl IcoSettings {
+    pub(crate) fn valid_sizes(&self) -> Result<Vec<u16>> {
+        let depth = self.bit_depth;
+        let sizes = &self.sizes;
+        let invalid = || ConvertError::Message("Tailles ou profondeur ICO invalides.".into());
+        if !matches!(depth, 8 | 32)
+            || sizes.is_empty()
+            || sizes.len() > 6
+            || sizes
+                .iter()
+                .any(|&s| !matches!(s, 16 | 32 | 48 | 64 | 128 | 256) || (s == 256 && depth == 8))
+        {
+            return Err(invalid());
+        }
+        let mut sorted = sizes.clone();
+        sorted.sort_unstable();
+        if sorted.windows(2).any(|p| p[0] == p[1]) {
+            return Err(invalid());
+        }
+        Ok(sorted)
+    }
+    pub(crate) fn output_bytes(&self) -> Result<u64> {
+        let mut bytes = 6;
+        for size in self.valid_sizes()? {
+            let n = u64::from(size);
+            bytes += 16 + 40 + if self.bit_depth == 8 { 1024 } else { 0 };
+            bytes += n * n * u64::from(self.bit_depth) / 8 + n.div_ceil(32) * 4 * n;
+        }
+        Ok(bytes)
+    }
+}
+
 pub(super) fn encode(path: &Path, image: &DynamicImage, settings: &IcoSettings) -> Result<()> {
     let depth = settings.bit_depth;
-    let sizes = &settings.sizes;
-    let invalid = || ConvertError::Message("Tailles ou profondeur ICO invalides.".into());
-    if !matches!(depth, 8 | 32)
-        || sizes.is_empty()
-        || sizes.len() > 6
-        || sizes
-            .iter()
-            .any(|&s| !matches!(s, 16 | 32 | 48 | 64 | 128 | 256) || (s == 256 && depth == 8))
-    {
-        return Err(invalid());
-    }
-    let mut sorted = sizes.clone();
-    sorted.sort_unstable();
-    if sorted.windows(2).any(|p| p[0] == p[1]) {
-        return Err(invalid());
-    }
+    let sorted = settings.valid_sizes()?;
+    let max = u32::from(*sorted.last().unwrap());
+    // Bound repeated work to the largest requested frame, even for large photos.
+    let reduced;
+    let image = if sorted.len() > 1 && image.width().max(image.height()) > max {
+        reduced = image.resize(max, max, FilterType::Lanczos3);
+        &reduced
+    } else {
+        image
+    };
     let mut header = vec![0, 0, 1, 0, sorted.len() as u8, 0];
     let mut frames = Vec::new();
     let start = 6 + 16 * sorted.len();
@@ -179,6 +214,15 @@ mod tests {
             .unwrap();
             let bytes = std::fs::read(&path).unwrap();
             assert_eq!(bytes[4] as usize, sizes.len());
+            assert_eq!(
+                bytes.len() as u64,
+                IcoSettings {
+                    sizes: sizes.clone(),
+                    bit_depth: depth
+                }
+                .output_bytes()
+                .unwrap()
+            );
             for (i, n) in sizes.iter().enumerate() {
                 let entry = &bytes[6 + 16 * i..][..16];
                 assert_eq!(entry[0], *n as u8);

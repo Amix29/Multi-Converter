@@ -57,4 +57,6 @@ tauri-plugin-updater = "=2.14.1"
 tauri-plugin-process = "2.3.1"
 
 [target.'cfg(windows)'.dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+reqwest = { version = "=0.13.4", default-features = false, features = ["blocking", "rustls-no-provider", "system-proxy"] }
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Networking_WinHttp"] }

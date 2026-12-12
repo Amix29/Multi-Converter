@@ -172,8 +172,8 @@ export interface ExportEntryV1 {
 export interface DependencyBootstrap {
   damagedResources?: string[];
   repairedResources?: string[];
-  recoveryUnavailable?: boolean;
-  localRepair?: boolean;
+  downloadedBytes?: number;
+  selectiveRepair?: boolean;
   envDir: string;
   ok: boolean;
   mode: string;

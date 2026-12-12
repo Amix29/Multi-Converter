@@ -4,6 +4,10 @@ use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
 
 pub fn resolve_tool(app: Option<&AppHandle>, id: &str) -> Option<PathBuf> {
+    #[cfg(all(windows, not(debug_assertions)))]
+    if super::integrity::blocked(id) {
+        return None;
+    }
     if matches!(id, "rust-image" | "resvg" | "rust-text" | "pdf-extract") {
         return None;
     }

@@ -80,6 +80,8 @@
         onTheme={application.theme.setPreference}
         isOpen={application.isSettingsOpen}
         dependencies={application.dependencies}
+        onDiagnostics={application.setDependencies}
+        checkingDependencies={application.checkingDependencies}
         language={application.language}
         notificationsEnabled={application.notificationsEnabled}
         internetAvailable={application.updater.internetAvailable}

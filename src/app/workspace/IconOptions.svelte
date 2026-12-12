@@ -9,15 +9,21 @@
     onChange(value: IcoSettings): void;
   } = $props();
 
+  // An exploratory switch to 8 bits should not lose the 256 px selection.
+  let previous: number[] | undefined;
   function toggle(size: number) {
     const sizes = value.sizes.includes(size)
       ? value.sizes.filter((s) => s !== size)
       : [...value.sizes, size].sort((a,b) => a-b);
-    if (sizes.length) onChange({ ...value, sizes });
+    if (sizes.length) {
+      previous = undefined;
+      onChange({ ...value, sizes });
+    }
   }
   function depth(bitDepth: 8 | 32) {
     if (bitDepth === value.bitDepth) return;
-    const sizes = value.sizes.filter((s) => bitDepth === 32 || s < 256);
+    if (bitDepth === 8) previous = value.sizes;
+    const sizes = bitDepth === 32 ? previous ?? value.sizes : value.sizes.filter((s) => s < 256);
     onChange({ bitDepth, sizes: sizes.length ? sizes : [128] });
   }
 </script>
@@ -30,7 +36,7 @@
         {@const selected = value.sizes.includes(size)}
         <button type="button" aria-pressed={selected} aria-label={size + " px"}
           disabled={size === 256 && value.bitDepth === 8}
-          aria-disabled={selected && value.sizes.length === 1}
+          aria-disabled={(size === 256 && value.bitDepth === 8) || (selected && value.sizes.length === 1)}
           onclick={() => toggle(size)}>
           {#if selected}<Check size={14} strokeWidth={3} />{/if}{size}
         </button>

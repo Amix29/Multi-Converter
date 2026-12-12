@@ -44,18 +44,20 @@ Runtime locks, packaged models and original-file protection are unchanged.
 
 ## 2026-11-08 — Windows native distribution profile
 
-The Windows installer now creates `mc-recovery.bin` next to the executable
-before optimizing installed files. It contains independent lossless DEFLATE
-streams for the inventory compiled into the application. This increases the
-installed footprint. At startup and on the Settings check, the app hashes
-the active files, decompresses only damaged or missing entries to temporary
-files, checks their size and SHA-256 against the executable, then replaces
-them atomically. No file names come from the reserve. A missing or corrupt
-reserve is regenerated if the active inventory is intact. When both copies of
-a resource fail validation, the app reports incomplete repair and keeps the
-existing OCR integrity checks. An official installer may then be necessary.
-The reserve is removed at uninstall. User documents and OCR output never enter
-it. This behavior applies to installed Windows release builds.
+Windows release builds verify the installed inventory at startup and on
+request in Settings. Setup removes the previous private `mc-recovery.bin`.
+Healthy installations need no recovery downloads. For each missing or
+damaged resource the application reads the corresponding ZIP member by HTTP
+range from a fixed release asset. It checks size and SHA-256 against the
+compiled inventory, attempts transparent compression on suitable Windows
+volumes and publishes the file atomically. Failed transfers leave the old
+file untouched. Settings shows incomplete repairs and supports a retry.
+No request contains user data. OCR inference remains local.
+
+The unpublished Windows supplement includes the encoded FP32 models and
+runtime. Until distribution is approved and the exact asset is available,
+these resources can only be restored with a matching development source
+or test mirror. See [installed maintenance](TESTING.md#installed-windows-maintenance).
 
 The selected installed-footprint profile at `f15a30a1` uses transparent
 Windows compression. The installed worker, dictionary and encoded FP32 models

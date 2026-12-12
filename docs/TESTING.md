@@ -102,11 +102,14 @@ WebView profile folder for both sides of an upgrade.
    does not establish a system-wide network block. Windows must have WebView2.
 4. Close the app. In the disposable installation record the SHA-256 values
    of ffmpeg.exe, pdfium.dll, onnxruntime.dll and both text detection and
-   text recognition models. Keep `mc-recovery.bin` in place. Move FFmpeg
+   text recognition models. Confirm `mc-recovery.bin` is absent. Move FFmpeg
    and the recognition model directory aside. Change a single byte in each
    DLL and in the detection model. Run the lifecycle script with `damaged`.
-   It blocks the update request, requires a repair report before any manual
-   action, checks that a second pass does no work, and runs seven exports.
+   Supply an optional fourth argument pointing to the staged windows-x64.zip
+   to serve only the unpublished supplement on localhost. Public components
+   still use HTTPS. The script requires a repair report before manual action,
+   checks that a second pass does no work and runs seven exports. Check
+   transferred ranges and verify that no repair temporary files remain.
    Compare all five restored hashes without running the installer again.
 5. Run `node scripts/test-installed-windows-ocr.mjs "<app.exe>" "<report.json>"`.
    This also selects ICO in the WebView, converts multi-resolution 32-bit and
@@ -115,9 +118,31 @@ WebView profile folder for both sides of an upgrade.
    `./scripts/test-installed-icons.ps1 -Report "<report.json>"` in PowerShell
    to decode the eleven sizes via Win32 and check transparency.
    Use the lifecycle phase `repaired` to
-   exercise cancellation and retry. Uninstall the test copies and confirm
-   removal of the reserve and application while protecting the two custom
+   exercise cancellation and retry, check all 94 supported size/depth
+   combinations against their exact estimates and reject six invalid inputs.
+6. Move just the detection model aside in the disposable installation and
+   run `retry` with the same supplement. The mirror serves invalid data once.
+   Check the alert, the absence of partial files and the successful retry of
+   just that range. Move the model aside again and run `offline` with a
+   matching local source to verify the development fallback.
+7. Move ffprobe.exe, soffice.exe, pandoc.exe and vips.exe aside. Run
+   `blocked` with the proxy, then `engines` to restore them from GitHub.
+   Verify the hashes again. Uninstall the test copies and confirm
+   removal of the application while protecting the two custom
    files from step 2.
+
+To reproduce the repair index with Python 3.11+, run
+`python -B tools/windows-footprint/repair_index.py "<release OUT_DIR>/installed.tsv" "<archive directory>" "<private output>"`.
+Supply the six original Windows ZIPs named in the index. The pinned local
+LibreOffice archive is also accepted. Compare the generated repair-index.tsv
+byte for byte with tools/windows-footprint/repair-index.tsv. Keep the
+content-addressed supplement private until redistribution is approved.
+An optional development-only UTF-8 file
+`%LOCALAPPDATA%/com.multiconverter.desktop/repair-source.txt` can point at an
+absolute local src-tauri directory with the matching staged profile. No
+such reference is bundled. Test release downloads without that file and
+without MULTI_CONVERTER_REPAIR_PORT. The latter is a loopback-only test
+override for the supplement. Each source must pass the same file hashes.
 
 Run `python -B tools/windows-footprint/test_legacy.py` on Windows to exercise
 the cleanup helper independently, including a second run and a hard link.
