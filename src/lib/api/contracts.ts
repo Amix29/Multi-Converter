@@ -62,6 +62,8 @@ export interface ClipboardFileInput {
   bytes: number[];
 }
 
+export type IcoSettings = {sizes: number[]; bitDepth: 8 | 32};
+
 export interface ConversionJob {
   id: string;
   inputPath: string;
@@ -71,6 +73,7 @@ export interface ConversionJob {
   qualityProfile?: QualityProfile;
   mediaMode?: MediaMode;
   operation?: ConversionOperation;
+  icoSettings?: IcoSettings;
   videoSettings?: VideoSettings;
   exportSettings?: ExportSettings;
 }
@@ -86,6 +89,7 @@ export interface SizeRequest {
   qualityProfile: QualityProfile;
   mediaMode: MediaMode;
   operation?: ConversionOperation;
+  icoSettings?: IcoSettings;
   videoSettings?: VideoSettings;
   exportSettings?: ExportSettings;
   validateOnly?: boolean;
@@ -146,6 +150,7 @@ export interface RecoveryPlan {
     qualityProfile?: QualityProfile;
     mediaMode: MediaMode;
     operation?: ConversionOperation;
+    icoSettings?: IcoSettings;
     videoSettings?: VideoSettings;
     exportSettings?: ExportSettings;
     importOrigin: ImportOriginV1 | null;
@@ -166,6 +171,9 @@ export interface ExportEntryV1 {
 
 export interface DependencyBootstrap {
   damagedResources?: string[];
+  repairedResources?: string[];
+  recoveryUnavailable?: boolean;
+  localRepair?: boolean;
   envDir: string;
   ok: boolean;
   mode: string;

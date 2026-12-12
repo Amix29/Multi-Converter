@@ -18,6 +18,8 @@ pub(crate) struct SizeRequest {
     #[serde(default)]
     pub operation: ConversionOperation,
     #[serde(default)]
+    pub ico_settings: Option<crate::converters::IcoSettings>,
+    #[serde(default)]
     pub video_settings: Option<VideoSettings>,
     #[serde(default)]
     pub export_settings: Option<ExportSettings>,
@@ -94,6 +96,7 @@ pub(crate) fn measure(
             quality_profile: request.quality_profile,
             media_mode: request.media_mode,
             operation: request.operation,
+            ico_settings: request.ico_settings,
             video_settings: request.video_settings,
             export_settings: request.export_settings,
         };
@@ -136,6 +139,7 @@ pub(crate) fn measure(
                 quality_profile: request.quality_profile,
                 media_mode: request.media_mode,
                 operation: request.operation,
+                ico_settings: request.ico_settings,
                 video_settings: None,
                 export_settings: None,
             },

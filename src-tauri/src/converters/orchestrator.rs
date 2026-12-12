@@ -22,6 +22,13 @@ pub(crate) fn convert_registered(
 }
 
 fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult> {
+    if job.ico_settings.is_some()
+        && (job.target_format != "ico"
+            || job.export_settings.is_some()
+            || job.video_settings.is_some())
+    {
+        return Err(ConvertError::Message("Réglages ICO incompatibles.".into()));
+    }
     let started = std::time::Instant::now();
     if job.input_path.trim().is_empty() || job.target_format.trim().is_empty() {
         return Err(ConvertError::Message("Conversion invalide.".to_string()));
@@ -173,6 +180,7 @@ fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult>
                 &output_path,
                 target.id,
                 job.quality_profile,
+                job.ico_settings.as_ref(),
                 |percent, phase| emit_progress(app, &job.id, percent, phase),
             )?
         }

@@ -27,7 +27,7 @@ const env = Object.fromEntries(
   ),
 );
 env.Path = [path.join(env.SystemRoot, "System32"), env.SystemRoot].join(";");
-if (phase === "offline") {
+if (phase === "offline" || phase === "damaged") {
   env.HTTPS_PROXY = env.HTTP_PROXY = env.ALL_PROXY = "http://127.0.0.1:1";
   env.NO_PROXY = "localhost,127.0.0.1";
 }
@@ -129,6 +129,30 @@ try {
       );
       console.log("Cleared completed installation", result.pendingCleared);
     }
+    if (phase === "damaged") {
+      // No repair IPC or button click before the boot report.
+      await page
+        .getByRole("button", { name: /^(Paramètres|Settings)$/ })
+        .click();
+      const panel = page.locator(".engine-diagnostics");
+      const status = panel.getByRole("status");
+      await status.waitFor({ timeout: 240_000 });
+      result.automaticRepair = await status.innerText();
+      for (const name of ["ffmpeg", "pdfium", "ocr"])
+        assert(result.automaticRepair.includes(name));
+      assert.equal(await panel.getByRole("alert").count(), 0);
+      await status.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: path.join(folder, "automatic-repair.png"),
+      });
+      await panel.getByRole("button").click();
+      await page
+        .locator('.engine-diagnostics[aria-busy="false"]')
+        .waitFor({ timeout: 240_000 });
+      assert.equal(await panel.getByRole("alert").count(), 0);
+      assert.equal(await status.count(), 0, "A second pass must be a no-op");
+      await page.keyboard.press("Escape");
+    }
     result.damaged = await invoke("damaged_resources");
     console.log("Inventory", result.damaged);
     const checks = (await invoke("bootstrap_dependencies")).checks;
@@ -146,23 +170,9 @@ try {
       assert(fromInstall, id + " resolved outside installation");
       return { id, available, fromInstall };
     });
-    if (phase === "damaged") {
-      assert.deepEqual(result.damaged, ["ffmpeg", "ocr", "pdfium"]);
-      assert.equal(checks.find((x) => x.id === "ffmpeg").available, false);
-      await page
-        .getByRole("button", { name: /^(Paramètres|Settings)$/ })
-        .click();
-      const diagnostics = page.locator(".engine-diagnostics");
-      await diagnostics.getByRole("button").click();
-      await diagnostics.getByRole("alert").waitFor({ timeout: 120000 });
-      result.warning = await diagnostics.getByRole("alert").innerText();
-      assert.match(result.warning, /install/i);
-      await page.screenshot({ path: path.join(folder, "damage.png") });
-    } else {
-      assert.deepEqual(result.damaged, []);
-      assert(result.engines.every((e) => e.available));
-    }
-    if (["clean", "after", "offline"].includes(phase)) {
+    assert.deepEqual(result.damaged, []);
+    assert(result.engines.every((e) => e.available));
+    if (["clean", "after", "offline", "damaged"].includes(phase)) {
       try {
         result.update = await invoke("plugin:updater|check", {
           timeout: 20000,
@@ -188,18 +198,15 @@ try {
       await page.screenshot({ path: path.join(folder, "update.png") });
       await page.keyboard.press("Escape");
     }
-    const routes =
-      phase === "damaged"
-        ? [["png", "jpg"]]
-        : [
-            ["png", "jpg"],
-            ["wav", "mp3"],
-            ["mp4", "webm"],
-            ["docx", "pdf"],
-            ["md", "docx"],
-            ["pdf", "png"],
-            ["mixed.pdf", "txt"],
-          ];
+    const routes = [
+      ["png", "jpg"],
+      ["wav", "mp3"],
+      ["mp4", "webm"],
+      ["docx", "pdf"],
+      ["md", "docx"],
+      ["pdf", "png"],
+      ["mixed.pdf", "txt"],
+    ];
     const outputDir = await invoke("create_temp_output_folder");
     const destinationDir = path.resolve(folder, "exports-" + phase);
     await mkdir(destinationDir, { recursive: true });
@@ -266,7 +273,7 @@ try {
       result.routes.push({ input, targetFormat, outputBytes, engine });
     }
     assert(await invoke("cleanup_temp_output_folder", { folder: outputDir }));
-    if (phase === "offline")
+    if (phase === "offline" || phase === "damaged")
       assert(
         result.updateError,
         "Expected the proxy to block the online update check",

@@ -12,6 +12,7 @@ fn plan(path: &Path) -> RecoveryPlan {
             quality_profile: None,
             media_mode: MediaMode::Convert,
             import_origin: None,
+            ico_settings: None,
             video_settings: None,
             export_settings: None,
         }],

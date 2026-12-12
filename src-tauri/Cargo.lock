@@ -2775,9 +2775,11 @@ name = "multi-converter"
 version = "1.0.7"
 dependencies = [
  "base64 0.22.1",
+ "color_quant",
  "csv",
  "dirs 6.0.0",
  "encoding_rs",
+ "flate2",
  "html-escape",
  "image",
  "kamadak-exif",

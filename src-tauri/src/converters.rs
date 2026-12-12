@@ -65,7 +65,7 @@ pub use cancellation::cancel_conversion;
 pub(crate) use cancellation::{ActiveConversion, begin_conversion};
 pub use contracts::{
     ConversionJob, ConversionOperation, ConversionResult, ConversionWarning, ConvertError,
-    FileDescription, FileWarning, ImportBatchResult, ImportOriginKind, ImportOriginV1,
+    FileDescription, FileWarning, IcoSettings, ImportBatchResult, ImportOriginKind, ImportOriginV1,
     ImportRejection, ImportedFileDescription, MediaMode, ProgressPayload, QualityProfile, Result,
 };
 #[cfg(any(test, feature = "native-format-tests"))]

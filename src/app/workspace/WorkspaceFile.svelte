@@ -20,6 +20,7 @@
   import FormatSelect from "../components/FormatSelect.svelte";
   import ImagePreview from "./ImagePreview.svelte";
   import SizeComparison from "./SizeComparison.svelte";
+  import IconOptions from "./IconOptions.svelte";
   import VideoSizeLimit from "./VideoSizeLimit.svelte";
   let {
     file,
@@ -31,6 +32,7 @@
     onMediaMode,
     onRemove,
     onVideo,
+    onIcon,
     onSizeLimit,
     invalidSizeLimit,
     onInvalidSizeLimit,
@@ -48,6 +50,7 @@
     onMediaMode(id: string, mode: MediaMode): void;
     onRemove(id: string): void;
     onVideo?(id: string): void;
+    onIcon?(id: string, settings: import("../../lib/api/contracts").IcoSettings): void;
     onSizeLimit?(id: string, size: number | null): void;
     invalidSizeLimit?: string;
     onInvalidSizeLimit?(file: FileItem, value: string | undefined): void;
@@ -88,7 +91,9 @@
 
 {#snippet profileOptions()}
   {#if file.selectedFormat}
-    {#if file.exportSettings}
+    {#if file.selectedFormat === "ico"}
+      <IconOptions {language} value={file.icoSettings} onChange={(value) => onIcon?.(file.id, value)} />
+    {:else if file.exportSettings}
       <strong class="video-summary">{exportSummary(file.exportSettings, file.selectedFormat, language)}</strong>
     {:else if file.videoSettings}
       <strong class="video-summary">{codecLabels[file.videoSettings.codec]} · {file.videoSettings.profile}</strong>
@@ -135,7 +140,7 @@
     </div>
   </div>
   {#if goal !== "ocr"}
-    <div class="workspace-file-settings">
+    <div class="workspace-file-settings" class:icon-layout={file.selectedFormat === "ico"}>
       {#if goal !== "compress"}<FormatSelect
           {language}
           value={file.selectedFormat ?? ""}
@@ -164,7 +169,7 @@
     </div>
   {/if}
   <div class="workspace-remove workspace-file-actions">
-    {#if showExport && onExport}
+    {#if showExport && onExport && file.selectedFormat !== "ico"}
       <button type="button" class="icon-button video-settings-button" class:custom={!!file.exportSettings}
         title={exportLabel} aria-label={exportLabel} onclick={() => onExport?.(exportKind, [file.id])}>
         <SlidersHorizontal size={18} />
@@ -187,6 +192,7 @@
 </article>
 
 <style>
+  .workspace-file .workspace-file-settings.icon-layout { grid-template-columns: minmax(0, 1fr); }
   .workspace-file-actions { display: flex; flex-direction: column-reverse; gap: 8px; }
   .video-settings-button.custom { background: var(--accent-soft); color: var(--accent-strong); }
   .video-summary { font-size: .85rem; overflow-wrap: anywhere; }

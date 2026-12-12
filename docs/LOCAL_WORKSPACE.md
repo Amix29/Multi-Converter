@@ -1,5 +1,13 @@
 # Standalone Local Workspace
 
+## 2026-12-12 — Offline repair and ICO candidate
+
+The latest local installer and selected receipts are in the primary checkout
+under `output/windows-repair-ico-2026-12-12/`. The prior package below has the
+same version number. Use the SHA-256 in the validation ledger to identify each
+candidate. Keep `output/win-auto/` in the audit worktree private as it includes
+test profiles and registration backups.
+
 ## 2026-12-12 — Windows installation checks
 
 The primary checkout holds the local x64 installer, updater signature, checksum

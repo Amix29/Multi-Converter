@@ -1,5 +1,20 @@
 # Multi-Converter V1.0.7 Development Plan
 
+## 2026-12-12 — Windows local repair and ICO exports
+
+Windows NSIS installs a compressed local reserve for automatic startup repair
+of bundled conversion engines, OCR runtime and original FP32 models. Settings
+can rerun the same check. See [the OCR contract](V1_0_7_OCR.md) and
+[installed maintenance tests](TESTING.md#installed-windows-maintenance).
+
+Selecting ICO exposes per-file sizes and color depth directly in the conversion
+workspace. One file contains the selected subset of 16, 32, 48, 64, 128 and
+256 px square frames. The default stays 256 px with 32-bit alpha. The 8-bit
+palette uses a binary mask and allows up to 128 px. Switching to 8 bits keeps
+all compatible sizes, or falls back to 128 px when only 256 px was selected.
+Images keep their aspect ratio with transparent margins. Estimates and
+recovery plans use the same settings as the encoder.
+
 ## 2026-12-09 — Maximum video size in the workspace
 
 Eligible H.264 and VP9 files expose the existing two-pass file size ceiling

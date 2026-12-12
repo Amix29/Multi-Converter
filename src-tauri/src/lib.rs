@@ -51,6 +51,15 @@ pub mod format_test_api {
 }
 
 pub fn run() {
+    #[cfg(all(windows, not(debug_assertions)))]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--prepare-local-repair"))
+    {
+        std::process::exit(if engines::prepare_repair().is_ok() {
+            0
+        } else {
+            1
+        });
+    }
     runtime_log::install_panic_hook();
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
@@ -77,6 +86,7 @@ pub fn run() {
             bootstrap_dependencies,
             engine_statuses,
             engines::damaged_resources,
+            engines::repair_resources,
             start_conversion,
             cancel_conversion,
             estimate_output_size,
