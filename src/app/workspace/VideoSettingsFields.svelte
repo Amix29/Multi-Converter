@@ -7,8 +7,9 @@
   import { codecLabels, profiles, rateRange, videoCodecs, videoRates, withCodec, withVideoRate } from "./videoSettings";
 
   let {
-    language, target, settings, targets, audioTracks, languages, hdr, portal, disabled, section, numberError, onTarget, onChange,
+    vp9HighDepth, language, target, settings, targets, audioTracks, languages, hdr, portal, disabled, section, numberError, onTarget, onChange,
   }: {
+    vp9HighDepth: boolean;
     language: LanguageCode;
     target: string;
     settings: VideoSettings;
@@ -24,6 +25,8 @@
     onChange(value: VideoSettings): void;
   } = $props();
 
+  const availableProfiles = $derived(profiles[settings.codec].filter(([value]) =>
+    settings.codec !== "vp9" || vp9HighDepth || value !== "2"));
   const label = (name: string) => t(language, ("video." + name) as TranslationKey);
   const codecDescriptions: Record<VideoCodec, TranslationKey> = {
     h264: "video.codecH264", hevc: "video.codecHevc", vp9: "video.codecVp9",
@@ -74,8 +77,8 @@
     {@render choice(label("codec"), settings.codec, videoCodecs(target).map((value) => ({
       value, label: codecLabels[value], description: t(language, codecDescriptions[value]),
     })), (value) => changeCodec(value as VideoCodec))}
-    {#if profiles[settings.codec].length > 1}
-      {@render choice(label("profile"), settings.profile, profiles[settings.codec].map(([value, label]) => ({ value, label })),
+    {#if availableProfiles.length > 1 || settings.profile === "2"}
+      {@render choice(label("profile"), settings.profile, availableProfiles.map(([value, label]) => ({ value, label })),
         (profile) => update({ profile }))}
     {/if}
     {#if rates.length > 1}

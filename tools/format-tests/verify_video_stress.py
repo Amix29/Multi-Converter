@@ -104,6 +104,8 @@ def reject(call, root, job, reason):
 
 
 def matrix_cases(call, tools, root, source):
+    from verify_video_profiles import expect_vp9_high_depth
+    high_depth = expect_vp9_high_depth(tools, call("describe", input=str(source))["videoInfo"])
     index = 0
     for codec, (probe_codec, targets, profiles) in CODECS.items():
         rates = ("quality", "bitrate") if codec in {"h264", "hevc", "vp9", "av1"} else ("intrinsic",)
@@ -120,6 +122,9 @@ def matrix_cases(call, tools, root, source):
                 settings.update(height=0, frameRate="")
                 fps, height = "25", 0
             job = media_job(source, target, name, settings)
+            if codec == "vp9" and profile == "2" and not high_depth:
+                yield name + "-reject", lambda job=job: reject(call, root, job, "indisponible")
+                continue
             yield name, lambda job=job, fps=fps, height=height, expected=(probe_codec, expected_profile, pixels): (
                 encode(call, tools, root, job, expected, fps,
                        (640, 360) if height else (768, 432), round(2 * Fraction(fps)))
@@ -169,7 +174,9 @@ def boundary_cases(call, tools, root, source):
         require(output.stat().st_size <= cap * 1_000_000, "file exceeds its maximum size")
         video_frames(output, ffmpeg)
 
-    for target, codec, profile in (("mp4", "h264", "high"), ("webm", "vp9", "2")):
+    from verify_video_profiles import expect_vp9_high_depth
+    high_depth = expect_vp9_high_depth(tools, call("describe", input=str(source))["videoInfo"])
+    for target, codec, profile in (("mp4", "h264", "high"), ("webm", "vp9", "2" if high_depth else "0")):
         for cap in (1, 200):
             yield f"cap-{target}-{cap}mb", lambda t=target, c=codec, p=profile, n=cap: size_limit(t, c, p, n)
 

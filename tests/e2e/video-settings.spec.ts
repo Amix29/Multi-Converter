@@ -158,6 +158,20 @@ test("saved presets can be renamed and deleted without changing their video sett
   await expect(dialog.getByRole("option", { name: /^Autre profil$/ })).toBeVisible();
 });
 
+test("unavailable VP9 depth is hidden while WebM retains AV1 Main 10", async ({ page }) => {
+  await page.goto("/?mockMediaFiles=1&mockVp9EightBit=1");
+  await page.getByRole("button", { name: /^Convertir / }).click();
+  await page.getByRole("button", { name: "Parcourir", exact: true }).click();
+  await page.getByTestId("workspace-file").first().getByRole("button", { name: "Réglages vidéo" }).click();
+  const dialog = page.getByRole("dialog", { name: "Réglages vidéo" });
+  await choose(dialog, "Format de sortie", /^WebM$/i);
+  await expect(dialog.getByRole("combobox", { name: "Codec vidéo" })).toHaveText("VP9");
+  await expect(dialog.getByRole("combobox", { name: "Profil d’encodage" })).toHaveCount(0);
+  await choose(dialog, "Codec vidéo", /^AV1/);
+  await choose(dialog, "Profil d’encodage", /^Main · 10-bit/);
+  await expect(dialog.getByRole("combobox", { name: "Profil d’encodage" })).toContainText("10-bit");
+});
+
 test("video presets can be edited, saved, applied and reset without changing simple settings", async ({ page }) => {
   await open(page);
   const row = page.getByTestId("workspace-file").first();

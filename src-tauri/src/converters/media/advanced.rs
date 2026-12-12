@@ -34,11 +34,16 @@ pub struct VideoInfo {
     width: u64,
     height: u64,
     hdr: bool,
+    vp9_high_depth: bool,
     pixel_format: String,
     tracks: Vec<tracks::Track>,
 }
 
-pub(in crate::converters) fn video_info(probe: &Value) -> Option<VideoInfo> {
+pub(in crate::converters) fn video_info(
+    probe: &Value,
+    app: Option<&AppHandle>,
+    formats: &mut lossless::EncoderFormats,
+) -> Option<VideoInfo> {
     let tracks = tracks::read(probe).ok()?;
     let video = tracks.iter().find(|track| track.video())?;
     let stream = probe["streams"]
@@ -49,6 +54,7 @@ pub(in crate::converters) fn video_info(probe: &Value) -> Option<VideoInfo> {
         width: stream["width"].as_u64()?,
         height: stream["height"].as_u64()?,
         hdr: hdr(stream),
+        vp9_high_depth: formats.vp9_high_depth(app),
         pixel_format: stream["pix_fmt"].as_str().unwrap_or_default().into(),
         tracks,
     })

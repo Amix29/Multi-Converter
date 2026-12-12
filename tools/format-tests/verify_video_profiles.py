@@ -3,9 +3,20 @@
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from verify_outputs import probe, require, run
+
+
+def expect_vp9_high_depth(tools, described):
+    # Only the exact pinned Apple Silicon executable has the 8-bit limitation.
+    # A regression in a new sidecar must not turn a positive test into a skip.
+    expected = not (sys.platform == "darwin" and
+                    hashlib.sha256(Path(tools["ffmpeg"]).read_bytes()).hexdigest() ==
+                    "ef4fe121377039053b0d7bed4a9aa46e7912918f5ba6424a1dd155f4eed625b0")
+    require(described["vp9HighDepth"] is expected, "unexpected VP9 profile 2 capability")
+    return expected
 
 
 def exercise_video_profiles(call, tools, root):
@@ -27,6 +38,7 @@ def exercise_video_profiles(call, tools, root):
     described = call("describe", input=str(source))["videoInfo"]
     require(described["width"] == 640 and described["height"] == 384 and not described["hdr"],
             "wrong source video properties")
+    vp9_high_depth = expect_vp9_high_depth(tools, described)
     audio = [stream for stream in described["tracks"] if stream["kind"] == "audio"]
     require([stream["language"] for stream in audio] == ["fra", "eng"], "wrong audio track languages")
     defaults = dict(codec="h264", profile="high", speed="fast", rate="quality", value=23, height=0,
@@ -85,6 +97,12 @@ def exercise_video_profiles(call, tools, root):
     for name, target, codec, profile, expected_codec, pixels in cases:
         settings = dict(codec=codec, profile=profile, audio="copy" if target != "webm" else "encode",
                         rate="intrinsic" if codec in masters else "quality", language="fra")
+        if name == "vp9-profile2" and not vp9_high_depth:
+            from verify_video_stress import reject
+            reject(call, root, request(name, target, settings), "indisponible")
+            records.append(dict(name=name, status="rejected", reason="8-bit-only libvpx"))
+            print("Verified rejection of unsupported VP9 profile 2", flush=True)
+            continue
         output, data, video = encode(name, target, settings)
         require(video["codec_name"] == expected_codec and video["pix_fmt"] == pixels, video)
         require(len([s for s in data["streams"] if s["codec_type"] == "audio"]) == 1, "wrong audio count")

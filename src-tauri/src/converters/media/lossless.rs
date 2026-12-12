@@ -13,7 +13,10 @@ pub(in crate::converters) fn supported(target: &str) -> bool {
 }
 
 #[derive(Default)]
-pub(crate) struct EncoderFormats(HashMap<String, Vec<String>>);
+pub(crate) struct EncoderFormats {
+    listed: HashMap<String, Vec<String>>,
+    vp9_high_depth: Option<bool>,
+}
 
 // Some builds expose dynamic encoder capabilities without listing pixels
 // in the help text. Never infer support from the encoder name alone.
@@ -68,7 +71,7 @@ impl EncoderFormats {
         let Some(ffmpeg) = ffmpeg else {
             return false;
         };
-        let formats = self.0.entry(encoder.to_owned()).or_insert_with(|| {
+        let formats = self.listed.entry(encoder.to_owned()).or_insert_with(|| {
             let mut command = Command::new(ffmpeg);
             command.args(["-hide_banner", "-h", &format!("encoder={encoder}")]);
             let Ok(result) = run_command_bounded(&mut command, Duration::from_secs(5)) else {
@@ -92,6 +95,16 @@ impl EncoderFormats {
             return true;
         }
         false
+    }
+
+    pub(in crate::converters) fn vp9_high_depth(&mut self, app: Option<&AppHandle>) -> bool {
+        if let Some(supported) = self.vp9_high_depth {
+            return supported;
+        }
+        let path = engines::resolve_tool(app, "ffmpeg");
+        let supported = self.supports(path.as_deref(), "libvpx-vp9", "yuv420p10le");
+        self.vp9_high_depth = Some(supported);
+        supported
     }
 
     pub(in crate::converters) fn targets(
