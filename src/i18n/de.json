@@ -409,6 +409,7 @@
   "diagnostics.help": "Ein fehlendes Programm blockiert nur Konvertierungen, die es benötigen. Installieren Sie die App neu, wenn eine mitgelieferte Ressource fehlt.",
   "diagnostics.ready": "Bereit",
   "diagnostics.unavailable": "Nicht verfügbar",
+  "diagnostics.repair": "Dateien fehlen oder sind beschädigt. Schließen Sie Multi-Converter, installieren Sie die App mit dem offiziellen Installationsprogramm im selben Ordner neu und prüfen Sie die Module erneut.",
   "diagnostics.failed": "Die Diagnose ist unvollständig. Sie können es erneut versuchen.",
   "diagnostics.checking": "Prüfung…",
   "diagnostics.refresh": "Programme prüfen",

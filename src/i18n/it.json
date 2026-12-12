@@ -409,6 +409,7 @@
   "diagnostics.help": "Un motore non disponibile blocca solo le conversioni che lo richiedono. Reinstalla l’app se manca una risorsa inclusa.",
   "diagnostics.ready": "Pronto",
   "diagnostics.unavailable": "Non disponibile",
+  "diagnostics.repair": "Alcuni file mancano o sono danneggiati. Chiudi Multi-Converter, esegui di nuovo il programma di installazione ufficiale nella stessa cartella e ricontrolla i motori.",
   "diagnostics.failed": "La diagnostica è incompleta. Puoi riprovare.",
   "diagnostics.checking": "Verifica…",
   "diagnostics.refresh": "Verifica i motori",

@@ -20,8 +20,11 @@ export function createTauriApi(): MultiConverterApi {
   return {
     bootstrapDependencies: () =>
       invoke<DependencyBootstrap>("bootstrap_dependencies"),
-    refreshEngineDiagnostics: () =>
-      invoke<DependencyBootstrap>("bootstrap_dependencies"),
+    async refreshEngineDiagnostics() {
+      const damagedResources = await invoke<string[]>("damaged_resources");
+      const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
+      return { ...diagnostics, damagedResources };
+    },
     pickFilePaths: () => invoke<string[]>("pick_file_paths"),
     pickOutputFolder: () => invoke<string | null>("pick_output_folder"),
     createTempOutputFolder: () => invoke<string>("create_temp_output_folder"),

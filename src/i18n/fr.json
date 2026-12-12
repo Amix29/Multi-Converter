@@ -409,6 +409,7 @@
   "diagnostics.help": "Un moteur indisponible ne bloque que les conversions qui en dépendent. Réinstallez l’application si une ressource embarquée manque.",
   "diagnostics.ready": "Prêt",
   "diagnostics.unavailable": "Indisponible",
+  "diagnostics.repair": "Des fichiers sont absents ou endommagés. Fermez Multi-Converter, relancez son installateur officiel dans le même dossier, puis vérifiez à nouveau les moteurs.",
   "diagnostics.failed": "Le diagnostic est incomplet. Vous pouvez réessayer.",
   "diagnostics.checking": "Vérification…",
   "diagnostics.refresh": "Vérifier les moteurs",

@@ -29,14 +29,17 @@ function collect(source, target) {
 }
 for (const [source, target] of Object.entries(resources)) collect(path.resolve(tauri, source), target);
 const temp = mkdtempSync(path.join(os.tmpdir(), "mc-footprint-"));
+const legacy = path.join(temp, "legacy.txt");
 const manifest = path.join(temp, "files.txt");
 try {
   writeFileSync(manifest, [...names].sort().join("\n"));
+  execFileSync("python", ["-B", path.join(tools, "legacy.py"), manifest, legacy], { windowsHide: true });
   execFileSync("rustc", ["--edition", "2021", "-C", "opt-level=s", "-C", "panic=abort",
     "-C", "strip=symbols", "-C", "debuginfo=0", path.join(tools, "compact.rs"), "-o", process.argv[2]], {
-    env: { ...process.env, MC_INSTALL_MANIFEST: manifest }, stdio: "inherit",
+    env: { ...process.env, MC_INSTALL_MANIFEST: manifest, MC_LEGACY_OFFICE: legacy }, stdio: "inherit",
   });
 } finally {
+  if (readdirSync(temp).includes("legacy.txt")) unlinkSync(legacy);
   unlinkSync(manifest);
   rmdirSync(temp);
 }

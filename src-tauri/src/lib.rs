@@ -76,6 +76,7 @@ pub fn run() {
             cleanup_temp_output_folder,
             bootstrap_dependencies,
             engine_statuses,
+            engines::damaged_resources,
             start_conversion,
             cancel_conversion,
             estimate_output_size,

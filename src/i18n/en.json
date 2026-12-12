@@ -409,6 +409,7 @@
   "diagnostics.help": "An unavailable engine only blocks conversions that need it. Reinstall the app if a bundled resource is missing.",
   "diagnostics.ready": "Ready",
   "diagnostics.unavailable": "Unavailable",
+  "diagnostics.repair": "Some files are missing or damaged. Close Multi-Converter, run the official installer again in the same folder, then check the engines again.",
   "diagnostics.failed": "Diagnostics are incomplete. You can retry.",
   "diagnostics.checking": "Checking…",
   "diagnostics.refresh": "Check engines",
