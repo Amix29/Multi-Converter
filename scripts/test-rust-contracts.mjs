@@ -1,8 +1,27 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
+
+// RUSTSEC-2024-0429. A version check cannot distinguish the GTK 3 backport
+// from the vulnerable crates.io release. Check both resolution and source.
+const manifest = fs.readFileSync(path.join(root, "src-tauri", "Cargo.toml"), "utf8");
+const lock = fs.readFileSync(path.join(root, "src-tauri", "Cargo.lock"), "utf8");
+const patches = manifest.split("[patch.crates-io]")[1]?.split(/^\[/mu)[0] ?? "";
+assert.match(patches, /^glib = \{ path = "\.\.\/vendor\/glib" \}$/mu);
+const glibPackages = lock.split("[[package]]").filter((entry) => /^name = "glib"$/mu.test(entry));
+assert.equal(glibPackages.length, 1, "Review the GLib backport if the Linux dependency graph changes");
+assert.match(glibPackages[0], /^version = "0\.18\.5"$/mu);
+assert.doesNotMatch(glibPackages[0], /^source =/mu, "GLib must resolve to the patched local crate");
+const variantIter = fs.readFileSync(path.join(root, "vendor", "glib", "src", "variant_iter.rs"));
+assert.equal(
+  createHash("sha256").update(variantIter).digest("hex"),
+  "a0f5ee8acb8faa089bcdfbc9a57372609fce7654026ccef7d9a224d05a654ccc",
+  "Review the VariantStrIter fix against vendor/glib/PATCH.md",
+);
+
 const libSource = fs.readFileSync(path.join(root, "src-tauri", "src", "lib.rs"), "utf8");
 const handler = libSource.match(/generate_handler!\s*\[([\s\S]*?)\]/u);
 assert.ok(handler, "Tauri invoke handler is missing");
