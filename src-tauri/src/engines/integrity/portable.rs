@@ -25,6 +25,7 @@ pub(crate) fn restore_file(
     size: u64,
     hash: &str,
     source: impl std::io::Read,
+    require_exec: bool,
 ) -> Result<bool, String> {
     let item = Entry {
         id: "ocr",
@@ -32,7 +33,18 @@ pub(crate) fn restore_file(
         size,
         hash,
     };
-    if healthy(target, &item) {
+    #[cfg(unix)]
+    let executable = {
+        use std::os::unix::fs::PermissionsExt;
+        !require_exec
+            || target
+                .join(name)
+                .symlink_metadata()
+                .is_ok_and(|m| m.permissions().mode() & 0o100 != 0)
+    };
+    #[cfg(not(unix))]
+    let executable = !require_exec;
+    if executable && healthy(target, &item) {
         return Ok(false);
     }
     replace(target, &item, source).map_err(|e| e.to_string())?;

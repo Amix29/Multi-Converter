@@ -34,6 +34,7 @@ fn recover(archive: &Path, digest: &str, target: &Path) -> Result<(), String> {
             size,
             &format!("{:x}", hash.finalize()),
             source,
+            cfg!(unix) && mode.is_some_and(|bits| bits & 0o100 != 0),
         )?;
         if restored {
             runtime_archive::apply_unix_mode(&target.join(relative), mode)?;
@@ -64,7 +65,19 @@ pub(crate) fn repair_cached(app: &AppHandle, root: &Path) -> Result<bool, String
             _ => return Err("Invalid runtime cache".into()),
         }
     }
+    let worker = target.join(
+        Path::new(&selection.executable)
+            .file_name()
+            .ok_or("Missing executable name")?,
+    );
     let verify = || {
+        use std::os::unix::fs::PermissionsExt;
+        if !worker
+            .symlink_metadata()
+            .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o100 != 0)
+        {
+            return Err("Missing executable permission on the OCR worker".into());
+        }
         verify_content_manifest(
             &target,
             &target.join("runtime-manifest.json"),
@@ -98,7 +111,14 @@ fn selective_archive_recovery_is_authenticated_and_repeatable() {
     let mut writer = zip::ZipWriter::new(File::create(&archive).unwrap());
     for name in ["good", "missing/data", "corrupt"] {
         writer
-            .start_file(name, zip::write::SimpleFileOptions::default())
+            .start_file(
+                name,
+                zip::write::SimpleFileOptions::default().unix_permissions(if name == "corrupt" {
+                    0o755
+                } else {
+                    0o644
+                }),
+            )
             .unwrap();
         writer.write_all(b"abc").unwrap();
     }
@@ -115,6 +135,13 @@ fn selective_archive_recovery_is_authenticated_and_repeatable() {
         recover(&archive, &digest, &target).unwrap();
         assert_eq!(fs::read(target.join("missing/data")).unwrap(), b"abc");
         assert_eq!(fs::read(target.join("corrupt")).unwrap(), b"abc");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let file = target.join("corrupt");
+            assert_ne!(file.metadata().unwrap().permissions().mode() & 0o100, 0);
+            fs::set_permissions(file, fs::Permissions::from_mode(0o644)).unwrap();
+        }
         assert_eq!(
             original,
             target.join("good").metadata().unwrap().modified().unwrap()

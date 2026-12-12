@@ -21,10 +21,17 @@ tauri-build = { version = "2.5.3", features = [] }
 
 [features]
 native-format-tests = []
+package-webview-tests = []
 
 [[test]]
 name = "format_matrix_driver"
 path = "tests/native_formats/main.rs"
+harness = false
+required-features = ["native-format-tests"]
+
+[[test]]
+name = "package_updater"
+path = "tests/package/updater.rs"
 harness = false
 required-features = ["native-format-tests"]
 

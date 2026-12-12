@@ -148,6 +148,10 @@ jobs:
             throw 'Installer differs from verified payload'
           }
           Set-Content -LiteralPath "$out/$name.sha256" -Value "$sha  $name" -Encoding ascii
+          if ($env:GITHUB_REF -eq 'refs/heads/codex/test') {
+            node scripts/package-ci/updater.mjs build $out.FullName
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           "dir=$($out.FullName)" >> $env:GITHUB_OUTPUT
       - name: Retain the verified Windows installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -183,7 +187,7 @@ jobs:
       contents: read
       actions: read
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -274,11 +278,18 @@ jobs:
           if ((Get-FileHash -LiteralPath $active -Algorithm SHA256).Hash -ne $expected) {
             throw 'The downloaded ONNX Runtime differs from the original installer'
           }
+      - name: Verify installed offline operation, engine recovery, signed upgrade and uninstall
+        if: github.ref == 'refs/heads/codex/test'
+        shell: pwsh
+        env:
+          MC_TEST_WEBVIEW_PORT: 19222
+        run: ./scripts/package-ci/windows.ps1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: installed-windows-ocr-receipt
           path: |
+            ${{ runner.temp }}/proof/*.json
             ${{ runner.temp }}/verified-installer/installed-ocr.json
             ${{ runner.temp }}/verified-installer/app-*.json
             ${{ runner.temp }}/verified-installer/app-clean-*.png

@@ -1,0 +1,80 @@
+$ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:GITHUB_REF -ne 'refs/heads/codex/test') { throw 'Disposable CI runner required' }
+$dir = Join-Path $env:RUNNER_TEMP 'verified-installer'
+$proof = Join-Path $env:RUNNER_TEMP 'proof'
+New-Item -ItemType Directory -Force $proof | Out-Null
+$install = Join-Path $env:RUNNER_TEMP 'installed-converter'
+$exe = Join-Path $install 'multi-converter.exe'
+$installer = Get-Item "$dir/Multi-Converter_*_x64-setup.exe"
+$payload = Get-Content -LiteralPath "$dir/payload.json" -Raw | ConvertFrom-Json
+function Invoke-InstalledPhase([string]$Phase, [string]$Mirror) {
+    $params = @($exe, $proof, $Phase)
+    if ($Mirror) { $params += $Mirror }
+    node scripts/test-installed-windows-lifecycle.mjs @params
+    if ($LASTEXITCODE) { throw "Installed $Phase failed" }
+}
+function Assert-Uninstalled([string]$Phase) {
+    $uninstaller = Join-Path $install 'uninstall.exe'
+    $process = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru -WindowStyle Hidden
+    if ($process.ExitCode) { throw "Uninstall $Phase failed" }
+    for ($i=0; $i -lt 60 -and (Test-Path -LiteralPath $uninstaller); $i++) { Start-Sleep 1 }
+    $left = @(Get-ChildItem -LiteralPath $install -Recurse -File -Force -ErrorAction SilentlyContinue)
+    if ($left.Count) { throw "Unexpected files after uninstall $Phase : $($left.FullName | Select-Object -First 8)" }
+    $keys = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' | Get-ItemProperty
+    if ($keys | Where-Object { $_.DisplayName -eq 'Multi-Converter' }) { throw 'Uninstall entry still registered' }
+    foreach ($link in @("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Multi-Converter\*.lnk", "$env:USERPROFILE\Desktop\Multi-Converter.lnk")) {
+        if (Test-Path $link) { throw "Orphan shortcut $link" }
+    }
+    @{phase=$Phase; remainingFiles=$left.Count} | ConvertTo-Json | Set-Content "$proof/uninstall-$Phase.json"
+}
+
+# Retire only the unowned test fixtures after the same-version reinstall.
+Move-Item -LiteralPath "$install/ocr/runtime/windows-x64/_internal/api-ms-win-core-console-l1-1-0.dll" -Destination "$env:RUNNER_TEMP/fixture.dll"
+Move-Item -LiteralPath "$install/ocr/models/legacy.yml" -Destination "$env:RUNNER_TEMP/fixture.yml"
+Invoke-InstalledPhase offline
+$backup = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/repair-fixtures"
+$probe = @('ffprobe.exe','engines/libreoffice/compatible/program/soffice.exe','engines/libvips/compatible/bin/vips.exe','engines/pandoc/compatible/bin/pandoc.exe')
+$other = @('ffmpeg.exe','engines/pdfium/compatible/bin/pdfium.dll','ocr/native-v1/models/text-detection/inference.onnx')
+$hashes = @{}
+foreach ($name in $probe + $other) { $hashes[$name] = (Get-FileHash -LiteralPath "$install/$name").Hash }
+foreach ($name in $probe) { Move-Item -LiteralPath "$install/$name" -Destination $backup.FullName }
+Invoke-InstalledPhase blocked
+Invoke-InstalledPhase engines
+$archive = "$env:RUNNER_TEMP/windows-x64.zip"
+Invoke-WebRequest -Uri 'https://github.com/Amix29/Multi-Converter/releases/download/repair-windows-e39d82837da010a79ff4dc55/windows-x64.zip' -OutFile $archive
+if ((Get-FileHash $archive).Hash -ne 'e39d82837da010a79ff4dc55c337e3546b58047647faf77bd02ab1851b9fe72b') { throw 'Invalid OCR archive' }
+Move-Item -LiteralPath "$install/$($other[2])" -Destination $backup.FullName
+Invoke-InstalledPhase retry $archive
+foreach ($name in $other) {
+    $stream = [IO.File]::Open("$install/$name", 'Open','ReadWrite','None')
+    try {
+        $stream.Position = $stream.Length - 1
+        $old = $stream.ReadByte()
+        $stream.Position--
+        $stream.WriteByte($old -bxor 1)
+    } finally { $stream.Dispose() }
+}
+Invoke-InstalledPhase damaged $archive
+foreach ($name in $probe + $other) {
+    if ((Get-FileHash -LiteralPath "$install/$name").Hash -ne $hashes[$name]) { throw "Incorrect repair $name" }
+}
+Assert-Uninstalled clean
+$oldSetup = Join-Path $env:RUNNER_TEMP 'Multi-Converter_1.0.6_x64-setup.exe'
+Invoke-WebRequest -Uri 'https://github.com/Amix29/Multi-Converter/releases/download/v1.0.6/Multi-Converter_1.0.6_x64-setup.exe' -OutFile $oldSetup
+if ((Get-FileHash $oldSetup).Hash -ne '4d33813ea175cf66f15202dfc204328d841b2b8829ba4eab57ba2c8ca406d73a') { throw 'Wrong previous installer' }
+$setup = Start-Process -FilePath $oldSetup -ArgumentList @('/S', "/D=$install") -Wait -PassThru -WindowStyle Hidden
+if ($setup.ExitCode) { throw '1.0.6 installation failed' }
+Invoke-InstalledPhase before
+node scripts/package-ci/updater.mjs update $exe $installer.FullName "$dir/package-updater.exe" "$proof/update.json"
+if ($LASTEXITCODE) { throw 'Tauri updater failed' }
+for ($i=0; $i -lt 240; $i++) {
+    Start-Sleep 2
+    $binary = Get-FileHash -LiteralPath $exe -ErrorAction SilentlyContinue
+    if ($binary.Hash -eq $payload.applicationBinary.sha256 -and (Test-Path "$install/uninstall.exe") -and (Test-Path "$install/ocr/native-v1/runtime/windows-x64/ocr-worker.exe")) {
+        $running = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:RUNNER_TEMP\*setup*.exe" -or $_.Path -like "$env:TEMP\*setup*.exe" }
+        if (!$running) { break }
+    }
+}
+if ((Get-FileHash $exe).Hash -ne $payload.applicationBinary.sha256) { throw 'Installer did not update executable' }
+Invoke-InstalledPhase after
+Assert-Uninstalled upgrade
