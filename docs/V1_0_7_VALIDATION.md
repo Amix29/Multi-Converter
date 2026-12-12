@@ -2014,3 +2014,19 @@ V1.0.7 may be marked ready only when:
 4. final English release notes describe only verified behavior;
 5. the exact release assets pass their platform validators;
 6. the release diff and assets contain no local paths, credentials, temporary fixtures or private engine references.
+
+### 2026-12-12 — Installed packages on GitHub runners
+
+At `08068b6e`, the [Apple Silicon DMG](https://github.com/Amix29/Multi-Converter/actions/runs/49022070221/job/150798359161)
+and [Linux AppImage](https://github.com/Amix29/Multi-Converter/actions/runs/49022070221/job/150796026825)
+passed all five installed WebView scenarios. Each verified six exports and three
+OCR lines on a clean installation, after removing execute permission, after
+corruption, after removal of the worker and after an isolated signed upgrade
+over the published 1.0.6 package. The runner removed the app and preserved the
+profile. These are instrumented CI packages with disposable updater keys.
+Clean-Mac Gatekeeper approval and final release downloads remain manual checks.
+
+The separate native Mac encoder check exposed an 8-bit-only libvpx build.
+The follow-up matrix checks rejection without publication on this specific
+sidecar and verifies 10-bit WebM through AV1. Other sidecars must pass the
+positive VP9 profile 2 case. See [video profiles](VIDEO_PROFILES.md).

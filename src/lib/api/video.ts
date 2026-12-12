@@ -36,6 +36,7 @@ export interface VideoInfo {
   width: number;
   height: number;
   hdr: boolean;
+  vp9HighDepth?: boolean;
   pixelFormat: string;
   tracks: VideoTrack[];
 }

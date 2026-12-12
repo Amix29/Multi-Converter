@@ -110,7 +110,9 @@ pub(crate) fn describe_for_import(
         ),
         targets,
         lossless_media_targets,
-        video_info: probe.as_ref().and_then(media::advanced::video_info),
+        video_info: probe
+            .as_ref()
+            .and_then(|probe| media::advanced::video_info(probe, app, encoder_formats)),
     })
 }
 

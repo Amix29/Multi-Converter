@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: desktop-lifecycle-${{ github.ref }}-${{ inputs.conversion_platform || 'full' }}
+  group: build-${{ github.ref }}-${{ inputs.conversion_platform || 'full' }}
   cancel-in-progress: true
 
 jobs:

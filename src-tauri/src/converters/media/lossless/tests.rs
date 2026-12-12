@@ -80,8 +80,11 @@ fn pixel_capability_list_is_exact_and_dynamic_formats_require_a_real_probe() {
 #[ignore = "requires bundled FFmpeg"]
 fn bundled_vp9_encodes_exact_pixels() {
     let path = engines::resolve_tool(None, "ffmpeg").expect("bundled FFmpeg");
-    for pixels in ["yuv420p", "yuv420p10le"] {
-        assert!(probe_vp9(&path, pixels), "VP9 failed for {pixels}");
-    }
+    assert!(probe_vp9(&path, "yuv420p"));
+    let high_depth = probe_vp9(&path, "yuv420p10le");
+    assert_eq!(EncoderFormats::default().vp9_high_depth(None), high_depth);
+    // The pinned Apple Silicon build only encodes profile 0. The native
+    // matrix requires profile 2 on every other binary and tests both paths.
+    assert!(high_depth || cfg!(target_os = "macos"));
     assert!(!probe_vp9(&path, "rgb24"));
 }

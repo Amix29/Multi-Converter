@@ -210,7 +210,7 @@ jobs:
       - name: Install Chromium for the OCR image fixture
         if: runner.os != 'Linux'
         run: npx playwright install chromium
-      - name: Prove exact VP9 encoding in 8 and 10 bits
+      - name: Compare declared VP9 support with real 8-bit and 10-bit encodes
         run: node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml --lib bundled_vp9_encodes_exact_pixels -- --ignored --nocapture
       - name: Verify the native OCR runtime and accuracy corpus
         run: |

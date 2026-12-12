@@ -76,11 +76,13 @@
     file.videoInfo?.tracks.filter((track) => track.kind === "audio").map((track) => track.language).filter(Boolean) ?? []))].sort());
   const label = (name: string) => t(language, ("video." + name) as TranslationKey);
   const title = $derived(label(files.length === 1 ? "title" : "batch"));
+  const vp9HighDepth = $derived(files.every((file) => file.videoInfo?.vp9HighDepth !== false));
   const presetOptions = $derived([
     { value: "", label: label("custom") },
     ...standardPresets.filter((item) => targets.some((option) => option.format === item.target))
       .map((item) => ({ value: item.id, label: label(item.id), group: t(language, "preset.builtIn") })),
-    ...saved.filter((item) => targets.some((option) => option.format === item.target))
+    ...saved.filter((item) => targets.some((option) => option.format === item.target) &&
+      (vp9HighDepth || item.settings.codec !== "vp9" || item.settings.profile !== "2"))
       .map((item) => ({ value: "saved:" + item.name, label: item.name, group: t(language, "preset.personal"),
         description: `${item.target.toUpperCase()} · ${codecLabels[item.settings.codec]}` })),
   ]);
@@ -294,7 +296,7 @@
             {#each tabs as item (item.id)}
               <Tabs.Content value={item.id} class="video-tab-panel" tabindex={-1}>
                 {#if section === item.id}
-                  <VideoSettingsFields {language} {target} {settings} {targets} {audioTracks} {languages}
+                  <VideoSettingsFields {vp9HighDepth} {language} {target} {settings} {targets} {audioTracks} {languages}
                     hdr={files.some((file) => file.videoInfo?.hdr)} {portal} disabled={checking} {section} {numberError}
                     onTarget={changeTarget} onChange={changeSettings} />
                 {/if}

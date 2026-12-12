@@ -30,6 +30,12 @@ subsampling. The H.264 level is automatic or can be specified for eligible
 quality and bitrate modes. The source cadence is preserved unless a constant
 frame rate is selected. The height is a maximum and never requests upscaling.
 
+The pinned Apple Silicon FFmpeg 8.1.1 sidecar supports VP9 profile 0 (8-bit).
+The profile menu and personal presets only offer VP9 profile 2 if the installed
+encoder accepts 10-bit pixels. Unsupported requests fail during preflight
+and conversion without silently reducing bit depth. WebM also supports AV1
+Main 10. The native tests verify both paths against the actual sidecar.
+
 The Video tab configures rate, geometry and optional SDR tone mapping. Compatible
 10-bit encoders retain supported PQ/HLG color signaling. The FFV1 preset
 preserves the source pixel format and verifies matching decoded video hashes.
