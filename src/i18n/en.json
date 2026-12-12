@@ -405,6 +405,8 @@
   "session.stay": "Stay",
   "session.discard": "Discard and continue",
   "session.busy": "An operation is still running or closing failed. Retry after it finishes.",
+  "diagnostics.microsoft": "OCR requires Visual C++ x64. The installer will be downloaded from Microsoft and verified before opening.",
+  "diagnostics.installMicrosoft": "Install Visual C++",
   "diagnostics.title": "Conversion engines",
   "diagnostics.help": "An unavailable engine only blocks conversions that need it. Reinstall the app if a bundled resource is missing.",
   "diagnostics.ready": "Ready",

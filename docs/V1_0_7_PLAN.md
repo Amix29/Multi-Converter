@@ -1,5 +1,14 @@
 # Multi-Converter V1.0.7 Development Plan
 
+## 2026-12-12 — Windows system prerequisite
+
+Use the Microsoft Visual C++ x64 system runtime for Windows OCR. A missing
+prerequisite offers an explicit installation action in Settings. Fetch setup
+directly from Microsoft and let its interactive installer handle consent.
+Keep the five FP32 models and ONNX Runtime local. Never mirror the Microsoft
+setup or CRT DLLs as engine assets. Retain the current engine release URL
+paths for installed clients and builds pinned to earlier manifests.
+
 ## 2026-12-12 — Windows selective repair and ICO exports
 
 Windows checks bundled conversion engines, OCR runtime and original FP32

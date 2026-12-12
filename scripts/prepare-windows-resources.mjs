@@ -6,7 +6,7 @@ import { inspectFilterableZip, readZipEntry } from "./lib/filtered-zip.mjs";
 import { retainLibreOfficeFile } from "./lib/libreoffice-profile.mjs";
 import { fileHash, stageEntry, treeManifest } from "./lib/direct-engine-resources.mjs";
 import { readOfficeProfile, filterRegistryBytes } from "./lib/windows-engine-profile.mjs";
-import { verifyNativeOcr } from "./lib/native-ocr-profile.mjs";
+import { stageSystemOcr, verifyNativeOcr } from "./lib/native-ocr-profile.mjs";
 
 const root = process.cwd();
 const sourceRoot = path.join(root, "src-tauri");
@@ -28,7 +28,8 @@ if (officeArg >= 0) {
   process.exit(0);
 }
 
-// The NSIS resource map ships v3/libreoffice and native-v1/ocr.
+// The NSIS resource map ships v3/libreoffice and native-system/ocr.
+if (!checkOnly) await stageSystemOcr();
 const native = await verifyNativeOcr();
 if (await exists(current)) {
   await verifyOffice(current);

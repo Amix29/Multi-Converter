@@ -14,6 +14,7 @@ import {
 
 export function createPreviewApi(): MultiConverterApi {
   const previewParams = new URLSearchParams(window.location.search);
+  let needsVisualCpp = previewParams.has("mockMissingVisualCpp");
   const listeners = new Set<(payload: ProgressPayload) => void>();
   const ocrListeners = new Set<(payload: OcrProgressV1) => void>();
   const canceledJobs = new Set<string>();
@@ -34,9 +35,11 @@ export function createPreviewApi(): MultiConverterApi {
         mode: "Complet",
         internetAvailable: navigator.onLine,
         checks: [],
+        needsVisualCpp,
       };
     },
-    async refreshEngineDiagnostics() {
+    async refreshEngineDiagnostics(installVisualCpp) {
+      if (installVisualCpp) needsVisualCpp = false;
       return this.bootstrapDependencies();
     },
     async pickFilePaths() {

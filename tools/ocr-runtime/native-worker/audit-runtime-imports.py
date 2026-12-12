@@ -1,4 +1,4 @@
-"""Check normal/delayed PE imports; never accept host MSVC DLL fallback."""
+"""Check normal/delayed PE imports; verify the four required Microsoft DLLs in System32."""
 import argparse
 import hashlib
 import json
@@ -18,6 +18,12 @@ system = Path(os.environ['SystemRoot']) / 'System32'
 local = {file.name.lower() for file in root.iterdir() if file.is_file()}
 report = {'scope': 'Normal/delayed PE imports on the observed Windows host; not a clean-OS launch test',
           'files': [], 'missing': []}
+required_crt = {'msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'}
+if local.intersection(required_crt):
+    raise ValueError('Visual C++ must be supplied by Windows')
+for name in required_crt:
+    if not (system / name).is_file():
+        report['missing'].append(name)
 for file in sorted(root.iterdir()):
     if file.suffix.lower() not in ['.exe', '.dll']:
         continue
@@ -39,6 +45,8 @@ for file in sorted(root.iterdir()):
             where = 'bundled locally'
         elif name.startswith(('api-ms-', 'ext-ms-')):
             where = 'Windows API set'
+        elif name in required_crt and (system / name).is_file():
+            where = 'Microsoft Visual C++ x64 system prerequisite'
         elif name.startswith(('msvcp', 'vcruntime', 'vcomp', 'concrt')):
             where = 'unbundled Microsoft redistributable'
             report['missing'].append(name)
@@ -57,4 +65,4 @@ args.report.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 if report['missing']:
     raise RuntimeError('Missing native runtime DLL closure: ' + ', '.join(report['missing']))
 print(json.dumps({'files': len(report['files']), 'result': report['result'],
-                  'msvcSystemFallback': 'forbidden', 'pythonPaddleImports': 'none'}))
+                  'msvcSystemFallback': 'four declared System32 prerequisites only', 'pythonPaddleImports': 'none'}))

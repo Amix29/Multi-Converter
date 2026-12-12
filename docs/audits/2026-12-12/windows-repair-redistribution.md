@@ -1,5 +1,11 @@
 # Can we host the Windows repair files on GitHub?
 
+**Later Windows candidate, 2026-12-12.** The system-runtime build removes
+the four VC++ DLLs and the Microsoft source-package XML from this inventory.
+The [new distribution checklist](../../THIRD_PARTY_ENGINES.md#windows-repair-distribution)
+supersedes those counts. The source and notice checks for the remaining
+736 supplemental resources still apply. The following evidence is historical.
+
 **Decision on 2026-12-12 — Hold the current combined ZIP.** The five official
 ONNX models allow redistribution under Apache 2.0. Four Visual C++ DLLs need
 a separate grant. Some other packages need a source offer or better notices.
@@ -9,7 +15,7 @@ authorization. It excludes historical engines outside the index and other OSes.
 
 ## Scope and evidence
 
-The [repair index](../../../tools/windows-footprint/repair-index.tsv) pins
+The repair index at local commit `9a1eabf1` pins
 the following inventory SHA-256 and supplemental ZIP SHA-256, respectively.
 
 ```text

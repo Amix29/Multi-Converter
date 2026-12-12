@@ -269,6 +269,15 @@ try {
         .waitFor();
       await page.keyboard.press("Escape");
     }
+    if (phase === "clean") {
+      const idle = await invoke("repair_resources", { installVisualCpp: false });
+      result.needsVisualCpp = idle.needsVisualCpp;
+      assert.equal(idle.needsVisualCpp, false);
+      assert.equal(idle.downloadedBytes, 0);
+      const runtime = path.join(path.dirname(executable), "ocr/native-v1/runtime/windows-x64");
+      assert.deepEqual((await readdir(runtime)).filter(name => /^(?:msvcp|vcruntime)/i.test(name)), []);
+      result.noBundledCrt = true;
+    }
     result.damaged = await invoke("damaged_resources");
     console.log("Inventory", result.damaged);
     const checks = (await invoke("bootstrap_dependencies")).checks;

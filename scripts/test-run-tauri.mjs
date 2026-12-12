@@ -30,7 +30,7 @@ try {
     assert.deepEqual(history[0].config.bundle, { resources: [], externalBin: [], createUpdaterArtifacts: false });
     assert.equal(history[1].config.bundle.createUpdaterArtifacts, false);
     const resources = history[1].config.bundle.resources;
-    assert.equal(resources["bundled-engine-profiles/windows-x64/native-v1/ocr/"], null);
+    assert.equal(resources["bundled-engine-profiles/windows-x64/native-system/ocr/"], null);
     assert.equal(resources["bundled-engine-profiles/windows-x64/v3/ocr/"], undefined);
     assert.equal(resources["bundled-engine-profiles/windows-x64/v3/libreoffice/"], null);
     assert.deepEqual(Object.values(resources).filter(Boolean).sort(), ["engines/libreoffice/compatible/", "ocr/native-v1/"]);

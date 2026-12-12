@@ -17,10 +17,10 @@ import type {
 } from "./contracts";
 
 export function createTauriApi(): MultiConverterApi {
-  type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "downloadedBytes" | "selectiveRepair">;
+  type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "downloadedBytes" | "selectiveRepair" | "needsVisualCpp">;
   let checking: Promise<Report> | undefined;
-  async function checkEngines() {
-    checking ??= invoke<Report>("repair_resources").finally(() => { checking = undefined; });
+  async function checkEngines(installVisualCpp = false) {
+    checking ??= invoke<Report>("repair_resources", { installVisualCpp }).finally(() => { checking = undefined; });
     const report = await checking;
     const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
     const checks = diagnostics.checks.map((check) => report.damagedResources?.includes(check.id)
@@ -29,7 +29,7 @@ export function createTauriApi(): MultiConverterApi {
     return { ...diagnostics, ...report, checks };
   }
   return {
-    bootstrapDependencies: checkEngines,
+    bootstrapDependencies: () => checkEngines(),
     refreshEngineDiagnostics: checkEngines,
     pickFilePaths: () => invoke<string[]>("pick_file_paths"),
     pickOutputFolder: () => invoke<string | null>("pick_output_folder"),

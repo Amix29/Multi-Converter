@@ -174,6 +174,7 @@ export interface DependencyBootstrap {
   repairedResources?: string[];
   downloadedBytes?: number;
   selectiveRepair?: boolean;
+  needsVisualCpp?: boolean;
   envDir: string;
   ok: boolean;
   mode: string;
@@ -275,7 +276,7 @@ export interface OcrProgressV1 {
 
 export interface MultiConverterApi {
   bootstrapDependencies(): Promise<DependencyBootstrap>;
-  refreshEngineDiagnostics(): Promise<DependencyBootstrap>;
+  refreshEngineDiagnostics(installVisualCpp?: boolean): Promise<DependencyBootstrap>;
   pickFilePaths(): Promise<string[]>;
   pickOutputFolder(): Promise<string | null>;
   createTempOutputFolder(): Promise<string>;

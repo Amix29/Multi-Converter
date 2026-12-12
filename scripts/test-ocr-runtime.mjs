@@ -11,7 +11,7 @@ const platform = hostOcrPlatform();
 const runtimeArchive = ocrRuntimeArchivePath(root, platform);
 let directRoot = null;
 if (platform === "windows-x64") {
-  for (const profile of ["native-v1", "v3"]) {
+  for (const profile of ["native-system", "v3"]) {
     const candidate = path.join(root, `src-tauri/bundled-engine-profiles/windows-x64/${profile}/ocr`);
     if ((await fs.stat(path.join(candidate, "runtime/windows-x64/ocr-worker.exe")).catch(() => null))?.isFile()) { directRoot = candidate; break; }
   }

@@ -48,9 +48,13 @@ def start(executable=worker):
             text=True,encoding='utf-8',check=True,creationflags=subprocess.CREATE_NO_WINDOW)
         modules=json.loads(query.stdout)
         if isinstance(modules,dict):modules=[modules]
-        assert any(item['ModuleName'].lower()=='msvcp140_1.dll'for item in modules)
-        assert any(item['ModuleName'].lower()=='onnxruntime.dll'for item in modules)
-        for item in modules:assert Path(item['FileName']).resolve().parent==executable.parent
+        system = (Path(os.environ['SystemRoot']) / 'System32').resolve()
+        expected = {dll: system for dll in ('msvcp140.dll', 'msvcp140_1.dll',
+                                            'vcruntime140.dll', 'vcruntime140_1.dll')}
+        expected['onnxruntime.dll'] = executable.parent
+        actual = {item['ModuleName'].lower(): Path(item['FileName']).resolve().parent
+                  for item in modules}
+        assert len(modules) == len(expected) and actual == expected, actual
         loaded_modules.append(modules)
     except BaseException:
         if process.poll()is None:process.terminate();process.wait(timeout=10)

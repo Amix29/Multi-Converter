@@ -405,6 +405,8 @@
   "session.stay": "Resta",
   "session.discard": "Scarta e continua",
   "session.busy": "Un’operazione è ancora in corso oppure la chiusura non è riuscita. Riprova al termine.",
+  "diagnostics.microsoft": "Per l’OCR è necessario Visual C++ x64. Il programma di installazione verrà scaricato da Microsoft e verificato prima di aprirlo.",
+  "diagnostics.installMicrosoft": "Installa Visual C++",
   "diagnostics.title": "Motori di conversione",
   "diagnostics.help": "Un motore non disponibile blocca solo le conversioni che lo richiedono. Reinstalla l’app se manca una risorsa inclusa.",
   "diagnostics.ready": "Pronto",

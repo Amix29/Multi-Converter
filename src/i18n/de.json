@@ -405,6 +405,8 @@
   "session.stay": "Bleiben",
   "session.discard": "Verwerfen und fortfahren",
   "session.busy": "Ein Vorgang läuft noch oder das Schließen ist fehlgeschlagen. Versuchen Sie es danach erneut.",
+  "diagnostics.microsoft": "OCR benötigt Visual C++ x64. Das Installationsprogramm wird von Microsoft heruntergeladen und vor dem Öffnen überprüft.",
+  "diagnostics.installMicrosoft": "Visual C++ installieren",
   "diagnostics.title": "Konvertierungsprogramme",
   "diagnostics.help": "Ein fehlendes Programm blockiert nur Konvertierungen, die es benötigen. Installieren Sie die App neu, wenn eine mitgelieferte Ressource fehlt.",
   "diagnostics.ready": "Bereit",

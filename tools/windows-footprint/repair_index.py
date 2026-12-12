@@ -21,7 +21,7 @@ def sha(data):
 
 def source(name):
     if name.startswith("ocr/native-v1/"):
-        return PROFILE / "native-v1/ocr" / name.removeprefix("ocr/native-v1/")
+        return PROFILE / "native-system/ocr" / name.removeprefix("ocr/native-v1/")
     if name.startswith("engines/libreoffice/compatible/"):
         return PROFILE / "v3/libreoffice" / name.removeprefix("engines/libreoffice/compatible/")
     if name.startswith("engines/"):

@@ -7,9 +7,9 @@
     "aggregateSha256": "d386f7923fbea6fe6efa407b2f00d3e99e31ee9778027a67ca32e6b14adf759c"
   },
   "artifact": {
-    "fileCount": 541,
-    "totalBytes": 28822022,
-    "aggregateSha256": "30f547b15da90df7c1ca753e6cc6512a6e6f705658a34ddfbc956d948f3452f0"
+    "fileCount": 536,
+    "totalBytes": 27906320,
+    "aggregateSha256": "914646cec0cfd6cecabb0c90dbe40d7234080985fa7cb3e533038ec6522be26f"
   },
   "sourceModelArtifact": {
     "fileCount": 21,

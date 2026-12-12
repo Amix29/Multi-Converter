@@ -2,6 +2,8 @@ mod catalog;
 mod contracts;
 mod health;
 mod integrity;
+#[cfg(windows)]
+pub(crate) mod visual_cpp;
 
 #[derive(Default, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -10,16 +12,34 @@ pub(crate) struct RepairReport {
     damaged_resources: Vec<String>,
     downloaded_bytes: u64,
     selective_repair: bool,
+    needs_visual_cpp: bool,
 }
 
 #[tauri::command]
-pub(crate) async fn repair_resources() -> Result<RepairReport, String> {
-    #[cfg(all(windows, not(debug_assertions)))]
-    return tauri::async_runtime::spawn_blocking(integrity::repair)
-        .await
-        .map_err(|e| e.to_string())?;
-    #[cfg(not(all(windows, not(debug_assertions))))]
-    Ok(RepairReport::default())
+pub(crate) async fn repair_resources(
+    install_visual_cpp: Option<bool>,
+) -> Result<RepairReport, String> {
+    #[cfg(windows)]
+    return tauri::async_runtime::spawn_blocking(move || {
+        if install_visual_cpp == Some(true) {
+            visual_cpp::install_if_missing()?;
+        }
+        #[cfg(not(debug_assertions))]
+        let report = integrity::repair()?;
+        #[cfg(debug_assertions)]
+        let report = RepairReport::default();
+        Ok(RepairReport {
+            needs_visual_cpp: !visual_cpp::ready(),
+            ..report
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    #[cfg(not(windows))]
+    {
+        let _ = install_visual_cpp;
+        Ok(RepairReport::default())
+    }
 }
 
 #[tauri::command]
