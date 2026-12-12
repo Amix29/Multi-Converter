@@ -10,6 +10,7 @@ import type {
   OcrProgressV1,
   OcrRuntimeInfoV1,
   ProgressPayload,
+  ConversionJob,
   ConversionResult,
   RecoveryState,
   SizeEstimate,
@@ -43,6 +44,12 @@ export function createTauriApi(): MultiConverterApi {
     return true;
   }
   const readerPath = (path: string) => /\.(?:png|jpe?g|webp|bmp|tiff?|pdf)$/i.test(path);
+  // These output formats cannot invoke Office or Pandoc from media inputs.
+  function conversionBarrier(job: Pick<ConversionJob, "inputPath" | "targetFormat">) {
+    const supported = /^(?:png|jpe?g|webp|bmp|tiff?|gif|ico|mp4|mov|mkv|webm|avi|mp3|wav|flac|ogg|m4a|aac|opus)$/i;
+    const extension = /\.([a-z0-9]+)$/i.exec(job.inputPath)?.[1];
+    return extension && supported.test(extension) && supported.test(job.targetFormat) ? media : checking;
+  }
   async function startCheck(installVisualCpp: boolean): Promise<Report> {
     reader = invoke<Report>("repair_resources", { installVisualCpp, scope: "reader" });
     // Set both barriers synchronously. A drop can arrive before the first IPC returns.
@@ -120,11 +127,11 @@ export function createTauriApi(): MultiConverterApi {
     },
     saveClipboardFiles: (files) =>
       invoke<string[]>("save_clipboard_files", { files }),
-    convert: (job) => afterCheck(job.id, checking,
+    convert: (job) => afterCheck(job.id, conversionBarrier(job),
       () => invoke<ConversionResult>("start_conversion", { job })),
     cancelConversion: (jobId) =>
       cancel(jobId, "cancel_conversion"),
-    estimateOutputSize: (request) => afterCheck(request.id, readerPath(request.inputPath) && !/\.pdf$/i.test(request.inputPath) ? media : checking,
+    estimateOutputSize: (request) => afterCheck(request.id, conversionBarrier(request),
       () => invoke<SizeEstimate>("estimate_output_size", { request })),
     async previewSourceImage(path) {
       await reader;
