@@ -59,7 +59,13 @@ try {
   };
   await capture("start");
   await drop([path.resolve(cases[0].input)]);
-  await page.getByTestId("workspace-file").waitFor();
+  // A cold start can overlap the installed resource inventory check.
+  const startedImport = Date.now();
+  await page.getByTestId("workspace-file").waitFor({ timeout: 120_000 }).catch(async error => {
+    await capture("import-timeout");
+    throw error;
+  });
+  console.log("First OCR file visible after", Date.now() - startedImport, "ms");
   await page.getByRole("button", { name: /^(Extraire le texte|Extract text)$/ }).click();
   const dialog = page.getByRole("dialog").filter({ has: page.locator("#ocr-title") });
   const error = dialog.locator(".ocr-processing-error");

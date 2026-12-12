@@ -19,6 +19,8 @@ export async function checkIcons(page, source, temp, evidence) {
         }),
       source,
     );
+    // Reload also starts the full installed resource verification.
+    await page.getByTestId("workspace-file").waitFor({ timeout: 120_000 });
     await page
       .getByTestId("workspace-file")
       .getByRole("combobox", { name: /^(Format de sortie|Output format)/ })
