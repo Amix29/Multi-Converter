@@ -1,5 +1,16 @@
 # Standalone Local Workspace
 
+## 2026-12-12 — Local integration and Windows resources
+
+The primary checkout on **codex/test** includes the local baseline, desktop
+fixes and [audit evidence](AUDIT_APP_2026_12_11.md). It was fast-forwarded
+locally. No remote branch or installed app was changed. The previous ignored
+Windows OCR runtime, PDFium resources and leftover LibreOffice Python caches
+are preserved under `output/audit-2026-12-11/previous/` in the primary checkout.
+The restored resources passed bundled-engine and embedded-manifest checks,
+followed by a second successful 40-case CPU OCR run. Keep the original
+`native-test-reliability` worktree intact.
+
 ## 2026-12-11 — Desktop audit
 
 The local audit worktree is at

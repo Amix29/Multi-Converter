@@ -1,5 +1,35 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Windows audit follow-up
+
+On December 11 the 46 per-input summaries from `npm run test:conversions`
+recorded 622 successful pairs. Each count matched `expectations.py`. Windows
+started shutting down at 23:37 during the subsequent advanced video checks
+(event 1074, process exit `STATUS_DLL_INIT_FAILED_LOGOFF`). The combined JSON
+and final aggregate assertions were lost. Treat this as separate observations.
+The rerun of all 43 standard advanced video checks passed, including size caps,
+invalid settings and cancellation during the second encoding pass with retry.
+The extended `--video-profiles-only --video-stress` run passed 110 checks,
+including those same 43, 66 additional encoding combinations and a 1080p
+variable-frame-rate input converted to 24 fps. The final `npm run check` passed.
+
+The native runner now replaces its JSON atomically at startup and after each
+source. It keeps `passed` false until the final assertions succeed. Two report
+lifecycle tests passed. A targeted MOV and PNG run passed 31 pairs, 99 profile
+conversions, nine negative controls and the standard video checks. The 31
+pairs overlap with the original 622.
+
+Additional native checks passed for eight preview decodes, 12 size measurements,
+28 export preset cases, 92 compression cases, 15 lossless cases and 20 expected
+rejections. The windowless Tauri test driver logged a default icon warning on
+Windows. These checks do not assess the packaged application icon.
+
+After local integration on `codex/test`, the Windows bundled engine and embedded
+manifest checks passed. The CPU OCR corpus passed again on all 40 cases with
+zero remote connections observed across 87 worker samples. A fresh compiled
+preview in the primary checkout reproduced 133 Playwright passes, 11 skips and
+zero failures. See [the updated illustrated report](AUDIT_APP_2026_12_11.md).
+
 ## 2026-12-11 — Desktop workspace audit
 
 [Illustrated report and before/after evidence](AUDIT_APP_2026_12_11.md).
