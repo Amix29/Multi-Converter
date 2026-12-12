@@ -96,7 +96,7 @@ function verifyOcrResources(appPath) {
 }
 
 function sha256(filePath) {
-  return commandOutput("shasum", ["-a", "256", filePath], "Unable to hash OCR runtime").trim().split(/\s+/)[0];
+  return run("shasum", ["-a", "256", filePath], "Unable to hash OCR runtime").stdout.trim().split(/\s+/)[0];
 }
 
 function verifySidecar(appPath, stem) {

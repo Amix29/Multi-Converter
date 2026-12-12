@@ -36,7 +36,10 @@ pub(crate) fn configure_linux_portable_engine_env(command: &mut Command, path: &
     // UNO resolves unorc relative to the library it loads. The matching
     // libraries and configuration live together beside the soffice launcher.
     if path.file_name() == Some(OsStr::new("soffice")) && bin_dir.join("unorc").is_file() {
-        prepend_env_path(command, "LD_LIBRARY_PATH", bin_dir);
+        // The AppImage also supplies a second NSS/GTK stack for WebKit.
+        // Keep the headless PDF exporter independent of the UI libraries.
+        command.env("LD_LIBRARY_PATH", bin_dir);
+        command.env("SAL_USE_VCLPLUGIN", "svp");
         return;
     }
     let Some(engine_root) = bin_dir.parent() else {
@@ -380,6 +383,9 @@ mod tests {
             .unwrap()
             .1
             .unwrap();
-        assert_eq!(env::split_paths(paths).next().unwrap(), program);
+        assert_eq!(paths, program.as_os_str());
+        assert!(command.get_envs().any(|(key, value)| {
+            key == "SAL_USE_VCLPLUGIN" && value == Some(OsStr::new("svp"))
+        }));
     }
 }
