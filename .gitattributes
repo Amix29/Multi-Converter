@@ -1,6 +1,7 @@
 * text=auto
 
 *.rs text eol=lf
+tools/windows-footprint/repair-index.tsv text eol=lf
 *.ts text eol=lf
 *.tsx text eol=lf
 *.js text eol=lf

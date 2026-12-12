@@ -3,7 +3,11 @@
 Preserve Multi-Converter's local, private and open-source conversion contract.
 
 - User files, images and recognized OCR text stay on the device.
-- Never add cloud conversion, cloud OCR, silent uploads or runtime model downloads.
+- Never add cloud conversion, cloud OCR or silent uploads. As requested on
+  2026-12-12, Windows may fetch exact missing or damaged bundled resources
+  for repair, including original FP32 OCR assets. Verify length and SHA-256
+  against the installed build before replacement. Never transmit user paths,
+  document content or OCR results.
 - The public baseline is V1.0.6. Development metadata stays synchronized at `1.0.7`;
   this is not release authorization.
 - Document and PDF editors were cancelled by the maintainer on 2026-10-29.

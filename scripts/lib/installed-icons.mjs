@@ -104,3 +104,61 @@ export async function checkIcons(page, source, temp, evidence) {
   }
   return results;
 }
+
+// Check every nonempty subset against files produced by installed Rust code.
+export async function checkIconMatrix(invoke, outputDir) {
+  const inputPath = path.resolve("tests/fixtures/formats/sample.png");
+  const request = (icoSettings, targetFormat = "ico") => ({
+    id: "size-" + crypto.randomUUID(),
+    inputPath,
+    targetFormat,
+    operation: "convert",
+    qualityProfile: "balanced",
+    icoSettings,
+  });
+  const convert = (params) =>
+    invoke("start_conversion", {
+      job: { ...params, id: "icon-" + crypto.randomUUID(), outputDir },
+    });
+  let converted = 0;
+  let rejected = 0;
+  for (const bitDepth of [8, 32]) {
+    const allowed = [16, 32, 48, 64, 128];
+    if (bitDepth === 32) allowed.push(256);
+    for (let mask = 1; mask < 1 << allowed.length; mask++) {
+      const sizes = allowed.filter((_, n) => mask & (1 << n));
+      const params = request({ sizes, bitDepth });
+      const estimate = await invoke("estimate_output_size", {
+        request: params,
+      });
+      assert.equal(estimate.estimated, false);
+      const { outputPath } = await convert(params);
+      const bytes = await readFile(outputPath);
+      assert.equal(estimate.outputBytes, bytes.length);
+      assert.equal(bytes.readUInt16LE(4), sizes.length);
+      for (const [i, size] of sizes.entries()) {
+        const offset = 6 + 16 * i;
+        assert.equal(bytes[offset] || 256, size);
+        assert.equal(bytes[offset + 1] || 256, size);
+        assert.equal(bytes.readUInt16LE(offset + 6), bitDepth);
+      }
+      converted++;
+    }
+  }
+  for (const params of [
+    request({ sizes: [], bitDepth: 8 }),
+    request({ sizes: [16, 16], bitDepth: 32 }),
+    request({ sizes: [256], bitDepth: 8 }),
+    request({ sizes: [17], bitDepth: 32 }),
+    request({ sizes: [48], bitDepth: 24 }),
+    request({ sizes: [48], bitDepth: 32 }, "jpg"),
+  ]) {
+    await assert.rejects(
+      invoke("estimate_output_size", { request: params }),
+      /ICO/,
+    );
+    await assert.rejects(convert(params), /ICO/);
+    rejected++;
+  }
+  return { converted, rejected };
+}

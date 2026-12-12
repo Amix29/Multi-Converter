@@ -23,7 +23,11 @@ pub(crate) fn convert_registered(
 
 fn convert_impl(app: &AppHandle, job: ConversionJob) -> Result<ConversionResult> {
     if job.ico_settings.is_some()
-        && (job.target_format != "ico"
+        && (job
+            .ico_settings
+            .as_ref()
+            .is_some_and(|s| s.valid_sizes().is_err())
+            || job.target_format != "ico"
             || job.export_settings.is_some()
             || job.video_settings.is_some())
     {

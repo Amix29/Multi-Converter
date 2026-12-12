@@ -83,10 +83,24 @@ pub(crate) fn measure(
             "Source too large for background calculation".into(),
         ));
     }
-    let temp = crate::private_temp::builder("mc-size-").tempdir()?;
+    let temp = || crate::private_temp::builder("mc-size-").tempdir();
     let output_bytes;
     let estimated;
-    if request.export_settings.is_some() {
+    if request.ico_settings.is_some() && request.target_format != "ico" {
+        return Err(ConvertError::Message("Réglages ICO incompatibles.".into()));
+    }
+    if request.target_format == "ico" {
+        if media
+            || request.video_settings.is_some()
+            || request.export_settings.is_some()
+            || request.media_mode != MediaMode::Convert
+        {
+            return Err(ConvertError::Message("Réglages ICO incompatibles.".into()));
+        }
+        output_bytes = request.ico_settings.unwrap_or_default().output_bytes()?;
+        estimated = false;
+    } else if request.export_settings.is_some() {
+        let temp = temp()?;
         let job = ConversionJob {
             id: request.id.clone(),
             input_path: input.to_string_lossy().into_owned(),
@@ -119,15 +133,16 @@ pub(crate) fn measure(
                 "Ces réglages exigent un réencodage vidéo.".into(),
             ));
         }
-        output_bytes = media::advanced::estimate(app, &request, &input, temp.path())?;
+        output_bytes = media::advanced::estimate(app, &request, &input, temp()?.path())?;
         estimated = true;
     } else if request.validate_only {
         return Err(ConvertError::Message("Réglages vidéo requis.".into()));
     } else if media {
         let duration = sample::duration(app, &input)?;
-        output_bytes = sample::measure(app, &request, &input, temp.path(), duration)?;
+        output_bytes = sample::measure(app, &request, &input, temp()?.path(), duration)?;
         estimated = true;
     } else {
+        let temp = temp()?;
         output_bytes = convert_registered(
             app,
             ConversionJob {

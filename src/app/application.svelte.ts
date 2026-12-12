@@ -397,6 +397,10 @@ export function createApplication() {
     get theme() {
       return theme;
     },
+    setDependencies,
+    get checkingDependencies() {
+      return !bootInfoLoaded;
+    },
     get dependencies() {
       return dependencies;
     },

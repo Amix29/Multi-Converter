@@ -3,18 +3,28 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile, stat } from "node:fs/promises";
-import { realpathSync } from "node:fs";
+import { createServer as createHttpServer } from "node:http";
+import { createReadStream, realpathSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { checkIconMatrix } from "./lib/installed-icons.mjs";
 
-const [executable, folder, phase] = process.argv.slice(2);
+const [executable, folder, phase, supplement] = process.argv.slice(2);
 assert(process.platform === "win32" && executable && folder);
 assert(
-  ["before", "after", "clean", "damaged", "repaired", "offline"].includes(
-    phase,
-  ),
+  [
+    "before",
+    "after",
+    "clean",
+    "damaged",
+    "repaired",
+    "offline",
+    "retry",
+    "engines",
+    "blocked",
+  ].includes(phase),
 );
 const profile = path.resolve(folder, "profile");
 await mkdir(profile, { recursive: true });
@@ -27,7 +37,7 @@ const env = Object.fromEntries(
   ),
 );
 env.Path = [path.join(env.SystemRoot, "System32"), env.SystemRoot].join(";");
-if (phase === "offline" || phase === "damaged") {
+if (phase === "offline" || phase === "blocked") {
   env.HTTPS_PROXY = env.HTTP_PROXY = env.ALL_PROXY = "http://127.0.0.1:1";
   env.NO_PROXY = "localhost,127.0.0.1";
 }
@@ -48,6 +58,36 @@ await new Promise((resolve, reject) =>
 );
 const port = listener.address().port;
 await new Promise((resolve) => listener.close(resolve));
+let mirror;
+if (supplement) {
+  assert(["damaged", "retry"].includes(phase));
+  const asset =
+    "/repair-windows-" +
+    (await digest(supplement)).slice(0, 24) +
+    "/windows-x64.zip";
+  const { size } = await stat(supplement);
+  result.profileRequests = [];
+  mirror = createHttpServer((req, res) => {
+    const range = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || "");
+    if (req.method !== "GET" || req.url !== asset || !range)
+      return res.writeHead(400).end();
+    const [start, end] = range.slice(1).map(Number);
+    if (start > end || end >= size || end - start + 1 >= size)
+      return res.writeHead(416).end();
+    result.profileRequests.push({ start, end });
+    res.writeHead(206, {
+      "Content-Range": "bytes " + start + "-" + end + "/" + size,
+      "Content-Length": end - start + 1,
+    });
+    if (phase === "retry" && result.profileRequests.length === 1)
+      return res.end(Buffer.alloc(end - start + 1));
+    createReadStream(supplement, { start, end }).pipe(res);
+  });
+  await new Promise((resolve, reject) =>
+    mirror.once("error", reject).listen(0, "127.0.0.1", resolve),
+  );
+  env.MULTI_CONVERTER_REPAIR_PORT = String(mirror.address().port);
+}
 const child = spawn(path.resolve(executable), [], {
   cwd: path.dirname(path.resolve(executable)),
   windowsHide: true,
@@ -129,7 +169,61 @@ try {
       );
       console.log("Cleared completed installation", result.pendingCleared);
     }
-    if (phase === "damaged") {
+    if (phase === "retry") {
+      // Only the detection model should be absent for this scenario.
+      assert(mirror);
+      await page
+        .getByRole("button", { name: /^(Paramètres|Settings)$/ })
+        .click();
+      const panel = page.locator(".engine-diagnostics");
+      await panel.getByRole("alert").first().waitFor();
+      const root = path.dirname(executable);
+      const model = path.join(
+        root,
+        "ocr/native-v1/models/text-detection/inference.onnx",
+      );
+      assert.deepEqual(await invoke("damaged_resources"), ["ocr"]);
+      await assert.rejects(stat(model), { code: "ENOENT" });
+      assert(
+        !(await readdir(root)).some((name) => name.startsWith(".mc-repair-")),
+      );
+      result.rejectedBadContent = true;
+      await page.screenshot({
+        path: path.join(folder, "repair-incomplete.png"),
+      });
+      await panel.getByRole("button").click();
+      await panel.getByRole("status").waitFor();
+      assert.equal(await panel.getByRole("alert").count(), 0);
+      assert.equal(result.profileRequests.length, 2);
+      assert.deepEqual(result.profileRequests[0], result.profileRequests[1]);
+      result.retriedSameRange = true;
+      await page.keyboard.press("Escape");
+    }
+    if (phase === "blocked") {
+      await page
+        .getByRole("button", { name: /^(Paramètres|Settings)$/ })
+        .click();
+      const panel = page.locator(".engine-diagnostics");
+      await panel.getByRole("alert").first().waitFor({ timeout: 120_000 });
+      result.blocked = await invoke("damaged_resources");
+      assert.deepEqual(result.blocked, [
+        "ffprobe",
+        "libreoffice",
+        "libvips",
+        "pandoc",
+      ]);
+      const { checks } = await invoke("bootstrap_dependencies");
+      for (const id of result.blocked)
+        assert.equal(checks.find((c) => c.id === id)?.available, false, id);
+      assert(
+        !(await readdir(path.dirname(executable))).some((name) =>
+          name.startsWith(".mc-repair-"),
+        ),
+      );
+      await page.screenshot({ path: path.join(folder, "repair-offline.png") });
+      result.passed = true;
+    }
+    if (phase === "damaged" || phase === "engines") {
       // No repair IPC or button click before the boot report.
       await page
         .getByRole("button", { name: /^(Paramètres|Settings)$/ })
@@ -138,19 +232,41 @@ try {
       const status = panel.getByRole("status");
       await status.waitFor({ timeout: 240_000 });
       result.automaticRepair = await status.innerText();
-      for (const name of ["ffmpeg", "pdfium", "ocr"])
-        assert(result.automaticRepair.includes(name));
+      const expected =
+        phase === "damaged"
+          ? ["ffmpeg", "pdfium", "ocr"]
+          : ["ffprobe", "libreoffice", "libvips", "pandoc"];
+      for (const name of expected)
+        assert(result.automaticRepair.toLowerCase().includes(name));
       assert.equal(await panel.getByRole("alert").count(), 0);
       await status.scrollIntoViewIfNeeded();
       await page.screenshot({
-        path: path.join(folder, "automatic-repair.png"),
+        path: path.join(
+          folder,
+          phase === "damaged" ? "automatic-repair.png" : "engines.png",
+        ),
       });
+      const requests = result.profileRequests?.length;
+      if (mirror) assert(requests > 0);
       await panel.getByRole("button").click();
       await page
         .locator('.engine-diagnostics[aria-busy="false"]')
         .waitFor({ timeout: 240_000 });
       assert.equal(await panel.getByRole("alert").count(), 0);
+      assert.equal(result.profileRequests?.length, requests);
       assert.equal(await status.count(), 0, "A second pass must be a no-op");
+      await page.keyboard.press("Escape");
+    }
+  }
+  if (phase !== "before" && phase !== "blocked") {
+    if (phase === "offline") {
+      await page
+        .getByRole("button", { name: /^(Paramètres|Settings)$/ })
+        .click();
+      await page
+        .locator('.engine-diagnostics[aria-busy="false"] dt')
+        .first()
+        .waitFor();
       await page.keyboard.press("Escape");
     }
     result.damaged = await invoke("damaged_resources");
@@ -272,13 +388,15 @@ try {
       console.log(input, targetFormat, outputBytes, engine);
       result.routes.push({ input, targetFormat, outputBytes, engine });
     }
+    if (phase === "repaired")
+      result.iconMatrix = await checkIconMatrix(invoke, outputDir);
     assert(await invoke("cleanup_temp_output_folder", { folder: outputDir }));
-    if (phase === "offline" || phase === "damaged")
+    if (phase === "offline")
       assert(
         result.updateError,
         "Expected the proxy to block the online update check",
       );
-    if (phase === "clean")
+    if (phase === "clean" || phase === "damaged")
       assert.equal(result.update, null, "Unexpected updater response");
   }
   if (phase === "clean")
@@ -288,6 +406,7 @@ try {
     );
   result.passed = true;
 } finally {
+  mirror?.close();
   await writeFile(
     path.join(folder, phase + ".json"),
     JSON.stringify(result, null, 2),

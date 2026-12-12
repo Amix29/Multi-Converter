@@ -1,11 +1,25 @@
 //! Only compiled-in paths and digests can authorize an installed file replacement.
-#[cfg(any(test, all(windows, not(debug_assertions))))]
+#[cfg(all(windows, any(test, not(debug_assertions))))]
 use super::RepairReport;
+#[cfg(all(windows, any(test, not(debug_assertions))))]
+mod download;
 #[cfg(any(test, all(windows, not(debug_assertions))))]
-mod reserve;
+mod files;
+#[cfg(all(windows, any(test, not(debug_assertions))))]
+#[path = "../../../tools/windows-footprint/storage.rs"]
+mod storage;
 #[cfg(any(test, all(windows, not(debug_assertions))))]
-use reserve::*;
+use files::*;
 
+#[cfg(all(windows, not(debug_assertions)))]
+static BLOCKED: std::sync::RwLock<Vec<String>> = std::sync::RwLock::new(Vec::new());
+#[cfg(all(windows, not(debug_assertions)))]
+pub(super) fn blocked(id: &str) -> bool {
+    BLOCKED
+        .read()
+        .map(|ids| ids.iter().any(|name| name == id))
+        .unwrap_or(true)
+}
 #[cfg(all(windows, not(debug_assertions)))]
 const INVENTORY: &str = include_str!(concat!(env!("OUT_DIR"), "/installed.tsv"));
 
@@ -19,14 +33,14 @@ fn root() -> Result<std::path::PathBuf, String> {
         .ok_or("Missing application directory".into())
 }
 #[cfg(all(windows, not(debug_assertions)))]
-pub(crate) fn prepare_repair() -> Result<(), String> {
-    seed(&root()?, INVENTORY).map_err(|e| e.to_string())
-}
-#[cfg(all(windows, not(debug_assertions)))]
 pub(super) fn repair() -> Result<RepairReport, String> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOCK.lock().map_err(|e| e.to_string())?;
-    maintain(&root()?, INVENTORY, true)
+    let root = root()?;
+    files::sweep(&root);
+    let report = download::repair(&root, INVENTORY)?;
+    *BLOCKED.write().map_err(|e| e.to_string())? = report.damaged_resources.clone();
+    Ok(report)
 }
 #[cfg(all(windows, not(debug_assertions)))]
 pub(super) fn damaged() -> Result<Vec<String>, String> {
@@ -39,50 +53,32 @@ pub(super) fn damaged() -> Result<Vec<String>, String> {
 
 #[cfg(any(test, all(windows, not(debug_assertions))))]
 fn inspect(root: &std::path::Path, manifest: &str) -> Result<Vec<String>, String> {
-    Ok(maintain(root, manifest, false)?.damaged_resources)
+    let mut failed = std::collections::BTreeSet::new();
+    for row in manifest.lines() {
+        let item = entry(row).map_err(|e| e.to_string())?;
+        if !failed.contains(item.id) && !healthy(root, &item) {
+            failed.insert(item.id.to_string());
+        }
+    }
+    Ok(failed.into_iter().collect())
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn restores_only_known_content_and_rejects_bad_backup() {
+    fn rejects_incomplete_and_corrupt_data_without_publishing() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let hash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-        let rows = format!("ffmpeg.exe\t3\t{hash}\nocr/model\t3\t{hash}");
-        std::fs::create_dir(root.join("ocr")).unwrap();
-        std::fs::write(root.join("ocr/model"), b"abc").unwrap();
-        std::fs::write(root.join("ffmpeg.exe"), b"abc").unwrap();
-        super::seed(root, &rows).unwrap();
-        std::fs::rename(root.join("ocr"), root.join("moved")).unwrap();
-        std::fs::write(root.join("ffmpeg.exe"), b"abcx").unwrap();
-        let result = super::maintain(root, &rows, true).unwrap();
-        assert_eq!(result.repaired_resources, ["ffmpeg", "ocr"]);
-        assert_eq!(std::fs::read(root.join("ocr/model")).unwrap(), b"abc");
-        assert_eq!(std::fs::read(root.join("ffmpeg.exe")).unwrap(), b"abc");
-        assert!(
-            super::maintain(root, &rows, true)
-                .unwrap()
-                .repaired_resources
-                .is_empty()
-        );
-        std::fs::write(root.join("uninstall.exe"), b"fixture").unwrap();
-        let cache = root.join("mc-recovery.bin");
-        let good = std::fs::read(&cache).unwrap();
-        let mut damaged = good.clone();
-        damaged[40] ^= 1;
-        std::fs::write(&cache, damaged).unwrap();
-        assert!(
-            !super::maintain(root, &rows, true)
-                .unwrap()
-                .recovery_unavailable
-        );
-        assert_eq!(std::fs::read(&cache).unwrap(), good);
-        std::fs::write(root.join("mc-recovery.bin"), b"bad").unwrap();
-        std::fs::write(root.join("ocr/model"), b"xyz").unwrap();
-        let result = super::maintain(root, &rows, true).unwrap();
-        assert_eq!(result.damaged_resources, ["ocr"]);
-        assert_eq!(std::fs::read(root.join("ocr/model")).unwrap(), b"xyz");
+        let item = super::entry(
+            "ocr/m/model\t3\tba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        )
+        .unwrap();
+        super::replace(root, &item, &b"abc"[..]).unwrap();
+        for bad in [&b"ab"[..], &b"abd"[..], &b"abcd"[..]] {
+            assert!(super::replace(root, &item, bad).is_err());
+            assert!(super::healthy(root, &item));
+        }
+        assert_eq!(std::fs::read_dir(root.join("ocr/m")).unwrap().count(), 1);
     }
     #[test]
     fn detects_missing_and_same_size_damage_and_recovers() {

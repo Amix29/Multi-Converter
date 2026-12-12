@@ -1,8 +1,17 @@
 # Standalone Local Workspace
 
+## 2026-12-12 — Windows selective repair
+
+See `output/windows-selective-2026-12-12/` in the primary checkout and the
+validation ledger for the latest local installer. The private test folder
+`output/win-selective/` in mc-polish contains the staged profile, original
+ZIPs, temporary WebView profiles and Windows registration backups. Keep
+these separate from application release assets. [Testing](TESTING.md#installed-windows-maintenance)
+documents how to reproduce the profile and configure the local source.
+
 ## 2026-12-12 — Offline repair and ICO candidate
 
-The latest local installer and selected receipts are in the primary checkout
+The earlier local installer and selected receipts are in the primary checkout
 under `output/windows-repair-ico-2026-12-12/`. The prior package below has the
 same version number. Use the SHA-256 in the validation ledger to identify each
 candidate. Keep `output/win-auto/` in the audit worktree private as it includes

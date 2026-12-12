@@ -20,6 +20,9 @@ test("ICO sizes and palette are directly editable and never empty", async ({
   await panel.getByRole("button", { name: /8 bits/ }).click();
   await expect(size(128)).toHaveAttribute("aria-pressed", "true");
   await expect(size(256)).toBeDisabled();
+  await panel.getByRole("button", { name: /32 bits/ }).click();
+  await expect(size(256)).toHaveAttribute("aria-pressed", "true");
+  await panel.getByRole("button", { name: /8 bits/ }).click();
   await size(48).click();
   await size(64).click();
   await size(128).click();

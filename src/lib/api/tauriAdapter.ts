@@ -17,13 +17,16 @@ import type {
 } from "./contracts";
 
 export function createTauriApi(): MultiConverterApi {
-  type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "recoveryUnavailable" | "localRepair">;
+  type Report = Pick<DependencyBootstrap, "damagedResources" | "repairedResources" | "downloadedBytes" | "selectiveRepair">;
   let checking: Promise<Report> | undefined;
   async function checkEngines() {
     checking ??= invoke<Report>("repair_resources").finally(() => { checking = undefined; });
     const report = await checking;
     const diagnostics = await invoke<DependencyBootstrap>("bootstrap_dependencies");
-    return { ...diagnostics, ...report };
+    const checks = diagnostics.checks.map((check) => report.damagedResources?.includes(check.id)
+      ? { ...check, available: false, detectedVersion: null }
+      : check);
+    return { ...diagnostics, ...report, checks };
   }
   return {
     bootstrapDependencies: checkEngines,

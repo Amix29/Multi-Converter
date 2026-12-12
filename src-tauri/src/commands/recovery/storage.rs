@@ -163,6 +163,12 @@ fn validate_file(file: &RecoveryFile) -> CommandResult<()> {
         || !Path::new(&file.path).is_absolute()
         || file.path.contains('\0')
         || crate::registry::get_format_by_id(&file.target_format).is_none()
+        || file.ico_settings.as_ref().is_some_and(|ico| {
+            file.target_format != "ico"
+                || file.video_settings.is_some()
+                || file.export_settings.is_some()
+                || ico.valid_sizes().is_err()
+        })
         || file
             .import_origin
             .as_ref()
