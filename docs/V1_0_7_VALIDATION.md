@@ -1,5 +1,69 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Windows x64 installed maintenance
+
+Local NSIS candidate `Multi-Converter_1.0.7_x64-setup.exe` (343,166,888 bytes)
+has SHA-256 `5756e213fdd05c66cd71608a6046a563abc056a84ffe62b20aea633c3b901a19`.
+The Tauri public key verified the updater signature and rejected an altered
+signature. Windows Authenticode signing is absent. The package verifier checked
+10,463 files against the staged inputs. The installed application hash is
+`56aecddaa6818ffe5b65d556c3a22151ecfd59b0ad389d23606299fa4fdf44fb`.
+
+The signed public 1.0.6 installer was the upgrade baseline (SHA-256
+`4d33813ea175cf66f15202dfc204328d841b2b8829ba4eab57ba2c8ca406d73a`).
+NSIS updates the existing folder in place. The former path left obsolete
+Office files there. The new helper targets 9,671 obsolete distribution files
+and 42 shipped Python caches by relative path, length and SHA-256. It skips
+changed, linked, inaccessible or unknown files. With a same-length edit to one
+old README, the final installer retired 9,712 files. The edited README and a
+custom text file survived. Windows registered version 1.0.7. This is specific
+to the tested upgrade path and does not discover other copies on disk.
+
+The updated copy kept the language preference. The clean installation cleared
+a simulated completed update marker on reload. Both returned no upgrade for
+the live 1.0.6 feed. The settings check confirmed this in the installed UI.
+With only Windows system folders on PATH, each installation exported PNG to
+JPEG, WAV to MP3, MP4 to WebM, DOCX to PDF, Markdown to DOCX, PDF to PNG and a
+mixed PDF to TXT. Source hashes stayed unchanged and exports matched their
+temporary outputs. The text included both accented text and OCR output.
+All seven routes also passed with an unreachable proxy that caused the
+update check to fail. WebView2 was present. A first installation without
+WebView2 can require internet access.
+
+The installed WebView test also verified three OCR lines, recursive import
+(80 supported files and two unsupported), four PNG compression settings and
+10-bit VP9 profile 2 output (92,193 bytes within 1,000,000 bytes).
+
+All 10,464 files in the clean installation, including the uninstaller, matched
+their upgraded counterparts by SHA-256. Only the two test files described
+above were extra. Moving FFmpeg aside and changing one byte each in PDFium
+and ONNX Runtime caused the manual settings diagnostic to identify all three.
+OCR refused the modified runtime and PNG to JPEG still worked. Rerunning the
+same verified installer in the same folder restored all three original hashes.
+This is a user-initiated repair. The installed UI tests and seven exports
+passed again. Cancelling DOCX to PDF left no partial output and retry worked.
+
+Both silent uninstalls removed the application and its Windows uninstall entry.
+The clean installation folder disappeared, including the empty Office cache
+directories created at runtime. Only the two test files and their parent
+directories remained on the upgraded side. Checksums confirmed restoration
+of both pre-test registration keys, three shortcuts and the previous batch
+recovery file. These checks do not imply deletion of user preferences.
+
+The lifecycle checks use real installations under a single Windows account,
+separate test folders and WebView2 profiles. NSIS ran with `/P /UPDATE`,
+`/NS` and an explicit destination. The harness launched the upgraded program.
+A clean Windows account, initial WebView2 bootstrap on a machine without it
+and live download plus automatic restart from a newer published update remain
+release checks. No new release was published.
+
+Supporting checks passed including `npm run check`, 92 unit tests, 230 Rust
+tests (15 ignored), formatting, Clippy and the Windows helper regression test.
+The browser suite passed 141 cases with 11 skipped. Simulated updater tests
+cover resuming an interrupted update, an unexpected version and network errors.
+Keep the [installed test procedure](TESTING.md#installed-windows-maintenance)
+separate from the broader format runs below.
+
 ## 2026-12-12 — Windows audit follow-up
 
 On December 11 the 46 per-input summaries from `npm run test:conversions`

@@ -1,5 +1,14 @@
 # Standalone Local Workspace
 
+## 2026-12-12 — Windows installation checks
+
+The primary checkout holds the local x64 installer, updater signature, checksum
+and selected receipts in `output/windows-2026-12-12/`. The final test run is
+under `output/win12/delivery/` in `mc-polish`. Keep that directory private.
+It includes temporary Windows registration backups. See the
+[validation ledger](V1_0_7_VALIDATION.md#2026-12-12--windows-x64-installed-maintenance)
+for package identity and coverage. These are local results only.
+
 ## 2026-12-12 — Local integration and Windows resources
 
 The primary checkout on **codex/test** includes the local baseline, desktop

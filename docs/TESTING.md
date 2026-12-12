@@ -81,6 +81,42 @@ calculations are checked against the UI and against the actual encoded file. Cle
 legacy-resource upgrade and active-runtime tampering are separate checks.
 Compression/inspection JSON receipts are retained alongside the format matrix.
 
+### Installed Windows maintenance
+
+Use a disposable Windows user profile and the exact verified NSIS installer.
+A different installation directory alone does not isolate the current user's
+shortcuts, registration, recovery files or uninstall entry. Keep the same
+WebView profile folder for both sides of an upgrade.
+
+1. Install the verified 1.0.6 package. Run
+   `node scripts/test-installed-windows-lifecycle.mjs "<app.exe>" "<evidence>" before`.
+   Use an empty evidence directory. The test persists a language preference.
+2. Run the new installer with `/P /UPDATE` against that installation. Verify
+   the application SHA-256 against the NSIS payload report and check the
+   installed version and uninstall entry. Repeat the command with `after`.
+   Compare the obsolete Office paths with the pinned full Office ZIP. Preserve
+   a custom file and a deliberately edited copy of an obsolete file.
+3. On a separate fresh installation, run the same command with `clean`, then
+   `offline`. The latter sets an unreachable proxy for the app. It requires
+   the updater request to fail while seven real exports still succeed. This
+   does not establish a system-wide network block. Windows must have WebView2.
+4. Only on that disposable installation, move ffmpeg.exe aside and change
+   one byte each in the installed pdfium.dll and onnxruntime.dll. Use
+   `damaged` to check the manual diagnostic, the repair guidance and an
+   unaffected conversion. Run the installed OCR rejection test separately.
+5. Close the app and rerun the identical verified setup in the same folder.
+   Check the three restored SHA-256 values and use `repaired` to exercise
+   cancellation, cleanup, retry and exports. Run
+   `node scripts/test-installed-windows-ocr.mjs "<app.exe>" "<report.json>"`
+   before damage and after repair. Uninstall both installations, check the
+   program files and registration, then verify the preserved custom files.
+
+Run `python -B tools/windows-footprint/test_legacy.py` on Windows to exercise
+the cleanup helper independently, including a second run and a hard link.
+For both installer paths, verify the Tauri signature and reject an altered
+signature. Public delivery and restart from a newly published version still
+require an actual newer update on the configured channel.
+
 ### Lossless and compression regression gate
 
 Run `npm run test:lossless-compression -- <report.json>` after staging real host

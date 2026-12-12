@@ -33,6 +33,12 @@ OCR starts in each case, all five modules remain offline, and existing user data
 is preserved. The native hardlink-overlay integrity test proves hash compatibility
 with known leftover files; it does not prove the real NSIS GUI/updater flow.
 
+Follow the [installed maintenance checks](TESTING.md#installed-windows-maintenance)
+for 1.0.6 upgrades, repair with the identical installer, diagnostics and
+uninstallation. The Windows build uses Python 3.11+ to read the pinned full
+Office archive and prepare the retirement list. No Python installation is
+required on the destination machine.
+
 Before a V1.0.7 Windows release:
 
 - `docs/V1_0_7_VALIDATION.md` must mark the combined Windows feature and release gates passed;
