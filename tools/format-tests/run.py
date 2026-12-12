@@ -199,7 +199,7 @@ def exercise_video(call, report, tools, root, extended):
     exercise_video_stress(call, tools, root / "video-stress", report["videoStress"], extended)
 
 
-def exercise(call, report, selected, root, profiles_only, video_stress):
+def exercise(call, report, selected, root, profiles_only, video_stress, checkpoint):
     hashes = json.loads((FIXTURES / "sha256.json").read_bytes())
     catalog = call("catalog")
     check_set((fmt["id"] for fmt in catalog), ALL, "registered source formats")
@@ -285,9 +285,25 @@ def exercise(call, report, selected, root, profiles_only, video_stress):
                     row.update(status="fail", error="JPEG quantization does not follow the chosen quality")
                     print(f"FAIL {pair}: {row['error']}", flush=True)
         passed = sum(r["status"] == "pass" for r in report["pairs"] if r["source"] == source)
+        checkpoint()
         print(f"{source}: {passed}/{len(expected)}", flush=True)
     if "mov" in selected or video_stress:
         exercise_video(call, report, tools, root, video_stress)
+
+
+def write_report(output, report, started):
+    # Keep the last complete snapshot readable even if the host stops mid-write.
+    remaining = report["expectedPairs"] - len(report["pairs"])
+    profiles = sum(len(row["expectedProfiles"]) for row in report["pairs"])
+    snapshot = {
+        **report,
+        "expectedProfileConversions": profiles + len(STANDARD_PROFILES) * remaining,
+        "seconds": round(time.monotonic() - started, 2),
+    }
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix=".mc-report-") as folder:
+        staging = Path(folder) / "report.json"
+        staging.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        staging.replace(output)
 
 
 def main():
@@ -320,9 +336,11 @@ def main():
         "passed": False,
     }
     started = time.monotonic()
+    checkpoint = partial(write_report, output, report, started)
+    checkpoint()  # Invalidate any previous success before starting the driver.
     try:
         with tempfile.TemporaryDirectory(prefix="mc-native-formats-") as tmp, driver() as call:
-            exercise(call, report, selected, Path(tmp).resolve(), args.video_profiles_only, args.video_stress)
+            exercise(call, report, selected, Path(tmp).resolve(), args.video_profiles_only, args.video_stress, checkpoint)
         check_set(
             (r["source"] + "-" + r["target"] for r in report["pairs"]),
             {s + "-" + t for s in selected for t in targets(s)},
@@ -337,9 +355,7 @@ def main():
         report["error"] = str(error)
         raise
     finally:
-        report["expectedProfileConversions"] = sum(len(row["expectedProfiles"]) for row in report["pairs"]) + 3 * (expected - len(report["pairs"]))
-        report["seconds"] = round(time.monotonic() - started, 2)
-        output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        checkpoint()
     if args.video_profiles_only:
         count = len(report["videoProfiles"]) + len(report["videoStress"])
         print(f"PASS {count} advanced video checks on {host}. Report: {output}")

@@ -133,7 +133,12 @@ expected counts, not a newly passed complete-matrix receipt. The runner uses the
 platform engines. Linux also needs a display or Xvfb. Each GitHub native
 conversion job retains its JSON result under the `format-pairs-<platform>`
 artifact. A targeted run such as `npm run test:formats -- --source pdf`
-writes a separate partial report.
+writes a separate partial report. The runner replaces its JSON file atomically
+at startup and after each completed source. An interrupted run retains the last
+snapshot with `passed` set to `false`. Only a successful exit and `passed` set
+to `true` confirm the requested scope. `partial` indicates a targeted scope.
+Run `python -B -m unittest discover -s tools/format-tests -p test_report.py`
+to verify the report lifecycle independently of any codecs.
 
 To run the three native jobs independently on `codex/test`, dispatch the
 `Build` workflow once per platform:
