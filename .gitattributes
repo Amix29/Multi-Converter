@@ -13,6 +13,9 @@ src-tauri/ocr-resources/licenses/*.txt text eol=lf
 tools/ocr-runtime/*.lock.txt text eol=lf
 # Keep checksum-pinned native source/license inputs stable on Windows checkouts.
 tools/ocr-runtime/native-worker/** text=auto eol=lf
+vendor/glib/** text=auto eol=lf
+# Preserve the final blank line in the original MIT license.
+vendor/glib/LICENSE whitespace=-blank-at-eof
 vendor/oar-ocr/** text=auto eol=lf
 vendor/oar-ocr-core/** text=auto eol=lf
 # Generated overlays preserve upstream whitespace and pinned byte hashes.

@@ -4,6 +4,14 @@ Reviewed for the conversion-only scope on **2026-10-29**. Development metadata
 is `1.0.7`; this document does not certify release or multiplatform readiness.
 See repository `SECURITY.md` for vulnerability reporting.
 
+## GLib on Linux
+
+GTK 3 requires the 0.18 series. The desktop Cargo manifest selects a local
+copy of GLib 0.18.5 with the upstream fix for RUSTSEC-2024-0429.
+[Provenance and verification](../vendor/glib/PATCH.md) cover the patch,
+the Linux test and the removal condition. The original version remains
+visible to dependency scanners. No advisory exception was added.
+
 ## Local Threat Model
 
 Untrusted inputs include selected/dropped/pasted files, folders, archives, XML,

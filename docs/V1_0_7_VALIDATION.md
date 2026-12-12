@@ -1,5 +1,18 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Linux GLib iterator backport
+
+- Ubuntu under WSL resolved the locked Tauri, GTK and WebKit graph to one
+  local GLib 0.18.5. Compared all 121 published files to the pinned archive.
+  Only the two lines in `src/variant_iter.rs` differed.
+- All 11 upstream iterator tests passed. The added test passed for Unicode,
+  empty strings, exhaustion and all five affected methods. These checks cover
+  the native library on Ubuntu. AppImage validation runs separately.
+- Windows desktop Rust library tests passed (243 passed, 17 ignored).
+  The desktop lockfile audit with the local advisory database exited
+  successfully and still reported the version-based RUSTSEC-2024-0429
+  warning. See the [backport record](../vendor/glib/PATCH.md).
+
 ## 2026-12-12 — Windows WebView reload during repair
 
 A reload during a document scan could delay a PNG preview and its size

@@ -11,6 +11,10 @@ rust-version = "1.90"
 name = "multi_converter_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+# GTK 3 still requires glib 0.18. See vendor/glib/PATCH.md for the upstream fix.
+[patch.crates-io]
+glib = { path = "../vendor/glib" }
+
 [build-dependencies]
 sha2 = "=0.10.9"
 tauri-build = { version = "2.5.3", features = [] }
