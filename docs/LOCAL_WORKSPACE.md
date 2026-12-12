@@ -1,9 +1,21 @@
 # Standalone Local Workspace
 
+## 2026-12-12 — Windows system Visual C++ build
+
+The latest local NSIS installer, updater signature, checksum and selected
+receipts are in `output/windows-official-2026-12-12/` in the primary checkout.
+Use the installer SHA-256 in [validation](V1_0_7_VALIDATION.md). The local
+repair source points at that checkout's `src-tauri`. Its new
+`bundled-engine-profiles/windows-x64/native-system/ocr` is staged from the
+verified development tree. Keep the historical `native-v1` source intact.
+The ignored `output/win-official/` in the mc-polish worktree includes private
+registration backups, test profiles, the staged supplement and verified
+backups of both retired GitHub assets. Keep those out of public releases.
+
 ## 2026-12-12 — Windows selective repair
 
 See `output/windows-selective-2026-12-12/` in the primary checkout and the
-validation ledger for the latest local installer. The private test folder
+validation ledger for the preceding installer. The private test folder
 `output/win-selective/` in mc-polish contains the staged profile, original
 ZIPs, temporary WebView profiles and Windows registration backups. Keep
 these separate from application release assets. [Testing](TESTING.md#installed-windows-maintenance)

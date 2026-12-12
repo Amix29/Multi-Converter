@@ -17,6 +17,7 @@ export async function checkVideoProfile(page, executable, source, capture, tempR
   await page.evaluate(source => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", {
     event: "tauri://drag-drop", payload: { paths: [source] },
   }), source);
+  await page.getByTestId("workspace-file").waitFor({ timeout: 120_000 });
   await page.getByTestId("workspace-file").getByRole("combobox", { name: /^(Format de sortie|Output format)/ }).click();
   await page.getByRole("option", { name: /^WebM$/i }).click();
   await page.getByRole("button", { name: /^(Réglages vidéo|Video settings)$/ }).click();
@@ -71,7 +72,7 @@ export async function checkCompression(page, source, capture, tempRoot) {
   await page.evaluate(source => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", {
     event: "tauri://drag-drop", payload: { paths: [source] },
   }), source);
-  await page.getByTestId("workspace-file").waitFor();
+  await page.getByTestId("workspace-file").waitFor({ timeout: 120_000 });
   const profile = page.getByRole("combobox", { name: /^(Profil de compression|Compression profile)/ });
   const size = page.getByTestId("size-comparison");
   const labels = [

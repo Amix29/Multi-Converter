@@ -1,5 +1,60 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-12 — Windows x64 with system Visual C++
+
+Local NSIS 1.0.7 supersedes the earlier candidate with the same version.
+The installer has 343,077,023 bytes and SHA-256
+`987e9b04b5101f739c65955829636ea287663f17da123d9c593d04862e132974`.
+The installed application SHA-256 is
+`513d048b518cecc0131f895330c5d4751ec4c1216e645f15286e692dc1c92a9d`.
+The Tauri signature passed, a modified signature failed and the verifier
+matched 10,458 packaged files including five reconstructed FP32 models.
+The local NSIS package lacks Authenticode.
+
+- `npm run check`, Clippy, 237 Rust tests (16 ignored in the standard run)
+  and 28 targeted browser cases passed. The separate network test fetched,
+  checked and cleaned up the official 18,731,856-byte Microsoft installer.
+  Authenticode identified Microsoft Corporation. The system already had the
+  four DLLs. Setup consent, elevation and reboot behavior remain untested.
+- The worker lifecycle and PE checks passed. The installed worker loaded all
+  four Visual C++ DLLs from System32 and ONNX Runtime from its own directory.
+  The repair inventory contains 10,453 files. All 736 private supplemental
+  entries matched the primary checkout. The other 9,717 use public assets.
+- Removed FFmpeg and the recognition directory from a disposable installation
+  and changed one byte in each of PDFium, ONNX Runtime and text detection.
+  Startup restored exact hashes via GitHub and four ranges from a local HTTP
+  supplement mirror. The app displayed 134 Mo. The second check performed
+  no further repair. Seven conversions, cancellation, 94 valid ICO combinations
+  and six rejected combinations passed. The disposable uninstaller removed
+  its directory and registration.
+- The prior local NSIS uninstall completed before a clean installation.
+  Three shortcuts, existing drafts and last-batch integrity were checked.
+  The installed app reported no damage or missing prerequisite, transferred
+  zero repair bytes, cleared a completed update marker and displayed the
+  current version status. Seven conversions and exports passed. No newer
+  public version was available to exercise an actual update.
+- The disposable OCR import exceeded the original 30-second test timeout.
+  With the instrumented wait it took 32.166 seconds, versus 30.457 seconds
+  on the first run in the final installation. The ICO test also exceeded
+  its 30-second wait following a WebView reload. The installed tests now
+  wait up to 120 seconds for the imported file, with the original conversion
+  and output checks. The final rerun measured 38.404 seconds for the first
+  OCR import. Cold-start latency remains an issue.
+- Final installed WebView results included all three OCR lines, 80 supported
+  and two unsupported folder entries, four PNG compression profiles, VP9
+  profile 2 (92,193 bytes within 1,000,000) and both ICO depths. Windows
+  decoded all eleven frames with the expected dimensions and transparency.
+  Only one uninstall entry remained. Windows estimated 601,869 KiB installed.
+  This registry estimate is not a measurement of allocated disk blocks.
+- [GitHub maintenance](https://github.com/Amix29/Multi-Converter/actions/runs/48983521229)
+  changed two engine release titles and descriptions and retired qpdf and
+  Tesseract archives after backup. All remaining 58 download URLs and asset
+  digests were preserved. Seven engine archives served HTTP 206. The separate
+  [remote Windows gate](https://github.com/Amix29/Multi-Converter/actions/runs/48983521161/job/150661624598)
+  on the older test branch failed the Python OCR lock audit for filelock
+  4.2.1. That workflow did not build this local candidate. Neither the app
+  nor the supplemental repair ZIP was published.
+
 ## 2026-12-12 — Windows x64 selective repair
 
 Local NSIS 1.0.7 replaces the offline reserve candidate below. The installer
