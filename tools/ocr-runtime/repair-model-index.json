@@ -1,0 +1,159 @@
+{
+  "sha256": "72181e9e529042be35ce4680ee4e0ec40341ddc0227995d4b84ae63c51293632",
+  "entries": [
+    {
+      "path": "document-orientation/.msc",
+      "bytes": 366,
+      "sha256": "97b5d9da39f10237c3301604c38259e68ef2a8ba895fb3a28b518acb8d56a9fe",
+      "offset": 55,
+      "compressed": 254
+    },
+    {
+      "path": "document-orientation/.mv",
+      "bytes": 67,
+      "sha256": "8a35518fb5db926ff6d4a2df6f3fc833a5c528c750805e448e98d431aba1798d",
+      "offset": 363,
+      "compressed": 69
+    },
+    {
+      "path": "document-orientation/config.json",
+      "bytes": 2561,
+      "sha256": "e49f6be2fe4034232b05fb80d983a7b9bde4592d4a52812129c9a348057d3147",
+      "offset": 494,
+      "compressed": 426
+    },
+    {
+      "path": "document-orientation/inference.json",
+      "bytes": 104441,
+      "sha256": "3580978602f309c3554508dd85d4fe09b73a7e0d80d7f9e63258f5b72c390c69",
+      "offset": 985,
+      "compressed": 5757
+    },
+    {
+      "path": "document-orientation/inference.pdiparams",
+      "bytes": 6754166,
+      "sha256": "e8d6e7c5d264507e40e58a655779059d616b20d7441ea22047d829eb3931989c",
+      "offset": 6812,
+      "compressed": 6268475
+    },
+    {
+      "path": "document-orientation/inference.yml",
+      "bytes": 766,
+      "sha256": "9e195eb729a8173588cd0e8a852c8b373aa606e79e77b4ac7d8346f5426caf26",
+      "offset": 6275351,
+      "compressed": 333
+    },
+    {
+      "path": "document-orientation/README.md",
+      "bytes": 6831,
+      "sha256": "1575198e849fd659e26a670b877bd2b3f3e89ba98d0cfb60360f4dd40ff9c864",
+      "offset": 6275744,
+      "compressed": 2610
+    },
+    {
+      "path": "document-unwarping/inference.json",
+      "bytes": 190986,
+      "sha256": "2c2bc3e0f15e782cf8f2ad411b5033d99ca504fe88648f8054a5e925ba2336e0",
+      "offset": 6278417,
+      "compressed": 8881
+    },
+    {
+      "path": "document-unwarping/inference.pdiparams",
+      "bytes": 32054311,
+      "sha256": "810488899520e0da843b9bd9769ba4949f1c81e357f0eceb12d4a7da459c3eca",
+      "offset": 6287366,
+      "compressed": 29751891
+    },
+    {
+      "path": "document-unwarping/inference.yml",
+      "bytes": 330,
+      "sha256": "be83d537b358f3ff87740e77e14a83ee9e9a7bb215c33d091b69e8bd5904fe39",
+      "offset": 36039319,
+      "compressed": 142
+    },
+    {
+      "path": "text-detection/inference.json",
+      "bytes": 312150,
+      "sha256": "0f1a7ec35da36173529c7a60238b7f7919e3831929c3f700ad90ad4896adecd5",
+      "offset": 36039520,
+      "compressed": 12287
+    },
+    {
+      "path": "text-detection/inference.pdiparams",
+      "bytes": 61960476,
+      "sha256": "85218d2e3d98f5a21c58b4220627be923a97aee5db3cc71f39536ab31ac53960",
+      "offset": 36051871,
+      "compressed": 37776333
+    },
+    {
+      "path": "text-detection/inference.yml",
+      "bytes": 886,
+      "sha256": "7298d5ead546584af2504d03355f881ac7a7bc0eb1e282d3e159277c1d0af871",
+      "offset": 73828262,
+      "compressed": 401
+    },
+    {
+      "path": "text-recognition/inference.json",
+      "bytes": 221814,
+      "sha256": "0b2e25e990bd072f1bf77d59d67d508bce6c4bd44af6624e0fb27d6da2cd00e8",
+      "offset": 73828724,
+      "compressed": 9319
+    },
+    {
+      "path": "text-recognition/inference.pdiparams",
+      "bytes": 76465087,
+      "sha256": "1b01c79a914587933f615569e75de54f2e638ebb5d3f3b3c1b38c24ede8c7319",
+      "offset": 73838109,
+      "compressed": 67256945
+    },
+    {
+      "path": "text-recognition/inference.yml",
+      "bytes": 150580,
+      "sha256": "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129",
+      "offset": 141095114,
+      "compressed": 47489
+    },
+    {
+      "path": "textline-orientation/img_textline180_demo_res.jpg",
+      "bytes": 6897,
+      "sha256": "69aa9e920a574c44b625e3929155e7193c488447612be04dd95feed74d4e231b",
+      "offset": 141142682,
+      "compressed": 6759
+    },
+    {
+      "path": "textline-orientation/img_textline180_demo_res.json",
+      "bytes": 236,
+      "sha256": "b5da01345cee9639e44572607d0afa5292afc3d93fd7b0a2b27f60cfb8d32650",
+      "offset": 141149521,
+      "compressed": 152
+    },
+    {
+      "path": "textline-orientation/inference.json",
+      "bytes": 104399,
+      "sha256": "b81929eeaff8e52db0fafb49c9fbfc5bc0572f81641fe0179cc52096323fb4d4",
+      "offset": 141149738,
+      "compressed": 5734
+    },
+    {
+      "path": "textline-orientation/inference.pdiparams",
+      "bytes": 6743918,
+      "sha256": "0de2bcf996cf553e2b848dd7b1769dafffc6917b1ccdf55c1d8efe7909fbf743",
+      "offset": 141155542,
+      "compressed": 6325731
+    },
+    {
+      "path": "textline-orientation/inference.yml",
+      "bytes": 735,
+      "sha256": "8d5120d0e1a30a9df7ed46aa9119da3796ed066777089d1c1d705f132d5e90f9",
+      "offset": 147481337,
+      "compressed": 317
+    },
+    {
+      "path": "models-lock.json",
+      "bytes": 5500,
+      "sha256": "e08b28d96ee2760f2edeaa3b2740b5581f50c26f21865cefc9affa24db132f15",
+      "offset": 147481700,
+      "compressed": 1651
+    }
+  ]
+}
