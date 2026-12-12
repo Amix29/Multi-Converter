@@ -165,6 +165,7 @@ export interface ExportEntryV1 {
 }
 
 export interface DependencyBootstrap {
+  damagedResources?: string[];
   envDir: string;
   ok: boolean;
   mode: string;

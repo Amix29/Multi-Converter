@@ -30,6 +30,7 @@
     failed = resolveStateUpdate(value, failed);
   };
   let diagnostics = $derived(data ?? props.initial);
+  const unavailable = (id: string) => diagnostics?.damagedResources?.includes(id) ?? false;
   async function refresh() {
     if (busy) return;
     setBusy(true);
@@ -60,9 +61,9 @@
         <dd>
           {t(
             props.language,
-            check.available ? "diagnostics.ready" : "diagnostics.unavailable",
+            !unavailable(check.id) && check.available ? "diagnostics.ready" : "diagnostics.unavailable",
           )}
-          {check.available && check.detectedVersion
+          {!unavailable(check.id) && check.available && check.detectedVersion
             ? ` · ${check.detectedVersion}`
             : ""}
         </dd>
@@ -72,11 +73,14 @@
         <dd>
           {t(
             props.language,
-            ocr.available ? "diagnostics.ready" : "diagnostics.unavailable",
+            !unavailable("ocr") && ocr.available ? "diagnostics.ready" : "diagnostics.unavailable",
           )}
         </dd>
       </div>{/if}
   </dl>
+  {#if diagnostics?.damagedResources?.length}
+    <p role="alert">{t(props.language, "diagnostics.repair")}</p>
+  {/if}
   {#if failed}<p role="alert">{t(props.language, "diagnostics.failed")}</p>{/if}
   <Button
     variant="unstyled"

@@ -50,6 +50,9 @@ pub(super) fn bundled_engines_root(app: Option<&AppHandle>) -> Option<PathBuf> {
             return Some(candidate);
         }
     }
+    if !cfg!(debug_assertions) {
+        return None;
+    }
     let candidate = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("bundled-engines");
     candidate.exists().then_some(candidate)
 }

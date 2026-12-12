@@ -95,6 +95,11 @@ export function readPendingUpdateInstallation(): { version: string; progress: nu
   }
 }
 
+export function matchesPendingVersion(pending: string, version: string) {
+  const normalize = (value: string) => value.trim().replace(/^v/i, "");
+  return normalize(pending) !== "" && normalize(pending) === normalize(version);
+}
+
 export function clearPendingUpdateInstallation() {
   localStorage.removeItem(updateInstallStorageKey);
 }
@@ -102,7 +107,7 @@ export function clearPendingUpdateInstallation() {
 export function updateCheckErrorMessage(language: LanguageCode, error: unknown) {
   const message = error instanceof Error ? error.message : String(error || "");
   if (isUpdateCheckTimeout(error)) {
-    return t(language, "update.none");
+    return t(language, "update.checkTimedOut");
   }
   if (isMissingUpdateReleaseError(error)) {
     return t(language, "update.remoteUnavailable");
@@ -111,7 +116,8 @@ export function updateCheckErrorMessage(language: LanguageCode, error: unknown) 
 }
 
 export function isUpdateCheckTimeout(error: unknown) {
-  return error instanceof Error && error.message === "update-check-timeout";
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /update-check-timeout|timed? out|timeout/i.test(message);
 }
 
 export function isMissingUpdateReleaseError(error: unknown) {

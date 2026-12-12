@@ -1,6 +1,14 @@
 mod catalog;
 mod contracts;
 mod health;
+mod integrity;
+
+#[tauri::command]
+pub(crate) async fn damaged_resources() -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(integrity::damaged)
+        .await
+        .map_err(|e| e.to_string())?
+}
 mod platform;
 mod policy;
 mod process;
@@ -73,6 +81,9 @@ fn bundled_binary(app: Option<&AppHandle>, stem: &str) -> Option<PathBuf> {
                 return Some(candidate);
             }
         }
+    }
+    if !cfg!(debug_assertions) {
+        return None;
     }
     let manifest_binaries_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("binaries");
     [

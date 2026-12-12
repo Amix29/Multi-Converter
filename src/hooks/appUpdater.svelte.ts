@@ -14,6 +14,7 @@ import {
   isMissingUpdateReleaseError,
   isUpdateCheckTimeout,
   latestReleaseUrl,
+  matchesPendingVersion,
   readPendingUpdateInstallation,
   rememberUpdateInstallation,
   updateCheckErrorMessage,
@@ -364,18 +365,17 @@ export function createAppUpdater(options: AppUpdaterOptions) {
     });
   });
   $effect(() => {
-    void [
-      currentVersion,
-      options.isTauriRuntime,
-      options.language,
-      performUpdateInstall,
-      setAppUpdateStatus,
-      updateStatus,
-    ];
+    // Only the runtime lifetime owns this request. Tracking status here would
+    // dispose our own async continuation as soon as we enter "checking".
+    void options.isTauriRuntime;
     return untrack(() => {
       if (!options.isTauriRuntime || updateStatus !== "idle") return;
       const pendingInstallation = readPendingUpdateInstallation();
       if (!pendingInstallation) return;
+      if (matchesPendingVersion(pendingInstallation.version, bundledVersion)) {
+        clearPendingUpdateInstallation();
+        return;
+      }
       let disposed = false;
       automaticUpdateCheckStarted.current = true;
       const checkId = updateCheckSequence.current + 1;
@@ -408,6 +408,15 @@ export function createAppUpdater(options: AppUpdaterOptions) {
             date: update.date ?? null,
             body: releaseBody,
           });
+          if (!matchesPendingVersion(pendingInstallation.version, update.version)) {
+            clearPendingUpdateInstallation();
+            setUpdateCheckStartedAt(null);
+            setUpdateDownloadProgress(null);
+            setUpdateDownloadSize(null);
+            setAppUpdateStatus("available");
+            setIsUpdateDialogOpen(true);
+            return;
+          }
           setIsUpdateDialogOpen(false);
           setUpdateReminderVisible(false);
           await performUpdateInstall(

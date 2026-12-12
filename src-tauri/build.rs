@@ -1,4 +1,10 @@
+mod installed_manifest;
 fn main() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && std::env::var("PROFILE").as_deref() == Ok("release")
+    {
+        installed_manifest::generate();
+    }
     #[cfg(all(windows, feature = "native-format-tests"))]
     {
         // The test executable hosts Wry too. Its Win32 imports require ComCtl32 v6.

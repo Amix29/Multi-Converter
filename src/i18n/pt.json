@@ -409,6 +409,7 @@
   "diagnostics.help": "Um motor indisponível só bloqueia as conversões que o utilizam. Reinstale a aplicação se faltar um recurso incluído.",
   "diagnostics.ready": "Pronto",
   "diagnostics.unavailable": "Indisponível",
+  "diagnostics.repair": "Há ficheiros em falta ou danificados. Feche o Multi-Converter, execute o instalador oficial na mesma pasta e verifique novamente os motores.",
   "diagnostics.failed": "O diagnóstico está incompleto. Pode tentar novamente.",
   "diagnostics.checking": "A verificar…",
   "diagnostics.refresh": "Verificar motores",

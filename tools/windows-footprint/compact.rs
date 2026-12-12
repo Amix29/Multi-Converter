@@ -6,6 +6,8 @@ use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
 use std::os::windows::io::{AsRawHandle, RawHandle};
 use std::path::{Path, PathBuf};
 
+mod legacy;
+
 const MANIFEST: &str = include_str!(env!("MC_INSTALL_MANIFEST"));
 const MIN_BYTES: u64 = 32 * 1024;
 const OPEN_REPARSE_POINT: u32 = 0x0020_0000;
@@ -108,6 +110,7 @@ fn optimize(root: PathBuf) -> io::Result<()> {
         }
         stored += stored_bytes(&path)?;
     }
+    legacy::retire(&root);
     // NSIS uses stdout for the measured Installed Apps estimate in KiB.
     print!("{}", stored.div_ceil(1024));
 
