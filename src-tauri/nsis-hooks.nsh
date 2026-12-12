@@ -25,6 +25,10 @@ SetCompressorDictSize 128
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  ; LibreOffice creates this empty cache at first use. Never recurse here.
+  RMDir "$INSTDIR\engines\libreoffice\compatible\share\uno_packages\cache\uno_packages"
+  RMDir "$INSTDIR\engines\libreoffice\compatible\share\uno_packages\cache"
+  RMDir "$INSTDIR\engines\libreoffice\compatible\share\uno_packages"
   !insertmacro MUI_STARTMENU_GETFOLDER Application $AppStartMenuFolder
   Delete "$SMPROGRAMS\$AppStartMenuFolder\Uninstall ${PRODUCTNAME}.lnk"
   RMDir "$SMPROGRAMS\$AppStartMenuFolder"
