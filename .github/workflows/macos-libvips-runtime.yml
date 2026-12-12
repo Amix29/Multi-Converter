@@ -40,7 +40,7 @@ jobs:
       matrix:
         include:
           - arch: aarch64
-            runner: macos-latest
+            runner: macos-15
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:

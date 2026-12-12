@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { includeMacOfficeResource } from "./lib/mac-office-resources.mjs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -91,7 +92,14 @@ async function stageLibreOfficeApp(input, dmgPath) {
       throw new Error(`${input.arch} LibreOffice DMG does not contain LibreOffice.app.`);
     }
     await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.cp(app, target, { recursive: true, force: true, preserveTimestamps: true });
+    await fs.cp(app, target, {
+      recursive: true, force: true, preserveTimestamps: true, verbatimSymlinks: true,
+      filter: source => includeMacOfficeResource(path.relative(app, source)),
+    });
+    // The staged Python framework changed. Re-seal it before the Tauri
+    // bundler consumes the engine tree. Never modify the finished DMG.
+    run("codesign", ["--force", "--deep", "--sign", "-", target]);
+    run("codesign", ["--verify", "--deep", target]);
   } finally {
     if (mounted) {
       run("hdiutil", ["detach", mountPoint, "-quiet"]);

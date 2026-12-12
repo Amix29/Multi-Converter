@@ -13,6 +13,33 @@ fn recover(archive: &Path, digest: &str, target: &Path) -> Result<(), String> {
     }
     input.seek(SeekFrom::Start(0)).map_err(|e| e.to_string())?;
     let mut zip = zip::ZipArchive::new(input).map_err(|e| e.to_string())?;
+    // The pinned ZIP authenticates its own inventory. Use those hashes instead
+    // of inflating the entire runtime to calculate them again for one bad file.
+    let mut inventory = std::collections::HashMap::new();
+    if let Ok(manifest) = zip.by_name("runtime-manifest.json") {
+        let mut bytes = Vec::new();
+        manifest
+            .take(MAX_MANIFEST_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| e.to_string())?;
+        if bytes.len() as u64 > MAX_MANIFEST_BYTES {
+            return Err("OCR_RUNTIME_UNVERIFIED:Manifeste trop volumineux.".into());
+        }
+        let manifest: ContentManifest =
+            serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+        for entry in manifest.files {
+            if inventory
+                .insert(entry.path, (entry.bytes, entry.sha256))
+                .is_some()
+            {
+                return Err("OCR_RUNTIME_UNVERIFIED:Entrée dupliquée.".into());
+            }
+        }
+        inventory.insert(
+            "runtime-manifest.json".to_owned(),
+            (bytes.len() as u64, format!("{:x}", Sha256::digest(&bytes))),
+        );
+    }
     for i in 0..zip.len() {
         let mut member = zip.by_index(i).map_err(|e| e.to_string())?;
         if member.is_dir() {
@@ -24,21 +51,32 @@ fn recover(archive: &Path, digest: &str, target: &Path) -> Result<(), String> {
         if mode.is_some_and(|m| m & 0o170000 == 0o120000) {
             return Err("OCR_RUNTIME_ARCHIVE:Lien interdit.".into());
         }
-        let mut hash = Sha256::new();
-        let size = std::io::copy(&mut member, &mut hash).map_err(|e| e.to_string())?;
+        let (size, hash) = if let Some(record) = inventory.remove(&name) {
+            if record.0 != member.size() {
+                return Err("OCR_RUNTIME_ARCHIVE:Taille incohérente.".into());
+            }
+            record
+        } else {
+            let mut hash = Sha256::new();
+            let size = std::io::copy(&mut member, &mut hash).map_err(|e| e.to_string())?;
+            (size, format!("{:x}", hash.finalize()))
+        };
         drop(member);
         let source = zip.by_index(i).map_err(|e| e.to_string())?;
         let restored = restore_file(
             target,
             &name,
             size,
-            &format!("{:x}", hash.finalize()),
+            &hash,
             source,
             cfg!(unix) && mode.is_some_and(|bits| bits & 0o100 != 0),
         )?;
         if restored {
             runtime_archive::apply_unix_mode(&target.join(relative), mode)?;
         }
+    }
+    if !inventory.is_empty() {
+        return Err("OCR_RUNTIME_ARCHIVE:Ressource manquante.".into());
     }
     Ok(())
 }
@@ -109,6 +147,19 @@ fn selective_archive_recovery_is_authenticated_and_repeatable() {
     let temp = tempfile::tempdir().unwrap();
     let archive = temp.path().join("runtime.zip");
     let mut writer = zip::ZipWriter::new(File::create(&archive).unwrap());
+    writer
+        .start_file(
+            "runtime-manifest.json",
+            zip::write::SimpleFileOptions::default(),
+        )
+        .unwrap();
+    let files = ["good", "missing/data", "corrupt"].map(|name| {
+        serde_json::json!({
+            "path": name, "bytes": 3, "sha256": format!("{:x}",Sha256::digest(b"abc"))
+        })
+    });
+    let manifest = serde_json::json!({"fileCount":3, "totalBytes":9, "aggregateSha256":"fixture", "files":files});
+    writer.write_all(manifest.to_string().as_bytes()).unwrap();
     for name in ["good", "missing/data", "corrupt"] {
         writer
             .start_file(

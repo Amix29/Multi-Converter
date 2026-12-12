@@ -93,7 +93,20 @@ function exercise(phase) {
     assert.equal(digest(path.join(inputs, "sample." + routes[i][0])), hashes[i]);
     const magic = readFileSync(file).subarray(0, 8).toString("hex");
     const headers = { jpg: /^ffd8/, mp3: /^(494433|ff[ef])/, webm: /^1a45dfa3/, pdf: /^25504446/, docx: /^504b/, png: /^89504e47/ };
-    assert.match(magic, headers[route.targetFormat]);
+    if (route.source === "pdf") {
+      // The two-page fixture exports one ZIP. Check CRCs and both PNG streams.
+      assert.match(magic, /^504b0304/);
+      const pages = execFileSync("unzip", ["-Z1", file], { encoding: "utf8" }).trim().split(/\r?\n/);
+      assert.deepEqual(pages.sort(), ["sample-page-001.png", "sample-page-002.png"]);
+      for (const page of pages) {
+        const png = execFileSync("unzip", ["-p", file, page], { maxBuffer: 8 * 1024 * 1024 });
+        assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+        assert(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0);
+      }
+    } else {
+      assert.match(magic, headers[route.targetFormat]);
+      if (route.targetFormat === "docx") run("unzip", ["-tqq", file, "word/document.xml"]);
+    }
   }
   console.log("Verified", report.routes.length, "exports and", report.verifiedLines, "OCR lines in", phase);
 }
