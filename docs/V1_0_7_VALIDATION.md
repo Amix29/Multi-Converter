@@ -1,5 +1,14 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-13 — Windows repair profile on pull requests
+
+PR build 49103124052 stopped at the Windows installed-manifest check. The
+quality gate staged the pinned repair payload only on the test branch. The
+PR used files from the independent source build, which have a different
+fingerprint. The staging guard now checks the Actions job and workspace.
+The source tests, archive digest, committed locks and final inventory check
+remain in place.
+
 ## 2026-12-13 — Video batch layout regression
 
 - Build 49087956419 finished before the follow-up push. The Linux and macOS

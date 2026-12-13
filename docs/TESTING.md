@@ -111,6 +111,13 @@ and native Apple Silicon/Linux x64 conversion jobs automatically. The reusable
 jobs keep their model artifacts scoped by platform so simultaneous calls cannot
 overwrite one another. Manual single-platform dispatch remains available.
 
+Every Windows quality gate tests the freshly compiled native OCR worker
+first. Before packaging, the job stages the SHA-256 verified repair profile,
+restores its committed locks and checks them against the staged files. This
+keeps the installer aligned with the repair index on branch pushes, PR merge
+refs and manual runs. Run `python -B scripts/test-windows-repair-staging.py`
+on Windows to check the plan without downloading or replacing any resources.
+
 The exact installed Windows candidate is checked through its real WebView:
 Home navigation, OCR text, recursive supported-only folder import, four PNG
 compression profiles and the delivered output size. Independent native size
