@@ -1,22 +1,51 @@
 import fs from "node:fs/promises";
-import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { pipeline } from "node:stream/promises";
 import { spawnSync } from "node:child_process";
-import { publicSourceLabel } from "./lib/download-integrity.mjs";
 import { readRequiredFfmpegVersion } from "./lib/ffmpeg-version.mjs";
+import { createBundledEngineHelpers, hostEnginePlatform } from "./lib/bundled-engine-files.mjs";
+import {
+  readPdfiumLock,
+  validateLockedPdfiumTree,
+  validatePdfiumZipEntries,
+} from "./lib/pdfium-package.mjs";
+import { loadStagedEngineAssets } from "./lib/staged-engine-assets.mjs";
+import { inspectZipEntries } from "./lib/zip-inspection.mjs";
 
 const root = process.cwd();
+const options = parseOptions(process.argv.slice(2));
 const platform = process.env.MULTI_CONVERTER_ENGINE_PLATFORM?.trim() || hostEnginePlatform();
 const ffmpegVersion = readRequiredFfmpegVersion(root);
+const {
+  assertFile,
+  assertNoBrokenSymlinksForNonWindowsEngine,
+  assertNoWindowsOnlyResourcesForNonWindowsEngine,
+  baseSidecarsForPlatform,
+  configureLinuxEngineRpaths,
+  downloadVerified,
+  ensureExecutable,
+  ensureEngineExecutables,
+  extractArchive,
+  findFile,
+  isPlaceholderSha,
+  isPlaceholderUrl,
+  normalizeArchivePath,
+  normalizeBundledNoticeText,
+  pruneLibreOfficeOptionalLinuxBackends,
+  pruneWindowsOnlyResourcesForNonWindowsEngine,
+  sha256File,
+  verifyDarwinArch,
+  verifyExpectedFileSha256: verifySha256,
+} = createBundledEngineHelpers({ root, platform, ffmpegVersion });
 const manifestPath = path.join(root, "src-tauri", "engines-manifest.json");
 const binariesDir = path.join(root, "src-tauri", "binaries");
 const bundledEnginesDir = path.join(root, "src-tauri", "bundled-engines");
+const bundledEngineArchivesDir = path.join(root, "src-tauri", "bundled-engine-archives");
 const cacheDir = path.join(root, "engine-sources", ".bundled-engine-cache");
 const baseSidecars = baseSidecarsForPlatform(platform);
 const requireAdvancedEngines = process.env.MULTI_CONVERTER_REQUIRE_ADVANCED_ENGINES === "1";
+const pdfiumLock = platform === "windows-x64" ? await readPdfiumLock(root) : null;
+const pdfiumFixtureRoot = path.join(root, "tests", "fixtures", "ocr", "phase-6");
 
 if (platform === "unsupported") {
   throw new Error(`Plateforme de moteurs non supportee: ${process.platform}/${process.arch}`);
@@ -24,11 +53,17 @@ if (platform === "unsupported") {
 
 await fs.mkdir(binariesDir, { recursive: true });
 await fs.mkdir(bundledEnginesDir, { recursive: true });
+await fs.mkdir(bundledEngineArchivesDir, { recursive: true });
 await fs.mkdir(cacheDir, { recursive: true });
 
 const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
 const byId = new Map((manifest.engines ?? []).map((engine) => [engine.id, engine]));
 const advancedEngines = bundledAdvancedEngines(manifest);
+const stagedAssets = await loadStagedEngineAssets({
+  assetDir: options.assetDir,
+  platform,
+  embeddedEngines: advancedEngines,
+});
 
 for (const item of baseSidecars) {
   await prepareBaseSidecar(item);
@@ -78,67 +113,41 @@ async function prepareBaseSidecar(item) {
 }
 
 async function prepareDerivedSidecars(targetPlatform) {
-  if (targetPlatform !== "macos-universal") return;
-  if (process.platform !== "darwin") {
-    throw new Error("macOS universal sidecars must be prepared and architecture-verified on macOS.");
+  if (targetPlatform !== "macos-aarch64") return;
+  if (process.platform !== "darwin" || process.arch !== "arm64") {
+    throw new Error("macOS Apple Silicon sidecars must be verified on Apple Silicon.");
   }
-
   for (const stem of ["ffmpeg", "ffprobe"]) {
-    const universalTarget = path.join(binariesDir, `${stem}-universal-apple-darwin`);
-    if (await sidecarLooksCurrent(universalTarget, { id: stem, smoke: true, lipoArch: ["arm64", "x86_64"] })) continue;
-
-    const universalSource = await firstExisting([
-      path.join(process.env.HOME ?? "", "Library", "Application Support", "Multi-Converter", "tool-env", stem, ffmpegVersion, "bin", `${stem}-universal-apple-darwin`),
-      path.join(root, "engine-sources", "macos-universal", stem, "bin", `${stem}-universal-apple-darwin`),
-    ]);
-    if (universalSource) {
-      await fs.copyFile(universalSource, universalTarget);
-      await ensureExecutable(universalTarget);
-      if (await sidecarLooksCurrent(universalTarget, { id: stem, smoke: true, lipoArch: ["arm64", "x86_64"] })) continue;
-    }
-
-    const arm64Source = path.join(binariesDir, `${stem}-aarch64-apple-darwin`);
-    const x64Source = path.join(binariesDir, `${stem}-x86_64-apple-darwin`);
-    await createUniversalDarwinBinary(stem, arm64Source, x64Source, universalTarget);
-    if (!(await sidecarLooksCurrent(universalTarget, { id: stem, smoke: true, lipoArch: ["arm64", "x86_64"] }))) {
-      throw new Error(`${stem}: le sidecar universel macOS prepare ne repond pas avec la version attendue.`);
+    const target = path.join(binariesDir, stem + "-aarch64-apple-darwin");
+    if (!(await sidecarLooksCurrent(target, { id: stem, smoke: true, lipoArch: "arm64" }))) {
+      throw new Error(stem + ": Apple Silicon sidecar version or architecture invalid.");
     }
   }
-}
-
-async function createUniversalDarwinBinary(stem, arm64Source, x64Source, universalTarget) {
-  const missing = [];
-  for (const filePath of [arm64Source, x64Source]) {
-    const stat = await fs.stat(filePath).catch(() => null);
-    if (!stat?.isFile()) missing.push(path.relative(root, filePath));
-  }
-  if (missing.length) {
-    throw new Error(`${stem}: impossible de creer le sidecar universel macOS, fichiers manquants: ${missing.join(", ")}`);
-  }
-
-  await fs.rm(universalTarget, { force: true });
-  const result = spawnSync("lipo", ["-create", arm64Source, x64Source, "-output", universalTarget], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  if (result.status !== 0) {
-    throw new Error(`${stem}: creation du sidecar universel macOS impossible: ${result.stderr || result.stdout}`);
-  }
-  await ensureExecutable(universalTarget);
 }
 
 async function prepareBundledEngine(engine) {
   const targetRoot = path.join(bundledEnginesDir, engine.id, engine.version);
-  if (await bundledEngineLooksCurrent(targetRoot, engine)) return;
+  const staged = stagedAssets.get(engine.id);
+  if (!staged && await bundledEngineLooksCurrent(targetRoot, engine)) {
+    await stageCompressedBundledEngine(engine);
+    return;
+  }
 
-  if (!engine.downloadUrl || !engine.sha256 || isPlaceholderUrl(engine.downloadUrl) || isPlaceholderSha(engine.sha256)) {
+  if (!staged && (!engine.downloadUrl || !engine.sha256 || isPlaceholderUrl(engine.downloadUrl) || isPlaceholderSha(engine.sha256))) {
     throw new Error(`${engine.id}: archive publiee non configuree dans src-tauri/engines-manifest.json.`);
   }
 
   const archive = path.join(cacheDir, `${engine.id}-${engine.version}.zip`);
-  await downloadVerified(engine.downloadUrl, archive, engine.sha256, engine.id);
+  const source = staged?.entry ?? engine;
+  assertLockedArchiveSource(source, engine, Boolean(staged));
+  if (staged) {
+    await copyStagedArchive(staged.archivePath, archive, source.sha256);
+  } else {
+    await downloadVerified(source.downloadUrl, archive, source.sha256, engine.id);
+  }
+  validateLockedArchive(archive, engine);
   const extractDir = path.join(cacheDir, `${engine.id}-${engine.version}-extract`);
-  await extractArchive(archive, extractDir, engine.archiveType);
+  await extractArchive(archive, extractDir, source.archiveType);
   await pruneWindowsOnlyResourcesForNonWindowsEngine(extractDir, engine);
   await verifyPackageMetadata(extractDir, engine);
   await verifyExpectedFiles(extractDir, engine);
@@ -154,6 +163,40 @@ async function prepareBundledEngine(engine) {
   if (!(await bundledEngineLooksCurrent(targetRoot, engine))) {
     throw new Error(`${engine.id}: le moteur embarque prepare est incomplet.`);
   }
+  await stageCompressedBundledEngine(source);
+}
+
+async function copyStagedArchive(source, target, expectedSha256) {
+  const temporary = `${target}.staged-${process.pid}`;
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.rm(temporary, { force: true });
+  try {
+    await fs.copyFile(source, temporary);
+    await verifySha256(temporary, expectedSha256);
+    await fs.rm(target, { force: true });
+    await fs.rename(temporary, target);
+  } finally {
+    await fs.rm(temporary, { force: true });
+  }
+}
+
+async function stageCompressedBundledEngine(engine) {
+  if (platform !== "windows-x64" || engine.id !== "libreoffice") return;
+  const platformDir = path.join(bundledEngineArchivesDir, platform);
+  const target = path.join(platformDir, `${engine.id}.zip`);
+  await fs.mkdir(platformDir, { recursive: true });
+  const current = await sha256File(target).catch(() => null);
+  if (current !== engine.sha256.toLowerCase()) {
+    const source = path.join(cacheDir, `${engine.id}-${engine.version}.zip`);
+    await downloadVerified(engine.downloadUrl, source, engine.sha256, engine.id);
+    await fs.copyFile(source, target);
+  }
+  const resourceArgs = ["scripts/prepare-windows-resources.mjs"];
+  if (options.testOfficeDir) resourceArgs.push("--test-office-dir", options.testOfficeDir);
+  const result = spawnSync(process.execPath, resourceArgs, {
+    cwd: root, stdio: "inherit", windowsHide: true,
+  });
+  if (result.error || result.status !== 0) throw new Error("LibreOffice profile preparation failed");
 }
 
 async function pruneBundledEngines(expectedEngines) {
@@ -199,6 +242,27 @@ function assertInsideDirectory(candidate, parent) {
 
 function bundledAdvancedEngines(value) {
   return (value.engines ?? []).filter((engine) => engine.platform === platform && engine.mode === "advanced");
+}
+
+function parseOptions(values) {
+  const parsed = {
+    assetDir: process.env.MULTI_CONVERTER_ENGINE_ASSET_DIR?.trim() || null,
+  };
+  for (let index = 0; index < values.length; index += 1) {
+    const value = values[index];
+    if (value === "--test-office-dir") {
+      const directory = values[++index];
+      if (!directory) throw new Error("--test-office-dir requires an empty directory.");
+      parsed.testOfficeDir = path.resolve(directory);
+    } else if (value === "--asset-dir") {
+      const next = values[++index];
+      if (!next) throw new Error("--asset-dir requires a directory.");
+      parsed.assetDir = path.resolve(next);
+    } else {
+      throw new Error(`Unknown bundled engine preparation argument: ${value}`);
+    }
+  }
+  return parsed;
 }
 
 function embeddedBaseEngine(id) {
@@ -264,11 +328,37 @@ async function bundledEngineLooksCurrent(rootDir, engine) {
     if (!stat.isDirectory()) return false;
     await verifyPackageMetadata(rootDir, engine);
     await verifyExpectedFiles(rootDir, engine);
+    await validateLockedAdvancedEngine(rootDir, engine);
     await assertNoWindowsOnlyResourcesForNonWindowsEngine(rootDir, engine);
     await assertNoBrokenSymlinksForNonWindowsEngine(rootDir, engine);
     return true;
   } catch {
     return false;
+  }
+}
+
+async function validateLockedAdvancedEngine(rootDir, engine) {
+  if (engine.id === "pdfium" && engine.platform === "windows-x64") {
+    await validateLockedPdfiumTree(rootDir, pdfiumLock, pdfiumFixtureRoot);
+  }
+}
+
+function assertLockedArchiveSource(source, engine, isStaged) {
+  if (engine.id !== "pdfium" || engine.platform !== "windows-x64") return;
+  const expectedSha256 = pdfiumLock.package.archiveSha256;
+  const expectedBytes = pdfiumLock.package.archiveSizeBytes;
+  if (source.sha256 !== expectedSha256 || source.compressedSizeBytes !== expectedBytes) {
+    const origin = isStaged ? "staged PDFium candidate" : "embedded PDFium manifest";
+    throw new Error(
+      `${origin} does not match the locked 0.4.0 package. `
+      + "Prepare it first, then pass --asset-dir dist-engines-advanced.",
+    );
+  }
+}
+
+function validateLockedArchive(archive, engine) {
+  if (engine.id === "pdfium" && engine.platform === "windows-x64") {
+    validatePdfiumZipEntries(inspectZipEntries(archive));
   }
 }
 
@@ -310,381 +400,4 @@ async function sidecarLooksCurrent(filePath, item) {
     return Boolean(stat?.isFile() && stat.size > 0);
   }
   return binaryLooksCurrent(filePath);
-}
-
-async function verifyDarwinArch(filePath, arches) {
-  if (process.platform !== "darwin") return false;
-  const stat = await fs.stat(filePath).catch(() => null);
-  if (!stat?.isFile() || stat.size <= 0) return false;
-  const required = Array.isArray(arches) ? arches : [arches];
-  for (const arch of required) {
-    const result = spawnSync("lipo", [filePath, "-verify_arch", arch], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    if (result.status !== 0) return false;
-  }
-  return true;
-}
-
-async function downloadVerified(url, target, expectedSha256, label) {
-  try {
-    await verifySha256(target, expectedSha256);
-    return;
-  } catch {
-    // Download below.
-  }
-  console.log(`Downloading ${label}: ${publicSourceLabel(url)}`);
-  const response = await fetch(url, { headers: { "User-Agent": "Multi-Converter-Packager" } });
-  if (!response.ok || !response.body) {
-    throw new Error(`${label}: telechargement impossible (${response.status})`);
-  }
-  await fs.mkdir(path.dirname(target), { recursive: true });
-  await pipeline(response.body, createWriteStream(target));
-  await verifySha256(target, expectedSha256);
-}
-
-async function verifySha256(filePath, expected) {
-  const actual = await sha256File(filePath);
-  if (actual !== expected.toLowerCase()) {
-    await fs.rm(filePath, { force: true });
-    throw new Error(`SHA-256 inattendu pour ${path.relative(root, filePath)}. Attendu ${expected}, obtenu ${actual}.`);
-  }
-}
-
-async function sha256File(filePath) {
-  const hash = createHash("sha256");
-  await new Promise((resolve, reject) => {
-    createReadStream(filePath)
-      .on("data", (chunk) => hash.update(chunk))
-      .on("error", reject)
-      .on("end", resolve);
-  });
-  return hash.digest("hex");
-}
-
-async function extractArchive(archive, destination, archiveType = "tar") {
-  await fs.rm(destination, { recursive: true, force: true });
-  await fs.mkdir(destination, { recursive: true });
-  const result = archiveType === "zip"
-    ? extractZipArchive(archive, destination)
-    : spawnSync("tar", ["-xf", archive, "-C", destination], { stdio: "inherit" });
-  if (result.status !== 0) throw new Error(`Extraction impossible : ${archive}`);
-}
-
-function extractZipArchive(archive, destination) {
-  if (process.platform === "win32") {
-    return spawnSync("powershell", ["-NoProfile", "-Command", `Expand-Archive -LiteralPath '${archive.replaceAll("'", "''")}' -DestinationPath '${destination.replaceAll("'", "''")}' -Force`], { stdio: "inherit", windowsHide: true });
-  }
-  return spawnSync("unzip", ["-q", archive, "-d", destination], { stdio: "inherit" });
-}
-
-async function findFile(base, name) {
-  const matches = [];
-  async function walk(dir) {
-    const entries = await fs.readdir(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) await walk(full);
-      if (entry.isFile() && entry.name.toLowerCase() === name.toLowerCase()) matches.push(full);
-    }
-  }
-  await walk(base);
-  if (!matches[0]) throw new Error(`Fichier introuvable dans l'archive : ${name}`);
-  return matches[0];
-}
-
-async function assertFile(filePath, message) {
-  const stat = await fs.stat(filePath).catch(() => null);
-  if (!stat?.isFile() || stat.size <= 0) throw new Error(message);
-}
-
-async function normalizeBundledNoticeText(rootDir, metadata) {
-  for (const relative of metadata.noticeFiles ?? []) {
-    const noticePath = path.join(rootDir, normalizeArchivePath(relative));
-    const content = await fs.readFile(noticePath, "utf8").catch(() => null);
-    if (content === null) continue;
-    const updated = content.replace(
-      /This package is only used by the optional Multi-Converter .+\./g,
-      "This package is bundled with Multi-Converter for local advanced conversions.",
-    );
-    if (updated !== content) {
-      await fs.writeFile(noticePath, updated);
-    }
-  }
-}
-
-async function pruneWindowsOnlyResourcesForNonWindowsEngine(rootDir, engine) {
-  if (platform === "windows-x64") return;
-
-  const removed = [];
-  await walkFiles(rootDir, async (filePath) => {
-    if (!isWindowsOnlyResource(filePath)) return;
-    await fs.rm(filePath, { force: true });
-    removed.push(path.relative(rootDir, filePath).replaceAll(path.sep, "/"));
-  });
-
-  if (removed.length) {
-    console.log(`${engine.id}: removed ${removed.length} Windows-only resource(s) from ${platform} bundle.`);
-  }
-}
-
-async function assertNoWindowsOnlyResourcesForNonWindowsEngine(rootDir, engine) {
-  if (platform === "windows-x64") return;
-
-  const found = [];
-  await walkFiles(rootDir, async (filePath) => {
-    if (isWindowsOnlyResource(filePath)) {
-      found.push(path.relative(rootDir, filePath).replaceAll(path.sep, "/"));
-    }
-  });
-
-  if (found.length) {
-    throw new Error(`${engine.id}: ressource Windows-only inattendue dans le moteur ${platform}: ${found[0]}`);
-  }
-}
-
-async function assertNoBrokenSymlinksForNonWindowsEngine(rootDir, engine) {
-  if (platform === "windows-x64") return;
-
-  const broken = [];
-  await walkEntries(rootDir, async (filePath, entry) => {
-    if (!entry.isSymbolicLink()) return;
-    const stat = await fs.stat(filePath).catch(() => null);
-    if (!stat) {
-      broken.push(path.relative(rootDir, filePath).replaceAll(path.sep, "/"));
-    }
-  });
-
-  if (broken.length) {
-    throw new Error(`${engine.id}: lien symbolique casse dans le moteur ${platform}: ${broken[0]}`);
-  }
-}
-
-async function pruneLibreOfficeOptionalLinuxBackends(rootDir, engine) {
-  if (platform !== "linux-x64" || engine.id !== "libreoffice") return;
-  const optionalBackends = [
-    "program/libkf5be1lo.so",
-    "program/libvclplug_kf5lo.so",
-    "program/libvclplug_qt5lo.so",
-    "program/libvclplug_qt6lo.so",
-    "program/libvclplug_gtk3lo.so",
-    "program/libvclplug_gtk3_kde5lo.so",
-    "program/libvclplug_gtk4lo.so",
-    "program/lo_gtk3filepicker",
-    "program/lo_gtk4filepicker",
-    "program/lo_kde5filepicker",
-    "program/lo_qt5filepicker",
-    "program/lo_qt6filepicker",
-    "program/libavmediagtk.so",
-    "program/libavmediagst.so",
-    "program/libavmediaqt6.so",
-    "program/libdeploymentgui.so",
-    "program/liblibreofficekitgtk.so",
-    "program/libofficebean.so",
-  ];
-  const removed = [];
-  for (const relative of optionalBackends) {
-    const filePath = path.join(rootDir, relative);
-    const stat = await fs.stat(filePath).catch(() => null);
-    if (!stat?.isFile()) continue;
-    await fs.rm(filePath, { force: true });
-    removed.push(relative);
-  }
-  const optionalPythonModulePattern =
-    /^program\/python-core-[^/]+\/lib\/lib-dynload\/_crypt\.cpython-[^/]+\.so$/;
-  await walkFiles(path.join(rootDir, "program"), async (filePath) => {
-    const relative = path.relative(rootDir, filePath).replaceAll(path.sep, "/");
-    if (!optionalPythonModulePattern.test(relative)) return;
-    await fs.rm(filePath, { force: true });
-    removed.push(relative);
-  });
-  if (removed.length) {
-    console.log(`${engine.id}: removed ${removed.length} optional Linux UI backend(s) from headless bundle.`);
-  }
-}
-
-async function walkFiles(startDir, visit) {
-  const entries = await fs.readdir(startDir, { withFileTypes: true }).catch(() => []);
-  for (const entry of entries) {
-    const full = path.join(startDir, entry.name);
-    if (entry.isDirectory()) {
-      await walkFiles(full, visit);
-    } else if (entry.isFile()) {
-      await visit(full);
-    }
-  }
-}
-
-async function walkEntries(startDir, visit) {
-  const entries = await fs.readdir(startDir, { withFileTypes: true }).catch(() => []);
-  for (const entry of entries) {
-    const full = path.join(startDir, entry.name);
-    await visit(full, entry);
-    if (entry.isDirectory()) {
-      await walkEntries(full, visit);
-    }
-  }
-}
-
-function isWindowsOnlyResource(filePath) {
-  return /\.(bat|cmd|dll|exe|msi|ps1)$/i.test(filePath);
-}
-
-function isPlaceholderUrl(url) {
-  return String(url).includes("REPLACE_WITH_RELEASE_BASE_URL");
-}
-
-function isPlaceholderSha(value) {
-  return !/^[a-f0-9]{64}$/i.test(String(value)) || /^0{64}$/i.test(String(value));
-}
-
-function hostEnginePlatform() {
-  if (process.platform === "win32" && process.arch === "x64") return "windows-x64";
-  if (process.platform === "darwin") return "macos-universal";
-  if (process.platform === "linux" && process.arch === "x64") return "linux-x64";
-  return "unsupported";
-}
-
-function baseSidecarsForPlatform(targetPlatform) {
-  if (targetPlatform === "windows-x64") {
-    return [
-      {
-        id: "ffmpeg",
-        fileName: "ffmpeg-x86_64-pc-windows-msvc.exe",
-        localCandidates: [
-          path.join(process.env.LOCALAPPDATA ?? "", "Multi-Converter", "tool-env", "ffmpeg", ffmpegVersion, "bin", "ffmpeg-x86_64-pc-windows-msvc.exe"),
-          path.join(root, "engine-sources", "windows-x64", "ffmpeg", "bin", "ffmpeg-x86_64-pc-windows-msvc.exe"),
-        ],
-      },
-      {
-        id: "ffprobe",
-        fileName: "ffprobe-x86_64-pc-windows-msvc.exe",
-        localCandidates: [
-          path.join(process.env.LOCALAPPDATA ?? "", "Multi-Converter", "tool-env", "ffprobe", ffmpegVersion, "bin", "ffprobe-x86_64-pc-windows-msvc.exe"),
-          path.join(root, "engine-sources", "windows-x64", "ffprobe", "bin", "ffprobe-x86_64-pc-windows-msvc.exe"),
-        ],
-      },
-    ];
-  }
-
-  if (targetPlatform === "macos-universal") {
-    const nativeTriple = nativeDarwinTriple();
-    return ["aarch64-apple-darwin", "x86_64-apple-darwin"].flatMap((targetTriple) => [
-      {
-        id: "ffmpeg",
-        fileName: `ffmpeg-${targetTriple}`,
-        smoke: process.platform === "darwin" && targetTriple === nativeTriple,
-        lipoArch: targetTriple === "aarch64-apple-darwin" ? "arm64" : "x86_64",
-        localCandidates: [
-          path.join(process.env.HOME ?? "", "Library", "Application Support", "Multi-Converter", "tool-env", "ffmpeg", ffmpegVersion, "bin", `ffmpeg-${targetTriple}`),
-          path.join(root, "engine-sources", "macos-universal", "ffmpeg", "bin", `ffmpeg-${targetTriple}`),
-        ],
-      },
-      {
-        id: "ffprobe",
-        fileName: `ffprobe-${targetTriple}`,
-        smoke: process.platform === "darwin" && targetTriple === nativeTriple,
-        lipoArch: targetTriple === "aarch64-apple-darwin" ? "arm64" : "x86_64",
-        localCandidates: [
-          path.join(process.env.HOME ?? "", "Library", "Application Support", "Multi-Converter", "tool-env", "ffprobe", ffmpegVersion, "bin", `ffprobe-${targetTriple}`),
-          path.join(root, "engine-sources", "macos-universal", "ffprobe", "bin", `ffprobe-${targetTriple}`),
-        ],
-      },
-    ]);
-  }
-
-  if (targetPlatform === "linux-x64") {
-    return [
-      {
-        id: "ffmpeg",
-        fileName: "ffmpeg-x86_64-unknown-linux-gnu",
-        localCandidates: [
-          path.join(process.env.HOME ?? "", ".local", "share", "Multi-Converter", "tool-env", "ffmpeg", ffmpegVersion, "bin", "ffmpeg-x86_64-unknown-linux-gnu"),
-          path.join(root, "engine-sources", "linux-x64", "ffmpeg", "bin", "ffmpeg-x86_64-unknown-linux-gnu"),
-        ],
-      },
-      {
-        id: "ffprobe",
-        fileName: "ffprobe-x86_64-unknown-linux-gnu",
-        localCandidates: [
-          path.join(process.env.HOME ?? "", ".local", "share", "Multi-Converter", "tool-env", "ffprobe", ffmpegVersion, "bin", "ffprobe-x86_64-unknown-linux-gnu"),
-          path.join(root, "engine-sources", "linux-x64", "ffprobe", "bin", "ffprobe-x86_64-unknown-linux-gnu"),
-        ],
-      },
-    ];
-  }
-
-  return [];
-}
-
-function nativeDarwinTriple() {
-  return process.arch === "arm64" ? "aarch64-apple-darwin" : "x86_64-apple-darwin";
-}
-
-async function ensureEngineExecutables(rootDir, engine) {
-  if (platform === "windows-x64") return;
-  for (const relative of engine.binaryPaths ?? []) {
-    await ensureExecutable(path.join(rootDir, normalizeArchivePath(relative)));
-  }
-}
-
-async function configureLinuxEngineRpaths(rootDir, engine) {
-  if (platform !== "linux-x64" || process.platform !== "linux" || engine.id !== "libvips") return;
-  const libDir = path.join(rootDir, "lib");
-  if (!(await isDirectory(libDir))) return;
-
-  const elfFiles = [];
-  await walkFiles(rootDir, async (filePath) => {
-    if (await isElfFile(filePath)) elfFiles.push(filePath);
-  });
-
-  for (const filePath of elfFiles) {
-    const result = spawnSync("patchelf", ["--set-rpath", linuxRpathFor(filePath, libDir), filePath], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    if (result.status !== 0) {
-      throw new Error(`${engine.id}: impossible de configurer le RPATH Linux pour ${path.relative(rootDir, filePath)} (${result.stderr || result.stdout})`);
-    }
-  }
-}
-
-function linuxRpathFor(filePath, libDir) {
-  const relative = path.relative(path.dirname(filePath), libDir).replaceAll(path.sep, "/");
-  return relative ? `$ORIGIN/${relative}` : "$ORIGIN";
-}
-
-async function isElfFile(filePath) {
-  const handle = await fs.open(filePath, "r").catch(() => null);
-  if (!handle) return false;
-  try {
-    const header = Buffer.alloc(4);
-    const { bytesRead } = await handle.read(header, 0, header.length, 0);
-    return bytesRead === 4 && header[0] === 0x7f && header[1] === 0x45 && header[2] === 0x4c && header[3] === 0x46;
-  } finally {
-    await handle.close();
-  }
-}
-
-async function isDirectory(filePath) {
-  const stat = await fs.stat(filePath).catch(() => null);
-  return stat?.isDirectory() === true;
-}
-
-async function ensureExecutable(filePath) {
-  if (platform === "windows-x64") return;
-  await fs.chmod(filePath, 0o755).catch(() => {});
-}
-
-function normalizeArchivePath(relative) {
-  const normalized = String(relative).replaceAll("\\", "/");
-  if (!normalized || normalized.startsWith("/") || normalized.includes("//")) {
-    throw new Error(`Chemin invalide dans l'archive : ${relative}`);
-  }
-  const parts = normalized.split("/");
-  if (parts.some((part) => !part || part === "." || part === "..")) {
-    throw new Error(`Chemin ambigu dans l'archive : ${relative}`);
-  }
-  return normalized;
 }

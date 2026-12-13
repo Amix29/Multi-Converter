@@ -2,6 +2,24 @@
 
 Use this checklist before publishing a Linux x64 AppImage for Multi-Converter.
 
+V1.0.6 is the current public Linux baseline. V1.0.7 must repeat the host, conversion, packaging and AppImage checks for the Svelte converter and local OCR. Document/PDF editors are cancelled.
+
+## V1.0.7 Feature Gate
+
+Before a V1.0.7 Linux release:
+
+- complete file import, format selection, conversion, cancellation/retry and native export in the real Tauri AppImage;
+- verify document conversions for DOCX, ODT and RTF with source integrity and the documented fidelity limits;
+- package and validate the real Linux x64 `PP-OCRv6_medium` runtime and model;
+- test native, scanned and mixed PDFs to the supported text/document targets;
+- test copying OCR text from PNG, JPEG, WebP, TIFF and BMP images;
+- verify offline operation, progress, cancellation, restart, bounded resource handling and temporary-file cleanup;
+- record exact OCR runtime/model versions, checksums, licenses and notices;
+- rerun the complete Linux conversion matrix and verify the exact final AppImage;
+- add the real Linux results to `docs/V1_0_7_VALIDATION.md`.
+
+Windows or macOS results do not prove Linux OCR behavior. The final AppImage must not download the model during a conversion.
+
 ## Build Host
 
 - Use a Linux x64 host, preferably the same baseline as CI: Ubuntu 22.04.
@@ -173,3 +191,19 @@ Before publication, test the final downloaded AppImage on a clean Linux desktop:
 - verify at least one FFmpeg audio/video conversion;
 - verify document/PDF/image paths only when the matching Linux engines are included;
 - verify updater metadata behavior when Linux updates are enabled.
+
+## Phase 8 Development Staging
+
+Run `OCR Runtime Staging` and `Phase 8 Engine Staging` on the exact
+`codex/test` checkpoint, then provide those successful run IDs to `Linux
+AppImage Build` together with the approved V1.0.6 Linux sidecar staging run.
+The workflow verifies run identity and head SHA, stages the official Linux x64
+CPU worker and one shared model tree, and rejects foreign macOS/Windows runtime
+archives. PDFium is the locked 149.0.7825.0 library with wrapper 0.3.0; the
+other approved V1.0.6 engine inputs remain byte-identical.
+
+The native harness launches the exact AppImage twice under isolated HOME/XDG
+and temporary directories, records screenshots, checks worker cleanup and
+samples OCR/PDFium connections while the network remains active. This CI proof
+can close Phase 8 for sequencing only. A manually launched, final downloaded
+AppImage on a clean Linux desktop is still required before Phase 9 publication.

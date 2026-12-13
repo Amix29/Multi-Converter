@@ -18,17 +18,35 @@ const status = {
 
 const commands = [
   ["npm", ["audit", "--omit=dev"]],
-  ["npm", ["run", "prepare:bundled-engines"]],
+  ["npm", ["audit"]],
+  ["npm", ["run", "audit:python"]],
+  ...(process.env.MULTI_CONVERTER_CI_STAGED_PDFIUM === "1"
+    ? [["npm", ["run", "prepare:bundled-engines"]]]
+    : [
+        ["npm", ["run", "prepare:pdfium-engine"]],
+        ["npm", ["run", "package:pdfium-engine"]],
+        ["npm", ["run", "prepare:bundled-engines", "--", "--asset-dir", "dist-engines-advanced"]],
+      ]),
   ["npm", ["run", "check"]],
+  ["npm", ["run", "test:ui:preview"]],
   ["npm", ["run", "fmt:rust:check"]],
   ["npm", ["run", "clippy:rust"]],
   ["npm", ["run", "audit:rust"]],
+  ["npm", ["run", "audit:ocr-runtime"]],
   ["npm", ["run", "validate:engines"]],
   ["npm", ["run", "test:rust"]],
   ["npm", ["run", "test:conversions"]],
+  ["npm", ["run", "test:lossless-compression", "--", "test-results/lossless-compression/windows-x64.json"]],
+  ["python", ["-B", "tools/format-tests/verify_inspection.py", "test-results/inspection/windows-x64.json"]],
+  ["npm", ["run", "test:bundled-engine-archive"]],
   ["npm", ["run", "test:pdfium-wrapper"]],
   ["npm", ["run", "clippy:pdfium-wrapper"]],
+  ["npm", ["run", "test:ocr:runtime"]],
+  ["npm", ["run", "test:ocr:corpus"]],
   ["npm", ["run", "build"]],
+  ...(process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_JOB === "quality-gate"
+    ? [["python", ["scripts/stage-windows-repair-profile.py"]], ["npm", ["run", "prepare:windows-native-ocr", "--", "--check"]]]
+    : []),
   ["npm", ["run", "tauri:build"]],
 ];
 

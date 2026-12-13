@@ -1,0 +1,353 @@
+name: Native format tests
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ocr:
+    uses: ./.github/workflows/ocr-runtime-staging.yml
+    with:
+      platform: ${{ inputs.platform }}
+
+  # Homebrew selects its binary deployment target from the build host.
+  # The distributed app must still run on macOS 15.
+  stage:
+    needs: ocr
+    name: Stage native engines (${{ inputs.platform }})
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+      - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ocr-models-${{ inputs.platform }}
+          path: ${{ runner.temp }}/ocr-models
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ocr-runtime-${{ inputs.platform }}
+          path: ${{ runner.temp }}/ocr-runtime
+      - name: Verify the same-run OCR worker and models
+        shell: bash
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: npm run stage:ocr-runtime-artifacts -- --platform "$PLATFORM" --runtime-dir "$RUNNER_TEMP/ocr-runtime" --models-dir "$RUNNER_TEMP/ocr-models"
+
+      - name: Restore the released Linux engines and rebuild current PDFium
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libdbus-1-dev libssl-dev libxdo-dev librsvg2-dev libfbclient2 xvfb xauth unzip
+          asset=Multi-Converter_1.0.6_linux-x64.AppImage
+          gh release download v1.0.6 --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$RUNNER_TEMP"
+          (cd "$RUNNER_TEMP" && echo "aa743940ed29e7426877f82b54e951681697906a5c1750dca8aee5b973093fce  $asset" | sha256sum -c - && chmod +x "$asset" && "./$asset" --appimage-extract > /dev/null)
+          appdir="$RUNNER_TEMP/squashfs-root"
+          mkdir -p engine-sources/linux-x64 src-tauri/binaries
+          for engine in libreoffice pandoc libvips; do
+            source=$(find "$appdir" -type d -path "*/engines/$engine/compatible" -print -quit)
+            test -n "$source"
+            mv "$source" "engine-sources/linux-x64/$engine"
+          done
+          for tool in ffmpeg ffprobe; do
+            source=$(find "$appdir" -type f \( -name "$tool" -o -name "$tool-x86_64-unknown-linux-gnu" \) -print -quit)
+            test -n "$source"
+            install -m755 "$source" "src-tauri/binaries/$tool-x86_64-unknown-linux-gnu"
+          done
+          npm run prepare:pdfium-engine:linux
+
+      - name: Prepare FFmpeg license input
+        if: runner.os == 'macOS'
+        run: bash scripts/prepare-macos-ffmpeg-licenses.sh
+
+      - name: Stage native Apple Silicon conversion engines
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FFMPEG_MACOS_AARCH64_ARCHIVE_URL: ${{ vars.MC_FFMPEG_MACOS_AARCH64_ARCHIVE_URL }}
+          FFMPEG_MACOS_AARCH64_ARCHIVE_SHA256: ${{ vars.MC_FFMPEG_MACOS_AARCH64_ARCHIVE_SHA256 }}
+          FFPROBE_MACOS_AARCH64_ARCHIVE_URL: ${{ vars.MC_FFPROBE_MACOS_AARCH64_ARCHIVE_URL }}
+          FFPROBE_MACOS_AARCH64_ARCHIVE_SHA256: ${{ vars.MC_FFPROBE_MACOS_AARCH64_ARCHIVE_SHA256 }}
+          LIBREOFFICE_MAC_AARCH64_DMG_URL: https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.3.2/mac/aarch64/LibreOffice_26.2.3.2_MacOS_aarch64.dmg
+          LIBREOFFICE_MACOS_AARCH64_DMG_SHA256: 8ea6bdf67dbffc9c47104f73a3c98ed145ff26c00dde44c43633f5b3d741479f
+          PANDOC_MACOS_AARCH64_ARCHIVE_SHA256: 6e9eca844076bcbb599bbeebbba78a70f93b5307782b85c2c272872812c88875
+        run: |
+          set -euo pipefail
+          npm run prepare:ffmpeg-engine:macos
+          npm run prepare:macos-upstream-engines
+          brew install vips
+          npm run build:libvips-macos-runtime -- --arch aarch64 --output-dir "$RUNNER_TEMP/vips"
+          LIBVIPS_MACOS_AARCH64_SOURCE_DIR="$RUNNER_TEMP/vips/runtime-aarch64" npm run prepare:libvips-engine:macos
+          mkdir -p src-tauri/binaries
+          for tool in ffmpeg ffprobe; do
+            install -m755 "engine-sources/macos-aarch64/$tool/bin/$tool-aarch64-apple-darwin" src-tauri/binaries/
+          done
+
+      - name: Use the native engine packages for this run
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          host=${PLATFORM%-*}
+          npm run "package:$host-engines" -- --release-base-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/"
+          directory="dist-engines-$host"
+          for engine in libreoffice pandoc pdfium libvips; do
+            mkdir -p "src-tauri/bundled-engines/$engine/compatible"
+            unzip -q "$directory/$engine-compatible-$PLATFORM.zip" -d "src-tauri/bundled-engines/$engine/compatible"
+          done
+          echo "MULTI_CONVERTER_ENGINE_MANIFEST=$PWD/$directory/engines-manifest.json" >> "$GITHUB_ENV"
+
+      - name: Preserve the compiled resource layout and native permissions
+        if: runner.os != 'Windows'
+        run: |
+          cp "$MULTI_CONVERTER_ENGINE_MANIFEST" src-tauri/engines-manifest.json
+          tar -cf "$RUNNER_TEMP/inputs.tar" src-tauri/binaries src-tauri/bundled-engines src-tauri/ocr-resources src-tauri/ocr-runtime-lock.json src-tauri/engines-manifest.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os != 'Windows'
+        with:
+          name: package-inputs-${{ inputs.platform }}
+          path: ${{ runner.temp }}/inputs.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
+
+  native:
+    needs: stage
+    name: Native conversions (${{ inputs.platform }})
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+      - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
+      - run: npm ci
+      - if: runner.os == 'Windows'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ocr-models-${{ inputs.platform }}
+          path: ${{ runner.temp }}/ocr-models
+      - if: runner.os == 'Windows'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ocr-runtime-${{ inputs.platform }}
+          path: ${{ runner.temp }}/ocr-runtime
+      - if: runner.os == 'Windows'
+        name: Verify the same-run OCR worker and models
+        shell: bash
+        env:
+          PLATFORM: ${{ inputs.platform }}
+        run: npm run stage:ocr-runtime-artifacts -- --platform "$PLATFORM" --runtime-dir "$RUNNER_TEMP/ocr-runtime" --models-dir "$RUNNER_TEMP/ocr-models"
+
+      - name: Stage the verified Windows conversion engines
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm run prepare:pdfium-engine
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm run package:pdfium-engine
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $office = Join-Path $env:RUNNER_TEMP 'format-test-office'
+          npm run prepare:bundled-engines -- --asset-dir dist-engines-advanced --test-office-dir $office
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force src-tauri/bundled-engine-profiles/windows-x64 | Out-Null
+          New-Item -ItemType Junction -Path src-tauri/bundled-engine-profiles/windows-x64/v3 -Target $office | Out-Null
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: runner.os != 'Windows'
+        with:
+          name: package-inputs-${{ inputs.platform }}
+          path: ${{ runner.temp }}
+      - if: runner.os != 'Windows'
+        run: tar -xf "$RUNNER_TEMP/inputs.tar"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libdbus-1-dev libssl-dev libxdo-dev librsvg2-dev libfbclient2 xvfb xauth unzip
+      - name: Install Chromium for the OCR image fixture
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium for the OCR image fixture
+        if: runner.os != 'Linux'
+        run: npx playwright install chromium
+      - name: Compare declared VP9 support with real 8-bit and 10-bit encodes
+        run: node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml --lib bundled_vp9_encodes_exact_pixels -- --ignored --nocapture
+      - name: Verify the native OCR runtime and accuracy corpus
+        run: |
+          node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml public_model_range_and_local_reuse -- --ignored --nocapture
+          node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml prepared_ocr_archive_extracts_and_verifies_every_resource -- --ignored --nocapture
+          npm run test:ocr:runtime
+          npm run test:ocr:corpus
+        shell: bash
+      - name: Compile the release-only Unix repair paths
+        if: runner.os != 'Windows'
+        run: cargo check --release --locked --lib --manifest-path src-tauri/Cargo.toml
+      - name: Retain native OCR accuracy evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ocr-corpus-${{ inputs.platform }}
+          path: test-results/phase-6/ocr-corpus.json
+          if-no-files-found: warn
+      - name: Run conversions and decoded-content checks
+        run: npm run test:conversions -- --video-stress
+      - name: Install the pinned image decoder for validation
+        run: python -m pip install Pillow==13.0.0
+      - name: Verify native professional export presets
+        run: python -X utf8 -B tools/format-tests/verify_export_presets.py test-results/export-presets/${{ inputs.platform }}.json
+      - name: Retain native preset evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: export-presets-${{ inputs.platform }}
+          path: test-results/export-presets/${{ inputs.platform }}.json
+          if-no-files-found: warn
+      - name: Verify lossless content and compression size bounds
+        run: npm run test:lossless-compression -- test-results/lossless-compression/${{ inputs.platform }}.json
+      - name: Verify real previews and calculated output sizes
+        run: python tools/format-tests/verify_inspection.py test-results/inspection/${{ inputs.platform }}.json
+      - name: Retain native inspection evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-inspection-${{ inputs.platform }}
+          path: test-results/inspection/${{ inputs.platform }}.json
+          if-no-files-found: warn
+      - name: Retain lossless and compression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lossless-compression-${{ inputs.platform }}
+          path: test-results/lossless-compression/${{ inputs.platform }}.json
+          if-no-files-found: warn
+      - name: Retain native format-pair results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: format-pairs-${{ inputs.platform }}
+          path: test-results/native-formats/${{ inputs.platform }}.json
+          if-no-files-found: error
+
+      - name: Check compact controls, scrolling and video limits
+        run: |
+          npm run build:frontend:preview
+          npx playwright test tests/e2e/compact-controls.spec.ts tests/e2e/workspace-polish.spec.ts --workers=1
+
+  package:
+    needs: stage
+    if: inputs.platform != 'windows-x64'
+    name: Build test package (${{ inputs.platform }})
+    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-22.04' || 'macos-15' }}
+    timeout-minutes: 100
+    env:
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: 1
+      CARGO_PROFILE_RELEASE_STRIP: debuginfo
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev libdbus-1-dev libssl-dev libxdo-dev librsvg2-dev libfbclient2 libfuse2 patchelf unzip xvfb xauth librsvg2-bin
+        if: runner.os == 'Linux'
+      - run: npm ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: package-inputs-${{ inputs.platform }}
+          path: ${{ runner.temp }}
+      - run: tar -xf "$RUNNER_TEMP/inputs.tar"
+      - name: Build the instrumented package with a disposable signing key
+        run: node scripts/package-ci/build-unix.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-only-${{ inputs.platform }}
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  installed:
+    needs: package
+    name: Installed lifecycle (${{ inputs.platform }})
+    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-22.04' || 'macos-15' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: test-only-${{ inputs.platform }}
+          path: ${{ runner.temp }}/package
+      - name: Fetch the unmodified previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset=Multi-Converter_1.0.6_macos-universal.dmg
+          if [[ "$RUNNER_OS" == Linux ]]; then asset=Multi-Converter_1.0.6_linux-x64.AppImage; fi
+          gh release download v1.0.6 --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$RUNNER_TEMP"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3 libfbclient2 libfuse2 xvfb xauth
+          xvfb-run -a node scripts/package-ci/unix.mjs
+      - if: runner.os == 'macOS'
+        run: node scripts/package-ci/unix.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: installed-proof-${{ inputs.platform }}
+          path: ${{ runner.temp }}/proof/*.json
+          if-no-files-found: error

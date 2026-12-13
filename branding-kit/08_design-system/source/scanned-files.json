@@ -1,0 +1,140 @@
+{
+  "files": [
+    {
+      "path": "assets/catalogue-brand.css",
+      "sha256": "9079ddff2424c651c45ae29aa59f4d1cbf306fa1312b6710648311b1bb7f228f"
+    },
+    {
+      "path": "assets/catalogue-motion.js",
+      "sha256": "ee380346ec7e47b7f3c144d430f203119e81b63489ac483f8fac85dd6aa0f466"
+    },
+    {
+      "path": "assets/catalogue-polish.css",
+      "sha256": "27caa6fad404164c7ba74926ce3bac05226ab54942d5dd436ac213318c096be1"
+    },
+    {
+      "path": "assets/catalogue-product.css",
+      "sha256": "32f55a34f99359bacdfe4259f90d3039f8bdfc6d7666478530623ee829313472"
+    },
+    {
+      "path": "assets/catalogue-responsive.css",
+      "sha256": "6480c70f10e13f6c5fcd6b910508962307998bfef0ead7a6e47d010036acd294"
+    },
+    {
+      "path": "assets/catalogue-selects.js",
+      "sha256": "76a126087f4dcacaa9d2b35cb4ce16fe0e955df946dd35528373b20a55dc43dd"
+    },
+    {
+      "path": "assets/catalogue.css",
+      "sha256": "641f10656fe44a693173bd203cfb5d54ed264f73d448446c9ba25e753758854b"
+    },
+    {
+      "path": "assets/catalogue.js",
+      "sha256": "859427b76b4b4882a413553da9787a8228ee6e4482dc535458de7b257ca57b01"
+    },
+    {
+      "path": "assets/controls.css",
+      "sha256": "4170f70118fa130f102fec52dae810390433ef7907304299d1fe717ad9e5f0cb"
+    },
+    {
+      "path": "assets/logo-alternative-green.svg",
+      "sha256": "d2948aba4ed1d96c4e1b02e041b9ba92643bddb7e5275c5e87878ee1c8381bcc"
+    },
+    {
+      "path": "assets/logo-dark.svg",
+      "sha256": "8fdc37e9521c1aa1207acffc64014b0ad165e34f61568306244c5e37d5d28865"
+    },
+    {
+      "path": "assets/logo.svg",
+      "sha256": "c651e54b30035692632cf6d10f9ad68561bb3620b27fdc4dbaa376042b4ee446"
+    },
+    {
+      "path": "assets/paper-grid-dark.svg",
+      "sha256": "f15cbc644677cc87254cfc90144b83920306770324d8366591dda64f7aa9e6b9"
+    },
+    {
+      "path": "assets/paper-grid-light.svg",
+      "sha256": "b22c320c241e99e7a793dab3a49c25667da04cc7e0314b78a19782dbbff55ca6"
+    },
+    {
+      "path": "components.html",
+      "sha256": "1187c70d724093d651cf560a8897a1610e9b7b2711b2cb3a55307ad477c880f0"
+    },
+    {
+      "path": "components.manifest.json",
+      "sha256": "d92dbb9ccbdfd9e0d1c4cb053712577068008cfbd988801d7a173c533a811d9c"
+    },
+    {
+      "path": "design-tokens.json",
+      "sha256": "35a69a3f8d3111a1a70f3a690aa99bf30f352467f1709c539c57f62efce7941b"
+    },
+    {
+      "path": "DESIGN.md",
+      "sha256": "4ce3bfda84bb4edb641d5a4aa1b7dabbb1d15352acf77b1a5c5bce0471a5f162"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "579197b868f02f0e3051d7042a9dba90f2c6f033b84b75a2cfa49bce8d99ac8d"
+    },
+    {
+      "path": "preview/app.html",
+      "sha256": "61eca0220ecd233d4701fde23cf10c835e5c6c2645ede551db54b5585905884e"
+    },
+    {
+      "path": "preview/colors.html",
+      "sha256": "9b569e4f427a6416f17ba7f976ac1f6d757369977e5dab1e57e33f13b3c1180f"
+    },
+    {
+      "path": "preview/components-buttons.html",
+      "sha256": "f84b150859c968082bbf288c8073d6ceedc70ae03a2cc7203ed08fcdaecf999f"
+    },
+    {
+      "path": "preview/components-inputs.html",
+      "sha256": "ebac83f12c98afd4c48773fe44f03d66fba0fcfd7813401590da09ecdb1142da"
+    },
+    {
+      "path": "preview/spacing.html",
+      "sha256": "5262117cdb17fb4d12e25b0ad18e9d8b80a5051e7c91d9fa4f3be1ba608e0b93"
+    },
+    {
+      "path": "preview/typography.html",
+      "sha256": "0807deadca8f8cb170bb4fbbe1ddd57d3fd4bf8c14cad727a0c45771c53a4532"
+    },
+    {
+      "path": "source/action-roles.json",
+      "sha256": "a6bfbd5464f4502e687a08e94deb2d93e2b45845315e667a30f0253d2370a97a"
+    },
+    {
+      "path": "source/evidence.md",
+      "sha256": "b8dc51a5e3734a76fbb35d049348827f822ef3d48a9b0870ea0f14fb3f2493e0"
+    },
+    {
+      "path": "source/provenance.json",
+      "sha256": "322776f5196830988c7cceb42e389a07b60f07870940d4a84a3149a679c740b1"
+    },
+    {
+      "path": "source/theme-tokens.json",
+      "sha256": "7700659b07b85bb5b68f30bdda8e8efa57216e345d38c3142805ecbe0319874b"
+    },
+    {
+      "path": "source/token-contract.report.json",
+      "sha256": "4b601fc4cac1f2bfa450b039c3eed342000a034563a273f1f9390b617be8ecb3"
+    },
+    {
+      "path": "system/kit.dark.html",
+      "sha256": "ad6b87252a480bb05407d96152a15bacd7661e8e02cd0ec4416d88242f8905b3"
+    },
+    {
+      "path": "system/kit.html",
+      "sha256": "61eca0220ecd233d4701fde23cf10c835e5c6c2645ede551db54b5585905884e"
+    },
+    {
+      "path": "tokens.css",
+      "sha256": "a7ec0754df668f5f5069064a57c1b59979f96980961eda3e4b139d99aee4f264"
+    },
+    {
+      "path": "USAGE.md",
+      "sha256": "3a4b092e6a33e3eea6b3e8386ba4dc7b88ed0d2040c503eeaca226f68bb0d247"
+    }
+  ]
+}

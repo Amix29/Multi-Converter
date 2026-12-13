@@ -9,6 +9,8 @@ on:
       - "scripts/prepare-ffmpeg-engine-macos.mjs"
       - "scripts/lib/ffmpeg-version.mjs"
       - "scripts/prepare-pdfium-engine-macos.mjs"
+      - "scripts/lib/platform-provenance.mjs"
+      - "tools/platform-runtime-provenance-lock.json"
       - "scripts/prepare-libreoffice-engine-macos.mjs"
       - "scripts/prepare-pandoc-engine-macos.mjs"
       - "scripts/prepare-libvips-engine-macos.mjs"
@@ -42,42 +44,12 @@ on:
         required: false
         default: ""
         type: string
-      ffmpeg_x86_64_archive_url:
-        description: "Maintainer-approved Intel FFmpeg or combined FFmpeg/ffprobe archive URL"
-        required: true
-        type: string
-      ffmpeg_x86_64_archive_sha256:
-        description: "SHA-256 for the Intel FFmpeg or combined FFmpeg/ffprobe archive"
-        required: true
-        type: string
-      ffprobe_x86_64_archive_url:
-        description: "Optional maintainer-approved Intel FFprobe archive URL when FFprobe is separate"
-        required: false
-        default: ""
-        type: string
-      ffprobe_x86_64_archive_sha256:
-        description: "SHA-256 for the separate Intel FFprobe archive"
-        required: false
-        default: ""
-        type: string
-      pdfium_macos_universal_archive_sha256:
-        description: "SHA-256 for the official pdfium-mac-univ.tgz archive"
-        required: true
-        type: string
       libreoffice_macos_aarch64_dmg_sha256:
         description: "SHA-256 for the official Apple Silicon LibreOffice DMG"
         required: true
         type: string
-      libreoffice_macos_x86_64_dmg_sha256:
-        description: "SHA-256 for the official Intel LibreOffice DMG"
-        required: true
-        type: string
       pandoc_macos_aarch64_archive_sha256:
         description: "SHA-256 for the official Apple Silicon Pandoc ZIP"
-        required: true
-        type: string
-      pandoc_macos_x86_64_archive_sha256:
-        description: "SHA-256 for the official Intel Pandoc ZIP"
         required: true
         type: string
       libvips_release_tag:
@@ -95,12 +67,6 @@ on:
         required: true
         default: "libvips-macos-aarch64.tar.gz"
         type: string
-      libvips_x86_64_asset:
-        description: "Intel libvips portable archive asset name"
-        required: true
-        default: "libvips-macos-x86_64.tar.gz"
-        type: string
-
 permissions:
   actions: read
   contents: write
@@ -119,41 +85,33 @@ jobs:
       CARGO_TERM_COLOR: always
       RUST_BACKTRACE: 1
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-      MULTI_CONVERTER_ENGINE_PLATFORM: macos-universal
+      MULTI_CONVERTER_ENGINE_PLATFORM: macos-aarch64
       FFMPEG_MACOS_AARCH64_ARCHIVE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.ffmpeg_aarch64_archive_url || github.event_name != 'workflow_dispatch' && vars.MC_FFMPEG_MACOS_AARCH64_ARCHIVE_URL || '' }}
       FFMPEG_MACOS_AARCH64_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.ffmpeg_aarch64_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_FFMPEG_MACOS_AARCH64_ARCHIVE_SHA256 || '' }}
       FFPROBE_MACOS_AARCH64_ARCHIVE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.ffprobe_aarch64_archive_url || github.event_name != 'workflow_dispatch' && vars.MC_FFPROBE_MACOS_AARCH64_ARCHIVE_URL || '' }}
       FFPROBE_MACOS_AARCH64_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.ffprobe_aarch64_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_FFPROBE_MACOS_AARCH64_ARCHIVE_SHA256 || '' }}
-      FFMPEG_MACOS_X86_64_ARCHIVE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.ffmpeg_x86_64_archive_url || github.event_name != 'workflow_dispatch' && vars.MC_FFMPEG_MACOS_X86_64_ARCHIVE_URL || '' }}
-      FFMPEG_MACOS_X86_64_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.ffmpeg_x86_64_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_FFMPEG_MACOS_X86_64_ARCHIVE_SHA256 || '' }}
-      FFPROBE_MACOS_X86_64_ARCHIVE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.ffprobe_x86_64_archive_url || github.event_name != 'workflow_dispatch' && vars.MC_FFPROBE_MACOS_X86_64_ARCHIVE_URL || '' }}
-      FFPROBE_MACOS_X86_64_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.ffprobe_x86_64_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_FFPROBE_MACOS_X86_64_ARCHIVE_SHA256 || '' }}
-      PDFIUM_MACOS_UNIVERSAL_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.pdfium_macos_universal_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_PDFIUM_MACOS_UNIVERSAL_ARCHIVE_SHA256 || '' }}
       LIBREOFFICE_MACOS_AARCH64_DMG_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.libreoffice_macos_aarch64_dmg_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_LIBREOFFICE_MACOS_AARCH64_DMG_SHA256 || '' }}
-      LIBREOFFICE_MACOS_X86_64_DMG_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.libreoffice_macos_x86_64_dmg_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_LIBREOFFICE_MACOS_X86_64_DMG_SHA256 || '' }}
       PANDOC_MACOS_AARCH64_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.pandoc_macos_aarch64_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_PANDOC_MACOS_AARCH64_ARCHIVE_SHA256 || '' }}
-      PANDOC_MACOS_X86_64_ARCHIVE_SHA256: ${{ github.event_name == 'workflow_dispatch' && inputs.pandoc_macos_x86_64_archive_sha256 || github.event_name != 'workflow_dispatch' && vars.MC_PANDOC_MACOS_X86_64_ARCHIVE_SHA256 || '' }}
       LIBVIPS_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.libvips_release_tag || github.event_name != 'workflow_dispatch' && vars.MC_LIBVIPS_MACOS_RELEASE_TAG || '' }}
       LIBVIPS_RUNTIME_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.libvips_runtime_run_id || github.event_name != 'workflow_dispatch' && vars.MC_LIBVIPS_MACOS_RUNTIME_RUN_ID || '' }}
       LIBVIPS_AARCH64_ASSET: ${{ github.event_name == 'workflow_dispatch' && inputs.libvips_aarch64_asset || github.event_name != 'workflow_dispatch' && vars.MC_LIBVIPS_MACOS_AARCH64_ASSET || 'libvips-macos-aarch64.tar.gz' }}
-      LIBVIPS_X86_64_ASSET: ${{ github.event_name == 'workflow_dispatch' && inputs.libvips_x86_64_asset || github.event_name != 'workflow_dispatch' && vars.MC_LIBVIPS_MACOS_X86_64_ASSET || 'libvips-macos-x86_64.tar.gz' }}
       OUTPUT_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.output_release_tag || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           lfs: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
           cache: npm
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
         with:
           components: rustfmt, clippy
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          targets: aarch64-apple-darwin
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.cargo/registry
@@ -171,35 +129,7 @@ jobs:
       - name: Prepare FFmpeg license input
         shell: bash
         run: |
-          set -euo pipefail
-          license_dir="$RUNNER_TEMP/mc-ffmpeg-license"
-          mkdir -p "$license_dir"
-          base_url="https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.1"
-          verify_download() {
-            local name="$1"
-            local expected="$2"
-            local target="$license_dir/$name"
-            curl -fsSL "$base_url/$name" -o "$target"
-            local actual
-            actual="$(shasum -a 256 "$target" | awk '{print $1}')"
-            if [[ "$actual" != "$expected" ]]; then
-              echo "$name SHA-256 mismatch. Expected $expected, got $actual." >&2
-              exit 1
-            fi
-          }
-          verify_download LICENSE.md 2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af
-          verify_download COPYING.GPLv2 8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643
-          verify_download COPYING.GPLv3 8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903
-          verify_download COPYING.LGPLv2.1 246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30
-          verify_download COPYING.LGPLv3 da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768
-          bundle="$license_dir/FFmpeg-LICENSES.txt"
-          : > "$bundle"
-          for name in LICENSE.md COPYING.GPLv2 COPYING.GPLv3 COPYING.LGPLv2.1 COPYING.LGPLv3; do
-            printf '\n===== %s =====\n\n' "$name" >> "$bundle"
-            cat "$license_dir/$name" >> "$bundle"
-            printf '\n' >> "$bundle"
-          done
-          echo "FFMPEG_MACOS_LICENSE_FILE=$bundle" >> "$GITHUB_ENV"
+          bash scripts/prepare-macos-ffmpeg-licenses.sh
 
       - name: Prepare FFmpeg and ffprobe
         run: npm run prepare:ffmpeg-engine:macos
@@ -243,21 +173,16 @@ jobs:
               exit 1
             fi
             artifact_dir="$RUNNER_TEMP/mc-libvips-runtime-artifacts"
-            mkdir -p "$artifact_dir/aarch64" "$artifact_dir/x86_64"
+            mkdir -p "$artifact_dir/aarch64"
             gh run download "$LIBVIPS_RUNTIME_RUN_ID" --repo "$GITHUB_REPOSITORY" --name libvips-macos-aarch64 --dir "$artifact_dir/aarch64"
-            gh run download "$LIBVIPS_RUNTIME_RUN_ID" --repo "$GITHUB_REPOSITORY" --name libvips-macos-x86_64 --dir "$artifact_dir/x86_64"
             aarch64_archive="$(find "$artifact_dir/aarch64" -type f -name 'libvips-macos-aarch64.tar.gz' -print -quit)"
-            x86_64_archive="$(find "$artifact_dir/x86_64" -type f -name 'libvips-macos-x86_64.tar.gz' -print -quit)"
             test -n "$aarch64_archive"
-            test -n "$x86_64_archive"
             npm run prepare:libvips-macos-release-inputs -- \
-              --aarch64-archive "$aarch64_archive" \
-              --x86_64-archive "$x86_64_archive"
+              --aarch64-archive "$aarch64_archive"
           else
             npm run prepare:libvips-macos-release-inputs -- --tag "$LIBVIPS_RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
-              --aarch64-asset "$LIBVIPS_AARCH64_ASSET" \
-              --x86_64-asset "$LIBVIPS_X86_64_ASSET"
+              --aarch64-asset "$LIBVIPS_AARCH64_ASSET"
           fi
 
       - name: Prepare libvips
@@ -279,12 +204,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/mc-macos-engine-assets"
           cp dist-engines-macos/*.zip "$RUNNER_TEMP/mc-macos-engine-assets/"
           cp dist-engines-macos/engines-manifest.json "$RUNNER_TEMP/mc-macos-engine-assets/"
-          cp engine-sources/macos-universal/ffmpeg/bin/ffmpeg-aarch64-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
-          cp engine-sources/macos-universal/ffmpeg/bin/ffmpeg-x86_64-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
-          cp engine-sources/macos-universal/ffmpeg/bin/ffmpeg-universal-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
-          cp engine-sources/macos-universal/ffprobe/bin/ffprobe-aarch64-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
-          cp engine-sources/macos-universal/ffprobe/bin/ffprobe-x86_64-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
-          cp engine-sources/macos-universal/ffprobe/bin/ffprobe-universal-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
+          cp engine-sources/macos-aarch64/ffmpeg/bin/ffmpeg-aarch64-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
+          cp engine-sources/macos-aarch64/ffprobe/bin/ffprobe-aarch64-apple-darwin "$RUNNER_TEMP/mc-macos-engine-assets/"
           (
             cd "$RUNNER_TEMP/mc-macos-engine-assets"
             for asset in ffmpeg-*-apple-darwin ffprobe-*-apple-darwin; do
@@ -292,7 +213,7 @@ jobs:
             done
           )
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macos-engine-assets
           path: ${{ runner.temp }}/mc-macos-engine-assets

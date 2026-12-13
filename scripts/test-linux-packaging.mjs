@@ -7,7 +7,11 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), 
 const tauriConfig = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.conf.json"), "utf8"));
 const linuxConfig = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.linux.conf.json"), "utf8"));
 const linuxEngineConfig = JSON.parse(fs.readFileSync(path.join(root, "tools", "engine-packages.linux.config.json"), "utf8"));
-const prepareScript = fs.readFileSync(path.join(root, "scripts", "prepare-bundled-engines.mjs"), "utf8");
+const prepareScript = [
+  fs.readFileSync(path.join(root, "scripts", "prepare-bundled-engines.mjs"), "utf8"),
+  fs.readFileSync(path.join(root, "scripts", "lib", "bundled-engine-files.mjs"), "utf8"),
+].join("\n");
+const stagedEngineAssetsLibrary = fs.readFileSync(path.join(root, "scripts", "lib", "staged-engine-assets.mjs"), "utf8");
 const validateScript = fs.readFileSync(path.join(root, "scripts", "validate-bundled-engines.mjs"), "utf8");
 const linuxEngineSourcesPreparer = fs.readFileSync(path.join(root, "scripts", "prepare-linux-engine-sources.mjs"), "utf8");
 const linuxEngineReleasePreparer = fs.readFileSync(path.join(root, "scripts", "prepare-linux-engine-release-assets.mjs"), "utf8");
@@ -60,7 +64,14 @@ assert.match(packageJson.scripts["tauri:build:linux"], /tauri\.linux\.conf\.json
 assert.deepEqual(linuxConfig.bundle.targets, ["appimage"], "Linux release must build one AppImage installer");
 assert.equal(linuxConfig.bundle.createUpdaterArtifacts, true, "Linux releases must create updater signatures");
 assert.deepEqual(linuxConfig.bundle.externalBin, tauriConfig.bundle.externalBin, "Linux config must keep the same sidecar stems");
-assert.deepEqual(linuxConfig.bundle.resources, tauriConfig.bundle.resources, "Linux config must keep bundled engine resources");
+assert.deepEqual(
+  linuxConfig.bundle.resources,
+  {
+    "bundled-engines/": "engines/",
+    "ocr-resources/": "ocr/",
+  },
+  "Linux config must keep its complete x64 engine resources",
+);
 assert.equal(linuxConfig.bundle.linux.appimage.bundleMediaFramework, false, "Linux AppImage should not bundle unused media playback frameworks");
 
 assert.match(prepareScript, /linux-x64/, "Bundled engine preparation must recognize Linux x64");
@@ -69,7 +80,9 @@ assert.match(prepareScript, /engine-sources", "linux-x64"/, "Linux sidecars must
 assert.match(prepareScript, /MULTI_CONVERTER_REQUIRE_ADVANCED_ENGINES/, "Bundled engine preparation must support strict advanced-engine release mode");
 assert.match(prepareScript, /extractZipArchive/, "Bundled engine preparation must extract ZIP-based advanced engine archives on Linux");
 assert.match(prepareScript, /unzip", \["-q"/, "Bundled engine preparation must use unzip for ZIP archives on non-Windows hosts");
-assert.ok((prepareScript.match(/extractArchive\(archive, extractDir, engine\.archiveType\)/g) ?? []).length >= 2, "Bundled engine preparation must preserve manifest archive types for sidecars and advanced engines");
+assert.match(prepareScript, /extractArchive\(archive, extractDir, engine\.archiveType\)/, "Bundled engine preparation must preserve manifest archive types for sidecars");
+assert.match(prepareScript, /extractArchive\(archive, extractDir, source\.archiveType\)/, "Bundled engine preparation must preserve the selected manifest archive type for advanced engines");
+assert.match(stagedEngineAssetsLibrary, /["']archiveType["']/, "Staged engine manifests must protect archiveType compatibility");
 assert.match(prepareScript, /patchelf/, "Bundled engine preparation must patch Linux engine RPATHs for AppImage packaging");
 assert.match(prepareScript, /--set-rpath/, "Bundled engine preparation must expose portable Linux engine libraries through ELF RPATHs");
 assert.match(prepareScript, /libkf5be1lo\.so/, "Bundled engine preparation must prune optional LibreOffice KDE backends from Linux headless bundles");
@@ -84,7 +97,7 @@ assert.match(validateScript, /linux-x64/, "Bundled engine validation must recogn
 assert.match(validateScript, /x86_64-unknown-linux-gnu/, "Bundled engine validation must require Linux x64 sidecars");
 assert.match(validateScript, /fichier Linux non-ELF/, "Bundled engine validation must reject non-ELF Linux sidecars even when smoke tests are skipped");
 assert.match(validateScript, /chemin binaire non-Linux dans le manifeste/, "Bundled engine validation must reject foreign binary paths in Linux advanced engine manifests");
-assert.match(validateScript, /platform !== "macos-universal" && platform !== "linux-x64"/, "Bundled engine validation must score Linux engine binaries by native architecture");
+assert.match(validateScript, /platform !== "macos-aarch64" && platform !== "linux-x64"/, "Bundled engine validation must score Linux engine binaries by native architecture");
 assert.match(validateScript, /strict release validation requires platform-specific advanced engines/, "Bundled engine validation must fail in strict mode when advanced engines are missing");
 assert.match(validateScript, /LD_LIBRARY_PATH/, "Bundled engine validation must smoke-test Linux portable engine libraries");
 assert.match(validateScript, /VIPS_MODULE_PATH/, "Bundled engine validation must smoke-test Linux libvips modules");
@@ -127,8 +140,11 @@ assert.match(linuxEngineReleasePreparer, /verifySha256/, "Linux staged engine he
 assert.match(linuxEngineReleasePreparer, /binaryPaths must not reference non-Linux files/, "Linux staged engine helper must reject non-Linux engine paths");
 assert.match(linuxEngineReleasePreparer, /Unexpected local Linux engine assets/, "Linux staged engine helper must reject extra files in local workflow artifacts");
 assert.match(linuxPdfiumPrepare, /process\.platform !== "linux" \|\| process\.arch !== "x64"/, "Linux PDFium preparation must refuse non-Linux x64 hosts");
-assert.match(linuxPdfiumPrepare, /pdfium-linux-x64\.tgz/, "Linux PDFium preparation must use the upstream Linux x64 PDFium archive");
-assert.match(linuxPdfiumPrepare, /PDFIUM_LINUX_X64_ARCHIVE_SHA256/, "Linux PDFium preparation must require a pinned upstream SHA-256");
+assert.match(linuxPdfiumPrepare, /lockedPdfiumPlatform\("linux-x64"/, "Linux PDFium preparation must use the centralized provenance lock");
+assert.match(linuxPdfiumPrepare, /downloadIfMissingVerified\(/, "Linux PDFium preparation must verify the locked archive before extraction");
+assert.match(linuxPdfiumPrepare, /asset\.archiveName/, "Linux PDFium preparation must use the archive name from the provenance lock");
+assert.match(linuxPdfiumPrepare, /asset\.sha256/, "Linux PDFium preparation must require the SHA-256 from the provenance lock");
+assert.match(linuxPdfiumPrepare, /assertLockedLibrary\(so, asset\)/, "Linux PDFium preparation must verify the extracted library against the provenance lock");
 assert.match(linuxPdfiumPrepare, /pdfium-render-x86_64-unknown-linux-gnu/, "Linux PDFium preparation must stage the wrapper name used by the Linux engine config");
 assert.match(linuxPdfiumPrepare, /PDFIUM_LIBRARY_PATH/, "Linux PDFium preparation must smoke-test the wrapper against the staged library");
 assert.match(linuxLibreOfficePrepare, /process\.platform !== "linux" \|\| process\.arch !== "x64"/, "Linux LibreOffice preparation must refuse non-Linux x64 hosts");

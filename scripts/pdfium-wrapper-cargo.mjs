@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import fsSync from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 
@@ -9,28 +10,48 @@ const root = process.cwd();
 const sourceDir = path.join(root, "tools", "pdfium-render-wrapper");
 const tempRoot = process.env.TEMP ?? process.env.TMPDIR ?? os.tmpdir();
 const workDir = await fs.mkdtemp(path.join(tempRoot, "multi-converter-pdfium-wrapper-cargo-"));
-const targetDir = await fs.mkdtemp(path.join(tempRoot, "mc-cargo-target-pdfium-wrapper-"));
 const manifest = path.join(workDir, "Cargo.toml");
 const args = process.argv.slice(2);
+const expectedPdfiumRenderVersion = "=0.9.1";
+const expectedLopdfVersion = "=0.42.0";
+const pdfiumLock = JSON.parse(await fs.readFile(path.join(root, "tools", "pdfium-windows-x64.lock.json"), "utf8"));
+// Cargo still validates fingerprints, current sources, compiler and flags.
+// Keep dependency artifacts between checks instead of rebuilding the entire
+// wrapper graph in a disposable target directory on every invocation.
+const targetDir = path.join(tempRoot, "mc-cargo-target-pdfium-wrapper-cache", pdfiumLock.wrapper.cargoLockSha256);
 
 if (args.length === 0) {
   throw new Error("Missing cargo command for PDFium wrapper.");
 }
 
+const sourceManifest = await fs.readFile(path.join(sourceDir, "Cargo.toml"), "utf8");
+const configuredPdfiumRenderVersion = sourceManifest.match(/^pdfium-render\s*=\s*"([^"]+)"/m)?.[1];
+if (configuredPdfiumRenderVersion !== expectedPdfiumRenderVersion) {
+  throw new Error(
+    `The PDFium wrapper must pin pdfium-render to ${expectedPdfiumRenderVersion}; found ${configuredPdfiumRenderVersion ?? "no version"}.`,
+  );
+}
+const configuredLopdfVersion = sourceManifest.match(/^lopdf\s*=\s*"([^"]+)"/m)?.[1];
+if (configuredLopdfVersion !== expectedLopdfVersion) {
+  throw new Error(
+    `The PDFium wrapper must pin lopdf to ${expectedLopdfVersion}; found ${configuredLopdfVersion ?? "no version"}.`,
+  );
+}
+
 let exitCode = 1;
 try {
   await fs.cp(sourceDir, workDir, { recursive: true, force: true });
-
-  const lock = spawnSync("cargo", ["generate-lockfile", "--manifest-path", manifest], {
-    cwd: root,
-    stdio: "inherit",
-  });
-  if (lock.status !== 0) {
-    exitCode = lock.status ?? 1;
-  } else {
+  await fs.mkdir(targetDir, { recursive: true });
+  const canonicalLock = (await fs.readFile(path.join(workDir, "Cargo.lock"), "utf8")).replace(/\r\n?/gu, "\n");
+  const actualLockSha256 = createHash("sha256").update(canonicalLock, "utf8").digest("hex");
+  if (actualLockSha256 !== pdfiumLock.wrapper.cargoLockSha256) {
+    throw new Error(`PDFium wrapper Cargo.lock ${actualLockSha256}, expected ${pdfiumLock.wrapper.cargoLockSha256}.`);
+  }
+  {
     const cargoEnv = {
       ...process.env,
       CARGO_TARGET_DIR: targetDir,
+      MULTI_CONVERTER_REPOSITORY_ROOT: root,
     };
     if (isRuntimeTestCommand(args)) {
       const pdfiumLibrary = cargoEnv.MULTI_CONVERTER_TEST_PDFIUM_LIBRARY
@@ -60,7 +81,6 @@ try {
   }
 } finally {
   await fs.rm(workDir, { recursive: true, force: true });
-  await fs.rm(targetDir, { recursive: true, force: true });
 }
 
 process.exit(exitCode);

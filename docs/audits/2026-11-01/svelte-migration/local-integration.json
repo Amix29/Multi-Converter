@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-01",
+  "branch": "codex/test",
+  "sourceCheckpoint": "adf7b8ce",
+  "preexistingDocs": {
+    "filesCompared": 39,
+    "baseline": "9b26001d",
+    "allMatched": true,
+    "recoverableStash": "ef19e736dfed79522a14ee768054884378970d2f"
+  },
+  "preexistingCargoToml": {
+    "sha256": "8913AFF785EB5BA7605312DF34B81EFE66A031DE3177E8CA27CC6DC703C087BA",
+    "bytesUnchanged": true
+  },
+  "freshNpmCi": "passed",
+  "typecheck": "passed",
+  "configMerge": "passed",
+  "canonicalCheck": "passed",
+  "pushOrPublication": false,
+  "initialIntegrationCommit": "6a247c39a5d57e129502241405c38a6bb6431a5e",
+  "finalSourceIntegrationCommit": "1494bf53eae64037dea88529d0a84e076451b3e9",
+  "finalSourceIntegrationScope": "Includes functional checkpoint adf7b8ce and its evidence documentation; later changes to this receipt are documentation only.",
+  "finalCanonicalCheck": {
+    "command": "npm run check",
+    "sourceCheckpoint": "adf7b8ce",
+    "checkout": "primary codex/test",
+    "result": "passed",
+    "recordedAt": "2026-11-01T15:19:39.774Z"
+  }
+}

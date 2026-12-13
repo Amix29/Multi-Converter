@@ -46,6 +46,7 @@
       "platform": "windows-x64",
       "sourceDir": "engine-sources/windows-x64/pdfium",
       "outputArchiveName": "pdfium-compatible-windows-x64.zip",
+      "createdAt": "2026-05-04T08:39:24Z",
       "binaryPaths": [
         "bin/pdfium.dll",
         "bin/pdfium-render-x86_64-pc-windows-msvc.exe"
@@ -53,7 +54,11 @@
       "healthCheck": "pdfium-render",
       "licenseName": "BSD-3-Clause",
       "licenseUrl": "https://github.com/bblanchon/pdfium-binaries",
-      "licenseFiles": ["licenses/LICENSE.txt"],
+      "licenseFiles": [
+        "licenses/LICENSE.txt",
+        "licenses/pdfium-render-LICENSE.md",
+        "licenses/lopdf-LICENSE.txt"
+      ],
       "noticeFiles": ["licenses/THIRD_PARTY_NOTICES.txt"],
       "required": true,
       "dependencies": []

@@ -4,18 +4,29 @@ import path from "node:path";
 import process from "node:process";
 import { isX86_64Elf } from "./lib/elf.mjs";
 import { readRequiredFfmpegVersion } from "./lib/ffmpeg-version.mjs";
+import { readPdfiumLock, validateLockedPdfiumTree } from "./lib/pdfium-package.mjs";
+import { readPlatformProvenance } from "./lib/platform-provenance.mjs";
+import { validateMacosDeploymentTargets } from "./lib/macos-deployment-target.mjs";
 
 const root = process.cwd();
 const manifestPath = path.join(root, "src-tauri", "engines-manifest.json");
 const bundledEnginesDir = path.join(root, "src-tauri", "bundled-engines");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const expectedVersion = readRequiredFfmpegVersion(root);
+const pdfiumWrapperVersion = (await readPlatformProvenance(root)).pdfium.wrapperVersion;
 const platform = process.env.MULTI_CONVERTER_ENGINE_PLATFORM?.trim() || hostEnginePlatform();
 const baseBinaries = baseBinariesForPlatform(platform);
 const skipExecutableSmoke = process.env.MULTI_CONVERTER_SKIP_ENGINE_SMOKE === "1";
 const requireAdvancedEngines = process.env.MULTI_CONVERTER_REQUIRE_ADVANCED_ENGINES === "1";
 
 const errors = [];
+
+if (platform === "windows-x64" && manifest.engines.some(engine => engine.id === "libreoffice" && engine.platform === platform)) {
+  const profile = spawnSync(process.execPath, [path.join(import.meta.dirname, "prepare-windows-resources.mjs"), "--check"], {
+    cwd: root, encoding: "utf8", windowsHide: true,
+  });
+  if (profile.error || profile.status !== 0) errors.push(`libreoffice profile: ${profile.error?.message ?? profile.stderr}`);
+}
 
 if (platform === "unsupported") {
   errors.push(`Plateforme de moteurs non supportee: ${process.platform}/${process.arch}`);
@@ -37,10 +48,27 @@ for (const engine of advancedEngines) {
     validateFile(engine.id, path.join(engineRoot, normalizeArchivePath(relative)), { executable: platform !== "windows-x64" });
   }
   validateNoBrokenSymlinks(engineRoot, engine);
-  validateEngineSmoke(engineRoot, engine);
+  if (engine.id === "pdfium" && platform === "windows-x64" && !skipExecutableSmoke) {
+    try {
+      const lock = await readPdfiumLock(root);
+      await validateLockedPdfiumTree(engineRoot, lock, path.join(root, "tests", "fixtures", "ocr", "phase-6"));
+    } catch (error) {
+      errors.push(`pdfium: ${error.message}`);
+    }
+  } else {
+    validateEngineSmoke(engineRoot, engine);
+  }
 }
 
 validateNoStaleBundledEngines(manifest);
+
+if (platform === "macos-aarch64") {
+  const config = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.macos.conf.json"), "utf8"));
+  errors.push(...validateMacosDeploymentTargets(
+    [bundledEnginesDir, ...baseBinaries.map(({ filePath }) => filePath)],
+    config.bundle.macOS.minimumSystemVersion,
+  ));
+}
 
 if (requireAdvancedEngines && advancedEngines.length === 0) {
   errors.push(`No advanced bundled engines declared for ${platform}; strict release validation requires platform-specific advanced engines.`);
@@ -148,7 +176,7 @@ function validatePlatformBinaryPath(engine, relative) {
   if (platform === "linux-x64" && /\.(app|bat|cmd|dll|dmg|dylib|exe|msi|pkg|ps1)$/i.test(normalized)) {
     errors.push(`${engine.id}: chemin binaire non-Linux dans le manifeste (${relative})`);
   }
-  if (platform === "macos-universal" && /\.(bat|cmd|dll|exe|msi|ps1)$/i.test(normalized)) {
+  if (platform === "macos-aarch64" && /\.(bat|cmd|dll|exe|msi|ps1)$/i.test(normalized)) {
     errors.push(`${engine.id}: chemin binaire non-macOS dans le manifeste (${relative})`);
   }
 }
@@ -163,11 +191,11 @@ function validateEngineSmoke(engineRoot, engine) {
     return;
   }
   const smoke = {
-    pdfium: ["--check"],
+    pdfium: ["--version"],
     pandoc: ["--version"],
     libvips: ["--version"],
   }[engine.id];
-  if (smoke) validateExecutable(engine.id, executable, smoke, null, path.dirname(executable));
+  if (smoke) validateExecutable(engine.id, executable, smoke, engine.id === "pdfium" ? `pdfium-render-wrapper ${pdfiumWrapperVersion}` : null, path.dirname(executable));
 }
 
 function primaryExecutable(engineRoot, engine) {
@@ -192,7 +220,7 @@ function executableScore(filePath) {
 }
 
 function architectureScore(filePath) {
-  if (platform !== "macos-universal" && platform !== "linux-x64") return 5;
+  if (platform !== "macos-aarch64" && platform !== "linux-x64") return 5;
   const text = filePath.replaceAll("\\", "/").toLowerCase();
   const nativeArm = process.arch === "arm64";
   const hasArm = text.includes("aarch64") || text.includes("arm64");
@@ -201,7 +229,7 @@ function architectureScore(filePath) {
 
   if (nativeArm && hasArm) return 30;
   if (!nativeArm && hasX64) return 30;
-  if (platform === "macos-universal" && hasUniversal) return 25;
+  if (platform === "macos-aarch64" && hasUniversal) return 25;
   if (hasArm || hasX64) return 1;
   return 15;
 }
@@ -310,7 +338,7 @@ function normalizeArchivePath(relative) {
 
 function hostEnginePlatform() {
   if (process.platform === "win32" && process.arch === "x64") return "windows-x64";
-  if (process.platform === "darwin") return "macos-universal";
+  if (process.platform === "darwin" && process.arch === "arm64") return "macos-aarch64";
   if (process.platform === "linux" && process.arch === "x64") return "linux-x64";
   return "unsupported";
 }
@@ -333,24 +361,14 @@ function baseBinariesForPlatform(targetPlatform) {
     ];
   }
 
-  if (targetPlatform === "macos-universal") {
-    const nativeTriple = process.arch === "arm64" ? "aarch64-apple-darwin" : "x86_64-apple-darwin";
-    return ["ffmpeg", "ffprobe"].flatMap((stem) => [
-      ...["aarch64-apple-darwin", "x86_64-apple-darwin"].map((targetTriple) => ({
-        id: `${stem}-${targetTriple}`,
-        filePath: path.join(root, "src-tauri", "binaries", `${stem}-${targetTriple}`),
-        args: ["-version"],
-        expectedText: expectedVersion,
-        smoke: process.platform === "darwin" && targetTriple === nativeTriple,
-      })),
-      {
-        id: `${stem}-universal-apple-darwin`,
-        filePath: path.join(root, "src-tauri", "binaries", `${stem}-universal-apple-darwin`),
-        args: ["-version"],
-        expectedText: expectedVersion,
-        smoke: process.platform === "darwin",
-      },
-    ]);
+  if (targetPlatform === "macos-aarch64") {
+    return ["ffmpeg", "ffprobe"].map((stem) => ({
+      id: stem + "-aarch64-apple-darwin",
+      filePath: path.join(root, "src-tauri", "binaries", stem + "-aarch64-apple-darwin"),
+      args: ["-version"],
+      expectedText: expectedVersion,
+      smoke: process.platform === "darwin" && process.arch === "arm64",
+    }));
   }
 
   if (targetPlatform === "linux-x64") {
