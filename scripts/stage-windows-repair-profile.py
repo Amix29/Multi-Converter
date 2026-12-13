@@ -32,9 +32,17 @@ def stage(destination):
         raise ValueError("Missing native OCR worker")
 
 
+def require_ci_workspace(env):
+    # The Build job rebuilds the worker on pushes, pull requests and manual runs.
+    # Only its disposable checkout may replace the source-built profile and locks.
+    workspace = env.get("GITHUB_WORKSPACE")
+    if (env.get("GITHUB_ACTIONS") != "true" or env.get("GITHUB_JOB") != "quality-gate"
+            or not workspace or Path(workspace).resolve() != Path.cwd().resolve()):
+        raise RuntimeError("Only for the Windows quality gate in its GitHub Actions workspace")
+
+
 if __name__ == "__main__":
-    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("GITHUB_REF") != "refs/heads/codex/test":
-        raise RuntimeError("Only for disposable codex/test CI workspaces")
+    require_ci_workspace(os.environ)
     root = Path("src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr")
     scratch = Path(tempfile.mkdtemp(dir=root.parent, prefix=".ci-profile-"))
     stage(scratch / "published")
