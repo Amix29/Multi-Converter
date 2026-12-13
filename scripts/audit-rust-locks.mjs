@@ -5,6 +5,7 @@ const locks = [
   "tools/pdfium-render-wrapper/Cargo.lock",
   "tools/updater-signature-verifier/Cargo.lock",
   "tools/ocr-runtime/native-worker/Cargo.lock",
+  "docs/audits/2026-11-01/tailwind4-ubuntu/reproduce/tauri/Cargo.lock",
 ];
 const failures = [];
 for (const lock of locks) {
