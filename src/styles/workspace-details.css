@@ -235,8 +235,15 @@
   }
 }
 
-@media (max-width: 440px) {
-  .workspace-file-settings .numeric-field { grid-column: 1 / -1; }
+.stacked-video .workspace-table .workspace-file:has(.numeric-field) {
+  /* Keep the input still when its minimum replaces the estimate. */
+  align-content: start;
+}
+.stacked-video .workspace-file-settings:has(.numeric-field) {
+  row-gap: 8px;
+}
+.stacked-video .workspace-file-settings:has(.numeric-field) > :is(.format-select, .numeric-field) {
+  grid-column: 1 / -1;
 }
 
 .use-minimum {

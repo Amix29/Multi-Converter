@@ -5,9 +5,12 @@ This document describes the current desktop release test split by platform. The 
 ## Compact layout and video limits
 
 Run `npm run build:frontend:preview` and then
-`npx playwright test tests/e2e/compact-controls.spec.ts --workers=1`.
+`npx playwright test tests/e2e/compact-controls.spec.ts tests/e2e/workspace-polish.spec.ts --workers=1`.
 The desktop and mobile cases cover scrollable settings, long update notes,
 accessible numeric controls, estimates and a change in audio selection.
+The workspace tests check video rows in six languages on both sides of
+the 480 and 767 px breakpoints. A 60-file batch checks that the minimum
+action, six-digit entry and last estimate remain reachable after resizing.
 The Windows UI suite includes these cases. The native conversion workflow
 runs them on Linux and macOS after the native tests.
 

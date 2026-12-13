@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
   import Plus from "@lucide/svelte/icons/plus";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
@@ -94,14 +94,8 @@
     bulk = false;
     editingExport = { kind, ids };
   }
-  let narrow = $state(false);
-  onMount(() => {
-    const media = matchMedia("(max-width:767px)");
-    const update = () => (narrow = media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  });
+  const narrow = new MediaQuery("(max-width: 767px)");
+  const stacked = new MediaQuery("(max-width: 480px)");
   let bulk = $state(false),
     bulkFormat = $state("");
   let bulkQuality = $state<QualityProfile>("balanced");
@@ -144,7 +138,14 @@
   const detailed = $derived(hasSizeLimits || props.files.some((file) =>
     file.qualityProfile === "lossless" || (props.goal === "compress" && isLosslessAudio(file.selectedFormat))));
   const hasIcons = $derived(props.files.some((file) => file.selectedFormat === "ico"));
-  const rowHeight = $derived(hasIcons ? (narrow ? 440 : 356) : detailed ? (narrow ? 352 : 264) : (narrow ? 288 : 160));
+  // Reserve the extra line for the full-width size control in the virtual list.
+  const rowHeight = $derived.by(() => {
+    if (hasIcons) return narrow.current ? 440 : 356;
+    // A translated minimum and its action can wrap to two lines.
+    if (stacked.current && hasSizeLimits && props.goal === "convert") return 424;
+    if (detailed) return narrow.current ? 352 : 264;
+    return narrow.current ? 288 : 160;
+  });
   const virtual = createVirtualWindow({
     get itemCount() {
       return props.files.length;
@@ -172,7 +173,7 @@
   }
 </script>
 
-<section class="goal-workspace" aria-labelledby="workspace-title">
+<section class="goal-workspace" class:stacked-video={stacked.current} aria-labelledby="workspace-title">
   <header class="workspace-heading">
     <h2 id="workspace-title">{t(props.language, `goal.${props.goal}`)}</h2>
     <button class="ghost-button" onclick={props.onAdd}

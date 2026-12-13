@@ -168,7 +168,6 @@
             }} />
         {/key}
       {/if}
-      {@render profileOptions()}
       {#if belowMinimum && onSizeLimit}
         <div class="size-comparison" data-testid="size-comparison" role="status">
           <strong>{t(language, "video.minimum", { min: minimum })}</strong>
@@ -179,7 +178,9 @@
             }}>{t(language, "video.useMinimum")}</button>
           {/if}
         </div>
-      {:else if invalidSizeLimit === undefined}
+      {/if}
+      {@render profileOptions()}
+      {#if !belowMinimum && invalidSizeLimit === undefined}
         <SizeComparison {file} {language} {quality} />
       {/if}
     </div>

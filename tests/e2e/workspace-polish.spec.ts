@@ -11,7 +11,7 @@ test("video settings, size and actions fit their own virtual row at every breakp
   await open(page);
   const rows = page.getByTestId("workspace-file");
   await expect(rows.first().locator(".size-comparison small")).toBeVisible();
-  for (const width of [375, 768, 1024, 1440]) {
+  for (const width of [375, 480, 481, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await expect.poll(() => rows.evaluateAll(items => items.every(row => {
       const box = row.getBoundingClientRect();
@@ -36,7 +36,7 @@ test("video controls fit in dark mode across the six languages", async ({ page }
     await page.locator(".goal-card").first().click();
     await page.locator(".drop-zone .primary-button").click();
     await expect(page.locator(".size-comparison small").first()).toBeVisible();
-    for (const width of [375, 768, 1024, 1440]) {
+    for (const width of [375, 480, 481, 767, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 });
       const controls = page.locator(".workspace-heading,.workspace-batch-heading,.workspace-file,.choice-select,.workspace-file-settings");
       await expect.poll(() => controls.evaluateAll(elements =>

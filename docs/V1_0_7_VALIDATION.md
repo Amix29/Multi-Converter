@@ -1,5 +1,21 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-13 — Video batch layout regression
+
+- Build 49087956419 finished before the follow-up push. The Linux and macOS
+  native jobs passed. Windows stopped in the UI suite when the 375 px file
+  rows overflowed. Its missing format report was a consequence of that stop.
+- The narrow layout now reserves a full row for each of the format and size
+  fields. The virtual list uses the same breakpoint as the layout. The
+  minimum action follows the input so the user can correct it immediately.
+- On the final layout, the eight targeted Chromium cases passed locally on
+  Windows and Ubuntu under WSL2. A 375 px batch keeps the full minimum
+  action visible with both hosts’ fonts.
+- The regression suite checks widths on either side of the layout changes,
+  six languages, the 100000 MB value and access to the last of 60 videos.
+  The native workflow includes the workspace layout suite on Linux and
+  macOS alongside the compact controls suite already run there.
+
 ## 2026-12-13 — Local compact layout and video limit checks
 
 - Windows x64 and Ubuntu x64 under WSL2 passed all three targeted Rust
