@@ -1,0 +1,60 @@
+{
+  "workerSha256": "6778f64cd94f588f77f005c2f6dfbf5f0f9206ca8129ba49cc3c2efeb23ac9b1",
+  "missingInput": "failed without output",
+  "malformedRequest": "failed; worker alive",
+  "sourceProtection": "original input unchanged",
+  "cancel": "terminated after 250ms; no final/partial file",
+  "restartRetry": "completed",
+  "selectionFrame": "PNG dimensions and all block bounds verified",
+  "existingPreview": "rejected; existing bytes unchanged",
+  "existingOutput": "rejected; output unchanged",
+  "oversizedRequest": "rejected with bounded read",
+  "missingLocalDll": "failed; no diagnostic/environment fallback",
+  "loadedRuntimeModules": [
+    [
+      {
+        "ModuleName": "VCRUNTIME140.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\VCRUNTIME140.dll"
+      },
+      {
+        "ModuleName": "onnxruntime.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\onnxruntime.dll"
+      },
+      {
+        "ModuleName": "MSVCP140.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\MSVCP140.dll"
+      },
+      {
+        "ModuleName": "MSVCP140_1.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\MSVCP140_1.dll"
+      },
+      {
+        "ModuleName": "VCRUNTIME140_1.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\VCRUNTIME140_1.dll"
+      }
+    ],
+    [
+      {
+        "ModuleName": "VCRUNTIME140.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\VCRUNTIME140.dll"
+      },
+      {
+        "ModuleName": "onnxruntime.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\onnxruntime.dll"
+      },
+      {
+        "ModuleName": "MSVCP140_1.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\MSVCP140_1.dll"
+      },
+      {
+        "ModuleName": "MSVCP140.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\MSVCP140.dll"
+      },
+      {
+        "ModuleName": "VCRUNTIME140_1.dll",
+        "FileName": "%USERPROFILE%\\.codex\\worktrees\\native-test-reliability\\Multi-Converter\\src-tauri\\bundled-engine-profiles\\windows-x64\\native-v1\\ocr\\runtime\\windows-x64\\VCRUNTIME140_1.dll"
+      }
+    ]
+  ],
+  "scope": "Real worker protocol and loaded local DLL paths; not a GUI installation test"
+}

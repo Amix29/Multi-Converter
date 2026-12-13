@@ -6,6 +6,7 @@ dist/
 out/
 release/
 release-artifacts/
+release-direct/
 
 # Tauri/Rust build output
 src-tauri/target/
@@ -14,17 +15,32 @@ target/
 # Engine packaging inputs and generated archives
 engine-sources/
 src-tauri/bundled-engines/
+src-tauri/bundled-engine-archives/
+!src-tauri/bundled-engine-archives/
+src-tauri/bundled-engine-archives/*
+!src-tauri/bundled-engine-archives/README.md
+src-tauri/bundled-engine-profiles/
+src-tauri/ocr-resources/
+!src-tauri/ocr-resources/
+src-tauri/ocr-resources/*
+!src-tauri/ocr-resources/README.md
 dist-engines/
 dist-engines-*/
 
 # Local test and automation artifacts
+.worktrees/
 test-results/
 playwright-report/
+output/
 .playwright-cli/
+/output/
 tmp/
 tmp-test/
 *.tmp
 tmp-*.json
+
+# Local direct release builds and handoff artifacts
+/release-direct/
 
 # Logs
 *.log

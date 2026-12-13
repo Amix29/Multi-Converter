@@ -1,0 +1,260 @@
+/* Source preview and settings share a card; removal belongs to its corner. */
+.workspace-bulk h2 {
+  font: 850 1.4rem/1.2 var(--font-display);
+  letter-spacing: -.025em;
+}
+.workspace-file-settings .quality-options:is(.lossless, .effort) {
+  grid-column: 1 / -1;
+}
+.workspace-table .workspace-file-settings .quality-options:is(.lossless, .effort) {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.workspace-table .workspace-file-settings .quality-options p {
+  margin: 0;
+}
+.workspace-table .workspace-file-settings .quality-options .choice-label {
+  line-height: 1.3;
+}
+.workspace-table .workspace-file-settings {
+  align-items: end;
+}
+@media (min-width: 768px) {
+  .workspace-table .workspace-file {
+    grid-template-columns: minmax(168px, 1fr) minmax(0, 1.9fr) 44px;
+  }
+}
+@media (max-height: 570px) {
+  .goal-workspace {
+    overflow: auto;
+    gap: 12px;
+  }
+  .workspace-table {
+    min-height: 150px;
+  }
+  .workspace-file.direct {
+    min-height: 100px;
+  }
+}
+
+.workspace-source {
+  min-width: 0;
+}
+.workspace-file.direct {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding: 64px clamp(20px, 3vw, 44px) 28px;
+}
+.workspace-file.direct > .workspace-remove {
+  position: absolute;
+  grid-area: auto;
+  top: 14px;
+  right: 14px;
+}
+.workspace-source.has-preview {
+  display: grid;
+  gap: 18px;
+}
+.source-preview {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  height: clamp(160px, 33vh, 320px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(45deg, var(--surface) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--surface) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--surface) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--surface) 75%);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+}
+.source-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.source-preview-fallback {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.workspace-file.ocr-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ocr-single .workspace-source {
+  width: min(760px, 100%);
+  justify-self: center;
+}
+.ocr-single .source-preview {
+  height: clamp(180px, 40vh, 380px);
+}
+/* Keep a readable minimum, then fit the preview and filename in the available card. */
+@media (min-width: 768px) {
+  .workspace-file.direct:has(.source-preview) {
+    container-type: size;
+  }
+  .workspace-file.direct .source-preview {
+    max-height: max(160px, 100cqh - 72px);
+  }
+}
+.size-comparison {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  min-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.size-comparison strong {
+  color: var(--fg);
+  font-weight: 650;
+}
+.size-comparison strong.pending {
+  color: var(--muted);
+  font-weight: 500;
+}
+.size-comparison small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.format-search-control {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--control-border);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border) 40%, transparent);
+}
+.format-search-control:focus-within {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.format-search-control input {
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fg);
+  outline: 0;
+}
+.format-search-icon,
+.format-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px;
+}
+.format-search-icon:hover,
+.format-toggle:hover {
+  color: var(--accent-strong);
+}
+.format-search-icon:focus-visible,
+.format-toggle:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -4px;
+}
+.format-menu {
+  width: min(380px, calc(100vw - 28px));
+  min-width: 160px;
+  max-height: min(280px, var(--bits-combobox-content-available-height));
+}
+.format-menu [data-highlighted] {
+  background: var(--accent-soft);
+  outline: none;
+}
+.format-empty {
+  padding: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .format-menu {
+    width: clamp(180px, var(--bits-floating-anchor-width, 240px), 380px);
+    max-width: calc(100vw - 28px);
+  }
+  .workspace-file.direct {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 64px 20px 24px;
+  }
+  .workspace-file.direct .workspace-source {
+    grid-column: 1/-1;
+  }
+  .workspace-file.direct:not(.compression) .workspace-file-settings {
+    align-items: end;
+    grid-row: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .source-preview {
+    height: 160px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .source-preview img {
+    animation: source-preview-in 150ms ease-out;
+  }
+  @keyframes source-preview-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+.stacked-video .workspace-table .workspace-file:has(.numeric-field) {
+  /* Keep the input still when its minimum replaces the estimate. */
+  align-content: start;
+}
+.stacked-video .workspace-file-settings:has(.numeric-field) {
+  row-gap: 8px;
+}
+.stacked-video .workspace-file-settings:has(.numeric-field) > :is(.format-select, .numeric-field) {
+  grid-column: 1 / -1;
+}
+
+.use-minimum {
+  padding: 4px 10px;
+  min-height: 28px;
+  border: 1px solid var(--vlm-accent);
+  color: var(--vlm-accent);
+  background: var(--vlm-accent-soft);
+  border-radius: var(--vlm-radius-pill);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.use-minimum:hover { text-decoration: underline; }

@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { includeMacOfficeResource } from "./lib/mac-office-resources.mjs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -12,7 +13,7 @@ import {
 const root = process.cwd();
 const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3";
 const downloadsDir = path.join(root, "engine-sources", ".downloads");
-const sourceDir = path.join(root, "engine-sources", "macos-universal", "libreoffice");
+const sourceDir = path.join(root, "engine-sources", "macos-aarch64", "libreoffice");
 const workDir = path.join(os.tmpdir(), "mc-libreoffice-macos");
 const userAgent = { "User-Agent": "Multi-Converter-Packager" };
 const inputs = [
@@ -23,16 +24,9 @@ const inputs = [
       ?? `https://download.documentfoundation.org/libreoffice/stable/${version}/mac/aarch64/LibreOffice_${version}_MacOS_aarch64.dmg`,
     shaEnv: "LIBREOFFICE_MACOS_AARCH64_DMG_SHA256",
   },
-  {
-    arch: "x86_64",
-    fileName: `LibreOffice_${version}_MacOS_x86-64.dmg`,
-    url: process.env.LIBREOFFICE_MAC_X86_64_DMG_URL
-      ?? `https://download.documentfoundation.org/libreoffice/stable/${version}/mac/x86_64/LibreOffice_${version}_MacOS_x86-64.dmg`,
-    shaEnv: "LIBREOFFICE_MACOS_X86_64_DMG_SHA256",
-  },
 ];
 
-if (process.platform !== "darwin") {
+if (process.platform !== "darwin" || process.arch !== "arm64") {
   throw new Error("macOS LibreOffice engine preparation must run on macOS so hdiutil can mount the official DMGs.");
 }
 
@@ -98,7 +92,14 @@ async function stageLibreOfficeApp(input, dmgPath) {
       throw new Error(`${input.arch} LibreOffice DMG does not contain LibreOffice.app.`);
     }
     await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.cp(app, target, { recursive: true, force: true, preserveTimestamps: true });
+    await fs.cp(app, target, {
+      recursive: true, force: true, preserveTimestamps: true, verbatimSymlinks: true,
+      filter: source => includeMacOfficeResource(path.relative(app, source)),
+    });
+    // The staged Python framework changed. Re-seal it before the Tauri
+    // bundler consumes the engine tree. Never modify the finished DMG.
+    run("codesign", ["--force", "--deep", "--sign", "-", target]);
+    run("codesign", ["--verify", "--deep", target]);
   } finally {
     if (mounted) {
       run("hdiutil", ["detach", mountPoint, "-quiet"]);

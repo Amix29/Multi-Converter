@@ -3,20 +3,16 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import process from "node:process";
 import { publicSourceLabel } from "./lib/download-integrity.mjs";
+import { verifyMachOSignatures } from "./lib/macos-code-signature.mjs";
 
 const root = process.cwd();
-const sourceDir = path.join(root, "engine-sources", "macos-universal", "libvips");
+const sourceDir = path.join(root, "engine-sources", "macos-aarch64", "libvips");
 const workDir = path.join(root, "engine-sources", ".extracts", "libvips-macos-smoke");
 const archInputs = [
   {
     arch: "aarch64",
     lipoArch: "arm64",
     sourceEnv: "LIBVIPS_MACOS_AARCH64_SOURCE_DIR",
-  },
-  {
-    arch: "x86_64",
-    lipoArch: "x86_64",
-    sourceEnv: "LIBVIPS_MACOS_X86_64_SOURCE_DIR",
   },
 ];
 const forbiddenLinkPrefixes = [
@@ -26,7 +22,7 @@ const forbiddenLinkPrefixes = [
   "/sw/",
 ];
 
-if (process.platform !== "darwin") {
+if (process.platform !== "darwin" || process.arch !== "arm64") {
   throw new Error("macOS libvips engine preparation must run on macOS so otool and native smoke tests can validate the portable trees.");
 }
 
@@ -81,6 +77,7 @@ async function verifyPortableLinks(targetRoot, arch) {
       stdio: ["ignore", "pipe", "pipe"],
     });
     if (result.status !== 0) continue;
+    verifyMachOSignatures([filePath]);
     for (const dependency of parseOtoolDependencies(result.stdout)) {
       if (isAllowedDependency(dependency)) continue;
       throw new Error([
@@ -132,7 +129,7 @@ function isAllowedDependency(value) {
 }
 
 async function smokeTestNative(targetRoot, arch) {
-  const nativeArch = process.arch === "arm64" ? "aarch64" : "x86_64";
+  const nativeArch = "aarch64";
   if (arch !== nativeArch) return;
 
   await fs.rm(workDir, { recursive: true, force: true });

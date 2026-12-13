@@ -7,6 +7,9 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), 
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
 const securityPolicy = fs.readFileSync(path.join(root, "SECURITY.md"), "utf8");
 const testingDocs = fs.readFileSync(path.join(root, "docs", "TESTING.md"), "utf8");
+const v107Plan = fs.readFileSync(path.join(root, "docs", "V1_0_7_PLAN.md"), "utf8");
+const v107Validation = fs.readFileSync(path.join(root, "docs", "V1_0_7_VALIDATION.md"), "utf8");
+const v107Ocr = fs.readFileSync(path.join(root, "docs", "V1_0_7_OCR.md"), "utf8");
 const macosChecklist = fs.readFileSync(path.join(root, "docs", "RELEASE_CHECKLIST_MACOS.md"), "utf8");
 const secretLeakScript = fs.readFileSync(path.join(root, "scripts", "test-secret-leaks.mjs"), "utf8");
 const keywords = new Set(packageJson.keywords ?? []);
@@ -43,7 +46,7 @@ for (const keyword of [
   "tauri",
   "tauri-v2",
   "rust",
-  "react",
+  "svelte",
   "typescript",
   "windows",
   "windows-converter",
@@ -54,12 +57,10 @@ for (const keyword of [
   "macos-converter",
   "macos-app",
   "macos-desktop-app",
-  "macos-universal",
+  "macos-apple-silicon",
   "macos-dmg",
   "mac-file-converter",
-  "universal-dmg",
   "apple-silicon",
-  "intel-mac",
   "linux",
   "linux-converter",
   "linux-app",
@@ -106,7 +107,7 @@ for (const topic of [
   "windows",
   "windows-file-converter",
   "macos",
-  "macos-universal",
+  "macos-apple-silicon",
   "apple-silicon",
   "linux",
   "linux-appimage",
@@ -119,7 +120,7 @@ for (const secondaryTopic of ["free-file-converter", "private-file-converter", "
   assert.ok(keywords.has(secondaryTopic), `secondary GitHub discovery term is missing from package keywords: ${secondaryTopic}`);
 }
 
-assert.match(testingDocs, /npm run status:v1\.0\.5/, "testing docs must document the V1.0.5 status audit command");
+assert.match(testingDocs, /npm run status:v1\.0\.6/, "testing docs must document the current V1.0.6 status audit command");
 assert.match(testingDocs, /npm run test:secret-leaks/, "testing docs must document the secret leak scan");
 assert.match(testingDocs, /npm run test:production-config/, "testing docs must document the production config test");
 assert.match(testingDocs, /npm run test:linux:ci/, "testing docs must document the Linux CI gate");
@@ -129,13 +130,64 @@ assert.match(testingDocs, /npm run test:linux:conversions/, "testing docs must d
 assert.match(testingDocs, /npm run verify:linux-appimage/, "testing docs must document the Linux AppImage verification gate");
 assert.match(testingDocs, /Linux AppImage Build/, "testing docs must document the Linux AppImage workflow");
 assert.match(testingDocs, /linux-x86_64/, "testing docs must document the Linux updater platform key");
-assert.match(testingDocs, /current preparation state[\s\S]*`releaseReady` should remain false[\s\S]*Linux AppImage[\s\S]*evidence/, "testing docs must state that current V1.0.5 readiness remains false until final macOS and Linux proof exists");
-assert.match(testingDocs, /same audit can report `releaseReady: true`/, "testing docs must allow the status audit to pass once final release proof exists");
-assert.match(testingDocs, /two-architecture `macOS Conversion Matrix`[\s\S]*Apple Silicon[\s\S]*Intel/, "testing docs must require macOS conversion evidence on both architectures");
-assert.match(testingDocs, /single-run macOS conversion evidence[\s\S]*not enough for final v1\.0\.5 readiness/, "testing docs must not let the older single-run matrix unlock final readiness");
+assert.match(testingDocs, /committed V1\.0\.6 evidence is complete[\s\S]*`releaseReady: true`/, "testing docs must describe the published V1.0.6 status accurately");
+assert.match(testingDocs, /V1\.0\.7[\s\S]*conversion and OCR/, "testing docs must require a new version-specific gate for V1.0.7");
+assert.match(testingDocs, /macOS Conversion Matrix[\s\S]*requires actual ARM FFmpeg/, "testing docs must require native ARM conversion evidence");
+assert.match(v107Plan, /file converter[\s\S]*PP-OCRv6_medium/, "V1.0.7 plan must preserve the conversion and local OCR scope");
+assert.match(v107Plan, /repository metadata is synchronized to `1\.0\.7`[\s\S]*version change is not a release-readiness claim/, "V1.0.7 plan must distinguish development metadata from release readiness");
+assert.match(v107Validation, /Overall gate:\s*\*\*blocked\*\*/, "V1.0.7 validation must not claim release readiness");
+assert.match(v107Ocr, /Windows implementation:\s*\*\*native Rust\/ONNX CPU profile integrated; [^*\r\n]*40-case corpus passed at 100%; [^*\r\n]+\*\*/, "OCR documentation must record native worker corpus proof separately from integrated gates");
+assert.match(v107Ocr, /Windows NSIS build:\s*\*\*native-profile (?:setup pending|local NSIS built and payload verified); installed acceptance pending\*\*/, "OCR documentation must keep native-package evidence distinct from installed acceptance");
+assert.match(v107Ocr, /Windows packaged application smoke:\s*\*\*previous checkpoint only; current application acceptance pending\*\*/, "OCR documentation must distinguish packaged smoke evidence from the installed matrix");
+assert.match(v107Ocr, /macOS Apple Silicon runtime:\s*\*\*official runtime built and packaged reproducibly; license inventory and full 40-case corpus passed; installed application acceptance pending/, "Mac OCR worker proof must remain distinct from installed application acceptance");
+const macSelection = JSON.parse(fs.readFileSync(path.join(root, "docs", "audits", "2026-10-30", "macos-ocr-runtime-selection.json"), "utf8"));
+const macLicenses = JSON.parse(fs.readFileSync(path.join(root, "docs", "audits", "2026-10-30", "macos-ocr-runtime-licenses.json"), "utf8"));
+assert.equal(macSelection.platform, "macos-aarch64");
+assert.ok(macSelection.artifact.fileCount > 0);
+assert.match(macSelection.archive.sha256, /^[a-f0-9]{64}$/);
+assert.equal(macLicenses.runtimeAggregateSha256, macSelection.artifact.aggregateSha256);
+assert.deepEqual(macLicenses.packagesWithoutLicenseFiles, []);
+assert.deepEqual(macLicenses.unresolvedMetadata, []);
+const auditReceipt = (name) => JSON.parse(fs.readFileSync(path.join(root, "docs", "audits", "2026-10-30", name), "utf8"));
+const macCorpus = auditReceipt("macos-ocr-corpus.json");
+assert.equal(macCorpus.platform, "macos-aarch64");
+assert.equal(macCorpus.runtimeArchiveSha256, macSelection.archive.sha256);
+assert.equal(macCorpus.results.length, 40);
+assert.ok(macCorpus.cleanMean >= 0.98 && macCorpus.difficultMean >= 0.95);
+assert.ok(macCorpus.networkSamples > 0);
+assert.deepEqual(macCorpus.observedWorkerConnections, []);
+assert.ok(macCorpus.peakWorkerWorkingSetBytes === null || macCorpus.peakWorkerWorkingSetBytes > 0);
+for (const name of ["windows-nsis-build-8b510138.json", "linux-appimage-build-8b510138.json", "macos-dmg-build-8b510138.json"]) {
+  const receipt = auditReceipt(name);
+  assert.equal(receipt.sourceCommit, "8b51013846ea07e655cc9cc8b8f5b96037581597");
+  assert.ok(receipt.bytes > 0);
+  assert.match(receipt.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(receipt.installedUiAcceptance, false);
+  assert.equal(receipt.published, false);
+  assert.match(receipt.projectLicenseSha256, /^[a-f0-9]{64}$/);
+  assert.match(receipt.projectNoticeSha256, /^[a-f0-9]{64}$/);
+}
+const macPackage = auditReceipt("macos-dmg-build-8b510138.json");
+assert.equal(macPackage.minimumMacOS, "15.0");
+assert.equal(macPackage.mainArchitectures, "arm64");
+assert.equal(macPackage.adHocSignatureVerified, true);
+assert.equal(macPackage.dmgIntegrityVerified, true);
+assert.match(v107Ocr, /Linux x64:\s*\*\*official runtime built and packaged reproducibly; direct 40-case corpus passed and isolated extracted-archive four-case probe passed/, "Linux OCR documentation must distinguish native worker proof from installed application acceptance");
+const linuxOcrProof = JSON.parse(fs.readFileSync(path.join(root, "docs", "audits", "2026-10-30", "linux-ocr-corpus-direct.json"), "utf8"));
+const linuxArchiveProof = JSON.parse(fs.readFileSync(path.join(root, "docs", "audits", "2026-10-30", "linux-ocr-corpus-packaged.json"), "utf8"));
+assert.equal(linuxOcrProof.platform, "linux-x64");
+assert.equal(linuxOcrProof.results.length, 40);
+assert.ok(linuxOcrProof.cleanMean >= 0.98 && linuxOcrProof.difficultMean >= 0.95);
+assert.ok(linuxOcrProof.networkSamples > 0);
+assert.deepEqual(linuxOcrProof.observedWorkerConnections, []);
+assert.equal(linuxArchiveProof.results.length, 4);
+assert.ok(linuxArchiveProof.results.every((entry) => entry.accuracy === 1));
+assert.match(linuxArchiveProof.runtimeArchiveSha256, /^[a-f0-9]{64}$/);
+assert.deepEqual(linuxArchiveProof.observedWorkerConnections, []);
+assert.match(v107Ocr, /PDF Flow[\s\S]*Image Flow And Clipboard/, "OCR documentation must cover both required user outcomes");
 assert.doesNotMatch(testingDocs, /strict gate is expected to fail until real macOS sidecars/i, "testing docs must not describe the current macOS conversion matrix as still waiting on staged engines");
-assert.match(macosChecklist, /workflow must fail if any required `macos-universal` advanced engine entry is missing/, "macOS checklist must describe missing engines as a failure condition, not as the current expected state");
-assert.match(macosChecklist, /Apple Silicon[\s\S]*Intel/, "macOS checklist must require final conversion validation on both macOS architectures");
+assert.match(macosChecklist, /No compile-only placeholders count as conversion evidence/, "Mac native gates must reject placeholder evidence");
+assert.match(macosChecklist, /aarch64-apple-darwin/, "Mac checklist must target ARM");
 assert.doesNotMatch(macosChecklist, /workflow is expected to fail until all required `macos-universal` advanced engine entries exist/i, "macOS checklist must not say the conversion matrix is still expected to fail");
 assert.match(secretLeakScript, /private test repository reference/, "secret leak scan must reject private test repository references");
 assert.match(secretLeakScript, /maintainer local Windows path/, "secret leak scan must reject maintainer-local Windows paths");

@@ -1,0 +1,18 @@
+{
+  "engine": "<checkout>/src-tauri/bundled-engines/pandoc/compatible/bin/pandoc.exe",
+  "args": [
+    "<audit-output>/fixture-image-distante.md",
+    "-o",
+    "<audit-output>/fixture-image-distante.docx"
+  ],
+  "exitCode": 0,
+  "requests": [
+    {
+      "url": "/pixel.png",
+      "time": "2026-10-29T21:58:41.737Z"
+    }
+  ],
+  "stderr": "",
+  "outputExists": true,
+  "pathRedaction": "Local account paths redacted on 2026-10-30; measured results unchanged."
+}

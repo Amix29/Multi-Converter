@@ -1,0 +1,158 @@
+name: OCR Runtime Staging
+
+on:
+  push:
+    branches:
+      - codex/test
+    paths:
+      - ".github/workflows/ocr-runtime-staging.yml"
+      - "scripts/build-ocr-reference-runtime.mjs"
+      - "scripts/prepare-ocr-models.mjs"
+      - "scripts/prepare-ocr-runtime.mjs"
+      - "scripts/inventory-ocr-runtime-licenses.mjs"
+      - "scripts/lib/ocr-runtime-archive.mjs"
+      - "scripts/lib/platform-provenance.mjs"
+      - "tools/ocr-runtime/**"
+      - "tools/platform-runtime-provenance-lock.json"
+      - "src-tauri/ocr-runtime-lock.json"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      platform:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ocr-runtime-staging-${{ github.ref }}-${{ inputs.platform || 'all' }}
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  UV_VERSION: 0.11.21
+  PYTHON_VERSION: 3.12.10
+
+jobs:
+  models:
+    name: Stage shared PP-OCRv6_medium models
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare locked shared models
+        run: npm run prepare:ocr-models -- --allow-download --output-dir "$RUNNER_TEMP/ocr-models"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ inputs.platform && format('ocr-models-{0}', inputs.platform) || 'ocr-models' }}
+          path: ${{ runner.temp }}/ocr-models
+          if-no-files-found: error
+          compression-level: 0
+          include-hidden-files: true
+
+  runtime:
+    name: Build official CPU runtime (${{ matrix.platform }})
+    needs: models
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-latest","macos-aarch64":"macos-latest","linux-x64":"ubuntu-22.04"}')[matrix.platform] }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform && format('["{0}"]', inputs.platform) || '["windows-x64","macos-aarch64","linux-x64"]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/uv
+          key: ocr-uv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/platform-runtime-provenance-lock.json', 'tools/ocr-runtime/requirements-*.lock.txt', 'src-tauri/ocr-runtime-lock.json') }}
+      - name: Install native build and archive tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            sudo apt-get update
+            sudo apt-get install -y build-essential patchelf unzip zip lsof
+          elif [[ "$RUNNER_OS" == "macOS" ]]; then
+            brew install cmake ninja swig wget || true
+          fi
+          python -m pip install "uv==$UV_VERSION"
+          uv --version
+          node --version
+          python --version
+      - run: npm ci
+      - name: Validate platform locks
+        run: |
+          npm run test:platform-provenance
+          npm run test:ocr:platform-locks
+      - name: Build official CPU worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--platform "${{ matrix.platform }}" --install)
+          npm run build:ocr-runtime:platform -- "${args[@]}"
+      - name: Package twice and inventory licences
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="engine-sources/ocr-runtime/${{ matrix.platform }}/dist/ocr-worker"
+          output_dir="$RUNNER_TEMP/ocr-runtime-artifact"
+          npm run prepare:ocr-runtime -- --platform "${{ matrix.platform }}" --source-dir "$source_dir" --output-dir "$output_dir" --verify-reproducible
+          node -e "const fs=require('fs');const p='src-tauri/ocr-runtime-lock.json';const l=require('./'+p);const s=require(process.env.RUNNER_TEMP+'/ocr-runtime-artifact/${{ matrix.platform }}.selection.json');Object.assign(l.platformSelections.find(x=>x.platform===s.platform),{artifact:s.artifact,archive:s.archive});fs.writeFileSync(p,JSON.stringify(l,null,2)+'\n')"
+          npm run inventory:ocr-runtime-licenses -- --platform "${{ matrix.platform }}" --source-dir "$source_dir" --output "$RUNNER_TEMP/ocr-runtime-licenses-${{ matrix.platform }}.json"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ inputs.platform && format('ocr-models-{0}', inputs.platform) || 'ocr-models' }}
+          path: ${{ runner.temp }}/ocr-models
+      - name: Smoke official packaged runtime
+        shell: bash
+        env:
+          MC_OCR_OBSERVE_NETWORK: 1
+        run: |
+          set -euo pipefail
+          python="engine-sources/ocr-runtime/${{ matrix.platform }}/.venv/bin/python"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            python="engine-sources/ocr-runtime/${{ matrix.platform }}/.venv/Scripts/python.exe"
+          fi
+          "$python" -c "import paddle; paddle.utils.run_check(); assert paddle.__version__ == '3.3.1'"
+          npm run stage:ocr-runtime-artifacts -- --platform "${{ matrix.platform }}" --runtime-dir "$RUNNER_TEMP/ocr-runtime-artifact" --models-dir "$RUNNER_TEMP/ocr-models"
+          npx playwright install chromium
+          npm run test:ocr:runtime
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ocr-runtime-${{ matrix.platform }}
+          path: |
+            ${{ runner.temp }}/ocr-runtime-artifact/${{ matrix.platform }}.zip
+            ${{ runner.temp }}/ocr-runtime-artifact/${{ matrix.platform }}.selection.json
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ocr-runtime-evidence-${{ matrix.platform }}
+          path: |
+            ${{ runner.temp }}/ocr-runtime-licenses-${{ matrix.platform }}.json
+            engine-sources/ocr-runtime/${{ matrix.platform }}/dist/ocr-worker/build-provenance.json
+          if-no-files-found: warn
+
+  complete:
+    name: Confirm all native OCR artifacts
+    needs: [models, runtime]
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo "The requested CPU runtimes and shared model artifact were produced."

@@ -1,0 +1,188 @@
+.file-summary {
+  margin: 12px 0 0;
+  color: var(--vlm-text-muted);
+  font-size: 14px;
+  font-weight: 720;
+}
+
+.file-lane {
+  display: block;
+  min-height: 68px;
+  max-height: calc(3 * var(--file-card-height) + 2 * var(--file-grid-gap));
+  margin-top: 10px;
+  overflow: hidden auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+}
+
+.virtual-file-grid-content {
+  position: relative;
+  width: 100%;
+}
+
+.virtual-file-grid-window {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  gap: var(--file-grid-gap);
+  will-change: transform;
+}
+
+.file-ticket {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  height: var(--file-card-height);
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+
+.file-ticket:hover,
+.file-ticket:focus-within {
+  border-color: var(--control-border);
+}
+
+.file-glyph {
+  display: grid;
+  width: 42px;
+  height: 46px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.file-ticket[data-family="images"] .file-glyph {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.file-ticket:is([data-family="audio"], [data-family="video"]) .file-glyph {
+  color: var(--fg-2);
+  background: var(--bg);
+}
+
+.file-ticket-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.file-ticket-name {
+  min-width: 0;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+  line-height: 1.35;
+}
+
+.file-ticket-name,
+.file-ticket-details > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-ticket-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.file-ticket-format {
+  flex: none;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .035em;
+}
+
+.file-ticket-format::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 2px;
+  margin-left: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: middle;
+}
+
+.file-ticket-ocr,
+.remove-file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+}
+
+.file-ticket-ocr {
+  position: relative;
+  gap: 4px;
+  padding: 0;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.file-ticket-ocr::before {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
+
+.file-ticket-ocr:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.remove-file-button {
+  width: var(--vlm-target-min);
+  height: var(--vlm-target-min);
+  padding: 0;
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.remove-file-button:is(:hover, :focus-visible) {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.file-ticket button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.file-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+@media (max-width: 720px) {
+  .file-action-group {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-ticket,
+  .file-ticket button {
+    transition: none;
+  }
+}

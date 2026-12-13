@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -6,8 +7,8 @@ import process from "node:process";
 import {
   downloadIfMissingVerified,
   publicSourceLabel,
-  requireSha256Env,
 } from "./lib/download-integrity.mjs";
+import { lockedPdfiumPlatform } from "./lib/platform-provenance.mjs";
 
 const root = process.cwd();
 const downloads = path.join(root, "engine-sources", ".downloads");
@@ -24,29 +25,33 @@ if (process.platform !== "linux" || process.arch !== "x64") {
 await fs.mkdir(downloads, { recursive: true });
 await fs.mkdir(extracts, { recursive: true });
 
-const release = await getJson("https://api.github.com/repos/bblanchon/pdfium-binaries/releases/latest");
-const asset = release.assets.find((item) => item.name === "pdfium-linux-x64.tgz");
-if (!asset) {
-  throw new Error("No pdfium-linux-x64.tgz asset found in the latest bblanchon/pdfium-binaries release.");
-}
+const asset = await lockedPdfiumPlatform("linux-x64", root);
 
-const archive = path.join(downloads, asset.name);
+const archive = path.join(downloads, asset.archiveName);
 await downloadIfMissingVerified(
-  asset.browser_download_url,
+  asset.url,
   archive,
-  requireSha256Env("PDFIUM_LINUX_X64_ARCHIVE_SHA256"),
+  asset.sha256,
   githubApiHeaders(),
 );
+const archiveStat = await fs.stat(archive);
+if (archiveStat.size !== asset.bytes) throw new Error("Locked Linux PDFium archive size differs.");
 
 const extractDir = path.join(extracts, "pdfium-linux-x64");
 await extractTgz(archive, extractDir);
 
-const so = path.join(extractDir, "lib", "libpdfium.so");
+const so = path.join(extractDir, ...asset.libraryPath.split("/"));
 await assertFile(so, "libpdfium.so missing from the Linux PDFium package.");
+await assertLockedLibrary(so, asset);
 
 await fs.rm(wrapperBuild, { recursive: true, force: true });
 await fs.cp(wrapperSource, wrapperBuild, { recursive: true, force: true });
-run("cargo", ["generate-lockfile", "--manifest-path", path.join(wrapperBuild, "Cargo.toml")]);
+await assertCanonicalTextHash(
+  path.join(wrapperBuild, "Cargo.lock"),
+  asset.wrapperCargoLockSha256,
+  "Linux wrapper Cargo.lock",
+);
+assertRustToolchain(asset.wrapperBuildRustVersion);
 run("cargo", ["build", "--manifest-path", path.join(wrapperBuild, "Cargo.toml"), "--release", "--locked"]);
 
 await fs.rm(sourceDir, { recursive: true, force: true });
@@ -58,6 +63,7 @@ await fs.chmod(path.join(sourceDir, "bin", "libpdfium.so"), 0o755);
 const wrapper = path.join(sourceDir, "bin", "pdfium-render-x86_64-unknown-linux-gnu");
 await fs.copyFile(path.join(wrapperBuild, "target", "release", "pdfium-render"), wrapper);
 await fs.chmod(wrapper, 0o755);
+assertWrapperVersion(wrapper, asset.wrapperVersion);
 
 await copyIfExists(path.join(extractDir, "LICENSE"), path.join(sourceDir, "licenses", "LICENSE.txt"));
 await fs.cp(path.join(extractDir, "licenses"), path.join(sourceDir, "licenses", "pdfium-third-party"), {
@@ -68,8 +74,8 @@ await fs.writeFile(
   path.join(sourceDir, "licenses", "THIRD_PARTY_NOTICES.txt"),
   [
     "PDFium Linux x64 package",
-    `Source: ${publicSourceLabel(asset.browser_download_url)}`,
-    `Release: ${release.name ?? release.tag_name}`,
+    `Source: ${publicSourceLabel(asset.url)}`,
+    `Release: PDFium ${asset.version} (${asset.tag})`,
     "",
     "PDFium is distributed by bblanchon/pdfium-binaries from Chromium PDFium sources.",
     "The extracted package includes third-party notices under licenses/pdfium-third-party/.",
@@ -85,13 +91,7 @@ run(wrapper, ["--check"], {
   PDFIUM_LIBRARY_PATH: path.join(sourceDir, "bin", "libpdfium.so"),
 });
 
-console.log(`Linux PDFium ready from ${release.name ?? release.tag_name}.`);
-
-async function getJson(url) {
-  const response = await fetch(url, { headers: githubApiHeaders() });
-  if (!response.ok) throw new Error(`Request failed (${response.status}): ${url}`);
-  return response.json();
-}
+console.log(`Linux PDFium ${asset.version} ready from locked provenance ${asset.tag}.`);
 
 function githubApiHeaders() {
   const token = process.env.GH_TOKEN?.trim() || process.env.GITHUB_TOKEN?.trim();
@@ -111,6 +111,34 @@ async function extractTgz(archivePath, destination) {
 async function assertFile(filePath, message) {
   const stat = await fs.stat(filePath).catch(() => null);
   if (!stat?.isFile()) throw new Error(message);
+}
+
+async function assertCanonicalTextHash(filePath, expected, label) {
+  const canonical = (await fs.readFile(filePath, "utf8")).replace(/\r\n?/gu, "\n");
+  const actual = createHash("sha256").update(canonical, "utf8").digest("hex");
+  if (actual !== expected) throw new Error(`${label}: SHA-256 ${actual}, expected ${expected}.`);
+}
+
+function assertRustToolchain(expected) {
+  const result = spawnSync("rustc", ["--version"], { encoding: "utf8" });
+  const actual = result.status === 0 ? result.stdout.trim().split(/\s+/u)[1] : null;
+  if (actual !== expected) throw new Error(`Linux PDFium rustc ${actual ?? "unavailable"}, expected ${expected}.`);
+}
+
+function assertWrapperVersion(executable, expected) {
+  const result = spawnSync(executable, ["--version"], { encoding: "utf8" });
+  const actual = result.status === 0 ? result.stdout.trim() : result.stderr.trim();
+  if (actual !== `pdfium-render-wrapper ${expected}`) {
+    throw new Error(`Linux PDFium wrapper version ${actual || "empty"}, expected ${expected}.`);
+  }
+}
+
+async function assertLockedLibrary(filePath, asset) {
+  const stat = await fs.stat(filePath);
+  if (stat.size !== asset.libraryBytes) throw new Error("Locked Linux PDFium library size differs.");
+  const actual = await import("node:crypto").then(({ createHash }) => createHash("sha256"));
+  actual.update(await fs.readFile(filePath));
+  if (actual.digest("hex") !== asset.librarySha256) throw new Error("Locked Linux PDFium library SHA-256 differs.");
 }
 
 async function copyIfExists(source, target) {

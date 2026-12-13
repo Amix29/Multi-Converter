@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-01",
+  "sourceCheckpoint": "adf7b8ce",
+  "releaseGate": "blocked",
+  "windows": {
+    "canonicalCheck": "pass",
+    "freshNpmCi": "pass",
+    "rust": {
+      "passed": 194,
+      "ignored": 13
+    },
+    "heavyConversionGroups": 11,
+    "mediaOffline": "pass",
+    "frontendUnits": 60,
+    "ui": {
+      "passed": 18,
+      "projectSkips": 16
+    },
+    "format": "pass",
+    "clippy": "pass",
+    "pdfiumWrapper": "pass",
+    "pythonAudit": "pass",
+    "ocrSupplyChainAudit": "pass",
+    "npmAudit": {
+      "vulnerabilities": 0
+    },
+    "rustAudit": {
+      "blockingVulnerabilities": 0,
+      "transitiveWarningsRetained": true
+    },
+    "candidate": {
+      "sourceCheckpoint": "adf7b8ce",
+      "build": "pass",
+      "updaterSignature": "verified",
+      "authenticode": "NotSigned",
+      "installerSha256": "a5d2b8fc1c22b972717d6f93eb0562065ec2b031ce3141bcca6f5757058142d9",
+      "installerBytes": 999658055
+    }
+  },
+  "linux": {
+    "freshNpmCi": "pass",
+    "nativeToolchainPreflight": "pass",
+    "compileUnitContractGate": "pass",
+    "rust": {
+      "passed": 201,
+      "ignored": 13
+    },
+    "sidecars": "compile-only placeholders in CI gate; not real Linux conversion evidence",
+    "ui": {
+      "engine": "WebKitGTK 2.52.6",
+      "scenarios": 8,
+      "assertions": 184,
+      "failed": 0
+    }
+  },
+  "macos": {
+    "architecture": "arm64",
+    "os": "26.6.2",
+    "freshFrontendInstallTypeUnitsBuildAudit": "pass",
+    "ui": {
+      "engine": "system WKWebView",
+      "scenarios": 8,
+      "assertions": 184,
+      "failed": 0
+    },
+    "tauriDmg": "not built",
+    "npm": "11.7.0 (canonical clean install/types/60 units/config-merge/build/audit passed; initial run also passed with 11.19.1)"
+  },
+  "previewMeasurements": [
+    {
+      "implementation": "react",
+      "median": {
+        "startupMs": 115.52109999999993,
+        "settingsMs": 366.4223000000002,
+        "formatSelectionMs": 58.63500000000022
+      }
+    },
+    {
+      "implementation": "svelte",
+      "median": {
+        "startupMs": 118.44329999999991,
+        "settingsMs": 69.17770000000019,
+        "formatSelectionMs": 45.854699999999866
+      }
+    }
+  ],
+  "productionAssetTotals": [
+    {
+      "implementation": "react",
+      "bytes": 574401,
+      "gzipBytes": 156378
+    },
+    {
+      "implementation": "svelte",
+      "sourceCheckpoint": "adf7b8ce",
+      "bytes": 642038,
+      "gzipBytes": 175375
+    }
+  ],
+  "open": [
+    "post-migration native picker/drop/paste/export GUI acceptance",
+    "installed Windows acceptance",
+    "final AppImage and DMG with native staged engines and OCR",
+    "clean-host installed acceptance on every named platform",
+    "publication not authorized"
+  ],
+  "previewMeasurementSourceCheckpoint": "e8f4f5d7",
+  "finalProductionFixtureGuard": {
+    "sourceCheckpoint": "adf7b8ce",
+    "passed": true,
+    "platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "fix": "Compile-time development/preview guard removes updater QA fixtures and fake release notes; expanded production marker checks."
+  }
+}

@@ -42,6 +42,8 @@
 - [macOS Installation](#macos-installation)
 - [Linux Installation](#linux-installation)
 - [Overview](#overview)
+- [V1.0.7 In Development](#v107-in-development)
+- [Local OCR (V1.0.7 development)](#local-ocr-v107-development)
 - [Supported Formats](#supported-formats)
 - [Privacy](#privacy)
 - [Bundled Conversion Engines](#bundled-conversion-engines)
@@ -63,6 +65,7 @@
 | 🆓 **Free and open source** | Use **Multi-Converter** freely and browse its source code. |
 | 🔒 **Local and private** | Your files stay on your computer throughout the conversion. |
 | 🔄 **Multi-format** | Documents, images, audio and video — all handled in a single app. |
+| 🔎 **Local OCR** | V1.0.7 will extract text from PDFs and images with PP-OCRv6_medium. |
 | ⚡ **Ready after install** | Conversions run locally with the engines bundled for each release platform. |
 
 ---
@@ -120,6 +123,48 @@ Linux automatic updates are enabled for builds that include the Tauri updater-si
   <img src="docs/screenshots/03-output.png" alt="Conversion complete" width="32%">
 </p>
 
+The current public release is **V1.0.6** for Windows x64, universal macOS and Linux x64. **V1.0.7 is in development** and focuses on local PP-OCRv6_medium OCR for conversion and image-text extraction.
+
+---
+
+## V1.0.7 In Development
+
+V1.0.7 focuses on conversion and local OCR. Document and PDF editors were removed on 2026-10-29.
+
+| Workstream | Goal | Current status |
+| --- | --- | --- |
+| 🔎 OCR | Convert scanned/image PDFs to text formats and copy text from images with `PP-OCRv6_medium` | Implemented in development; packaged and multiplatform validation remains open |
+| Interface | Consistent light/dark identity, accessible selectors and motion | Implemented locally; native visual and installed-package acceptance remains open |
+
+Repository and application metadata target `1.0.7`; this is an unpublished development version.
+
+The development interface now offers **Settings → Appearance → System / Light /
+Dark**, custom quality/media selectors, short micro-interactions and a glass
+navigation panel that appears after scrolling. Primary colored buttons use
+warm-white labels. See the [theme CSS](src/styles/theme/tokens.css) and [UI checks](docs/TESTING.md).
+
+The complete scope and release gates are defined in [`docs/V1_0_7_PLAN.md`](docs/V1_0_7_PLAN.md). The full documentation map is available in [`docs/README.md`](docs/README.md).
+
+---
+
+## Local OCR (V1.0.7 development)
+
+The V1.0.7 development tree integrates the local `PP-OCRv6_medium` model to:
+
+- convert scanned or image-only PDFs to TXT, Markdown and HTML;
+- extract text from PNG, JPEG, WebP, TIFF and BMP images;
+- let the user copy recognized image text to the clipboard.
+
+OCR processing must remain offline. Source images, PDF pages and recognized text must not be uploaded. The model and inference runtime will be pinned, checksum-verified and packaged locally.
+
+This implemented development path does not close the native packaged-app and
+cross-platform release gates. Existing PDF conversions with an extractable
+text layer continue to use the local text path. The current local PDFium 0.4.0
+candidate is a maintainer-only development exception, not published release
+evidence.
+
+See [`docs/V1_0_7_OCR.md`](docs/V1_0_7_OCR.md) for the product behavior, local architecture, security rules and validation matrix.
+
 ---
 
 ## Supported Formats
@@ -140,7 +185,7 @@ Linux automatic updates are enabled for builds that include the Tauri updater-si
 
 ## Privacy
 
-Conversions run on **your machine**. An internet connection may be required to download the app or install an update, but **Multi-Converter** never sends your files to the cloud.
+Conversions run on **your machine**. An internet connection may be required to download the app or install an update, but **Multi-Converter** never sends your files to the cloud. The planned V1.0.7 OCR follows the same rule: PDF pages, images and recognized text stay local.
 
 ---
 
@@ -169,6 +214,7 @@ The Windows x64 installer and macOS universal DMG bundle third-party engines for
 Key points:
 
 - **Multi-Converter** itself is licensed under **AGPL-3.0-or-later**.
+- The selected PaddleOCR project is licensed under **Apache-2.0**. Exact runtime, model and dependency notices will be added when the OCR engine is actually packaged.
 - Third-party engines remain separate software with their own licenses.
 - The **Windows x64 V1** release bundles **FFmpeg** and **ffprobe** `8.1.1-essentials_build-www.gyan.dev`, built with `--enable-gpl`: the bundled executables are treated as third-party software covered by the GPL in this distribution.
 - The Windows x64 installer and macOS universal DMG bundle **PDFium**, **LibreOffice**, **Pandoc** and **libvips**, each under their own license. Linux advanced engine redistribution must be verified separately before public release notes claim full Linux document/PDF/image coverage.
@@ -192,15 +238,17 @@ This section is for anyone who wants to run the project locally, fix a bug, sugg
 | Layer | Technology |
 | --- | --- |
 | Desktop application | Tauri 2 |
-| UI | React + TypeScript |
+| UI | Svelte 5 + TypeScript, Tailwind 4, shadcn-svelte/Bits UI |
+| Planned OCR | PP-OCRv6_medium through a local Tauri-managed runtime |
 | Backend | Rust + Cargo |
 | Frontend build | Vite |
+| Marketing site | Next.js 16 static export + React |
 | Internal scripts | Node.js |
 
 ### Prerequisites
 
 - Windows x64 for Windows development and packaging.
-- macOS 11 or newer with Xcode Command Line Tools is required for macOS packaging and validation.
+- macOS 15 or newer on Apple Silicon with Xcode Command Line Tools is required for V1.0.7 macOS packaging and validation.
 - Linux x64 with WebKitGTK 4.1 development packages is required for Linux AppImage packaging and host validation.
 - Node.js `>=24 <25` and npm `>=11 <12`.
 - Rust and Cargo.
@@ -226,6 +274,18 @@ npm run tauri:dev
 
 > `npm run dev` only starts the Vite frontend with a simulated API. To test **real conversions**, **sidecars**, the **Tauri** runtime or file system access, use `npm start` or `npm run tauri:dev`.
 
+### Running the Marketing Site
+
+The static marketing site has its own locked dependencies:
+
+```bash
+npm --prefix site install
+npm run site:dev
+```
+
+Use `npm run site:build` for a static export or `npm run site:check` for
+typechecking, the production export and the SEO audit.
+
 ### Useful Commands
 
 Recommended checks before a pull request:
@@ -235,6 +295,7 @@ npm run check
 npm run test:rust
 npm run test:pdfium-wrapper
 npm run test:pdfium-wrapper:compile
+npm run site:check
 ```
 
 `npm run check` covers installer asset generation, bundled engine validation, embedded manifest validation, i18n validation, TypeScript typechecking and engine packaging validation.
@@ -255,8 +316,7 @@ Build:
 npm run build
 npm run tauri:build
 
-# macOS only, from a Mac with both Darwin sidecar architectures staged.
-# prepare:bundled-engines creates the universal sidecars required by Tauri.
+# macOS 15+ only, from an Apple Silicon Mac with native arm64 sidecars staged.
 # The wrapper refuses this command on Windows/Linux so a DMG is never presented as cross-built.
 npm run tauri:build:macos
 
@@ -283,13 +343,18 @@ cargo test --manifest-path src-tauri/Cargo.toml --target-dir "$env:TEMP\mc-cargo
 
 ### Project Structure
 
+This repository is standalone, with its own development rules and design
+references.
+
 ```text
-src/                         React UI
+src/                         Svelte UI
 src/i18n/                    UI translations
 src-tauri/                   Tauri/Rust backend
 src-tauri/tauri.macos.conf.json
 src-tauri/binaries/          Base sidecars bundled for the current release target
 src-tauri/engines-manifest.json
+src/styles/theme/            Runtime theme files and icons
+site/                        Static Next.js marketing site and public media
 docs/                        License, security and third-party engine documentation
 tools/                       Engine technical configuration
 scripts/                     Build, validation and maintenance scripts
@@ -308,7 +373,7 @@ Generated folders (`dist`, `node_modules`, build caches, local engine sources, e
 
 The Windows x64 base engines `ffmpeg` and `ffprobe` are bundled in `src-tauri/binaries`. Advanced engines are prepared into `src-tauri/bundled-engines` and bundled as Tauri resources. Both groups are validated before each build.
 
-The macOS universal DMG must include universal FFmpeg/ffprobe sidecars. Advanced macOS engines must not be advertised unless the release workflow stages reviewed `macos-universal` entries with verified archives, licenses, notices and checksums and the final DMG passes macOS validation.
+From V1.0.7, macOS builds support Apple Silicon only; Windows x64 and Linux x64 remain supported. The V1.0.6 universal downloads above remain the published baseline until a new release is verified and published. Advanced macOS engines must not be advertised unless the release workflow stages reviewed `macos-aarch64` entries with verified archives, licenses, notices and checksums and the final DMG passes macOS validation.
 
 Restore and validate the bundled engines:
 
@@ -321,7 +386,7 @@ To work locally on engine scripts, place temporary sources under:
 
 ```text
 engine-sources/windows-x64/<engineId>/
-engine-sources/macos-universal/<engineId>/
+engine-sources/macos-aarch64/<engineId>/
 ```
 
 > **Important**

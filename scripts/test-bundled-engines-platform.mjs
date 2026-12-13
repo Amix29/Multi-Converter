@@ -3,12 +3,20 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createBundledEngineHelpers } from "./lib/bundled-engine-files.mjs";
+import { copyRustModuleTree } from "./lib/rust-source-tree.mjs";
 
 const root = process.cwd();
 const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mc-bundled-platform-"));
 const validator = path.join(root, "scripts", "validate-bundled-engines.mjs");
+const preparerSource = fs.readFileSync(path.join(root, "scripts", "prepare-bundled-engines.mjs"), "utf8");
+const pdfiumPackageSource = fs.readFileSync(path.join(root, "scripts", "lib", "pdfium-package.mjs"), "utf8");
 
 try {
+  assert.match(preparerSource, /validateLockedPdfiumTree\(rootDir, pdfiumLock, pdfiumFixtureRoot\)/,
+    "bundled engine preparation must reject a stale PDFium tree before reusing it");
+  assert.match(pdfiumPackageSource, /--inspect-text/, "PDFium health checks must exercise text extraction for conversion and OCR");
+  testPlaceholderClassifiers();
   writeFixture();
   runValidator("windows-x64");
   runLinuxValidatorFailsWithNonElfSidecar();
@@ -25,14 +33,27 @@ try {
 
 console.log("Bundled engine platform tests passed.");
 
+function testPlaceholderClassifiers() {
+  const helpers = createBundledEngineHelpers({
+    root,
+    platform: "windows-x64",
+    ffmpegVersion: "8.1.1",
+  });
+  assert.equal(helpers.isPlaceholderUrl("REPLACE_WITH_RELEASE_BASE_URL/engine.zip"), true);
+  assert.equal(helpers.isPlaceholderUrl("https://example.invalid/engine.zip"), false);
+  assert.equal(helpers.isPlaceholderSha("REPLACE_WITH_SHA256"), true);
+  assert.equal(helpers.isPlaceholderSha("a".repeat(64)), false);
+  assert.equal(typeof helpers.ensureExecutable, "function", "sidecar preparation must receive the platform executable helper");
+}
+
 function writeFixture() {
   const binariesDir = path.join(fixtureRoot, "src-tauri", "binaries");
   const bundledEnginesDir = path.join(fixtureRoot, "src-tauri", "bundled-engines");
-  const rustSrcDir = path.join(fixtureRoot, "src-tauri", "src");
   fs.mkdirSync(binariesDir, { recursive: true });
   fs.mkdirSync(bundledEnginesDir, { recursive: true });
-  fs.mkdirSync(rustSrcDir, { recursive: true });
-  fs.copyFileSync(path.join(root, "src-tauri", "src", "engines.rs"), path.join(rustSrcDir, "engines.rs"));
+  fs.mkdirSync(path.join(fixtureRoot, "tools"), { recursive: true });
+  fs.copyFileSync(path.join(root, "tools", "platform-runtime-provenance-lock.json"), path.join(fixtureRoot, "tools", "platform-runtime-provenance-lock.json"));
+  copyRustModuleTree(root, fixtureRoot, "engines");
   linkFixtureBinary("ffmpeg-x86_64-pc-windows-msvc.exe");
   linkFixtureBinary("ffprobe-x86_64-pc-windows-msvc.exe");
   fs.writeFileSync(
