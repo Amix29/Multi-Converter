@@ -85,6 +85,25 @@ describe("production objective routing", () => {
     expect(original.result?.outputPath).toBe("output.jpg");
     expect(model.updateQuality(changed, "high")).toBe(changed);
   });
+  it("computes a whole-MB floor for the selected streams and the most demanding batch member", () => {
+    const short = { ...file(".mp4"), selectedFormat: "webm" };
+    const info = short.videoInfo!;
+    const extra = { ...info.tracks[0], index: 2, language: "eng" };
+    const long = { ...short, videoInfo: { ...info, durationSeconds: 120, tracks: [...info.tracks, extra] } };
+    const settings = sizeLimit.updateVideoSizeLimit(short, 10).videoSettings!;
+    expect(sizeLimit.minimumVideoMB(short)).toBe(1);
+    expect(sizeLimit.minimumVideoMB(long)).toBe(7);
+    expect(sizeLimit.minimumVideoMB(long, { ...settings, language: "FRA" })).toBe(5);
+    expect(sizeLimit.minimumVideoMB(long, { ...settings, tracks: [2] })).toBe(5);
+    expect(sizeLimit.minimumVideoMB(long, { ...settings, audio: "none" })).toBe(2);
+    expect(sizeLimit.minimumVideoMB(long, { ...settings, audioKbps: 96 })).toBe(5);
+    expect(sizeLimit.videoRateRange([long, short], settings)[0]).toBe(7);
+    expect(sizeLimit.updateVideoSizeLimit(long, 6)).toBe(long);
+    expect(sizeLimit.updateVideoSizeLimit(long, 7).videoSettings?.value).toBe(7);
+    const silent = { ...info, tracks: [], durationSeconds: 73.6 };
+    expect(sizeLimit.minimumVideoMB({ ...short, videoInfo: silent })).toBe(1);
+    expect(sizeLimit.minimumVideoMB({ ...short, videoInfo: { ...silent, durationSeconds: 73.61 } })).toBe(2);
+  });
   it("invalidates a completed video when its ceiling changes and restores its quality when cleared", () => {
     const source: FileItem = { ...file(".mp4"), selectedFormat: "webm", convertedFormat: "webm", qualityProfile: "high" };
     const capped = sizeLimit.updateVideoSizeLimit(source, 8);

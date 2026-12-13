@@ -51,11 +51,24 @@ cover artwork and alternate video streams are outside these profiles.
 
 ## Set a maximum file size
 
-In **Convert** or **Compress**, enter a whole number from 1 to 100,000 in
+In **Convert** or **Compress**, enter a whole number up to 100,000 in
 **Maximum size**, above the file's quality controls. One MB equals 1,000,000
 bytes. Leave the field empty to remove the ceiling. The same value is editable
 in **Video settings → Video → Rate control → Maximum size**. H.264 and VP9
 support this mode when re-encoding with a lossy profile.
+
+The smallest allowed value depends on the clip duration and selected audio
+tracks. If the limit is too low, **Use minimum** applies the displayed value.
+The app leaves a typed limit unchanged until you accept a different value.
+Use the minus and plus buttons or the arrow keys to adjust it by one MB.
+The batch dialog uses the highest required minimum among the selected files.
+
+For a known duration the lower bound is
+`max(1, ceil(seconds × (100 + selectedAudioTracks × audioKbps) / 7360))`.
+This reserves 100 kb/s for video and 8% of the budget for overhead. Without
+duration metadata the UI retains the 1 MB input floor and the native encoder
+checks the duration again. The minimum allows an encoding attempt. Container
+overhead, subtitles or encoder behavior can still make a file exceed the cap.
 
 A change to the batch quality or a switch to a compatible output format or
 codec keeps the file's ceiling. The previous simple quality remains available

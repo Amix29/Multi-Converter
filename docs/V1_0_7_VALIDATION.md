@@ -1,5 +1,23 @@
 # Multi-Converter V1.0.7 Validation
 
+## 2026-12-13 — Local compact layout and video limit checks
+
+- Windows x64 and Ubuntu x64 under WSL2 passed all three targeted Rust
+  tests and the native driver fixture. For 120 seconds and one 160 kb/s
+  audio track, 1 MB and 4 MB were refused. At the 5 MB minimum the estimate
+  was 4,750,000 bytes. Windows produced 4,390,863 bytes and Ubuntu produced
+  4,390,748 bytes. Both outputs retained audio, video and full duration.
+  Disabling audio reduced the reported minimum to 2 MB.
+- The six new Chromium cases passed on both hosts. The combined compact
+  and video settings suite passed 31 cases per host with one intentional
+  mobile duplicate skipped. Windows passed all 95 unit tests, type checks,
+  production bundle validation, workflow checks and Clippy. Ubuntu passed
+  the 14 objective tests.
+- A separate local Windows Tauri build displayed a simulated 1.0.6 to 1.0.7
+  update. This checks appearance only. The simulation stays outside the
+  production source tree. No updater installation, GitHub run or macOS
+  validation was performed for this change.
+
 ## 2026-12-12 — Installed desktop validation
 
 - Tested the guarded launcher selection on six external tools, including an

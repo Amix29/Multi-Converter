@@ -35,6 +35,7 @@ pub struct VideoInfo {
     height: u64,
     hdr: bool,
     vp9_high_depth: bool,
+    duration_seconds: Option<f64>,
     pixel_format: String,
     tracks: Vec<tracks::Track>,
 }
@@ -55,6 +56,7 @@ pub(in crate::converters) fn video_info(
         height: stream["height"].as_u64()?,
         hdr: hdr(stream),
         vp9_high_depth: formats.vp9_high_depth(app),
+        duration_seconds: duration(probe).ok(),
         pixel_format: stream["pix_fmt"].as_str().unwrap_or_default().into(),
         tracks,
     })

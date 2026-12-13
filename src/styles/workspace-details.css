@@ -234,3 +234,20 @@
     }
   }
 }
+
+@media (max-width: 440px) {
+  .workspace-file-settings .numeric-field { grid-column: 1 / -1; }
+}
+
+.use-minimum {
+  padding: 4px 10px;
+  min-height: 28px;
+  border: 1px solid var(--vlm-accent);
+  color: var(--vlm-accent);
+  background: var(--vlm-accent-soft);
+  border-radius: var(--vlm-radius-pill);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.use-minimum:hover { text-decoration: underline; }

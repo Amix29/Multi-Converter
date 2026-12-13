@@ -19,6 +19,7 @@ from zipfile import BadZipFile
 
 from expectations import ALL, COMPRESSIBLE, DOCUMENTS, EXTENSION, FIXTURES, targets
 from verify_outputs import jpeg_luma_quantization, require, run, verify
+from verify_video_minimum import exercise_video_minimum
 from verify_video_profiles import exercise_video_profiles
 from verify_video_stress import exercise_video_stress
 
@@ -194,6 +195,7 @@ def reject_invalid_jobs(call, root, report):
 
 
 def exercise_video(call, report, tools, root, extended):
+    report["videoMinimum"] = exercise_video_minimum(call, tools, root / "video-minimum")
     report["videoProfiles"] = exercise_video_profiles(call, tools, root / "video-profiles")
     report["videoStress"] = []
     exercise_video_stress(call, tools, root / "video-stress", report["videoStress"], extended)

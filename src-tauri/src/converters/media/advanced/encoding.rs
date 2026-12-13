@@ -269,6 +269,27 @@ fn avc_level(settings: &VideoSettings, source: &Value) -> Result<()> {
     Ok(())
 }
 
+// Decimal MB, with eight percent reserved for muxing and encoder overhead.
+// Keep the inverse calculation in videoSizeLimit.ts in sync.
+const USABLE_KILOBITS_PER_MB: f64 = 7_360.0;
+const MIN_VIDEO_KBPS: u64 = 100;
+
+fn size_bitrate(mb: u32, seconds: f64, audio_count: usize, audio_kbps: u32) -> Result<u64> {
+    let reserved = audio_count as u64 * u64::from(audio_kbps);
+    let minimum = (seconds * (MIN_VIDEO_KBPS + reserved) as f64 / USABLE_KILOBITS_PER_MB)
+        .ceil()
+        .max(1.0) as u64;
+    if u64::from(mb) < minimum {
+        return Err(invalid(&format!(
+            "La taille maximale est incompatible avec la durée et les pistes audio. Minimum : {minimum} Mo."
+        )));
+    }
+    let budget = (f64::from(mb) * USABLE_KILOBITS_PER_MB / seconds) as u64;
+    Ok(budget
+        .saturating_sub(reserved)
+        .clamp(MIN_VIDEO_KBPS, 200_000))
+}
+
 pub(super) fn rate(
     settings: &VideoSettings,
     codec: &Codec,
@@ -294,14 +315,12 @@ pub(super) fn rate(
                 return Err(invalid("La taille maximale exige un débit audio réglable."));
             }
             let cap = u64::from(settings.value) * 1_000_000;
-            let reserved = audio_count as u64 * u64::from(settings.audio_kbps);
-            let budget = (cap as f64 * 8.0 * 0.92 / duration(probe)? / 1000.0) as u64;
-            let bitrate = budget.saturating_sub(reserved).min(200_000);
-            if bitrate < 100 {
-                return Err(invalid(
-                    "La taille maximale est incompatible avec la durée et les pistes audio.",
-                ));
-            }
+            let bitrate = size_bitrate(
+                settings.value,
+                duration(probe)?,
+                audio_count,
+                settings.audio_kbps,
+            )?;
             args.extend(["-b:v".into(), format!("{bitrate}k")]);
             Ok(Some(cap))
         }

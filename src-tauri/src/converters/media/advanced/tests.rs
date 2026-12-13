@@ -39,3 +39,33 @@ fn impossible_size_budget_and_low_profile_level_are_rejected_in_preflight() {
     level.height = 720;
     assert!(plan(&level, "mp4", &source("5")).is_ok());
 }
+
+#[test]
+fn size_minimum_tracks_duration_selection_and_exact_boundary() {
+    let mut config = settings();
+    assert!(plan(&config, "mp4", &source("73.6")).is_ok());
+    assert!(plan(&config, "mp4", &source("73.600001")).is_err());
+    config.audio = "encode".into();
+    config.audio_kbps = 160;
+    let mut probe = source("120");
+    probe["streams"].as_array_mut().unwrap().push(json!({
+        "index": 2, "codec_type": "audio", "codec_name": "aac", "tags": {"language": "eng"}
+    }));
+    for (language, minimum) in [("", 7), ("fra", 5)] {
+        config.language = language.into();
+        config.value = minimum - 1;
+        assert!(plan(&config, "mp4", &probe).is_err());
+        config.value = minimum;
+        assert!(plan(&config, "mp4", &probe).is_ok());
+    }
+    config.language.clear();
+    config.audio_kbps = 320;
+    config.tracks = Some(vec![1]);
+    config.value = 6;
+    assert!(plan(&config, "mp4", &probe).is_err());
+    config.value = 7;
+    assert!(plan(&config, "mp4", &probe).is_ok());
+    config.audio = "none".into();
+    config.value = 2;
+    assert!(plan(&config, "mp4", &probe).is_ok());
+}

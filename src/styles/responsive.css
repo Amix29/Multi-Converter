@@ -279,7 +279,8 @@
     width: 100%;
     max-height: calc(100vh - 24px);
     border-radius: var(--vlm-radius-xl);
-    overflow: auto;
+    padding: 18px;
+    gap: 12px;
   }
 
   .settings-grid {

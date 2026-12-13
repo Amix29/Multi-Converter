@@ -20,7 +20,8 @@
   import type { VideoSettings } from "../../lib/api/video";
   import type { FileItem } from "../types";
   import { objectiveTargets, type Objective } from "./objectives";
-  import { codecLabels, defaultVideo, loadVideoPresets, MAX_VIDEO_PRESETS, portableVideo, rateRange, retargetVideo, retargetVideoSize, standardPresets, updateVideoPresets, videoCodecs, withCodec } from "./videoSettings";
+  import { videoRateRange } from "../conversion/videoSizeLimit";
+  import { codecLabels, defaultVideo, loadVideoPresets, MAX_VIDEO_PRESETS, portableVideo, retargetVideo, retargetVideoSize, standardPresets, updateVideoPresets, videoCodecs, withCodec } from "./videoSettings";
 
   let { files, language, goal, onClose, onApply }: {
     files: FileItem[];
@@ -91,7 +92,7 @@
     (item) => item.name === presetName.trim() && (presetAction !== "rename" || item.name !== selectedPreset?.name),
   ));
   const presetLimit = $derived(saved.length >= MAX_VIDEO_PRESETS);
-  const valueRange = $derived(rateRange(settings.codec, settings.rate));
+  const valueRange = $derived(videoRateRange(files, settings));
 
   function clearStatus() {
     error = "";
@@ -100,6 +101,10 @@
 
   function changeSettings(next: VideoSettings) {
     if (presetAction !== "save") presetAction = null;
+    if (next.rate === "size" && settings.rate !== "size") {
+      const [min, max] = videoRateRange(files, next);
+      if (min <= max) next = { ...next, value: Math.max(min, next.value) };
+    }
     settings = next;
     preset = "";
     clearStatus();
@@ -296,7 +301,7 @@
             {#each tabs as item (item.id)}
               <Tabs.Content value={item.id} class="video-tab-panel" tabindex={-1}>
                 {#if section === item.id}
-                  <VideoSettingsFields {vp9HighDepth} {language} {target} {settings} {targets} {audioTracks} {languages}
+                  <VideoSettingsFields range={valueRange} {vp9HighDepth} {language} {target} {settings} {targets} {audioTracks} {languages}
                     hdr={files.some((file) => file.videoInfo?.hdr)} {portal} disabled={checking} {section} {numberError}
                     onTarget={changeTarget} onChange={changeSettings} />
                 {/if}
@@ -397,7 +402,7 @@
   }
   .video-settings-form :global(.video-tab-list button:hover:not(:disabled)) { color: var(--fg); }
   .video-settings-form :global(.video-tab-list button[data-state="active"]) { color: var(--accent-strong); background: var(--surface); box-shadow: 0 1px 3px color-mix(in srgb, var(--fg) 20%, transparent); }
-  .video-settings-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .video-settings-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; }
   .video-settings-controls { min-width: 0; padding: 15px 22px 16px; margin: 0; border: 0; }
   .video-settings-controls :global(.video-tab-panel:not([hidden])) { display: grid; gap: 14px; }
   .video-settings-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; flex: none; gap: 12px; padding: 12px 22px; border-top: 1px solid var(--border); }
