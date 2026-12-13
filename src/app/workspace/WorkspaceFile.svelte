@@ -14,7 +14,7 @@
   import type { QualityProfile, MediaMode } from "../../lib/api";
   import { t, type LanguageCode } from "../../i18n";
   import { formatBytes } from "../conversion/model";
-  import { canSetVideoSizeLimit, currentVideoSizeLimit } from "../conversion/videoSizeLimit";
+  import { canSetVideoSizeLimit, currentVideoSizeLimit, minimumVideoMB } from "../conversion/videoSizeLimit";
   import { objectiveTargets, type Objective } from "./objectives";
   import FormatOptions from "../screens/FormatOptions.svelte";
   import FormatSelect from "../components/FormatSelect.svelte";
@@ -72,6 +72,10 @@
   let targets = $derived(objectiveTargets(file, goal));
   const showSizeLimit = $derived(goal !== "ocr" && canSetVideoSizeLimit(file, file.qualityProfile ?? quality));
   const sizeLimit = $derived(currentVideoSizeLimit(file));
+  const minimum = $derived(showSizeLimit ? minimumVideoMB(file) : 1);
+  const belowMinimum = $derived(showSizeLimit && (invalidSizeLimit !== undefined
+    ? invalidSizeLimit !== "" && Number(invalidSizeLimit) < minimum
+    : sizeLimit !== null && sizeLimit < minimum));
   const exportKind = $derived(file.categoryId === "images" ? "image" : file.sourceFormat === "pdf" ? "pdf" : "audio");
   const showExport = $derived(presetTargets(file, goal, exportKind).length > 0
     && (file.categoryId !== "video" || ["wav", "flac", "m4a", "mp3"].includes(file.selectedFormat ?? "")));
@@ -158,14 +162,26 @@
         </p>{/if}
       {#if showSizeLimit && sizeForm && onSizeLimit}
         {#key file.selectedFormat}
-          <VideoSizeLimit {language} value={sizeLimit} invalidValue={invalidSizeLimit} form={sizeForm}
+          <VideoSizeLimit {language} min={minimum} value={sizeLimit} invalidValue={invalidSizeLimit} form={sizeForm}
             onInvalid={(value) => onInvalidSizeLimit?.(file, value)} onChange={(size) => {
               if (size !== sizeLimit) onSizeLimit?.(file.id, size);
             }} />
         {/key}
       {/if}
       {@render profileOptions()}
-      <SizeComparison {file} {language} {quality} />
+      {#if belowMinimum && onSizeLimit}
+        <div class="size-comparison" data-testid="size-comparison" role="status">
+          <strong>{t(language, "video.minimum", { min: minimum })}</strong>
+          {#if minimum <= 100000}
+            <button type="button" class="use-minimum" onclick={() => {
+              onInvalidSizeLimit?.(file, undefined);
+              onSizeLimit?.(file.id, minimum);
+            }}>{t(language, "video.useMinimum")}</button>
+          {/if}
+        </div>
+      {:else if invalidSizeLimit === undefined}
+        <SizeComparison {file} {language} {quality} />
+      {/if}
     </div>
   {/if}
   <div class="workspace-remove workspace-file-actions">

@@ -8,7 +8,7 @@
   import type { QualityProfile, MediaMode } from "../../lib/api";
   import { objectiveTargets, type Objective } from "./objectives";
   import { createVirtualWindow } from "../conversion/virtualWindow.svelte";
-  import { canSetVideoSizeLimit, currentVideoSizeLimit } from "../conversion/videoSizeLimit";
+  import { canSetVideoSizeLimit, currentVideoSizeLimit, minimumVideoMB } from "../conversion/videoSizeLimit";
   import WorkspaceFile from "./WorkspaceFile.svelte";
   import VideoSettingsDialog from "./VideoSettingsDialog.svelte";
   import ExportPresetDialog from "./ExportPresetDialog.svelte";
@@ -54,7 +54,11 @@
     else next.set(file.id, { target: file.selectedFormat, limit: currentVideoSizeLimit(file), value });
     invalidSizeLimits = next;
   }
-  const invalidFile = $derived(props.files.find((file) => invalidSizeLimit(file) !== undefined));
+  const invalidFile = $derived(props.files.find((file) => {
+    if (invalidSizeLimit(file) !== undefined) return true;
+    const value = currentVideoSizeLimit(file);
+    return value !== null && value < minimumVideoMB(file);
+  }));
   function applyVideoSettings(ids: string[], target: string, settings?: VideoSettings) {
     if (ids.some((id) => invalidSizeLimits.has(id))) {
       const next = new Map(invalidSizeLimits);
@@ -233,7 +237,9 @@
   <form id={sizeForm} onsubmit={(event) => { event.preventDefault(); if (ready) props.onStart(); }}></form>
   <footer class="workspace-actions">
     {#if invalidFile}
-      <p class="workspace-size-error" role="status">{t(props.language, "video.invalidSizeLimit", { name: invalidFile.name })}</p>
+      <p class="workspace-size-error" role="status">{#if Number(invalidSizeLimit(invalidFile) ?? currentVideoSizeLimit(invalidFile)) < minimumVideoMB(invalidFile)}
+        {invalidFile.name} · {t(props.language, "video.minimum", { min: minimumVideoMB(invalidFile) })}
+      {:else}{t(props.language, "video.invalidSizeLimit", { name: invalidFile.name })}{/if}</p>
     {/if}
     <button type="submit" form={sizeForm} class="primary-button" disabled={!ready}
       >{t(props.language, `goal.${props.goal}`)}<ArrowRight size={18} /></button

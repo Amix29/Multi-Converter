@@ -2,6 +2,21 @@
 
 This document describes the current desktop release test split by platform. The published baseline is V1.0.6 on Windows x64, universal macOS and Linux x64. V1.0.7 is in development with conversion and local `PP-OCRv6_medium` OCR; see `V1_0_7_PLAN.md` for scope and `V1_0_7_VALIDATION.md` for the combined gate. Use this document to avoid false confidence from checks that ran on only one operating system.
 
+## Compact layout and video limits
+
+Run `npm run build:frontend:preview` and then
+`npx playwright test tests/e2e/compact-controls.spec.ts --workers=1`.
+The desktop and mobile cases cover scrollable settings, long update notes,
+accessible numeric controls, estimates and a change in audio selection.
+The Windows UI suite includes these cases. The native conversion workflow
+runs them on Linux and macOS after the native tests.
+
+With real host tools staged, run
+`python -X utf8 -B tools/format-tests/verify_video_minimum.py` from the root.
+The native format suite also records this result under `videoMinimum`. It
+creates a two-minute clip, compares preflight and export rejection, and
+checks the actual accepted file's duration, stream types and size.
+
 ## Test packages on codex/test
 
 A full Build stages engine inputs once per host. The conversion matrix and

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import NumberField from "../components/NumberField.svelte";
   import ChoiceSelect from "../components/ChoiceSelect.svelte";
   import { t, type LanguageCode } from "../../i18n";
   import type { ExportSettings } from "../../lib/api/exportSettings";
@@ -41,19 +42,13 @@
     onchange={(event) => onChange({ ...audio, metadata: event.currentTarget.checked })} />{t(language, "video.metadata")}</label>
 {:else if settings.kind === "image"}
   {@const image = settings}
-  <label>{t(language, "preset.maxWidth")}
-    <input type="number" min="0" max="16384" step="1" value={image.maxWidth || ""}
-      placeholder={source} oninput={(event) => onChange({ ...image, maxWidth: event.currentTarget.valueAsNumber || 0 })} />
-  </label>
-  <label>{t(language, "video.height")}
-    <input type="number" min="0" max="16384" step="1" value={image.maxHeight || ""}
-      placeholder={source} oninput={(event) => onChange({ ...image, maxHeight: event.currentTarget.valueAsNumber || 0 })} />
-  </label>
+  <NumberField {language} label={t(language, "preset.maxWidth")} min={0} max={16384}
+    value={image.maxWidth || null} placeholder={source} onValue={(value) => onChange({ ...image, maxWidth: value ?? 0 })} />
+  <NumberField {language} label={t(language, "video.height")} min={0} max={16384}
+    value={image.maxHeight || null} placeholder={source} onValue={(value) => onChange({ ...image, maxHeight: value ?? 0 })} />
   {#if imageLossy}
-    <label>{t(language, "preset.quality")}
-      <input type="number" min="1" max="100" step="1" value={image.quality}
-        oninput={(event) => onChange({ ...image, quality: event.currentTarget.valueAsNumber || 0 })} />
-    </label>
+    <NumberField {language} label={t(language, "preset.quality")} min={1} max={100}
+      value={image.quality} onValue={(value) => onChange({ ...image, quality: value ?? 0 })} />
   {:else}
     {@render numberChoice(t(language, "preset.depth"), image.depth, [0, 8, 16],
       (value) => value ? `${value} bits` : source, (depth) => onChange({ ...image, depth }))}
@@ -81,8 +76,6 @@
 
 <style>
   label { display: grid; align-content: start; gap: 7px; color: var(--fg); font-size: .82rem; font-weight: 650; min-width: 0; }
-  input[type="number"] { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--control-border);
-    border-radius: 12px; color: var(--fg); background: var(--surface); font: inherit; }
   .preset-checkbox { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; min-height: 34px; }
   .preset-checkbox input { accent-color: var(--accent); width: 16px; height: 16px; }
   .pdf-confidence { grid-column: 1 / -1; }

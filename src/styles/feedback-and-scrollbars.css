@@ -1,6 +1,8 @@
 @media (max-width: 760px) {
   .update-dialog {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    gap: 14px;
     width: min(100%, calc(100vw - 24px));
     max-height: calc(100vh - 24px);
     padding: 20px;
@@ -13,14 +15,25 @@
   }
 
   .update-version-hero {
-    grid-row: auto;
-    min-height: 0;
+    display: none;
   }
 
   .update-release-notes {
-    min-height: min(360px, 42vh);
-    max-height: min(460px, calc(100vh - 360px));
+    padding: 14px;
   }
+
+  .update-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-height: 480px) {
+  .update-dialog {
+    padding: 16px;
+    gap: 10px;
+    overflow: auto;
+  }
+  .update-release-notes { min-height: 100px; }
 }
 
 .update-reminder {
@@ -351,46 +364,4 @@
   border-radius: inherit;
   background: var(--vlm-accent);
   animation: importProgress 1s ease-in-out infinite;
-}
-
-.rail-scroll,
-.format-results,
-.job-list,
-.file-lane {
-  scrollbar-color: var(--vlm-border-strong) transparent;
-  scrollbar-width: thin;
-}
-
-.rail-scroll::-webkit-scrollbar,
-.format-results::-webkit-scrollbar,
-.job-list::-webkit-scrollbar,
-.file-lane::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.rail-scroll::-webkit-scrollbar-thumb,
-.format-results::-webkit-scrollbar-thumb,
-.job-list::-webkit-scrollbar-thumb,
-.file-lane::-webkit-scrollbar-thumb {
-  border: 3px solid var(--vlm-canvas);
-  border-radius: var(--vlm-radius-pill);
-  background: var(--vlm-border-strong);
-  background-clip: padding-box;
-}
-
-.rail-scroll::-webkit-scrollbar-thumb:hover,
-.format-results::-webkit-scrollbar-thumb:hover,
-.job-list::-webkit-scrollbar-thumb:hover,
-.file-lane::-webkit-scrollbar-thumb:hover {
-  background: var(--vlm-accent);
-  background-clip: padding-box;
-}
-
-.rail-scroll::-webkit-scrollbar-track,
-.format-results::-webkit-scrollbar-track,
-.job-list::-webkit-scrollbar-track,
-.file-lane::-webkit-scrollbar-track {
-  border-radius: var(--vlm-radius-pill);
-  background: transparent;
 }

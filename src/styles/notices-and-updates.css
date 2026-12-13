@@ -95,10 +95,11 @@
 
 .update-dialog {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+  grid-template-columns: minmax(0, 1fr) minmax(240px, auto);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   align-items: start;
   gap: 20px 28px;
-  width: min(1120px, calc(100vw - 56px));
+  width: min(940px, calc(100vw - 56px));
   max-height: calc(100vh - 40px);
   overflow: hidden;
   padding: 32px;
@@ -113,6 +114,7 @@
 }
 
 .update-dialog h2 {
+  font-weight: var(--vlm-weight-bold);
   margin: 4px 0 0;
   font-size: var(--vlm-text-h3);
   line-height: var(--vlm-leading-h3);
@@ -137,7 +139,7 @@
   grid-row: 1 / span 2;
   display: grid;
   gap: 6px;
-  min-height: 132px;
+  min-height: 110px;
   align-content: center;
   padding: 18px;
   border: 1px solid var(--vlm-accent-border);
@@ -168,15 +170,17 @@
   grid-column: 1 / -1;
   display: grid;
   gap: 12px;
-  min-height: min(520px, 54vh);
-  max-height: min(660px, calc(100vh - 300px));
+  min-height: 0;
+  max-height: min(560px, 55vh);
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   overflow: auto;
   padding: 18px 20px;
   border: 1px solid var(--vlm-border);
   border-radius: var(--vlm-radius-md);
   background: var(--vlm-canvas-subtle);
-  scrollbar-color: var(--vlm-accent) var(--vlm-accent-soft);
-  scrollbar-width: thin;
 }
 
 .update-release-notes strong {
@@ -184,36 +188,11 @@
   font-size: 14px;
 }
 
-.update-release-notes::-webkit-scrollbar {
-  width: 12px;
-}
-
-.update-release-notes::-webkit-scrollbar-track {
-  margin: 12px 0;
-  border-radius: var(--vlm-radius-pill);
-  background: var(--vlm-accent-soft);
-}
-
-.update-release-notes::-webkit-scrollbar-thumb {
-  min-height: 54px;
-  border: 3px solid var(--vlm-canvas-subtle);
-  border-radius: var(--vlm-radius-pill);
-  background: var(--vlm-accent);
-}
-
-.update-release-notes::-webkit-scrollbar-thumb:hover {
-  background: var(--vlm-accent-hover);
-}
-
-.update-release-notes::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
 .release-note-content {
   display: grid;
   max-width: 92ch;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -231,6 +210,10 @@
 .release-note-content h4 {
   font-size: 14px;
 }
+
+.release-note-content ul { list-style: disc; }
+.release-note-content ol { list-style: decimal; }
+.release-note-content li::marker { color: var(--vlm-accent-strong); }
 
 .release-note-content ul,
 .release-note-content ol {
@@ -325,6 +308,7 @@
 }
 
 .release-link {
+  align-self: center;
   grid-column: 1;
   width: fit-content;
   color: var(--vlm-accent-strong);

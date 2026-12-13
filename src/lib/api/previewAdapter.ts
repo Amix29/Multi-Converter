@@ -206,6 +206,10 @@ export function createPreviewApi(): MultiConverterApi {
       const file = (await this.describePaths([request.inputPath])).files[0];
       if (!file) throw new Error("Unsupported preview source");
       const inputBytes = file.size;
+      if (request.videoSettings?.rate === "size") {
+        const cap = request.videoSettings.value * 950_000;
+        return { inputBytes, outputBytes: request.operation === "compress" ? Math.min(inputBytes, cap) : cap, estimated: true };
+      }
       const ratio = { compact: 0.28, balanced: 0.52, high: 0.84, lossless: 1.4 }[request.qualityProfile];
       return { inputBytes, outputBytes: Math.round(inputBytes * (request.operation === "compress" ? Math.min(1, ratio) : ratio)), estimated: ["audio", "video"].includes(file.categoryId) };
     },

@@ -53,6 +53,7 @@ export function makePreviewFile(name: string, extension: string, size: number): 
     warnings: [],
     targets: previewTargetsForExtension(normalizedExtension),
     videoInfo: categoryId === "video" ? {
+      durationSeconds: new URLSearchParams(globalThis.location?.search).get("mockLongVideo") === "1" ? 120 : 8,
       vp9HighDepth: new URLSearchParams(globalThis.location?.search).get("mockVp9EightBit") !== "1",
       width: 1920, height: 1080, hdr: false, pixelFormat: "yuv420p",
       tracks: [{ index: 1, kind: "audio", codec: "aac", language: "fra", title: "", channels: 2, cover: false }],

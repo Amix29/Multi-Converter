@@ -4,11 +4,13 @@
   import type { VideoCodec, VideoRate, VideoSettings, VideoTrack } from "../../lib/api/video";
   import type { TargetFormat } from "../../lib/api";
   import ChoiceSelect from "../components/ChoiceSelect.svelte";
-  import { codecLabels, profiles, rateRange, videoCodecs, videoRates, withCodec, withVideoRate } from "./videoSettings";
+  import NumberField from "../components/NumberField.svelte";
+  import { codecLabels, profiles, videoCodecs, videoRates, withCodec, withVideoRate } from "./videoSettings";
 
   let {
-    vp9HighDepth, language, target, settings, targets, audioTracks, languages, hdr, portal, disabled, section, numberError, onTarget, onChange,
+    range, vp9HighDepth, language, target, settings, targets, audioTracks, languages, hdr, portal, disabled, section, numberError, onTarget, onChange,
   }: {
+    range: [number, number, number];
     vp9HighDepth: boolean;
     language: LanguageCode;
     target: string;
@@ -36,7 +38,6 @@
   const levels = ["3.0", "3.1", "4.0", "4.1", "4.2", "5.0", "5.1", "5.2"];
   const frames = [["24000/1001", "23.976"], ["24", "24"], ["25", "25"], ["30000/1001", "29.97"],
     ["30", "30"], ["50", "50"], ["60000/1001", "59.94"], ["60", "60"]];
-  let range = $derived(rateRange(settings.codec, settings.rate));
   let rates = $derived(videoRates(settings.codec));
 
   function update(patch: Partial<VideoSettings>) {
@@ -92,19 +93,16 @@
       <div class="video-setting-grid">
         {@render choice(label("rate"), settings.rate, rates.map((value) => ({ value, label: label(value) })),
           (value) => changeRate(value as VideoRate))}
-        <label class="video-number">
-          <span>{label(settings.rate === "quality" ? "crf" : settings.rate)}</span>
-          <span class="video-number-control">
-            <input aria-invalid={numberError || undefined}
-              aria-describedby={numberError ? "video-setting-error" : settings.rate === "bitrate" ? undefined : "video-rate-help"}
-              type="number" min={range[0]} max={range[1]} required
-              value={Number.isFinite(settings.value) ? settings.value : ""}
-              oninput={(event) => update({ value: event.currentTarget.valueAsNumber })} />
-            {#if settings.rate !== "quality"}<span>{settings.rate === "size" ? (language === "fr" ? "Mo" : "MB") : label("kbps")}</span>{/if}
-          </span>
-        </label>
+        <NumberField {language} label={label(settings.rate === "quality" ? "crf" : settings.rate)}
+          invalid={numberError} min={range[0]} max={range[1]} required
+          describedBy={numberError ? "video-setting-error" : settings.rate === "bitrate" ? undefined : "video-rate-help"}
+          value={Number.isFinite(settings.value) ? settings.value : null}
+          unit={settings.rate === "quality" ? undefined : settings.rate === "size" ? (language === "fr" ? "Mo" : "MB") : label("kbps")}
+          onValue={(value) => update({ value: value ?? NaN })} />
       </div>
-      {#if settings.rate !== "bitrate"}<p id="video-rate-help">{label(settings.rate === "size" ? "sizeHint" : "qualityHint")}</p>{/if}
+      {#if settings.rate !== "bitrate"}<p id="video-rate-help">{#if settings.rate === "size"}
+          {t(language, "video.minimum", { min: range[0] })} · {label("sizeHint")}
+        {:else}{label("qualityHint")}{/if}</p>{/if}
     </fieldset>
   {/if}
   {#if settings.codec !== "ffv1"}
@@ -176,11 +174,6 @@
   .video-rate { min-width: 0; margin: 0; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
   legend { color: var(--fg-2); padding-inline: 5px; font-size: .81rem; font-weight: 750; }
   .video-rate p { margin: 8px 0 0; color: var(--muted); font-size: .79rem; }
-  .video-number { display: grid; gap: 8px; align-content: start; color: var(--fg-2); font: 750 13px/1.4 var(--font-body); }
-  .video-number-control { display: flex; align-items: center; gap: 8px; padding: 0 10px; min-height: 44px; border: 1px solid var(--control-border); border-radius: 12px; background: var(--surface); }
-  .video-number-control:focus-within { outline: 2px solid var(--focus); outline-offset: 3px; }
-  .video-number-control input { min-width: 0; width: 100%; padding: 0; border: 0; outline: none; background: transparent; color: var(--fg); font-variant-numeric: tabular-nums; }
-  .video-number-control > span { flex: none; font-weight: 550; color: var(--muted); }
   .video-details { border: 1px solid var(--border); border-radius: 14px; }
   .video-details summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: inherit; cursor: pointer; list-style: none; }
   .video-details summary::-webkit-details-marker { display: none; }
