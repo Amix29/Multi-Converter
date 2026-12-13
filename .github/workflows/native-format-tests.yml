@@ -271,7 +271,7 @@ jobs:
       - name: Check compact controls, scrolling and video limits
         run: |
           npm run build:frontend:preview
-          npx playwright test tests/e2e/compact-controls.spec.ts --workers=1
+          npx playwright test tests/e2e/compact-controls.spec.ts tests/e2e/workspace-polish.spec.ts --workers=1
 
   package:
     needs: stage

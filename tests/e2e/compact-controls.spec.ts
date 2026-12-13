@@ -105,3 +105,33 @@ test("update notes scroll without pushing the actions out of the dialog", async 
   await dialog.getByRole("button", { name: "Annuler" }).click();
   await expect(page.getByTestId("update-reminder")).toBeVisible();
 });
+
+test("a narrow video batch keeps the full number and minimum action inside each row", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/?mockLargeBatch=60&mockLargeVideoBatch=1&mockLongVideo=1");
+  await page.getByRole("button", { name: /^Convertir / }).click();
+  await page.getByRole("button", { name: "Parcourir", exact: true }).click();
+  const list = page.getByTestId("workspace-table");
+  const rows = list.getByTestId("workspace-file");
+  const first = rows.first();
+  const limit = first.getByRole("spinbutton", { name: "Taille maximale" });
+  await limit.fill("1");
+  const useMinimum = first.getByRole("button", { name: "Utiliser le minimum" });
+  await expect(useMinimum).toBeInViewport({ ratio: 1 });
+  for (const width of [375, 320, 481, 480, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect.poll(() => rows.evaluateAll(items => {
+      const row = items[0].getBoundingClientRect();
+      const action = items[0].querySelector(".use-minimum")!.getBoundingClientRect();
+      const next = items[1].getBoundingClientRect();
+      return action.bottom <= row.bottom && action.right <= row.right && row.bottom <= next.top + 1;
+    })).toBe(true);
+  }
+  await useMinimum.click();
+  await expect(limit).toHaveValue("5");
+  await limit.fill("100000");
+  await expect.poll(() => limit.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(rows.last()).toContainText("conversion-0060.mp4");
+  await expect(rows.last().getByTestId("size-comparison")).toBeInViewport({ ratio: 1 });
+});
