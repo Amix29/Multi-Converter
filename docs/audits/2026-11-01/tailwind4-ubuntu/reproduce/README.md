@@ -5,6 +5,12 @@ It contains no Svelte/shadcn components and performs no conversions or OCR.
 Use the accompanying JSON reports as the recorded result; this directory is not
 part of the application build or an approved production configuration.
 
+The November reports and source hashes in `../summary.json` describe the
+original run. For the original inputs, see commit `61bb62d2`. The current
+reproduction uses updated cookie, serde_json and url dependencies and the
+desktop [GLib backport](../../../../../vendor/glib/PATCH.md). Keep the
+repository layout intact so the Cargo patch resolves to that source.
+
 ## Requirements
 
 The recorded run used Ubuntu 24.04 x64 under WSL2, native Node 24.16.0/npm
@@ -52,12 +58,12 @@ CSS fixture. Cleanup stops only processes whose filesystem root is the owned
 Jammy rootfs, then unmounts its `/sys`, `/proc` and `/dev` bindings. No user tree
 or source files are deleted. The extracted rootfs remains for recovery/reuse.
 
-For the actual Tauri host, ensure the locked crates are cached first:
+For the Tauri host, run the tracked script from the repository root. It
+stages the probe and patched GLib on Linux, fetches locked dependencies for
+the host and builds with Cargo's frozen mode.
 
 ```bash
-cd <repository>/tmp/tailwind4-ubuntu/tauri
-cargo fetch --locked
-bash <repository>/tmp/tailwind4-ubuntu/build-tauri.sh
+bash docs/audits/2026-11-01/tailwind4-ubuntu/reproduce/build-tauri.sh
 cd /home/ryadb/tailwind4-ubuntu-probe
 GDK_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1 timeout 90s \
   xvfb-run -a -s '-screen 0 1920x1080x24' dbus-run-session -- \

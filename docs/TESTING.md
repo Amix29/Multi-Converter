@@ -567,7 +567,9 @@ Both npm audits should finish with no known vulnerabilities. The first makes
 the production dependency boundary explicit; the second also covers the local
 build and test toolchain.
 
-`npm run audit:rust` runs Cargo Audit against `src-tauri/Cargo.lock` without advisory exceptions and fails on denied vulnerabilities. The former build-time `wayland-scanner 0.31.10` dependency was updated to `0.31.11`, which removed the vulnerable `quick-xml 0.39.4` parser and allowed the two temporary RustSec exceptions to be deleted.
+`npm run audit:rust` checks the desktop, PDFium wrapper, updater verifier,
+OCR worker and Ubuntu CSS probe lockfiles without advisory exceptions. It
+fails on denied vulnerabilities. The former build-time `wayland-scanner 0.31.10` dependency was updated to `0.31.11`, which removed the vulnerable `quick-xml 0.39.4` parser and allowed the two temporary RustSec exceptions to be deleted.
 
 Cargo Audit does not fail on warning categories unless `--deny warnings`, `--deny unmaintained`, `--deny unsound` or `--deny yanked` is added. Do not report this as "no RustSec warnings" unless that stricter command also passes.
 
