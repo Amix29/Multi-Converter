@@ -7,14 +7,21 @@ const root = process.cwd();
 
 // RUSTSEC-2024-0429. A version check cannot distinguish the GTK 3 backport
 // from the vulnerable crates.io release. Check both resolution and source.
-const manifest = fs.readFileSync(path.join(root, "src-tauri", "Cargo.toml"), "utf8");
-const lock = fs.readFileSync(path.join(root, "src-tauri", "Cargo.lock"), "utf8");
-const patches = manifest.split("[patch.crates-io]")[1]?.split(/^\[/mu)[0] ?? "";
-assert.match(patches, /^glib = \{ path = "\.\.\/vendor\/glib" \}$/mu);
-const glibPackages = lock.split("[[package]]").filter((entry) => /^name = "glib"$/mu.test(entry));
-assert.equal(glibPackages.length, 1, "Review the GLib backport if the Linux dependency graph changes");
-assert.match(glibPackages[0], /^version = "0\.18\.5"$/mu);
-assert.doesNotMatch(glibPackages[0], /^source =/mu, "GLib must resolve to the patched local crate");
+for (const project of [
+  "src-tauri",
+  "docs/audits/2026-11-01/tailwind4-ubuntu/reproduce/tauri",
+]) {
+  const dir = path.join(root, project);
+  const manifest = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf8");
+  const lock = fs.readFileSync(path.join(dir, "Cargo.lock"), "utf8");
+  const patches = manifest.split("[patch.crates-io]")[1]?.split(/^\[/mu)[0] ?? "";
+  const relativePath = path.relative(dir, path.join(root, "vendor", "glib")).split(path.sep).join("/");
+  assert.ok(patches.split(/\r?\n/u).includes(`glib = { path = "${relativePath}" }`), `${project} must use the GLib backport`);
+  const glibPackages = lock.split("[[package]]").filter((entry) => /^name = "glib"$/mu.test(entry));
+  assert.equal(glibPackages.length, 1, `Review the GLib backport if ${project} changes its Linux graph`);
+  assert.match(glibPackages[0], /^version = "0\.18\.5"$/mu);
+  assert.doesNotMatch(glibPackages[0], /^source =/mu, `${project} must resolve GLib locally`);
+}
 const variantIter = fs.readFileSync(path.join(root, "vendor", "glib", "src", "variant_iter.rs"));
 assert.equal(
   createHash("sha256").update(variantIter).digest("hex"),

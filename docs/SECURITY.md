@@ -6,8 +6,10 @@ See repository `SECURITY.md` for vulnerability reporting.
 
 ## GLib on Linux
 
-GTK 3 requires the 0.18 series. The desktop Cargo manifest selects a local
-copy of GLib 0.18.5 with the upstream fix for RUSTSEC-2024-0429.
+GTK 3 requires the 0.18 series. The desktop and the
+[Ubuntu CSS probe](audits/2026-11-01/tailwind4-ubuntu/reproduce/README.md)
+both select the same local copy of GLib 0.18.5 with the upstream fix for
+RUSTSEC-2024-0429. `npm run test:rust-contracts` checks both resolutions.
 [Provenance and verification](../vendor/glib/PATCH.md) cover the patch,
 the Linux test and the removal condition. The original version remains
 visible to dependency scanners. No advisory exception was added.

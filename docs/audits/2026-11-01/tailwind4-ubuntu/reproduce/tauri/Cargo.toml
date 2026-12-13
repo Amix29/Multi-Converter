@@ -9,3 +9,7 @@ tauri-build = { version = "=2.7.4", features = [] }
 [dependencies]
 tauri = { version = "=2.12.5", features = [] }
 serde_json = "1"
+
+# GTK 3 requires 0.18. Use the same RUSTSEC-2024-0429 fix as the desktop.
+[patch.crates-io]
+glib = { path = "../../../../../../vendor/glib" }

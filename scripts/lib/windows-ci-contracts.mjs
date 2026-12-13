@@ -8,7 +8,13 @@ export function assertWindowsCiContracts({ packageJson, buildWorkflow, windowsBu
     "Rust audit must not hide dependency advisories",
   );
   const rustAudit = fs.readFileSync(new URL("../audit-rust-locks.mjs", import.meta.url), "utf8");
-  for (const lock of ["src-tauri/Cargo.lock", "tools/pdfium-render-wrapper/Cargo.lock", "tools/updater-signature-verifier/Cargo.lock"]) assert.ok(rustAudit.includes(lock), `Rust audit must cover ${lock}`);
+  for (const lock of [
+    "src-tauri/Cargo.lock",
+    "tools/pdfium-render-wrapper/Cargo.lock",
+    "tools/updater-signature-verifier/Cargo.lock",
+    "tools/ocr-runtime/native-worker/Cargo.lock",
+    "docs/audits/2026-11-01/tailwind4-ubuntu/reproduce/tauri/Cargo.lock",
+  ]) assert.ok(rustAudit.includes(lock), `Rust audit must cover ${lock}`);
   assert.doesNotMatch(rustAudit, /--ignore|--no-fetch/, "Rust audit must not suppress advisories or stale the database");
   assert.equal(
     packageJson.scripts["test:ui:preview"],
