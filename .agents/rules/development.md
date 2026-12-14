@@ -1,15 +1,17 @@
 # Standalone Development
 
-Multi-Converter owns its desktop application, marketing site and branding kit.
+Multi-Converter owns its desktop application, marketing site and runtime assets.
 
 - Use desktop Svelte 5/TypeScript/Vite/Tauri 2/Rust with Tailwind 4 and
-  shadcn-svelte/Bits UI, as approved in `docs/MANDAT_MIGRATION_SVELTE.md`.
+  shadcn-svelte/Bits UI.
   Preserve the existing static Next.js
   site and the exact Node/npm versions declared in the repository. Record
-  architectural or dependency decisions in `docs/DECISIONS.md`; moving the
-  repository does not authorize a framework or package-manager migration.
-- Desktop, `site/` and `branding-kit/` remain separate responsibilities within
-  one repository. Each area uses repository-owned rules and build configuration.
+  public architectural or dependency decisions in `docs/DECISIONS.md`.
+  Keep internal deliberations local. Moving the repository does not authorize
+  a framework or package-manager migration.
+- Keep desktop, `site/` and branding work separate. Follow the
+  [public and local-only file rules](../../AGENTS.md#public-repository-and-local-only-files)
+  before creating files. Always ask the maintainer when public inclusion is uncertain.
 - For new visual work, use the maintainer-approved identity in
   `src/styles/theme/tokens.css`: warm graph paper, dense sans-serif
   titles, rounded cards and offset shadows; light anchor `#c86a34`, dark anchor
@@ -32,6 +34,6 @@ Multi-Converter owns its desktop application, marketing site and branding kit.
   in source or generated evidence.
 - Run checks appropriate to the changed behavior and distinguish static,
   browser, native-host, installed-package and published-release evidence.
-- Update the affected documentation and recovery ledger alongside material
-  changes, including workspace moves. Finish with `git diff --check` and report
-  only checks actually executed.
+- Update public documentation alongside material changes. Keep new recovery
+  notes and workspace paths in a local-only ledger. Finish with
+  `git diff --check` and report only checks actually executed.

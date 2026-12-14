@@ -28,6 +28,54 @@ Read the relevant focused rule before acting:
 - Treat `docs/V1_0_7_PLAN.md` as the source of truth for V1.0.7 scope, `docs/V1_0_7_VALIDATION.md` as the combined release ledger and `docs/V1_0_7_OCR.md` as the OCR contract.
 - The Rust audit may ignore only `RUSTSEC-2026-0194` and `RUSTSEC-2026-0195`, and only while the affected `quick-xml` version is reachable exclusively through the build-time `wayland-scanner` proc-macro. Remove the exceptions when that dependency supports `quick-xml >=0.41.0`; never extend them to a runtime XML parser.
 
+## Public Repository And Local-Only Files
+
+Every branch of this repository, including `codex/test`, is public. Keep
+private material on the maintainer's computer only. Do not create a private
+repository, push it to any remote or include it in PRs, CI artifacts, release
+bundles, logs or the published site. Prefer a local folder outside the checkout.
+Use the ignored `/.local-only/` directory when work needs to stay alongside the code.
+
+**Classify every new file before creating it. If there is any doubt about
+public inclusion, always ask the maintainer first.** Give the proposed path,
+purpose and reason for uncertainty without disclosing sensitive content. Ask
+whether to keep it local or include it in the public repository. Wait for an
+explicit answer before creating it in a public location or staging it.
+Continue unrelated work. A general request to commit or push does not resolve
+that doubt. Apply the same rule to copied, generated and renamed files and
+to internal information added to existing public files.
+
+### Keep local
+
+- Brand originals and working files in `branding-kit/`, identity guides,
+  design catalogues, templates, mockups and unreleased creative assets.
+- Marketing plans, SEO research, audience data, internal roadmaps and product
+- Machine-specific setup, backups, personal agent instructions, internal
+  `docs/SESSION_HANDOFF_*`, `docs/RELEASE_HANDOFF_*` and `docs/RELEASE_NOTES_*_DRAFT.md`.
+- Raw audits, local paths, private build receipts, unreviewed screenshots,
+  real user documents, unpublished security findings and internal test recordings.
+- Video production projects, scripts, prompts, raw footage, music, working
+  exports and other source assets for HyperFrames or OpenMontage.
+- Never commit credentials, private signing keys, tokens or their backups.
+  Store these in a secure local credential store, outside the checkout.
+
+### Keep the public project usable
+
+- Keep source, tests, synthetic fixtures, reproducible build and repair
+  inputs, dependency locks, licenses, provenance, contribution instructions,
+  public documentation and sanitized validation evidence available publicly.
+  Publish only the approved assets needed by the app or site.
+- Separate private notes from public decisions and technical evidence.
+  Review `docs/audits/` file by file. Preserve public reproduction scripts,
+  test projects, license inventories and checksums.
+- Ignore rules only protect untracked files. Keep runtime assets in
+  `src/styles/theme/`. Keep private originals outside version control.
+  Never merge an older checkout that still tracks local-only files.
+- Before committing, inspect `git status --short`, stage explicit paths and
+  review `git diff --cached --name-status` and `git diff --cached`. Never use
+  blanket staging or force-add local-only content. Check generated archives
+  and upload paths separately, since they can include ignored files.
+
 ## GitHub Actions And Test Branches
 
 - Publish normal, stable GitHub Actions workflows for the public project in the main repository: `Amix29/Multi-Converter`.

@@ -15,6 +15,11 @@ const ignoredPrefixes = [
 ];
 const maxTextFileBytes = 2 * 1024 * 1024;
 const pathPatterns = [
+  ["private workspace or brand sources", /^(?:\.local-only|branding-kit)\//i],
+  ["internal notes", /^docs\/(?:(?:RELEASE|SESSION)_HANDOFF_|RELEASE_NOTES_.*_DRAFT\.md$|(?:SITE_PRD|SITE_SEO|GITHUB_TOPICS|LOCAL_WORKSPACE|OPEN_DESIGN_SYSTEM|APP_DESIGN_SYSTEM_ADOPTION|MANDAT_MIGRATION_SVELTE)\.md$)/i],
+  ["internal design tooling", /^scripts\/build-design-previews\.py$/i],
+  ["private receipts", /^docs\/audits\/.*\/(?:open-design-system-validation|svelte-mandate-design-review|standalone-workspace-relocation|macos-temporary-workspace-cleanup|local-integration)\.json$/i],
+  ["local audit files", /^docs\/audits\/(?!.*\/reproduce\/).*(?:artifact-preservation\.json|\.(?:png|jpe?g|webp))$/i],
   ["tracked dotenv file", /(^|\/)\.env(?:\.[^/]+)?$/i],
   ["tracked npm credentials file", /(^|\/)\.npmrc$/i],
   ["tracked netrc credentials file", /(^|\/)\.netrc$/i],

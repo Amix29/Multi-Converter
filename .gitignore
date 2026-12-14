@@ -55,6 +55,33 @@ pnpm-debug.log*
 !.env.example
 AGENTS.md
 
+# Local-only material and internal evidence
+/.local-only/
+/branding-kit/
+/docs/SITE_PRD.md
+/docs/SITE_SEO.md
+/docs/GITHUB_TOPICS.md
+/docs/LOCAL_WORKSPACE.md
+/docs/SESSION_HANDOFF_*
+/docs/RELEASE_HANDOFF_*
+/docs/RELEASE_NOTES_*_DRAFT.md
+/docs/audits/**/artifact-preservation.json
+
+/scripts/build-design-previews.py
+/docs/OPEN_DESIGN_SYSTEM.md
+/docs/APP_DESIGN_SYSTEM_ADOPTION.md
+/docs/MANDAT_MIGRATION_SVELTE.md
+/docs/audits/2026-11-01/svelte-mandate-design-review.json
+/docs/audits/2026-10-31/open-design-system-validation.json
+/docs/audits/2026-10-30/standalone-workspace-relocation.json
+/docs/audits/2026-10-30/macos-temporary-workspace-cleanup.json
+/docs/audits/2026-11-01/svelte-migration/local-integration.json
+/docs/audits/**/*.png
+/docs/audits/**/*.jpg
+/docs/audits/**/*.jpeg
+/docs/audits/**/*.webp
+!/docs/audits/**/reproduce/**
+
 # Editor and OS noise
 .DS_Store
 Thumbs.db
