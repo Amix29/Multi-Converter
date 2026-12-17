@@ -620,10 +620,8 @@ vulnerabilities after resolving Next.js `16.2.12`, PostCSS `8.5.25` and one
 deduplicated Sharp `0.35.3` instance. See `../SECURITY.md` for the maintained
 dependency boundary.
 
-Changes to the Pages pipeline must update
-`.github/workflows/deploy-pages.yml`. GitHub reads workflows only from the
-repository-level `.github/workflows/` directory; the workflow executes its npm
-steps inside `site/` and uploads `site/out`.
+Run these checks locally before sharing site changes. The static export stays
+in `site/out/`. This repository no longer deploys it to GitHub Pages.
 
 ## Frontend Guardrails
 
