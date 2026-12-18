@@ -4,6 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { readRequiredFfmpegVersion } from "./lib/ffmpeg-version.mjs";
+import { extractOcrRuntimeArchive } from "./lib/ocr-runtime-archive.mjs";
+import { validateMacosDeploymentTargets } from "./lib/macos-deployment-target.mjs";
 
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
@@ -13,7 +15,7 @@ const expectedDmgName = `Multi-Converter_${version}_macos-aarch64.dmg`;
 const expectedSidecarVersion = readRequiredFfmpegVersion(root);
 
 if (process.platform !== "darwin" || process.arch !== "arm64") {
-  fail("macOS DMG verification must run on macOS. Use GitHub Actions macos-latest or a real Mac.");
+  fail("macOS DMG verification must run on macOS. Use GitHub Actions macos-15 or a real Mac.");
 }
 if (!version.match(/^\d+\.\d+\.\d+$/)) {
   fail(`Invalid version "${version}". Expected X.Y.Z.`);
@@ -46,6 +48,13 @@ try {
     fail(`Info.plist version is ${info.CFBundleShortVersionString}, expected ${version}.`);
   }
 
+  const target = readJson(path.join(root, "src-tauri/tauri.macos.conf.json"), "Missing macOS configuration").bundle.macOS.minimumSystemVersion;
+  if (info.LSMinimumSystemVersion !== target) {
+    fail(`Info.plist declares macOS ${info.LSMinimumSystemVersion}, expected ${target}.`);
+  }
+  const errors = validateMacosDeploymentTargets([appPath], target);
+  if (errors.length) fail(errors.slice(0, 20).join("\n"));
+
   const executableName = info.CFBundleExecutable || "Multi-Converter";
   const appExecutable = path.join(appPath, "Contents", "MacOS", executableName);
   assertExecutable(appExecutable, "app executable");
@@ -53,7 +62,7 @@ try {
   const ffmpeg = verifySidecar(appPath, "ffmpeg");
   const ffprobe = verifySidecar(appPath, "ffprobe");
   verifyBundledEngines(appPath);
-  verifyOcrResources(appPath);
+  await verifyOcrResources(appPath);
 
   run("codesign", ["--verify", "--deep", "--strict", appPath], "App code signature verification failed.");
   verifySidecarVersion(ffmpeg, "ffmpeg");
@@ -66,7 +75,7 @@ try {
   fs.rmSync(attachPlistPath, { force: true });
 }
 
-function verifyOcrResources(appPath) {
+async function verifyOcrResources(appPath) {
   const lock = readJson(path.join(root, "src-tauri", "ocr-runtime-lock.json"), "Unable to read OCR runtime lock");
   const ocrRoot = path.join(appPath, "Contents", "Resources", "ocr");
   const runtimeRoot = path.join(ocrRoot, "runtime");
@@ -84,6 +93,13 @@ function verifyOcrResources(appPath) {
     const selection = lock.platformSelections.find((entry) => `${entry.platform}.zip` === archive);
     if (!selection?.archive || fs.statSync(archivePath).size !== selection.archive.bytes || sha256(archivePath) !== selection.archive.sha256) {
       fail(`OCR runtime ${archive} differs from the staged lock.`);
+    }
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "mc-dmg-ocr-"));
+    try {
+      const worker = await extractOcrRuntimeArchive(archivePath, scratch, selection.platform);
+      verifyArm64Binary(worker, "OCR worker");
+    } finally {
+      fs.rmSync(scratch, { recursive: true, force: true });
     }
   }
   const modelsLock = readJson(path.join(ocrRoot, "models", "models-lock.json"), "OCR models-lock absent du DMG");
@@ -131,10 +147,10 @@ function sidecarRuntimeCandidates(appPath, stem) {
 
 function verifyBundledEngines(appPath) {
   const enginesDir = path.join(appPath, "Contents", "Resources", "engines");
-  if (!fs.existsSync(enginesDir)) return;
+  if (!fs.existsSync(enginesDir)) fail("Missing bundled engines directory.");
 
   const files = findFiles(enginesDir, () => true, { maxDepth: 32 });
-  if (!files.length) return;
+
 
   const windowsOnly = files.find((filePath) => /\.(bat|cmd|dll|exe|msi|ps1)$/i.test(filePath));
   if (windowsOnly) {
@@ -146,6 +162,7 @@ function verifyBundledEngines(appPath) {
     fail("Bundled engine resources are present in the macOS app bundle, but no engine.json metadata was found.");
   }
 
+  const required = new Set(["libreoffice", "libvips", "pdfium", "pandoc"]);
   for (const metadataPath of metadataFiles) {
     const metadata = readJson(metadataPath, `Unable to read bundled engine metadata: ${path.relative(appPath, metadataPath)}`);
     if (metadata.platform !== "macos-aarch64") {
@@ -154,7 +171,9 @@ function verifyBundledEngines(appPath) {
     if (!metadata.engineId || !metadata.version) {
       fail(`Bundled engine metadata is missing engineId or version: ${path.relative(appPath, metadataPath)}`);
     }
-    for (const relative of metadata.binaryPaths ?? []) {
+    if (!metadata.binaryPaths?.length) fail(`No binary paths for ${metadata.engineId}`);
+    required.delete(metadata.engineId);
+    for (const relative of metadata.binaryPaths) {
       const binaryPath = path.join(path.dirname(metadataPath), normalizeArchivePath(relative));
       assertFile(binaryPath, `${metadata.engineId} bundled engine binary`);
       if (path.extname(binaryPath) === "") {
@@ -162,6 +181,7 @@ function verifyBundledEngines(appPath) {
       }
     }
   }
+  if (required.size) fail(`Missing engines: ${[...required].join(", ")}`);
 }
 
 function hasArchitectures(filePath, ...architectures) {
@@ -294,6 +314,5 @@ function readPackageVersion() {
 }
 
 function fail(message) {
-  console.error(message);
-  process.exit(1);
+  throw new Error(message);
 }

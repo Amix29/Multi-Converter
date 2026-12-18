@@ -79,7 +79,7 @@ jobs:
   stage:
     name: Stage macOS engine release assets
     if: ${{ github.event_name == 'workflow_dispatch' || vars.MC_ENABLE_MACOS_ENGINE_STAGING == '1' }}
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 180
     env:
       CARGO_TERM_COLOR: always

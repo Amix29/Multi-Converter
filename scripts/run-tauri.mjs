@@ -32,7 +32,7 @@ if (isMacosBuild && explicitTarget !== "aarch64-apple-darwin") {
 }
 
 if (isMacosBuild && (process.platform !== "darwin" || process.arch !== "arm64") && env.MULTI_CONVERTER_ALLOW_NON_DARWIN_MACOS_BUILD !== "1") {
-  console.error("macOS Apple Silicon DMG builds must run on an Apple Silicon Mac. Use a Mac or GitHub Actions macos-latest runner.");
+  console.error("macOS Apple Silicon DMG builds must run on an Apple Silicon Mac. Use a Mac or GitHub Actions macos-15 runner.");
   process.exit(1);
 }
 

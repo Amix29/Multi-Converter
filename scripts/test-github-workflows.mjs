@@ -9,6 +9,10 @@ import { assertWindowsPdfiumWorkflowContracts } from "./lib/windows-pdfium-workf
 
 const root = process.cwd(), packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 assertWorkflowActionPins(root);
+for (const file of fs.readdirSync(path.join(root, ".github/workflows")).filter(name => /\.ya?ml$/.test(name))) {
+  const runners = readWorkflow(file).match(/\bmacos-(?:latest|\d+)(?:-[a-z]+)?\b/g) ?? [];
+  for (const runner of runners) assert.equal(runner, "macos-15", file + " must keep the Apple Silicon baseline");
+}
 const buildWorkflow = readWorkflow("build.yml");
 const nativeFormatsWorkflow = readWorkflow("native-format-tests.yml");
 const nativeGates = ["npm run test:conversions -- --video-stress", "npm run test:lossless-compression", "npm run test:ocr:runtime", "npm run test:ocr:corpus", "python -X utf8 -B tools/format-tests/verify_export_presets.py test-results/export-presets/${{ inputs.platform }}.json"];
@@ -64,7 +68,7 @@ assert.match(buildWorkflow, /paths-ignore:\s*\n\s+- "\*\*\/\*\.md"\s*\n\s+- "doc
 assertCodexTestBuildGate(windowsBuildJob, "Windows quality gate");
 assert.doesNotMatch(buildWorkflow, /lfs:\s*true/, "Build workflow must not depend on exhausted Git LFS downloads");
 assert.match(buildWorkflow, /macos-code-check:/, "build workflow must include a macOS code-check job");
-assert.match(macosBuildJob, /runs-on:\s+macos-latest/, "macOS CI must run on macOS");
+assert.match(macosBuildJob, /runs-on:\s+macos-15/, "macOS CI must run on macOS");
 assertCodexTestBuildGate(macosBuildJob, "macOS code-check");
 assert.match(macosBuildJob, /aarch64-apple-darwin/, "macOS CI must check Apple Silicon target compilation");
 assert.doesNotMatch(macosBuildJob, /x86_64-apple-darwin/, "Mac workflows must exclude Intel inputs and jobs");
@@ -82,7 +86,7 @@ assert.match(macosBuildJob, /node scripts\/cargo-test-temp\.mjs clippy --manifes
 assert.doesNotMatch(macosBuildJob, /npm run test:macos:host/, "macOS code checks must not pretend to run host-only sidecar validation before macOS sidecars are staged");
 
 assert.match(buildWorkflow, /macos-host-tests:/, "build workflow must include a macOS host unit-test job");
-assert.match(macosHostTestsJob, /runs-on:\s+macos-latest/, "macOS host tests must run on macOS");
+assert.match(macosHostTestsJob, /runs-on:\s+macos-15/, "macOS host tests must run on macOS");
 assertCodexTestBuildGate(macosHostTestsJob, "macOS host-test");
 assert.match(macosHostTestsJob, /node scripts\/prepare-tauri-ci-sidecars\.mjs --target host/, "macOS host tests must stage compile-only Tauri sidecar placeholders");
 assert.match(macosHostTestsJob, /npm run test:rust/, "macOS host tests must run native Rust unit tests");
@@ -243,7 +247,7 @@ assert.match(releaseWorkflow, /macos-dmg-verify:/, "release workflow must includ
 assert.match(releaseWorkflow, /macos-dmg-verify:[\s\S]*?needs:\s+release-preflight/, "macOS DMG verification must wait for the cheap preflight");
 assert.match(releaseWorkflow, /needs\.release-preflight\.outputs\.include_macos == 'true'/, "macOS DMG verification must only run when preflight confirms macOS publication");
 assert.match(releaseWorkflow, /name:\s+macOS DMG verification \(\$\{\{\s*matrix\.arch_label\s*\}\}\)/, "release macOS DMG verification must identify the tested architecture");
-assert.match(releaseWorkflow, /arch_label:\s+Apple Silicon[\s\S]*?runner:\s+macos-latest/, "release macOS DMG verification must run on Apple Silicon");
+assert.match(releaseWorkflow, /arch_label:\s+Apple Silicon[\s\S]*?runner:\s+macos-15/, "release macOS DMG verification must run on Apple Silicon");
 assert.doesNotMatch(releaseWorkflow, /arch_label:\s+Intel[\s\S]*?runner:\s+macos-15-intel/, "Mac workflows must exclude Intel inputs and jobs");
 assert.match(releaseWorkflow, /runs-on:\s+\$\{\{\s*matrix\.runner\s*\}\}/, "release macOS DMG verification must use the matrix runner");
 assert.match(releaseWorkflow, /npm run verify:macos-dmg -- --version "\$\{\{ steps\.version\.outputs\.version \}\}" --dmg "\$MACOS_DMG_PATH"/, "release workflow must verify the downloaded DMG on macOS");
@@ -306,7 +310,7 @@ assert.match(macosEngineStagingWorkflow, /libvips_runtime_run_id:/, "macOS engin
 assert.match(macosEngineStagingWorkflow, /permissions:[\s\S]*?contents:\s+write/, "macOS engine staging must be able to upload optional test release assets");
 assert.match(macosEngineStagingWorkflow, /permissions:[\s\S]*?actions:\s+read/, "macOS engine staging must be able to download workflow artifacts");
 assert.match(macosEngineStagingJob, /vars\.MC_ENABLE_MACOS_ENGINE_STAGING == '1'/, "codex/test macOS engine staging push runs must require an explicit repository variable gate");
-assert.match(macosEngineStagingJob, /runs-on:\s+macos-latest/, "macOS engine staging must run on macOS");
+assert.match(macosEngineStagingJob, /runs-on:\s+macos-15/, "macOS engine staging must run on macOS");
 assert.match(macosEngineStagingJob, /Prepare FFmpeg license input/, "macOS engine staging must prepare pinned FFmpeg license input before staging sidecars");
 const licenseScript = "scripts/prepare-macos-ffmpeg-licenses.sh";
 const licensePreparation = fs.readFileSync(path.join(root, licenseScript), "utf8");
@@ -372,7 +376,7 @@ assert.match(macosDmgWorkflow, /permissions:[\s\S]*?actions:\s+read/, "macOS DMG
 assert.match(macosDmgBuildJob, /vars\.MC_ENABLE_MACOS_DMG == '1'/, "codex/test macOS DMG push runs must require an explicit repository variable gate");
 assert.match(macosDmgBuildJob, /outputs:[\s\S]*?version:\s+\$\{\{\s*steps\.version\.outputs\.version\s*\}\}[\s\S]*?dmg_name:\s+\$\{\{\s*steps\.version\.outputs\.dmg_name\s*\}\}/, "macOS DMG build must expose the verified artifact name to follow-up verification jobs");
 assert.match(macosDmgBuildJob, /vars\.MC_MACOS_ENGINE_STAGING_RUN_ID/, "codex/test macOS DMG push runs must read the staging run ID from a repository variable");
-assert.match(macosDmgBuildJob, /runs-on:\s+macos-latest/, "macOS DMG build must run on macOS");
+assert.match(macosDmgBuildJob, /runs-on:\s+macos-15/, "macOS DMG build must run on macOS");
 assert.match(macosDmgBuildJob, /MULTI_CONVERTER_ENGINE_PLATFORM:\s+macos-aarch64/, "macOS DMG build must prepare macos-aarch64 engines");
 assert.doesNotMatch(macosDmgBuildJob, /CARGO_TARGET_DIR:\s+\$\{\{\s*runner\.temp/, "macOS DMG job env must not use runner context before it is available");
 assert.match(macosDmgBuildJob, /CARGO_TARGET_DIR=\$RUNNER_TEMP\/mc-cargo-target-macos-dmg/, "macOS DMG build must configure Cargo target dir through GITHUB_ENV");
@@ -409,7 +413,7 @@ assert.match(macosConversionsJob, /vars\.MC_ENABLE_MACOS_CONVERSIONS == '1'/, "c
 assert.match(macosConversionsJob, /vars\.MC_MACOS_ENGINE_STAGING_RUN_ID/, "codex/test macOS conversion push runs must read the staging run ID from a repository variable");
 assert.match(macosConversionsJob, /name:\s+Real macOS conversion matrix \(\$\{\{\s*matrix\.arch_label\s*\}\}\)/, "macOS conversion job name must identify the tested architecture");
 assert.match(macosConversionsJob, /strategy:[\s\S]*?fail-fast:\s+false/, "macOS conversion matrix must keep architecture results independent");
-assert.match(macosConversionsJob, /arch:\s+aarch64[\s\S]*?arch_label:\s+Apple Silicon[\s\S]*?runner:\s+macos-latest/, "macOS conversion matrix must run on an Apple Silicon macOS runner");
+assert.match(macosConversionsJob, /arch:\s+aarch64[\s\S]*?arch_label:\s+Apple Silicon[\s\S]*?runner:\s+macos-15/, "macOS conversion matrix must run on an Apple Silicon macOS runner");
 assert.doesNotMatch(macosConversionsJob, /arch:\s+x86_64[\s\S]*?arch_label:\s+Intel[\s\S]*?runner:\s+macos-15-intel/, "Mac workflows must exclude Intel inputs and jobs");
 assert.match(macosConversionsJob, /runs-on:\s+\$\{\{\s*matrix\.runner\s*\}\}/, "macOS conversion matrix must use the runner selected by the architecture matrix");
 assert.match(macosConversionsJob, /timeout-minutes:\s+180/, "macOS conversion matrix must allow enough time for real engine downloads and conversions");

@@ -37,7 +37,7 @@ const pythonAudit = fs.readFileSync(path.join(root, "scripts", "audit-ocr-platfo
 
 assert.match(staging, /^name: OCR Runtime Staging$/m);
 assert.match(staging, /lfs: false/g);
-assert.match(staging, /macos-aarch64[\s\S]*macos-latest/);
+assert.match(staging, /macos-aarch64[\s\S]*macos-15/);
 assert.doesNotMatch(staging, /macos-x86_64|macos-15-intel|build:paddle:macos-intel/);
 assert.match(staging, /linux-x64[\s\S]*ubuntu-22\.04/);
 assert.match(staging, /PYTHON_VERSION: 3\.12\.10/);

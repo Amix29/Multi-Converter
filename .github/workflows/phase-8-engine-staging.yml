@@ -122,7 +122,7 @@ jobs:
   stage-macos:
     name: Verify fresh Apple Silicon engines (no V1.0.6 universal reuse)
     if: ${{ inputs.macos_staging_run_id != '' || vars.MC_MACOS_ARM_ENGINE_STAGING_RUN_ID != '' }}
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 120
     env:
       MULTI_CONVERTER_ENGINE_PLATFORM: macos-aarch64
