@@ -9,10 +9,6 @@ import { assertWindowsPdfiumWorkflowContracts } from "./lib/windows-pdfium-workf
 
 const root = process.cwd(), packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 assertWorkflowActionPins(root);
-for (const file of fs.readdirSync(path.join(root, ".github/workflows")).filter(name => /\.ya?ml$/.test(name))) {
-  const runners = readWorkflow(file).match(/\bmacos-(?:latest|\d+)(?:-[a-z]+)?\b/g) ?? [];
-  for (const runner of runners) assert.equal(runner, "macos-15", file + " must keep the Apple Silicon baseline");
-}
 const buildWorkflow = readWorkflow("build.yml");
 const nativeFormatsWorkflow = readWorkflow("native-format-tests.yml");
 const nativeGates = ["npm run test:conversions -- --video-stress", "npm run test:lossless-compression", "npm run test:ocr:runtime", "npm run test:ocr:corpus", "python -X utf8 -B tools/format-tests/verify_export_presets.py test-results/export-presets/${{ inputs.platform }}.json"];

@@ -17,6 +17,10 @@ for (const name of ["site-packages/setuptools/cli.py", "os.py", "unknown.exe"]) 
 }
 
 const root = process.cwd();
+for (const file of fs.readdirSync(path.join(root, ".github/workflows")).filter(name => /\.ya?ml$/.test(name))) {
+  const runners = read(file).match(/\bmacos-(?:latest|\d+)(?:-[a-z]+)?\b/g) ?? [];
+  for (const runner of runners) assert.equal(runner, "macos-15", file + " must keep the Apple Silicon baseline");
+}
 const native = read("native-format-tests.yml");
 const build = read("build.yml");
 assert.match(native, /"macos-aarch64":"macos-15"/);
