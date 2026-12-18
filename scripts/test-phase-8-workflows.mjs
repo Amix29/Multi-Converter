@@ -63,6 +63,7 @@ assert.match(engines, /npm run package:linux-engines/);
 assert.match(engines, /--baseline-dir dist-engines-linux/);
 assert.match(engines, /package-locked-pdfium-platform\.mjs/);
 assert.ok(engines.includes(reviewedRustAction));
+assert.equal(engines.match(/components: clippy/g)?.length, 2, "Both PDFium hosts run Clippy");
 assert.match(engines, /wrapper 0\.4\.0/);
 assert.match(engines, /--evidence "\$evidence"/);
 assert.match(engines, /pdfium-0\.4-package-evidence-/);

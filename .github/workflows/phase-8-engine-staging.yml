@@ -57,6 +57,7 @@ jobs:
           cache: npm
       - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
         with:
+          components: clippy
           targets: x86_64-unknown-linux-gnu
       - name: Install archive tools
         if: ${{ runner.os == 'Linux' }}
@@ -132,6 +133,7 @@ jobs:
           cache: npm
       - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
         with:
+          components: clippy
           targets: aarch64-apple-darwin
       - run: npm ci
       - name: Validate fresh ARM staging source and commit
