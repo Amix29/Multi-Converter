@@ -55,8 +55,12 @@ assert.match(pythonAudit, /macos-aarch64/);
 assert.match(pythonAudit, /linux-x64/);
 
 assert.match(engines, /^name: Phase 8 Engine Staging$/m);
-assert.match(engines, /artifact_id: 7621760659/);
-assert.match(engines, /artifact_sha256: 1d16c5ad057d16b6a2293c1d49ee0e5f591bf380f5bcdecf1e83058d4e2de082/);
+for (const workflow of [native, engines]) {
+  assert.match(workflow, /asset=Multi-Converter_1\.0\.6_linux-x64\.AppImage/);
+  assert.match(workflow, /aa743940ed29e7426877f82b54e951681697906a5c1750dca8aee5b973093fce .*sha256sum -c - && .*--appimage-extract/);
+}
+assert.match(engines, /npm run package:linux-engines/);
+assert.match(engines, /--baseline-dir dist-engines-linux/);
 assert.match(engines, /package-locked-pdfium-platform\.mjs/);
 assert.ok(engines.includes(reviewedRustAction));
 assert.match(engines, /wrapper 0\.4\.0/);
