@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, renameSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { buildDriver, publicKey, run, signingEnv, temp, version } from "./updater.mjs";
 
@@ -51,6 +51,18 @@ if (mac) {
   const dmg = select("dmg", ".dmg", prefix + "_macos-aarch64.dmg", false);
   select("macos", ".app.tar.gz", prefix + "_macos-aarch64.app.tar.gz", true);
   run("npm", ["run", "verify:macos-dmg", "--", "--version", version, "--dmg", dmg]);
+
+  // Keep the instrumented copies for lifecycle checks. Rebuild without the
+  // WebView test feature and launch the resulting app outside the build tree.
+  const smoke = path.join(temp, "macos-smoke");
+  mkdirSync(smoke);
+  const productionDmg = path.join(smoke, path.basename(dmg));
+  const dmgDir = path.join(bundle, "dmg");
+  const original = readdirSync(dmgDir).find(name => name.endsWith(".dmg"));
+  renameSync(path.join(dmgDir, original), path.join(smoke, "instrumented.dmg"));
+  run("npm", ["run", "tauri:build:macos", "--", "--ci", "--config", config], { env });
+  copyFileSync(path.join(dmgDir, original), productionDmg);
+  run("npm", ["run", "test:macos:native", "--", "--package", productionDmg]);
 } else {
   const image = select("appimage", ".AppImage", prefix + "_linux-x64.AppImage", true);
   const pub = path.join(temp, "minisign.pub");

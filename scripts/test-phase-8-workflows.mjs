@@ -17,6 +17,10 @@ for (const name of ["site-packages/setuptools/cli.py", "os.py", "unknown.exe"]) 
 }
 
 const root = process.cwd();
+for (const file of fs.readdirSync(path.join(root, ".github/workflows")).filter(name => /\.ya?ml$/.test(name))) {
+  const runners = read(file).match(/\bmacos-(?:latest|\d+)(?:-[a-z]+)?\b/g) ?? [];
+  for (const runner of runners) assert.equal(runner, "macos-15", file + " must keep the Apple Silicon baseline");
+}
 const native = read("native-format-tests.yml");
 const build = read("build.yml");
 assert.match(native, /"macos-aarch64":"macos-15"/);
@@ -37,7 +41,7 @@ const pythonAudit = fs.readFileSync(path.join(root, "scripts", "audit-ocr-platfo
 
 assert.match(staging, /^name: OCR Runtime Staging$/m);
 assert.match(staging, /lfs: false/g);
-assert.match(staging, /macos-aarch64[\s\S]*macos-latest/);
+assert.match(staging, /macos-aarch64[\s\S]*macos-15/);
 assert.doesNotMatch(staging, /macos-x86_64|macos-15-intel|build:paddle:macos-intel/);
 assert.match(staging, /linux-x64[\s\S]*ubuntu-22\.04/);
 assert.match(staging, /PYTHON_VERSION: 3\.12\.10/);
@@ -55,10 +59,15 @@ assert.match(pythonAudit, /macos-aarch64/);
 assert.match(pythonAudit, /linux-x64/);
 
 assert.match(engines, /^name: Phase 8 Engine Staging$/m);
-assert.match(engines, /artifact_id: 7621760659/);
-assert.match(engines, /artifact_sha256: 1d16c5ad057d16b6a2293c1d49ee0e5f591bf380f5bcdecf1e83058d4e2de082/);
+for (const workflow of [native, engines]) {
+  assert.match(workflow, /asset=Multi-Converter_1\.0\.6_linux-x64\.AppImage/);
+  assert.match(workflow, /aa743940ed29e7426877f82b54e951681697906a5c1750dca8aee5b973093fce .*sha256sum -c - && .*--appimage-extract/);
+}
+assert.match(engines, /npm run package:linux-engines/);
+assert.match(engines, /--baseline-dir dist-engines-linux/);
 assert.match(engines, /package-locked-pdfium-platform\.mjs/);
 assert.ok(engines.includes(reviewedRustAction));
+assert.equal(engines.match(/components: clippy/g)?.length, 2, "Both PDFium hosts run Clippy");
 assert.match(engines, /wrapper 0\.4\.0/);
 assert.match(engines, /--evidence "\$evidence"/);
 assert.match(engines, /pdfium-0\.4-package-evidence-/);

@@ -55,7 +55,7 @@ jobs:
   build:
     name: Build verified Apple Silicon DMG
     if: ${{ github.event_name == 'workflow_dispatch' || vars.MC_ENABLE_MACOS_DMG == '1' }}
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 120
     outputs:
       version: ${{ steps.version.outputs.version }}

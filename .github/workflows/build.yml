@@ -300,7 +300,7 @@ jobs:
   macos-code-check:
     if: github.event_name != 'workflow_dispatch' || inputs.conversion_platform == 'full'
     name: macOS code check (${{ matrix.rust-target }})
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -357,7 +357,7 @@ jobs:
   macos-host-tests:
     if: github.event_name != 'workflow_dispatch' || inputs.conversion_platform == 'full'
     name: macOS host unit tests
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       CARGO_TERM_COLOR: always

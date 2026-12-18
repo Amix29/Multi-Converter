@@ -61,7 +61,7 @@ jobs:
   runtime:
     name: Build official CPU runtime (${{ matrix.platform }})
     needs: models
-    runs-on: ${{ fromJSON('{"windows-x64":"windows-latest","macos-aarch64":"macos-latest","linux-x64":"ubuntu-22.04"}')[matrix.platform] }}
+    runs-on: ${{ fromJSON('{"windows-x64":"windows-latest","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[matrix.platform] }}
     timeout-minutes: 180
     strategy:
       fail-fast: false

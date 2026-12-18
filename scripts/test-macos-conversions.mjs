@@ -14,7 +14,7 @@ const requiredAdvancedEngines = ["pdfium", "libreoffice", "pandoc", "libvips"];
 const failures = [];
 
 if (process.platform !== "darwin" || process.arch !== "arm64") {
-  fail("Full macOS conversion validation must run on macOS. Use a real Mac or GitHub Actions macos-latest.");
+  fail("Full macOS conversion validation must run on macOS. Use a real Mac or GitHub Actions macos-15.");
 }
 
 requireCommand("xcode-select", ["-p"], "Xcode Command Line Tools are required.");

@@ -11,7 +11,7 @@ const sidecars = ["ffmpeg", "ffprobe"];
 const expectedSidecarVersion = readRequiredFfmpegVersion(root);
 
 if (process.platform !== "darwin" || process.arch !== "arm64") {
-  fail("Real macOS host validation must run on macOS. Use GitHub Actions macos-latest or a real Mac.");
+  fail("Real macOS host validation must run on macOS. Use GitHub Actions macos-15 or a real Mac.");
 }
 
 requireCommand("xcode-select", ["-p"], "Xcode Command Line Tools are required.");
