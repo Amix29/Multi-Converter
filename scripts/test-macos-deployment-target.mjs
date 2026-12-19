@@ -35,6 +35,14 @@ try {
     if (wide) bytes.writeBigUInt64BE(8192n, entry + 16); else bytes.writeUInt32BE(8192, entry + 12);
     assert.throws(() => readMacosMinimum(write(`bad-slice-${wide}`, bytes)), /slice bounds/);
   }
+  const nested = path.join(root, "Example.app/Contents/Frameworks");
+  fs.mkdirSync(nested, { recursive: true });
+  const future = thin(26 * 65536);
+  fs.writeFileSync(path.join(nested, "future.dylib"), future);
+  assert.match(validateMacosDeploymentTargets([nested], "15.0").join("\n"), /requires macOS 26\.0\.0/);
+  const recentSdk = thin(15 * 65536);
+  recentSdk.writeUInt32LE(26 * 65536, 48);
+  assert.equal(readMacosMinimum(write("sdk26", recentSdk)), 15 * 65536);
   const intel = thin(15 * 65536); intel.writeUInt32LE(0x01000007, 4);
   assert.throws(() => readMacosMinimum(write("intel-only", intel)), /native arm64/);
   const broken = thin(15 * 65536); broken.writeUInt32LE(4096, 36);

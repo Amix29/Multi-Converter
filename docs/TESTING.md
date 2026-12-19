@@ -620,10 +620,8 @@ vulnerabilities after resolving Next.js `16.2.12`, PostCSS `8.5.25` and one
 deduplicated Sharp `0.35.3` instance. See `../SECURITY.md` for the maintained
 dependency boundary.
 
-Changes to the Pages pipeline must update
-`.github/workflows/deploy-pages.yml`. GitHub reads workflows only from the
-repository-level `.github/workflows/` directory; the workflow executes its npm
-steps inside `site/` and uploads `site/out`.
+Run these checks locally before sharing site changes. The static export stays
+in `site/out/`. This repository no longer deploys it to GitHub Pages.
 
 ## Frontend Guardrails
 
@@ -860,7 +858,7 @@ The current work/evidence ledger is V1_0_7_APPROVED_IMPLEMENTATION.md.
 npm run test:macos-packaging and npm run test:github-workflows are static
 contracts runnable on Windows. They never establish native Mac readiness.
 The Build workflow checks aarch64-apple-darwin and runs host unit tests on
-macos-latest. Rust is pinned to 1.96.0. The regular quality jobs also run for
+macos-15. Rust is pinned to 1.96.0. The regular quality jobs also run for
 codex/test pushes without MC_ENABLE_CODEX_TEST_BUILD opt-in. Docs-only pushes
 still skip full builds. Build/release checkouts keep lfs: false.
 
@@ -870,7 +868,7 @@ check/Clippy, frontend typechecks and static contracts before the host gate.
 
 ## macOS Conversion Matrix
 
-The macOS Conversion Matrix workflow runs on Apple Silicon (macos-latest),
+The macOS Conversion Matrix workflow runs on Apple Silicon (macos-15),
 requires actual ARM FFmpeg/ffprobe and reviewed macos-aarch64 advanced engines,
 rejects placeholders, checks checksums and binary architectures, prepares
 bundled engines and runs npm run test:macos:host, PDFium runtime tests and
@@ -1016,7 +1014,7 @@ The Linux public installer is the x64 AppImage. Release assets must use:
 
 `latest.json` must include the Tauri updater platform key `linux-x86_64` pointing to the versioned AppImage and using the exact signature content from `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`.
 
-The macOS DMG Build workflow builds and verifies the Apple Silicon DMG on macos-latest and uploads the exact release-named artifact. Native user acceptance remains required before public release.
+The macOS DMG Build workflow builds and verifies the Apple Silicon DMG on macos-15 and uploads the exact release-named artifact. The mounted app must declare macOS 15.0. Verification checks the ARM64 deployment target of the app, sidecars, embedded libraries and extracted OCR runtime. A newer SDK is allowed. Native user acceptance remains required before public release.
 
 When Release is started with include_macos=true, macOS DMG verification runs on Apple Silicon before publication. A failed native verification blocks the release job.
 

@@ -63,7 +63,7 @@ jobs:
         include:
           - arch: aarch64
             arch_label: Apple Silicon
-            runner: macos-latest
+            runner: macos-15
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
