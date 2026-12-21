@@ -8,12 +8,19 @@ use std::path::Path;
 fn parses_embedded_manifest_and_selects_declared_pdfium_platform() {
     let manifest = load_manifest().unwrap();
     assert_eq!(manifest.manifest_version, 1);
-    assert!(
-        manifest
-            .engines
-            .iter()
-            .all(|engine| engine.mode == EngineMode::Advanced)
-    );
+    // macOS ships the media sidecars in the same manifest as the advanced engines.
+    for engine in &manifest.engines {
+        let expected = match engine.id.as_str() {
+            "ffmpeg" | "ffprobe" => EngineMode::Base,
+            "pdfium" | "libreoffice" | "pandoc" | "libvips" => EngineMode::Advanced,
+            id => panic!("unreviewed engine {id} on {}", engine.platform),
+        };
+        assert_eq!(
+            engine.mode, expected,
+            "{} on {}",
+            engine.id, engine.platform
+        );
+    }
     let pdfium_platform = manifest
         .engines
         .iter()
