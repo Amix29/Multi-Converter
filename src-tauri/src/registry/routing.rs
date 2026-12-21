@@ -5,6 +5,13 @@ use super::catalog::{
 use super::contracts::Format;
 
 pub fn get_engine(source: &Format, target: &Format) -> &'static str {
+    engine_for_platform(source, target, super::catalog::MACOS)
+}
+
+pub(super) fn engine_for_platform(source: &Format, target: &Format, macos: bool) -> &'static str {
+    if macos && (source.id == "amr" || target.id == "amr") {
+        return "external";
+    }
     if source.id == "gif" && target.category_id == "video" {
         return if FFMPEG_VIDEO_FORMATS.contains(&target.id) {
             "ffmpeg"

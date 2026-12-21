@@ -140,7 +140,7 @@ fn raster_to_svg_stays_disabled() {
 fn advanced_image_engine_keeps_ico_on_rust_image() {
     let png = get_format_by_id("png").unwrap();
     let ico = get_format_by_id("ico").unwrap();
-    let candidates = policy::engine_candidates(&png, ico.id, ico.category_id, "image");
+    let candidates = super::candidates::engine_candidates(&png, ico.id, ico.category_id, "image");
     assert_eq!(candidates, vec!["rust-image"]);
 }
 

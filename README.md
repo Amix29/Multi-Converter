@@ -50,6 +50,7 @@
 - [Licenses](#licenses)
 - [Legal Notice](#legal-notice)
 - [Development](#development)
+  - [Tech Stack](#tech-stack)
 - [Contact](#contact)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
@@ -169,17 +170,25 @@ See [`docs/V1_0_7_OCR.md`](docs/V1_0_7_OCR.md) for the product behavior, local a
 
 ## Supported Formats
 
-**Multi-Converter** detects the formats listed below and offers compatible conversions based on the available engines.
+This table follows the application source in this checkout. For a published build, use the catalog at its release tag.
 
-| Category | Recognized formats |
+<!-- formats:start -->
+**44 formats · 58 recognized extensions**
+
+| Type | File extensions |
 | --- | --- |
-| 📄 Documents & text | PDF, DOCX, DOC, TXT/LOG, HTML/HTM, CSV, JSON, ODT, RTF, Markdown/MD, EPUB, XML |
-| 🖼️ Images | PNG, JPEG/JPG, GIF, SVG, WebP, TIFF/TIF, BMP, ICO |
-| 🎵 Audio | MP3, AAC/M4A, FLAC, WAV, OGG/OGA, WMA, OPUS, AIFF/AIF, ALAC, AC3, MP2, AMR, AU/SND, CAF |
-| 🎬 Video | MP4/M4V, MKV, WebM, MOV, AVI, WMV, 3GP/3G2, MTS/M2TS, MPEG-2/MPG/MPEG, OGV |
+| Documents | `pdf` `docx` `doc` `txt` `log` `html` `htm` `csv` `json` `odt` `rtf` `md` `markdown` `epub` `xml` |
+| Images | `png` `jpg` `jpeg` `gif` `svg` `webp` `tif` `tiff` `bmp` `ico` |
+| Video | `mp4` `m4v` `mkv` `webm` `mov` `avi` `wmv` `3gp` `3g2` `mts` `m2ts` `mpg` `mpeg` `mpeg2` `ogv` |
+| Audio | `mp3` `m4a` `aac` `flac` `wav` `ogg` `oga` `wma` `opus` `aiff` `aif` `alac` `ac3` `mp2` `amr` `au` `snd` `caf` |
 
-> **Note**
-> Some formats may be recognized without supporting every possible conversion to every other format. The options shown in the app depend on the source file and the available engines. AMR output is currently Windows-only because the staged macOS FFmpeg build does not include the OpenCORE AMR encoder.
+**Conversion pairs** — Windows 589 · macOS 553 · Linux 589.
+Counts exclude same-format compression. Some outputs depend on the input file and available engines.
+
+[Format catalog](catalog/formats.json) · [How to read it](catalog/README.md)
+<!-- formats:end -->
+
+A still GIF offers image outputs. An animated GIF offers video outputs. PDF pages exported as PNG or JPEG arrive in a ZIP archive. The macOS build excludes AMR.
 
 ---
 
@@ -235,15 +244,63 @@ This section is for anyone who wants to run the project locally, fix a bug, sugg
 
 ### Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Desktop application | Tauri 2 |
-| UI | Svelte 5 + TypeScript, Tailwind 4, shadcn-svelte/Bits UI |
-| Planned OCR | PP-OCRv6_medium through a local Tauri-managed runtime |
-| Backend | Rust + Cargo |
-| Frontend build | Vite |
-| Marketing site | Next.js 16 static export + React |
-| Internal scripts | Node.js |
+<!-- stack:start -->
+
+#### Desktop and interface
+
+| Category | Technology | Version |
+| :--- | :--- | ---: |
+| Desktop | Tauri | `2.12.5` |
+| [Backend (CI)](.github/workflows/build.yml) | Rust | `1.96.0` |
+| Frontend | Svelte | `5.57.3` |
+| Language | TypeScript | `6.0.3` |
+| Styling | Tailwind CSS | `4.3.3` |
+| [Button source](src/components/ui/PROVENANCE.md) | shadcn-svelte | `1.7.2` |
+| Controls | Bits UI | `2.20.2` |
+| Icons | Lucide Svelte | `1.66.0` |
+| Updates | Tauri Updater | `2.14.1` |
+
+[Rust manifest](src-tauri/Cargo.toml) · 2024 edition · Rust `1.90+`
+
+#### Conversion and OCR
+
+| Category | Technology | Version |
+| :--- | :--- | ---: |
+| Media | FFmpeg | `8.1.1` |
+| Probe | ffprobe | `8.1.1` |
+| PDF | PDFium | `149.0.7825.0` |
+| Text | `pdf-extract` | `0.12.0` |
+| Images | `image` | `0.25.10` |
+| SVG | `resvg` | `0.47.0` |
+| OCR | `ONNX Runtime` | `1.26.0` |
+
+- **OCR** — [PP-OCRv6_medium](src-tauri/ocr-runtime-lock.json) runs locally. The ONNX Runtime version applies to the [Windows worker](tools/ocr-runtime/native-worker/README.md).
+- **Media** — FFmpeg and ffprobe versions apply to [Windows](tools/engine-packages.config.json) and [macOS](tools/engine-packages.macos.config.json). [Linux](docs/RELEASE_CHECKLIST_LINUX.md) stages them separately.
+- **Other engines** — [LibreOffice, Pandoc and libvips](docs/THIRD_PARTY_ENGINES.md) builds depend on the platform.
+
+#### Build and tests
+
+| Category | Technology | Version |
+| :--- | :--- | ---: |
+| Scripts | Node.js | `24.x` |
+| Packages | npm | `11.7.0` |
+| Frontend build | Vite | `8.4.4` |
+| [Static site](site/package.json) | Next.js | `16.4.5` |
+| Site UI | React | `19.2.5` |
+| Packaging | Tauri CLI | `2.11.2` |
+| Unit tests | Vitest | `4.1.12` |
+| Browser tests | Playwright | `1.62.1` |
+
+[JavaScript dependencies](package-lock.json) · [Rust dependencies](src-tauri/Cargo.lock) · [Test suites](docs/TESTING.md)
+
+<!-- stack:end -->
+
+<details>
+<summary><strong>Adding a format</strong></summary>
+
+Start with the [recognized extensions](src-tauri/src/registry/catalog.rs) and [conversion routes](src-tauri/src/registry/routing.rs). A file can be readable without being an export option. After changing support, run `npm run catalog:generate` to update [formats.json](catalog/formats.json) and the [formats table](#supported-formats) together. Run `npm run catalog:check` with Python 3 to verify all three platforms. See the [catalog guide](catalog/README.md) for test fixtures and expected routes.
+
+</details>
 
 ### Prerequisites
 
@@ -259,70 +316,103 @@ This section is for anyone who wants to run the project locally, fix a bug, sugg
 ```bash
 git clone https://github.com/Amix29/Multi-Converter.git
 cd Multi-Converter
-npm install
+npm ci
+npm run dev
 ```
+
+Open the address printed by Vite. Browser mode simulates file access and conversions.
 
 ### Running the App
 
-```bash
-# Full desktop app: Tauri, real conversions, sidecars
-npm start
+Stop Vite with `Ctrl+C` before starting Tauri. A fresh clone needs the platform-specific FFmpeg and ffprobe binaries, engine inputs and OCR resources. See the [native testing guide](docs/TESTING.md) and the [Windows](docs/RELEASE_CHECKLIST_WINDOWS.md), [macOS](docs/RELEASE_CHECKLIST_MACOS.md) or [Linux](docs/RELEASE_CHECKLIST_LINUX.md) checklist for staging.
 
-# Equivalent command
-npm run tauri:dev
+**Windows x64** — Follow the [Windows build workflow](.github/workflows/build.yml) to stage the native OCR worker and models. Verify them with `npm run prepare:windows-native-ocr -- --check`.
+
+For a fresh Windows checkout, run these commands from PowerShell. The first downloads the upstream PDFium library and just the pinned renderer from the project's repair archive. It verifies both files before packaging.
+
+```powershell
+npm run prepare:pdfium-engine
+npm run package:pdfium-engine
 ```
 
-> `npm run dev` only starts the Vite frontend with a simulated API. To test **real conversions**, **sidecars**, the **Tauri** runtime or file system access, use `npm start` or `npm run tauri:dev`.
+Set `$env:MULTI_CONVERTER_ENGINE_ASSET_DIR = (Resolve-Path dist-engines-advanced).Path` in the same session before preparing the engines. For a strict source rebuild, use `npm run prepare:pdfium-engine -- --from-source` on the [locked Windows toolchain](tools/pdfium-windows-x64.lock.json). Different MSVC installations may produce different checksums. The source build rejects mismatches.
+
+**macOS and Linux** — Follow the host checklist above to stage the matching sidecars and engine archives. Set `MULTI_CONVERTER_ENGINE_ASSET_DIR` to the staged directory containing `engines-manifest.json`.
+
+**On the target computer**, after staging the engines and OCR resources, run these commands from the repository root.
+
+```bash
+npm run prepare:bundled-engines
+npm run validate:bundled-engines
+npm run validate:embedded-manifest
+npm start
+```
+
+`npm start` runs `npm run tauri:dev` and regenerates the format catalog and README tables before launch. Use the desktop app for real file operations and an installed package for update and repair tests.
 
 ### Running the Marketing Site
 
 The static marketing site has its own locked dependencies:
 
 ```bash
-npm --prefix site install
+npm --prefix site ci
 npm run site:dev
 ```
 
-Use `npm run site:build` for a static export or `npm run site:check` for
+Open [the local site](http://127.0.0.1:3000/Multi-Converter/) and stop the server with Ctrl+C. Use `npm run site:build` for a static export or `npm run site:check` for
 typechecking, the production export and the SEO audit.
 
 ### Useful Commands
 
-Recommended checks before a pull request:
+**Interface and translations** — These checks need only the root npm dependencies.
+
+```bash
+npm run typecheck
+npm run typecheck:tests
+npm run validate:i18n
+npm run test:unit
+npm run test:ui-layout
+```
+
+For browser tests, install Chromium once and repeat the install when Playwright changes. On Linux, use `npx playwright install --with-deps chromium` if browser libraries are missing.
+
+```bash
+npx playwright install chromium
+npm run test:ui:preview
+```
+
+**Generated documentation** — With Rust, Cargo and Python 3 installed, check the dependency versions and the format catalog against the source.
+
+```bash
+npm run stack:check
+npm run catalog:check
+```
+
+**Native checks** — Stage the engines before running `npm run check`. Install missing Rust tools with `rustup component add rustfmt clippy`.
+
+`npm run test:pdfium-wrapper` needs the native PDFium library. If it is outside the staged engine directory, set `MULTI_CONVERTER_TEST_PDFIUM_LIBRARY` to its full file path. Without the library, use `npm run test:pdfium-wrapper:compile` to check compilation only.
 
 ```bash
 npm run check
 npm run test:rust
 npm run test:pdfium-wrapper
-npm run test:pdfium-wrapper:compile
-npm run site:check
 ```
+
+For the native conversion matrix, install Pillow in your Python 3 environment and run `npm run test:conversions` with real engines. Use `npm run test:ocr:runtime` and `npm run test:ocr:corpus` with the staged models and PDFium.
 
 `npm run check` covers installer asset generation, bundled engine validation, embedded manifest validation, i18n validation, TypeScript typechecking and engine packaging validation.
 
-Targeted commands useful during development:
+To test the engine packaging scripts with synthetic inputs, run `npm run validate:engines`. To build the production frontend and verify that it excludes simulated data, run `npm run build`.
 
-```bash
-npm run typecheck
-npm run validate:i18n
-npm run validate:embedded-manifest
-npm run validate:bundled-engines
-npm run validate:engines
-```
+**Build an installer** — Run only the command for your host after staging its resources.
 
-Build:
+| Host | Command | Output |
+| --- | --- | --- |
+| Windows x64 | `npm run tauri:build` | NSIS installer |
+| macOS 15+ on Apple Silicon | `npm run tauri:build:macos` | DMG |
+| Linux x64 | `npm run tauri:build:linux` | AppImage |
 
-```bash
-npm run build
-npm run tauri:build
-
-# macOS 15+ only, from an Apple Silicon Mac with native arm64 sidecars staged.
-# The wrapper refuses this command on Windows/Linux so a DMG is never presented as cross-built.
-npm run tauri:build:macos
-
-# Linux x64 only, from a Linux host with real Linux sidecars staged.
-npm run tauri:build:linux
-```
+The macOS build wrapper refuses this command on Windows/Linux. Build the DMG on an Apple Silicon Mac.
 
 Rust formatting and linting:
 
@@ -330,13 +420,6 @@ Rust formatting and linting:
 npm run fmt:rust:check
 npm run clippy:rust
 npm run clippy:pdfium-wrapper
-```
-
-On Windows PowerShell, direct Cargo commands can also use a temporary build folder:
-
-```powershell
-cargo fmt --manifest-path src-tauri/Cargo.toml
-cargo test --manifest-path src-tauri/Cargo.toml --target-dir "$env:TEMP\mc-cargo-target-engine-registry"
 ```
 
 `npm run tauri:dev` and `npm run tauri:build` use a temporary `CARGO_TARGET_DIR` to avoid stale Tauri artifacts in `src-tauri/target`.
@@ -375,7 +458,7 @@ The Windows x64 base engines `ffmpeg` and `ffprobe` are bundled in `src-tauri/bi
 
 From V1.0.7, macOS builds support Apple Silicon only; Windows x64 and Linux x64 remain supported. The V1.0.6 universal downloads above remain the published baseline until a new release is verified and published. Advanced macOS engines must not be advertised unless the release workflow stages reviewed `macos-aarch64` entries with verified archives, licenses, notices and checksums and the final DMG passes macOS validation.
 
-Restore and validate the bundled engines:
+After completing the [platform setup](#running-the-app), restore and validate the bundled engines:
 
 ```bash
 npm run prepare:bundled-engines

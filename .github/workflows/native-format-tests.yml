@@ -210,6 +210,12 @@ jobs:
       - name: Install Chromium for the OCR image fixture
         if: runner.os != 'Linux'
         run: npx playwright install chromium
+      - name: Check README native commands with staged engines
+        if: runner.os != 'Windows'
+        run: |
+          npm run validate:bundled-engines
+          npm run test:pdfium-wrapper
+          npm run test:rust
       - name: Compare declared VP9 support with real 8-bit and 10-bit encodes
         run: node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml --lib bundled_vp9_encodes_exact_pixels -- --ignored --nocapture
       - name: Verify the native OCR runtime and accuracy corpus
@@ -268,6 +274,16 @@ jobs:
           path: test-results/native-formats/${{ inputs.platform }}.json
           if-no-files-found: error
 
+      - name: Launch npm start with the actual desktop resources
+        if: runner.os != 'Windows'
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a python scripts/test-readme-start.py desktop
+          else
+            python scripts/test-readme-start.py desktop
+          fi
       - name: Check compact controls, scrolling and video limits
         run: |
           npm run build:frontend:preview

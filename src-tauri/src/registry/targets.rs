@@ -1,6 +1,6 @@
 use super::catalog::{PDF_TEXT_TARGETS, formats, get_format_by_extension};
 use super::contracts::{Format, TargetFormat};
-use super::routing::get_engine;
+use super::routing::engine_for_platform;
 
 pub fn supports_compression(format: &str) -> bool {
     matches!(
@@ -31,6 +31,12 @@ pub fn supports_compression(format: &str) -> bool {
 }
 
 pub fn get_targets_for_extension(extension: &str) -> Vec<TargetFormat> {
+    targets_for_platform(extension, super::catalog::MACOS)
+}
+
+pub(crate) fn targets_for_platform(extension: &str, macos: bool) -> Vec<TargetFormat> {
+    let get_engine =
+        |source: &super::Format, target: &super::Format| engine_for_platform(source, target, macos);
     let Some(source) = get_format_by_extension(extension) else {
         return Vec::new();
     };

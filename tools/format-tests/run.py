@@ -17,6 +17,7 @@ from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
+from check_catalog import catalog_routes
 from expectations import ALL, COMPRESSIBLE, DOCUMENTS, EXTENSION, FIXTURES, targets
 from verify_outputs import jpeg_luma_quantization, require, run, verify
 from verify_video_minimum import exercise_video_minimum
@@ -212,6 +213,7 @@ def exercise(call, report, selected, root, profiles_only, video_stress, checkpoi
         return
     controls(tools, root, report)
     reject_invalid_jobs(call, root, report)
+    advertised = catalog_routes(report["host"])
     for source in selected:
         fmt = {"animated-gif": "gif", "mixed-pdf": "pdf"}.get(source, source)
         ext = EXTENSION.get(fmt, fmt)
@@ -228,6 +230,12 @@ def exercise(call, report, selected, root, profiles_only, video_stress, checkpoi
         desc = call("describe", input=str(source_path))
         require(desc["sourceFormat"] == fmt, f"wrong imported format: {source}")
         check_set((t["format"] for t in desc["targets"]), expected, source)
+        routes = advertised[source]
+        check_set((t["format"] for t in desc["targets"]), set(routes), f"catalog {source}")
+        for item in desc["targets"]:
+            route = routes[item["format"]]
+            require(item["engine"] in route["engines"], f"unexpected engine for {source}: {item}")
+            require(item["extension"] == route["extension"], f"unexpected output extension for {source}: {item}")
         lossless_targets = set(desc["losslessMediaTargets"])
         require(lossless_targets <= expected, f"{source}: lossless profile for an absent route")
         for t in desc["targets"]:

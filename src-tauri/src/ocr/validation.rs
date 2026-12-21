@@ -34,14 +34,10 @@ pub(super) fn prepare_image(path: &str) -> Result<PreparedImage, String> {
     let format = reader
         .format()
         .ok_or_else(|| "OCR_IMAGE_TYPE:Le type réel de l’image est inconnu.".to_string())?;
-    if !matches!(
-        format,
-        ImageFormat::Png
-            | ImageFormat::Jpeg
-            | ImageFormat::WebP
-            | ImageFormat::Tiff
-            | ImageFormat::Bmp
-    ) {
+    if !crate::registry::OCR_IMAGE_FORMATS
+        .iter()
+        .any(|id| ImageFormat::from_extension(id) == Some(format))
+    {
         return Err("OCR_IMAGE_TYPE:Ce format d’image n’est pas pris en charge.".to_string());
     }
     // Check dimensions before allocating decoded pixels, including reader previews.

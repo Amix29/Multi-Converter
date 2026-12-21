@@ -2,6 +2,29 @@
 
 This document describes the current desktop release test split by platform. The published baseline is V1.0.6 on Windows x64, universal macOS and Linux x64. V1.0.7 is in development with conversion and local `PP-OCRv6_medium` OCR; see `V1_0_7_PLAN.md` for scope and `V1_0_7_VALIDATION.md` for the combined gate. Use this document to avoid false confidence from checks that ran on only one operating system.
 
+## README technology versions
+
+Run `npm run stack:generate` to refresh only the version cells, Rust requirements
+and OCR model between the stack markers. It reads the npm and Cargo locks,
+toolchain pins, UI provenance and engine configurations without building the app.
+A root npm dependency change runs this locally when lifecycle scripts are enabled.
+`npm run catalog:generate` also refreshes the stack before local Tauri startup.
+
+The Windows, Linux and macOS jobs run `npm run stack:check` and
+`npm run catalog:check` before installing npm dependencies. These read-only
+checks require Cargo and cover generated values and simulated pull requests.
+Keep the technology names and both marker pairs intact. For a new technology,
+add its source in `scripts/readme-stack.mjs` and its table row together.
+
+Once the sync workflow is on the default branch, a PR build request for
+`codex/test` or a Dependabot branch targeting `main` starts a read-only job
+that exports the Rust format registry at the PR head. A separate job uses
+the default branch generators to refresh the format table, technology versions
+and `catalog/formats.json`. It commits only changed files to that same PR,
+with an atomic head check. Forks, other branches and other targets are excluded.
+If the head moves, the newer build handles it. Approve the new workflow runs
+if GitHub prompts for approval. Pull the bot commit before the next local push.
+
 ## Compact layout and video limits
 
 Run `npm run build:frontend:preview` and then
@@ -622,6 +645,24 @@ dependency boundary.
 
 Run these checks locally before sharing site changes. The static export stays
 in `site/out/`. This repository no longer deploys it to GitHub Pages.
+
+## README smoke tests
+
+A push to `codex/test` starts fresh Windows, macOS and Linux checkouts.
+The README jobs run the local servers, inspect their HTTP responses, verify
+generated files, and exercise the browser and site checks. The native jobs
+stage the matching engines and OCR resources before starting `npm start`.
+A startup check only covers the dev server and launch. The installed-package
+jobs and native conversion matrices provide separate functional evidence.
+
+On Windows the local PDFium preparation reads a single compressed entry from
+the pinned repair ZIP. Its byte range, compressed digest, output size and
+renderer digest are checked before use. Run `node --test scripts/test-pdfium-renderer.mjs`
+to exercise failure cases. Windows build CI still compiles the renderer with
+the locked toolchain. The separate README job requests `--locked-renderer`
+to exercise the developer download path. Both paths use the same binary and
+archive checksums. When updating PDFium, update the repair metadata with the
+published archive and recheck both paths.
 
 ## Frontend Guardrails
 

@@ -1,0 +1,60 @@
+name: Sync README and format catalog
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [requested]
+
+permissions: {}
+
+jobs:
+  registry:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.head_branch == 'codex/test' ||
+       (startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
+        github.event.workflow_run.actor.login == 'dependabot[bot]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      registry: ${{ steps.export.outputs.registry }}
+    steps:
+      # No secrets, shared caches or persisted credentials in the PR job.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          lfs: false
+          persist-credentials: false
+      - id: export
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo run --quiet --locked --manifest-path tools/format-catalog/Cargo.toml > "$RUNNER_TEMP/registry.json"
+          encoded=$(gzip -c "$RUNNER_TEMP/registry.json" | base64 -w0)
+          test "${#encoded}" -lt 100000
+          printf 'registry=%s\n' "$encoded" >> "$GITHUB_OUTPUT"
+
+  refresh:
+    needs: registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      # Only the default branch's code runs with permission to write.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: node scripts/refresh-stack-pr.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_REGISTRY: ${{ needs.registry.outputs.registry }}

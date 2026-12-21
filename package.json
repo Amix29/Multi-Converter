@@ -16,6 +16,12 @@
     "npm": ">=11 <12"
   },
   "scripts": {
+    "stack:generate": "node scripts/readme-stack.mjs",
+    "stack:check": "node scripts/readme-stack.mjs --check && node --test scripts/test-readme-stack.mjs",
+    "dependencies": "node scripts/readme-stack.mjs --local",
+    "catalog:generate": "node scripts/format-catalog.mjs && npm run stack:generate",
+    "catalog:check": "node scripts/format-catalog.mjs --check",
+    "pretauri:dev": "npm run catalog:generate",
     "start": "npm run tauri:dev",
     "dev": "vite",
     "site:dev": "npm --prefix site run dev",

@@ -13,12 +13,12 @@ EXTENSION = {"mpeg2": "mpg", "tiff": "tif"}
 FIXTURES = Path(__file__).resolve().parents[2] / "tests/fixtures/formats"
 
 
-def targets(source):
+def targets(source, *, macos=sys.platform == "darwin"):
     # Same-format routes back the dedicated compression operation. The Convert
     # workspace hides them; the native engine still needs to advertise them.
     excluded = set() if source in COMPRESSIBLE else {source}
     audio = set(AUDIO)
-    if sys.platform == "darwin":
+    if macos:
         audio.remove("amr")
     if source == "animated-gif":
         return set(VIDEO)

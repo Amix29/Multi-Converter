@@ -11,6 +11,8 @@ struct Category {
     )],
 }
 
+pub const OCR_IMAGE_FORMATS: &[&str] = &["png", "jpg", "webp", "tiff", "bmp"];
+
 const CATEGORIES: &[Category] = &[
     Category {
         id: "documents",
@@ -114,11 +116,7 @@ pub(super) const INTEGRATED_DOCUMENT_TARGETS: &[&str] = &[
     "txt", "pdf", "docx", "odt", "rtf", "html", "md", "epub", "xml", "csv", "json",
 ];
 pub(super) const PDF_TEXT_TARGETS: &[&str] = &["txt", "md", "html", "csv", "json", "xml"];
-#[cfg(target_os = "macos")]
-pub(super) const FFMPEG_AUDIO_FORMATS: &[&str] = &[
-    "mp3", "m4a", "flac", "wav", "ogg", "wma", "opus", "aiff", "alac", "ac3", "mp2", "au", "caf",
-];
-#[cfg(not(target_os = "macos"))]
+pub(super) const MACOS: bool = cfg!(target_os = "macos");
 pub(super) const FFMPEG_AUDIO_FORMATS: &[&str] = &[
     "mp3", "m4a", "flac", "wav", "ogg", "wma", "opus", "aiff", "alac", "ac3", "mp2", "amr", "au",
     "caf",

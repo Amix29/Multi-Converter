@@ -1,3 +1,4 @@
+import { restoreRenderer } from "./lib/pdfium-renderer.mjs";
 import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -43,33 +44,14 @@ const dll = path.join(extractDir, "bin", "pdfium.dll");
 await assertFile(dll, "pdfium.dll absent du paquet PDFium.");
 await assertExactFile(dll, provenance.upstream.librarySizeBytes, provenance.upstream.librarySha256, "pdfium.dll");
 
-assertDedicatedBuildRoot(wrapperBuild);
-await fs.rm(wrapperBuild, { recursive: true, force: true });
-await fs.cp(wrapperSource, wrapperBuild, { recursive: true, force: true });
-await normalizeWrapperTextFiles(wrapperBuild);
 await assertWrapperManifest(provenance.wrapper);
-if (!(await fileExists(path.join(wrapperBuild, "Cargo.lock")))) {
-  throw new Error("Le wrapper PDFium doit fournir un Cargo.lock versionne.");
-}
-await assertCanonicalTextHash(path.join(wrapperBuild, "Cargo.lock"), provenance.wrapper.cargoLockSha256, "Cargo.lock PDFium");
-assertRustToolchain(provenance.wrapper.buildRustVersion);
-const linker = rustLldPath(provenance.wrapper);
-const build = spawnSync("cargo", [
-  "build",
-  "--manifest-path",
-  path.join(wrapperBuild, "Cargo.toml"),
-  "--release",
-  "--locked",
-  "--target",
-  provenance.wrapper.target,
-], {
-  cwd: root,
-  env: reproducibleCargoEnvironment(provenance, linker),
-  stdio: "inherit",
-});
-if (build.status !== 0) process.exit(build.status ?? 1);
-const wrapperExecutable = path.join(wrapperBuild, "target", provenance.wrapper.target, "release", "pdfium-render.exe");
-await normalizePeDebugIdentity(wrapperExecutable, provenance);
+await assertCanonicalTextHash(path.join(wrapperSource, "Cargo.lock"), provenance.wrapper.cargoLockSha256, "Cargo.lock PDFium");
+// Release CI must reproduce the binary. Local MSVC installations may link a different CRT.
+const fromSource = process.argv.includes("--from-source")
+  || (process.env.GITHUB_ACTIONS === "true" && !process.argv.includes("--locked-renderer"));
+const wrapperExecutable = fromSource
+  ? await compileRenderer()
+  : await restoreRenderer(downloads, provenance.wrapper);
 await assertExactFile(wrapperExecutable, provenance.wrapper.binarySizeBytes, provenance.wrapper.binarySha256, "wrapper PDFium");
 
 await fs.rm(sourceDir, { recursive: true, force: true });
@@ -118,6 +100,36 @@ await fs.writeFile(
 );
 
 console.log(`PDFium ${provenance.upstream.version} ready from locked provenance.`);
+
+async function compileRenderer() {
+  assertDedicatedBuildRoot(wrapperBuild);
+  await fs.rm(wrapperBuild, { recursive: true, force: true });
+  await fs.cp(wrapperSource, wrapperBuild, { recursive: true, force: true });
+  await normalizeWrapperTextFiles(wrapperBuild);
+  if (!(await fileExists(path.join(wrapperBuild, "Cargo.lock")))) {
+    throw new Error("Le wrapper PDFium doit fournir un Cargo.lock versionne.");
+  }
+  await assertCanonicalTextHash(path.join(wrapperBuild, "Cargo.lock"), provenance.wrapper.cargoLockSha256, "Cargo.lock PDFium");
+  assertRustToolchain(provenance.wrapper.buildRustVersion);
+  const linker = rustLldPath(provenance.wrapper);
+  const build = spawnSync("cargo", [
+    "build",
+    "--manifest-path",
+    path.join(wrapperBuild, "Cargo.toml"),
+    "--release",
+    "--locked",
+    "--target",
+    provenance.wrapper.target,
+  ], {
+    cwd: root,
+    env: reproducibleCargoEnvironment(provenance, linker),
+    stdio: "inherit",
+  });
+  if (build.status !== 0) process.exit(build.status ?? 1);
+  const executable = path.join(wrapperBuild, "target", provenance.wrapper.target, "release", "pdfium-render.exe");
+  await normalizePeDebugIdentity(executable, provenance);
+  return executable;
+}
 
 async function extractTgz(archivePath, destination) {
   await fs.rm(destination, { recursive: true, force: true });
@@ -287,7 +299,7 @@ async function copyIfExists(source, target) {
 async function copyCargoPackageLicense(packageName, packageVersion, licenseName, outputName) {
   const metadata = spawnSync(
     "cargo",
-    ["metadata", "--manifest-path", path.join(wrapperBuild, "Cargo.toml"), "--locked", "--format-version", "1"],
+    ["metadata", "--manifest-path", path.join(fromSource ? wrapperBuild : wrapperSource, "Cargo.toml"), "--locked", "--format-version", "1"],
     { cwd: root, encoding: "utf8", windowsHide: true },
   );
   if (metadata.status !== 0) {

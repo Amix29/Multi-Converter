@@ -14,6 +14,11 @@ const macosChecklist = fs.readFileSync(path.join(root, "docs", "RELEASE_CHECKLIS
 const secretLeakScript = fs.readFileSync(path.join(root, "scripts", "test-secret-leaks.mjs"), "utf8");
 const keywords = new Set(packageJson.keywords ?? []);
 
+for (const [, script] of readme.matchAll(/\bnpm\s+(?:run\s+([\w:.-]+)|start\b)/gu)) {
+  const name = script ?? "start";
+  assert.ok(Object.hasOwn(packageJson.scripts, name), `README references missing npm script: ${name}`);
+}
+
 assert.equal(packageJson.homepage, "https://github.com/Amix29/Multi-Converter#readme", "homepage must point to the GitHub README");
 assert.equal(packageJson.repository?.url, "git+https://github.com/Amix29/Multi-Converter.git", "repository URL must point to GitHub");
 assert.equal(packageJson.bugs?.url, "https://github.com/Amix29/Multi-Converter/issues", "bug tracker URL must point to GitHub issues");

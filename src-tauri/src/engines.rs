@@ -1,3 +1,4 @@
+mod candidates;
 mod catalog;
 mod contracts;
 mod health;

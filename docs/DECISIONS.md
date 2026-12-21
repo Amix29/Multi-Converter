@@ -401,3 +401,7 @@ leftovers with an embedded exact-hash retirement list instead of deleting files
 or allowing arbitrary extras. Preserve strict model and active runtime checks.
 Treat 300 MB as an optional target; stop at validated parity instead of forcing
 model/format changes. See [lot 3](ENGINE_REDUCTION_LOT3.md).
+
+## Desktop format catalog
+
+The application registry and engine policy own format metadata. The standalone Rust exporter shares these modules and generates [the catalog](../catalog/README.md) and the marked README table without launching Tauri. The native conversion tests retain independent expectations so that a registry regression cannot silently redefine test coverage. Release consumers should select the corresponding Git tag.

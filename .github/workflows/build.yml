@@ -26,6 +26,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  readme:
+    name: README clean checkout (${{ matrix.os }})
+    if: github.ref == 'refs/heads/codex/test' && (github.event_name == 'push' || inputs.conversion_platform == 'full')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, ubuntu-22.04]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+      - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
+        with:
+          components: rustfmt, clippy
+      - run: npm ci
+      - run: node --test scripts/test-pdfium-renderer.mjs
+      - run: npm run catalog:generate
+      - run: git diff --exit-code -- README.md catalog/formats.json
+      - run: npm run stack:check
+      - run: npm run catalog:check
+      - run: npm run test:repository-metadata
+      - run: python scripts/test-readme-start.py web
+      - run: npm run typecheck:tests
+      - run: npm run test:unit
+      - run: npm run validate:engines
+      - run: npm run fmt:rust:check
+      - run: npm run test:pdfium-wrapper:compile
+      - run: npm run clippy:pdfium-wrapper
+      - if: runner.os == 'Windows'
+        run: |
+          npm run prepare:pdfium-engine -- --locked-renderer
+          npm run package:pdfium-engine
+      - if: runner.os != 'Windows'
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:ui:preview
+      - run: npm --prefix site ci
+      - run: python scripts/test-readme-start.py site
+      - run: npm run site:check
+
   native-platforms:
     name: Native platform validation (${{ matrix.platform }})
     if: github.ref == 'refs/heads/codex/test' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.conversion_platform == 'full'))
@@ -94,6 +143,8 @@ jobs:
           path: ~/.cargo/bin/cargo-audit.exe
           key: ${{ runner.os }}-cargo-audit-bin-v1
 
+      - run: npm run stack:check
+      - run: npm run catalog:check
       - run: npm ci
       - run: npx playwright install chromium
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -131,6 +182,8 @@ jobs:
         if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
       - run: python -m pip install Pillow==13.0.0
       - run: npm run test:windows:ci
+      - if: github.ref == 'refs/heads/codex/test'
+        run: python scripts/test-readme-start.py desktop
 
       - name: Verify the Windows installer payload
         id: installer
@@ -337,6 +390,8 @@ jobs:
             ${{ runner.os }}-${{ matrix.rust-target }}-cargo-registry-v2-
             ${{ runner.os }}-cargo-registry-v2-
 
+      - run: npm run stack:check
+      - run: npm run catalog:check
       - run: npm ci
       - run: npm run validate:embedded-manifest
       - run: npm run validate:i18n
@@ -445,5 +500,7 @@ jobs:
             ${{ runner.os }}-linux-x64-cargo-registry-v2-
             ${{ runner.os }}-cargo-registry-v2-
 
+      - run: npm run stack:check
+      - run: npm run catalog:check
       - run: npm ci
       - run: npm run test:linux:ci
