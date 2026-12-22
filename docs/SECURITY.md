@@ -115,3 +115,15 @@ See `V1_0_7_VALIDATION.md` for checks performed on this change. Browser mocks pr
 UI behavior only. Rust and wrapper runtime tests prove their named contracts;
 installed packages, real inference, platform packaging and final publication
 require their own evidence. Earlier editor security reviews are historical.
+
+### OCR build dependency audit
+
+Pillow 13.0.0 is a transitive Python build dependency. The OCR worker does not
+use ImageMath. Both PyInstaller configurations exclude PIL.ImageMath and
+PIL._imagingmath. Packaging rejects the extension in the staged runtime, and
+the Windows native profile checks its verified inventory too.
+
+The Python audit reports [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+as a warning only for that exact Pillow version while the advisory lists no
+fix. A listed fix, any other finding or an incomplete audit blocks CI. Upgrade
+the locks and remove the exception when a patched distribution is available.

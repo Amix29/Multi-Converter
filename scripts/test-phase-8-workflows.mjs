@@ -1,3 +1,5 @@
+import { assertOcrModules, excludedImageMath } from "./lib/ocr-module-policy.mjs";
+import { checkHealthBudget, checkRecoveryBudget } from "./package-ci/performance.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +34,46 @@ assert.doesNotMatch(native, /secrets\.TAURI_SIGNING_PRIVATE_KEY/);
 for (const name of ["release.yml", "linux-appimage.yml", "macos-dmg.yml"]) {
   assert.doesNotMatch(read(name), /package-webview-tests|test-only-|ci-updater/, name);
 }
+
+const sample = total => ({ reader: 50, media: 50, documents: 200, diagnostics: 300, total });
+checkHealthBudget([sample(900), sample(13000), sample(15000)], "win32");
+assert.throws(() => checkHealthBudget([sample(900), sample(1000), sample(15001)], "win32"), /15000 ms/);
+for (const [platform, limit] of [["linux", 5000], ["darwin", 5000]]) {
+  const values = [sample(limit), sample(limit + 1), sample(900)];
+  checkHealthBudget(values, platform);
+  assert.throws(() => checkHealthBudget(values.slice(1), platform), /three independent/);
+  assert.throws(() => checkHealthBudget([...values.slice(0, 2), sample(limit + 1)], platform), /median/);
+  assert.throws(() => checkHealthBudget([values[0], values[2], sample(3 * limit + 1)], platform), /stalled/);
+}
+for (const [phase, limit] of Object.entries({
+  permission: 15000, missing: 15000, corrupt: 15000, retry: 30000, engines: 90000, damaged: 60000,
+})) {
+  checkRecoveryBudget(phase, limit);
+  assert.throws(() => checkRecoveryBudget(phase, limit + 1));
+  assert.throws(() => checkRecoveryBudget(phase, undefined));
+}
+assert.match(fs.readFileSync("scripts/package-ci/unix.mjs", "utf8"), /checkPerformance\(evidence, process.platform\)/);
+assert.match(fs.readFileSync("scripts/package-ci/windows.ps1", "utf8"), /node scripts\/package-ci\/performance\.mjs/);
+
+
+const pillow = { name: "pillow", version: "13.0.0" };
+const advisory = { id: "CVE-2026-137940", aliases: ["GHSA-rr9w-vmjp-9cg9"], fix_versions: [] };
+assert(excludedImageMath(pillow, advisory));
+assert(!excludedImageMath(pillow, { ...advisory, fix_versions: ["fixed"] }));
+assert(!excludedImageMath(pillow, { ...advisory, id: "unrelated" }));
+assert(!excludedImageMath({ ...pillow, version: "other" }, advisory));
+assert(!excludedImageMath({ ...pillow, name: "other" }, advisory));
+assertOcrModules(["_internal/PIL/_imaging.so"]);
+for (const file of ["PIL/_imagingmath.cpython-312-darwin.so", "PIL\\_imagingmath.cp312-win_amd64.pyd", "PIL/ImageMath.py"]) {
+  assert.throws(() => assertOcrModules([file]), /Unexpected OCR module/);
+}
+for (const file of ["scripts/prepare-ocr-runtime.mjs", "scripts/lib/native-ocr-profile.mjs"]) {
+  assert.match(fs.readFileSync(file, "utf8"), /assertOcrModules\(/);
+}
+for (const file of ["scripts/build-ocr-reference-runtime.mjs", "tools/ocr-runtime/worker-targeted.spec"]) {
+  assert.match(fs.readFileSync(file, "utf8"), /PIL\.ImageMath[\s\S]*PIL\._imagingmath/);
+}
+
 const staging = read("ocr-runtime-staging.yml");
 const conversions = read("macos-conversions.yml");
 const dmg = read("macos-dmg.yml");

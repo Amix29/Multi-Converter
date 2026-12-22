@@ -9,6 +9,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { measureEngineChecks } from "../src-tauri/tests/package/health.js";
 import { checkIconMatrix } from "./lib/installed-icons.mjs";
 
 const [executable, folder, phase, supplement] = process.argv.slice(2);
@@ -88,6 +89,7 @@ if (supplement) {
   );
   env.MULTI_CONVERTER_REPAIR_PORT = String(mirror.address().port);
 }
+const boot = performance.now();
 const child = spawn(path.resolve(executable), [], {
   cwd: path.dirname(path.resolve(executable)),
   windowsHide: true,
@@ -191,8 +193,10 @@ try {
       await page.screenshot({
         path: path.join(folder, "repair-incomplete.png"),
       });
+      const retryStart = performance.now();
       await panel.getByRole("button").click();
       await panel.getByRole("status").waitFor();
+      result.recoveryMs = Math.ceil(performance.now() - retryStart);
       assert.equal(await panel.getByRole("alert").count(), 0);
       assert.equal(result.profileRequests.length, 2);
       assert.deepEqual(result.profileRequests[0], result.profileRequests[1]);
@@ -231,6 +235,7 @@ try {
       const panel = page.locator(".engine-diagnostics");
       const status = panel.getByRole("status");
       await status.waitFor({ timeout: 240_000 });
+      result.recoveryMs = Math.ceil(performance.now() - boot);
       result.automaticRepair = await status.innerText();
       const expected =
         phase === "damaged"
@@ -268,6 +273,7 @@ try {
         .first()
         .waitFor();
       await page.keyboard.press("Escape");
+      result.engineChecks = await page.evaluate(measureEngineChecks);
     }
     if (phase === "clean") {
       const idle = await invoke("repair_resources", { installVisualCpp: false });

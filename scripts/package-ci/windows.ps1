@@ -103,3 +103,6 @@ if ($changed.Count -or $obsolete.Count) {
 }
 Invoke-InstalledPhase after
 Assert-Uninstalled upgrade
+
+node scripts/package-ci/performance.mjs $proof
+if ($LASTEXITCODE) { throw 'Installed verification or recovery exceeded its budget' }

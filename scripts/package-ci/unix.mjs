@@ -1,3 +1,4 @@
+import { checkPerformance } from "./performance.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
@@ -151,3 +152,5 @@ exercise("upgrade");
 uninstall("upgrade");
 assert.equal(digest(worker), workerHash);
 writeFileSync(path.join(evidence, "uninstall.json"), JSON.stringify({ removedBundle: true, userDataPreserved: true }));
+
+checkPerformance(evidence, process.platform);

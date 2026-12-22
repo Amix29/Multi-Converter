@@ -1,3 +1,4 @@
+import { assertOcrModules } from "./ocr-module-policy.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -95,6 +96,7 @@ export async function verifyNativeOcr(root = nativeOcrRoot) {
     || JSON.stringify(policy.sourceModelArtifact) !== JSON.stringify(source.modelArtifact)
     || policy.workerSourceSha256 !== await compiledSourceHash()) throw Error("Native OCR origin/source changed; rebuild and review the profile");
   const runtime = await verifyContent(path.join(root, "runtime/windows-x64"), "runtime-manifest.json", policy.artifact);
+  assertOcrModules(runtime.files.map(file => file.path));
   if (runtime.files.some(({ path }) => /^(?:msvcp|vcruntime|licenses\/microsoft\/)/i.test(path))) {
     throw Error("Microsoft Visual C++ is a system prerequisite");
   }

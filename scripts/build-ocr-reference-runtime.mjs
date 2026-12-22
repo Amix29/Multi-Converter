@@ -32,6 +32,7 @@ await fs.rm(path.join(buildRoot, "dist"), { recursive: true, force: true });
 
 run(python, [
   "-m", "PyInstaller", "--noconfirm", "--clean", "--onedir", "--name", "ocr-worker",
+  "--exclude-module", "PIL.ImageMath", "--exclude-module", "PIL._imagingmath",
   "--collect-all", "paddle", "--collect-all", "paddleocr", "--collect-all", "paddlex",
   "--distpath", path.join(buildRoot, "dist"), "--workpath", path.join(buildRoot, "build"),
   "--specpath", buildRoot, path.join(root, "tools", "ocr-runtime", "worker.py"),

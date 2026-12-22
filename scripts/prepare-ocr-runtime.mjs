@@ -1,3 +1,4 @@
+import { assertOcrModules } from "./lib/ocr-module-policy.mjs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fsSync, { createReadStream } from "node:fs";
@@ -30,6 +31,7 @@ const staging = await fs.mkdtemp(path.join(os.tmpdir(), "multi-converter-ocr-run
 try {
   await fs.cp(sourceDir, staging, { recursive: true, force: true });
   const files = await collectFiles(staging);
+  assertOcrModules(files);
   const entries = [];
   let totalBytes = 0;
   for (const relativePath of files) {

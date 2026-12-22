@@ -49,12 +49,22 @@ async function run() {
   const key = "multi-converter-language";
   if (fixture.phase === "clean") localStorage.setItem(key, "en");
   else check(localStorage.getItem(key) === "en", "lost language preference");
+  if (["permission", "missing", "corrupt"].includes(fixture.phase)) {
+    const settings = await waitFor(() => query(".topbar-actions > button:last-child"), "settings");
+    settings.click();
+    const status = await waitFor(() => query('.engine-diagnostics[aria-busy="false"] .repair-result'), "automatic repair", 60000);
+    check(/OCR/.test(status.textContent), "Expected OCR repair");
+    report.recoveryMs = Math.ceil(performance.now());
+    query(".settings-header button").click();
+    await waitFor(() => !query(".settings-header"), "close settings");
+  }
   await reader();
   const info = await invoke("get_ocr_runtime_info");
   check(info.available && info.provider === "cpu" && info.runtime === "official", JSON.stringify(info));
   report.runtime = info.runtime;
+  if (fixture.phase === "clean") report.engineChecks = await measureEngineChecks();
   const idle = await invoke("repair_resources", { installVisualCpp: false });
-  check(idle.downloadedBytes === 0 && !idle.damagedResources.length, JSON.stringify(idle));
+  check(idle.downloadedBytes === 0 && !idle.damagedResources.length && !idle.repairedResources.length, JSON.stringify(idle));
   const { checks } = await invoke("bootstrap_dependencies");
   report.tools = {};
   for (const id of ["ffmpeg", "ffprobe", "pdfium", "pandoc", "libreoffice", "libvips"]) {

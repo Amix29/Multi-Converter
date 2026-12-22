@@ -250,7 +250,11 @@ mod tests {
         let source = tempfile::tempdir().unwrap();
         let cache = tempfile::tempdir().unwrap();
         let mut bytes = 0;
+        let started = std::time::Instant::now();
         resolve_models(source.path(), cache.path(), &index, &mut bytes).unwrap();
+        let elapsed = started.elapsed();
+        println!("OCR model missing: {elapsed:?}");
+        assert!(elapsed <= std::time::Duration::from_secs(30));
         assert_eq!(bytes, index.entries[0].compressed);
         assert!(healthy(cache.path(), &index.entries[0].entry()));
         let cached = cache.path().join(&index.entries[0].path);
@@ -261,7 +265,11 @@ mod tests {
         std::fs::create_dir_all(original.parent().unwrap()).unwrap();
         std::fs::write(&original, &bad).unwrap();
         let mut retry = 0;
+        let started = std::time::Instant::now();
         resolve_models(source.path(), cache.path(), &index, &mut retry).unwrap();
+        let elapsed = started.elapsed();
+        println!("OCR model corrupt: {elapsed:?}");
+        assert!(elapsed <= std::time::Duration::from_secs(30));
         assert_eq!(retry, index.entries[0].compressed);
         assert!(healthy(cache.path(), &index.entries[0].entry()));
         assert_eq!(
@@ -269,7 +277,11 @@ mod tests {
             bad,
             "the bundle must remain untouched"
         );
+        let started = std::time::Instant::now();
         resolve_models(source.path(), cache.path(), &index, &mut bytes).unwrap();
+        let elapsed = started.elapsed();
+        println!("OCR model cached: {elapsed:?}");
+        assert!(elapsed <= std::time::Duration::from_secs(1));
         assert_eq!(bytes, index.entries[0].compressed);
         #[cfg(unix)]
         {

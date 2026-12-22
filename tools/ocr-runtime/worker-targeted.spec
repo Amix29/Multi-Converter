@@ -19,6 +19,8 @@ hiddenimports += collect_submodules("paddlex")
 
 excluded_optional_modules = [
     "IPython",
+    "PIL.ImageMath",
+    "PIL._imagingmath",
     "bce_python_sdk",
     "fastapi",
     "flask",
