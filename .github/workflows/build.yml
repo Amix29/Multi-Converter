@@ -76,8 +76,13 @@ jobs:
       - run: npm run site:check
 
   native-platforms:
+    permissions:
+      contents: read
+      actions: read
     name: Native platform validation (${{ matrix.platform }})
-    if: github.ref == 'refs/heads/codex/test' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.conversion_platform == 'full'))
+    if: >-
+      (github.ref == 'refs/heads/codex/test' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.conversion_platform == 'full'))) ||
+      (github.event_name == 'pull_request' && github.head_ref == 'codex/test' && github.event.pull_request.head.repo.full_name == github.repository)
     strategy:
       fail-fast: false
       matrix:
@@ -87,6 +92,9 @@ jobs:
       platform: ${{ matrix.platform }}
 
   conversions:
+    permissions:
+      contents: read
+      actions: read
     if: github.event_name == 'workflow_dispatch' && inputs.conversion_platform != 'full' && inputs.conversion_platform != 'installed-windows'
     uses: ./.github/workflows/native-format-tests.yml
     with:
@@ -289,6 +297,19 @@ jobs:
             throw 'Installed application fingerprint changed'
           }
           python tools/ocr-runtime/native-worker/test-lifecycle.py --worker "$install/ocr/native-v1/runtime/windows-x64/ocr-worker.exe" --models "$install/ocr/native-v1/models" --report "$dir/installed-ocr.json"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+      - name: Read the last successful import measurements
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/import-perf/baseline.py windows-x64
+      - name: Generate the catalog and size-boundary import cases
+        shell: bash
+        run: |
+          python -m pip install --only-binary=:all: Pillow==13.0.0 psutil==7.2.2 imageio-ffmpeg==0.6.0
+          python scripts/import-perf/test_budgets.py
+          python scripts/import-perf/fixtures.py "$RUNNER_TEMP/import-inputs"
       - name: Exercise the installed app on a clean install, after an upgrade and with a damaged active DLL
         shell: pwsh
         env:
@@ -303,6 +324,9 @@ jobs:
           $install = Join-Path $env:RUNNER_TEMP 'installed-converter'
           $exe = Join-Path $install 'multi-converter.exe'
           node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-clean.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+          python scripts/import-perf/benchmark.py $exe windows-x64
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
           # Reproduce an upgrade in place with unowned files left by the Python runtime.
@@ -339,6 +363,13 @@ jobs:
         env:
           MC_TEST_WEBVIEW_PORT: 19222
         run: ./scripts/package-ci/windows.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: import-performance-windows-x64
+          path: ${{ runner.temp }}/import-performance.json
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

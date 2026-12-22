@@ -39,6 +39,11 @@ async function reader() {
 }
 
 async function run() {
+  if (fixture.phase === "imports") {
+    report.imports = await measureImports(fixture);
+    report.passed = true;
+    return;
+  }
   report.version = await invoke("plugin:app|version");
   check(report.version === fixture.version, "unexpected version");
   const key = "multi-converter-language";

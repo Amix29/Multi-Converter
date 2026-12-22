@@ -116,6 +116,12 @@ assert.equal(digest(previous), mac ? "f6978d93278a142c98c23a655059b77b5ed68fdc6b
 install(packageFile);
 const expected = digest(executable());
 exercise("clean");
+const python = path.join(process.env.pythonLocation, "bin/python3");
+execFileSync(python, ["scripts/import-perf/benchmark.py", executable(), mac ? "macos-aarch64" : "linux-x64"], {
+  stdio: "inherit",
+  env: { ...process.env, WEBKIT_DISABLE_DMABUF_RENDERER: "1", LIBGL_ALWAYS_SOFTWARE: "1",
+    APPIMAGE_EXTRACT_AND_RUN: "1", LANG: "en_US.UTF-8" },
+});
 const workers = readdirSync(runtime, { recursive: true }).filter(name => path.basename(name) === "ocr-worker");
 assert.equal(workers.length, 1);
 const worker = path.join(runtime, workers[0]);
