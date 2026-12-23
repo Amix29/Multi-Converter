@@ -56,6 +56,10 @@ jobs:
       - run: npm run stack:check
       - run: npm run catalog:check
       - run: npm run test:repository-metadata
+      - if: runner.os == 'Windows'
+        run: |
+          python -m pip install --only-binary=:all: psutil==7.2.2
+          python -B scripts/test-readme-windows.py
       - run: python scripts/test-readme-start.py web
       - run: npm run typecheck:tests
       - run: npm run test:unit
@@ -188,7 +192,7 @@ jobs:
           python tools/ocr-runtime/native-worker/test-lifecycle.py --worker src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr/runtime/windows-x64/ocr-worker.exe --models src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr/models --report tmp/native-ocr-lifecycle-ci.json
       - run: cargo install cargo-audit --locked
         if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
-      - run: python -m pip install Pillow==13.0.0
+      - run: python -m pip install --only-binary=:all: Pillow==13.0.0 psutil==7.2.2
       - run: npm run test:windows:ci
       - if: github.ref == 'refs/heads/codex/test'
         run: python scripts/test-readme-start.py desktop

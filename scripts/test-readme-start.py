@@ -59,8 +59,9 @@ try:
         raise RuntimeError("README startup failed: " + mode)
 finally:
     if windows:
-        if process.poll() is None:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], check=True)
+        from readme_windows import stop_tree
+
+        stop_tree(process)
     else:
         try:
             os.killpg(process.pid, signal.SIGTERM)
