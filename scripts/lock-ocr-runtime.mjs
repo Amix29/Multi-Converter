@@ -7,7 +7,7 @@ import { normalizeOcrLockHeader } from "./lib/ocr-lock-header.mjs";
 
 const root = process.cwd();
 const expectedUvVersion = "0.11.21";
-const inventoryPath = path.join(root, "src-tauri", "ocr-runtime-licenses.json");
+const inventoryPath = path.join(root, "tools", "ocr-runtime", "dependencies.json");
 const outputPath = path.join(root, "tools", "ocr-runtime", "requirements-windows-x64.lock.txt");
 const checkOnly = process.argv.includes("--check");
 
@@ -48,10 +48,10 @@ try {
   if (checkOnly) {
     const current = await fs.readFile(outputPath, "utf8");
     if (current !== generated) throw new Error("Le verrou Python OCR n’est plus reproductible depuis l’inventaire.");
-    console.log(`OCR Python lock is reproducible: ${inventory.packageCount} exact distributions.`);
+    console.log(`OCR Python lock is reproducible: ${inventory.packages.length} exact distributions.`);
   } else {
     await fs.writeFile(outputPath, generated);
-    console.log(`OCR Python lock written: ${inventory.packageCount} exact distributions.`);
+    console.log(`OCR Python lock written: ${inventory.packages.length} exact distributions.`);
   }
 } finally {
   await fs.rm(temporary, { force: true });

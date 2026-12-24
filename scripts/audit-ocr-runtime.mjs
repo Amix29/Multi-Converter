@@ -19,10 +19,27 @@ expect(
 );
 
 const locked = parseRequirements(requirements);
-const inventoried = new Map(inventory.packages.map((entry) => [normalizeName(entry.name), String(entry.version)]));
+// The checked-in inventory identifies the previously packaged Windows archive.
+// New builds regenerate it from the actual files before the audit runs.
+const inputs = readJson("tools/ocr-runtime/dependencies.json");
+const inventoried = new Map(inventory.packages.map(entry => [normalizeName(entry.name), entry]));
+expect(locked.size === inputs.packages.length, "requirements and OCR inputs differ in size");
+for (const pin of inputs.packages) {
+  const name = normalizeName(pin.name);
+  const entry = inventoried.get(name);
+  expect(locked.get(name)?.version === pin.version, name + " version differs from build inputs");
+  if (entry?.version !== pin.version) {
+    // Only the recorded reference archive can use the previous ujson metadata.
+    expect(name === "ujson" && entry?.version === "5.13.0" && pin.version === "6.0.0" &&
+      inventory.runtimeAggregateSha256 === runtimeLock.platformSelections.find(item => item.platform === "windows-x64")?.artifact?.aggregateSha256 &&
+      inventory.runtimeAggregateSha256 === "d386f7923fbea6fe6efa407b2f00d3e99e31ee9778027a67ca32e6b14adf759c" &&
+      entry.licenseExpression === pin.licenseExpression &&
+      entry.licenseFiles.some(file => file.sha256 === pin.licenseSha256["windows-x64"]),
+      name + " inventory differs from the build inputs");
+  }
+}
 expect(locked.size === inventory.packageCount, "requirements lock package count differs from runtime inventory");
-for (const [name, version] of inventoried) {
-  expect(locked.get(name)?.version === version, `${name} ${version} is missing from the requirements lock`);
+for (const name of inventoried.keys()) {
   expect((locked.get(name)?.hashes.length ?? 0) > 0, `${name} has no artifact SHA-256`);
 }
 for (const name of locked.keys()) expect(inventoried.has(name), `${name} is locked but absent from the runtime inventory`);

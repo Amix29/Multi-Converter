@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "python": "3.12.10",
-  "updatedAt": "2026-10-30",
+  "updatedAt": "2026-12-24",
   "packages": [
     {
       "name": "aiohappyeyeballs",
@@ -273,7 +273,13 @@
     },
     {
       "name": "ujson",
-      "version": "5.13.0"
+      "version": "6.0.0",
+      "licenseExpression": "BSD-3-Clause AND TCL",
+      "licenseSha256": {
+        "windows-x64": "7cde8b8e921a7670b0825feee800d07c33cb6515569b4e5bcf56bd77da80ae05",
+        "macos-aarch64": "36866344f0a486541bd9800f1a407a056c0c214a82c658f059694daf3dc394d2",
+        "linux-x64": "36866344f0a486541bd9800f1a407a056c0c214a82c658f059694daf3dc394d2"
+      }
     },
     {
       "name": "urllib3",

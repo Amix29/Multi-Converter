@@ -78,6 +78,14 @@ for (const entry of packages) {
   const supplement = supplementalByPackage.get(`${entry.name.toLowerCase()}@${entry.version}`);
   entry.supplementalLicenseFiles = supplement ? [await supplementalLicense(supplement)] : [];
 }
+const inputs = JSON.parse(await fs.readFile(path.join(root, "tools/ocr-runtime/dependencies.json"), "utf8"));
+for (const pin of inputs.packages.filter(item => item.licenseSha256)) {
+  const actual = packages.find(item => item.name.toLowerCase() === pin.name);
+  if (actual?.version !== pin.version || actual.licenseExpression !== pin.licenseExpression ||
+      !actual.licenseFiles.some(file => file.sha256 === pin.licenseSha256[platform])) {
+    throw new Error("Unexpected OCR distribution or license: " + pin.name + " on " + platform);
+  }
+}
 const unresolvedMetadata = packages
   .filter((entry) => !entry.licenseExpression && !entry.license && entry.licenseClassifiers.length === 0)
   .map((entry) => entry.name);
