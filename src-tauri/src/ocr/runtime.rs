@@ -226,7 +226,7 @@ fn resolve_runtime(
         // selected_runtime still verifies every file against the embedded locks.
         return Ok(ResolvedRuntime {
             executable,
-            models_dir: files::model_directory(&root),
+            models_dir: root.join("models"),
             provider: selection.provider.clone(),
         });
     }
@@ -247,7 +247,7 @@ fn resolve_runtime(
         .ok_or_else(|| "OCR_RUNTIME_LOCK:Nom d’exécutable invalide.".to_string())?;
     Ok(ResolvedRuntime {
         executable: extracted.join(executable_name),
-        models_dir: files::model_directory(&root),
+        models_dir: root.join("models"),
         provider: selection.provider.clone(),
     })
 }
@@ -265,7 +265,7 @@ fn runtime_available(app: &AppHandle, selection: &PlatformSelection) -> bool {
         return PathBuf::from(executable).is_file() && models.is_dir();
     }
     resource_root(app).is_ok_and(|root| {
-        files::model_directory(&root).is_dir()
+        root.join("models").is_dir()
             && (direct_runtime(&root, selection).is_some()
                 || runtime_archive::archive_path(&root, &selection.platform).is_file())
             && selection.artifact.is_some()

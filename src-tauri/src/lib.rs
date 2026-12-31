@@ -137,8 +137,6 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 use tauri::Manager;
                 app.state::<ocr::OcrState>().shutdown();
-                #[cfg(all(unix, not(debug_assertions)))]
-                engines::integrity::portable::release_views();
                 ocr::selection::clear();
             }
         });

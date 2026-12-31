@@ -60,7 +60,7 @@ async function run() {
   }
   await reader();
   const info = await invoke("get_ocr_runtime_info");
-  check(info.available && info.provider === "cpu" && info.runtime === "official", JSON.stringify(info));
+  check(info.available && info.provider === "cpu" && info.runtime === "native", JSON.stringify(info));
   report.runtime = info.runtime;
   if (fixture.phase === "clean") report.engineChecks = await measureEngineChecks();
   const idle = await invoke("repair_resources", { installVisualCpp: false });

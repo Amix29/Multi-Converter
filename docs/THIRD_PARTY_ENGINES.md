@@ -15,14 +15,15 @@ See [the inventory and source checklist](../tools/windows-footprint/REPAIR-NOTIC
 Keep the companion ZIP available for as long as these binaries are served.
 Recheck every new build. This review covers the supplement only.
 
-The [Linux x64 and macOS arm64 OCR resource release](https://github.com/Amix29/Multi-Converter/releases/tag/repair-ocr-72181e9e529042be35ce4680)
-includes the original model bytes, license, attribution and publisher references.
-It contains no packaged Python distribution or third-party conversion binaries.
+The OCR engine for each platform is published as a `repair-ocr-<SHA-256>` prerelease.
+Its digest is pinned in `tools/ocr-runtime/native-ensemble/releases/`. Each archive
+includes the worker, models, license texts, notices and corresponding sources.
+Third-party native libraries come directly from their upstream publishers.
 
 The GitHub release titles now identify [Windows x64 conversion engines](https://github.com/Amix29/Multi-Converter/releases/tag/engines-v0.1.0-alpha.0)
 and [Windows x64 PDFium 149.0.7825.0](https://github.com/Amix29/Multi-Converter/releases/tag/engines-v0.1.1-alpha.0).
-Keep both historical tag names in download paths. Neither qpdf nor Tesseract
-is a current repair dependency. Their obsolete archives were retired on
+Keep both historical tag names in download paths. No separate qpdf or
+Tesseract archive is used for repairs. Those archives were retired on
 2026-12-12. Earlier Python runtime inventories below describe a different build.
 
 ## Required release rule
