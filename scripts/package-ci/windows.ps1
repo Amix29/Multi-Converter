@@ -31,6 +31,11 @@ function Assert-Uninstalled([string]$Phase) {
 # Retire only the unowned test fixtures after the same-version reinstall.
 Move-Item -LiteralPath "$install/ocr/runtime/windows-x64/_internal/api-ms-win-core-console-l1-1-0.dll" -Destination "$env:RUNNER_TEMP/fixture.dll"
 Move-Item -LiteralPath "$install/ocr/models/legacy.yml" -Destination "$env:RUNNER_TEMP/fixture.yml"
+# Their folders came with the fixtures, no installer creates them. This delete
+# is not recursive, so any file left by the product still fails here.
+foreach ($name in @('runtime/windows-x64/_internal', 'runtime/windows-x64', 'runtime', 'models')) {
+    [IO.Directory]::Delete((Join-Path $install "ocr/$name"))
+}
 Invoke-InstalledPhase offline
 $backup = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/repair-fixtures"
 $probe = @('ffprobe.exe','engines/libreoffice/compatible/program/soffice.exe','engines/libvips/compatible/bin/vips.exe','engines/pandoc/compatible/bin/pandoc.exe')

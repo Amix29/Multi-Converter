@@ -269,7 +269,7 @@ jobs:
           $source = gh run view $env:SOURCE_RUN --json event,workflowName,headBranch,headSha,jobs | ConvertFrom-Json
           if ($source.event -ne 'push' -or $source.workflowName -ne 'Build' -or $source.headBranch -ne $env:GITHUB_REF_NAME) { throw 'Unexpected installer source' }
           if (@($source.jobs | Where-Object { $_.name -eq 'Windows x64 quality gate' -and $_.conclusion -eq 'success' }).Count -ne 1) { throw 'Installer verification did not pass' }
-          git diff --quiet $source.headSha $env:GITHUB_SHA -- . ':(exclude).github/workflows/build.yml' ':(exclude)scripts/test-installed-windows-ocr.mjs'
+          git diff --quiet $source.headSha $env:GITHUB_SHA -- . ':(exclude).github/workflows/build.yml' ':(exclude)scripts/test-installed-windows-ocr.mjs' ':(exclude)scripts/package-ci/windows.ps1'
           if ($LASTEXITCODE) { throw 'The installer and current product sources differ' }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
