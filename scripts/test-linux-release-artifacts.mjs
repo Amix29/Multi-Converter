@@ -36,21 +36,21 @@ try {
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const expected = [
-    `Multi-Converter_${version}_linux-x64.AppImage.sha256`,
-    `Multi-Converter_${version}_linux-x64.AppImage.sig`,
-    "Multi-Converter_linux-x64.AppImage",
+    `Multi-Converter_${version}_x86_64.AppImage.sha256`,
+    `Multi-Converter_${version}_x86_64.AppImage.sig`,
+    "Multi-Converter_x86_64.AppImage",
   ].sort();
   const actual = fs.readdirSync(outDir).sort();
   assert.deepEqual(actual, expected);
   assert.deepEqual(
-    fs.readFileSync(path.join(outDir, "Multi-Converter_linux-x64.AppImage")),
+    fs.readFileSync(path.join(outDir, "Multi-Converter_x86_64.AppImage")),
     appImageBytes,
     "public AppImage must match the signed input",
   );
-  assert.deepEqual(fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_linux-x64.AppImage.sig`)), fs.readFileSync(signaturePath));
+  assert.deepEqual(fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_x86_64.AppImage.sig`)), fs.readFileSync(signaturePath));
   assert.equal(
-    fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_linux-x64.AppImage.sha256`), "utf8"),
-    `${sha256(appImageBytes)}  Multi-Converter_linux-x64.AppImage`,
+    fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_x86_64.AppImage.sha256`), "utf8"),
+    `${sha256(appImageBytes)}  Multi-Converter_x86_64.AppImage`,
   );
 
   const priorImage = path.join(tempDir, "Multi-Converter_1.0.6_amd64.AppImage");
@@ -93,7 +93,7 @@ try {
   const stableBundleDir = path.join(tempDir, "stable-bundle");
   const stableOutDir = path.join(tempDir, "stable-out");
   fs.mkdirSync(path.join(stableBundleDir, "appimage"), { recursive: true });
-  const stableSourcePath = path.join(stableBundleDir, "appimage", "Multi-Converter_linux-x64.AppImage");
+  const stableSourcePath = path.join(stableBundleDir, "appimage", "Multi-Converter_x86_64.AppImage");
   fs.writeFileSync(stableSourcePath, fakeElf("stable appimage\n"));
   fs.writeFileSync(`${stableSourcePath}.sig`, "stable appimage signature\n");
   const stableResult = spawnSync(process.execPath, [

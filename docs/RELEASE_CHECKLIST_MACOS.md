@@ -41,8 +41,8 @@ cloud inference or document editing may return through packaging changes.
 
 - Build on an Apple Silicon Mac with target aarch64-apple-darwin.
 - Use src-tauri/tauri.macos.conf.json and native arm64 sidecars/engines.
-- Publish a single installer named `Multi-Converter_macos-aarch64.dmg`. Keep versioned build outputs private.
-- Ship Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz and its .sig from the same build.
+- Publish a single installer named `Multi-Converter_aarch64.dmg`. Keep versioned build outputs private.
+- Ship Multi-Converter_X.Y.Z_aarch64.app.tar.gz and its .sig from the same build.
 - latest.json includes darwin-aarch64 only for Mac. Reject darwin-x86_64 and darwin-universal.
 - Use ad-hoc signing unless Apple Developer ID credentials are configured. Updater signatures do not establish Apple signing or notarization.
 - Change source/config and rebuild; never patch the generated .app.

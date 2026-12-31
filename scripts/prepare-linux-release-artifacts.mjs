@@ -29,8 +29,7 @@ assertSourceVersion(sourceSignature, "source Linux AppImage updater signature", 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-const versionedAppImage = `Multi-Converter_${version}_linux-x64.AppImage`;
-const { linux: appImage, legacy } = releaseNames(version);
+const { linux: appImage, linuxBuild: versionedAppImage, legacy } = releaseNames(version);
 const installers = legacy ? [appImage, "Multi-Converter_linux-x64.AppImage"] : [appImage];
 const signature = `${versionedAppImage}.sig`;
 const checksum = `${versionedAppImage}.sha256`;

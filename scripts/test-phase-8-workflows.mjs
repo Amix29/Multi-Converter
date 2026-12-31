@@ -171,10 +171,10 @@ for (const [label, workflow] of [["macOS conversions", conversions], ["macOS DMG
 assert.match(dmg, /test:macos:native/);
 assert.match(dmg, /macos-native-proof-apple-silicon/);
 assert.doesNotMatch(dmg, /macos-native-proof-intel|verify-intel:/);
-assert.match(dmg, /dmg_name=Multi-Converter_macos-aarch64\.dmg/);
+assert.match(dmg, /dmg_name=Multi-Converter_aarch64\.dmg/);
 assert.match(appimage, /xvfb-run -a npm run test:linux:native/);
 assert.match(appimage, /linux-native-proof/);
-assert.match(appimage, /appimage_name=Multi-Converter_linux-x64\.AppImage/);
+assert.match(appimage, /appimage_name=Multi-Converter_x86_64\.AppImage/);
 
 console.log("Phase 8 workflow contracts passed: native OCR staging, Apple Silicon DMG and Linux AppImage evidence use one installer per platform.");
 

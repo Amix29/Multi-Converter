@@ -118,8 +118,8 @@ to internal information added to existing public files.
 ## Linux Development
 
 - Build and package Linux releases on Linux x64. Do not claim Linux release readiness from Windows/macOS builds, Vite preview or source inspection alone.
-- The public Linux installer is one x64 AppImage: `Multi-Converter_linux-x64.AppImage` from V1.0.7 onward.
-- Linux automatic updates use the Tauri updater platform key `linux-x86_64`, pointing to the unversioned AppImage under the exact release tag and using the exact content of `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`.
+- The public Linux installer is one x64 AppImage: `Multi-Converter_x86_64.AppImage` from V1.0.7 onward.
+- Linux automatic updates use the Tauri updater platform key `linux-x86_64`, pointing to the unversioned AppImage under the exact release tag and using the exact content of `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`.
 - `npm run test:linux:environment` is the Linux toolchain preflight. It checks Linux Node/npm/Rust tooling, Rust format/lint components, required `pkg-config` modules and the Linux Tauri CLI native binding before slower Linux checks.
 - In WSL, Linux validation must use Linux-installed Node/npm/Rust tooling. `npm run test:linux:environment` rejects Windows-mounted tools from `/mnt/c` to avoid hybrid builds.
 - `npm run test:linux:ci` is a compile/unit/contract gate and uses compile-only sidecar placeholders. It includes Linux packaging contracts and staged Linux engine release asset tests, but do not present it as proof of real Linux conversions.
@@ -147,7 +147,7 @@ Each public Windows-only application release must upload exactly these four appl
 1. `latest.json`
 2. `Multi-Converter_X.Y.Z_x64-setup.exe.sig`
 3. `Multi-Converter_X.Y.Z_x64-setup.exe.sha256`
-4. `Multi-Converter_windows-x64_setup.exe`
+4. `Multi-Converter_x64-setup.exe`
 
 Validate the final clean folder with:
 
@@ -162,10 +162,10 @@ When a public release includes macOS support, it must upload exactly these seven
 1. `latest.json`
 2. `Multi-Converter_X.Y.Z_x64-setup.exe.sig`
 3. `Multi-Converter_X.Y.Z_x64-setup.exe.sha256`
-4. `Multi-Converter_windows-x64_setup.exe`
-5. `Multi-Converter_macos-aarch64.dmg`
-6. `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz`
-7. `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz.sig`
+4. `Multi-Converter_x64-setup.exe`
+5. `Multi-Converter_aarch64.dmg`
+6. `Multi-Converter_X.Y.Z_aarch64.app.tar.gz`
+7. `Multi-Converter_X.Y.Z_aarch64.app.tar.gz.sig`
 
 Keep the Windows assets unless the release is intentionally macOS-only and this section is intentionally updated first. `--platform all` is the historical Windows + macOS asset set. Use `--platform desktop` instead when the same release also includes Linux.
 
@@ -179,18 +179,18 @@ Current macOS updater status:
 
 - macOS automatic updates are enabled when a release includes macOS.
 - `latest.json` must contain exactly the Windows updater platforms plus `darwin-aarch64` when macOS is included. Reject any `darwin-x86_64` entry.
-- The Darwin entry must point to the verified Apple Silicon updater archive: `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz`.
-- The Darwin entry must use the exact signature content from `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz.sig`.
+- The Darwin entry must point to the verified Apple Silicon updater archive: `Multi-Converter_X.Y.Z_aarch64.app.tar.gz`.
+- The Darwin entry must use the exact signature content from `Multi-Converter_X.Y.Z_aarch64.app.tar.gz.sig`.
 - Do not upload `.dmg.sig`, `.app.tar.gz.sha256`, invented Darwin updater aliases or separate architecture-specific macOS updater archives unless this section and `scripts/validate-release-assets.mjs` are intentionally updated together.
 
 Asset rules:
 
 - `latest.json` is required by the automatic updater and must describe the exact version being published.
-- `Multi-Converter_windows-x64_setup.exe` must be a byte-for-byte copy of the verified versioned NSIS build.
-- `Multi-Converter_X.Y.Z_x64-setup.exe.sig` signs that installer. The checksum file `Multi-Converter_X.Y.Z_x64-setup.exe.sha256` contains `<SHA256>  Multi-Converter_windows-x64_setup.exe`.
-- `Multi-Converter_macos-aarch64.dmg` must be generated from a clean Apple Silicon build and verified on macOS before publication.
-- `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz` is the Tauri macOS updater archive generated from the Apple Silicon `.app` bundle.
-- `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz.sig` is the Tauri updater signature for the macOS updater archive.
+- `Multi-Converter_x64-setup.exe` must be a byte-for-byte copy of the verified versioned NSIS build.
+- `Multi-Converter_X.Y.Z_x64-setup.exe.sig` signs that installer. The checksum file `Multi-Converter_X.Y.Z_x64-setup.exe.sha256` contains `<SHA256>  Multi-Converter_x64-setup.exe`.
+- `Multi-Converter_aarch64.dmg` must be generated from a clean Apple Silicon build and verified on macOS before publication.
+- `Multi-Converter_X.Y.Z_aarch64.app.tar.gz` is the Tauri macOS updater archive generated from the Apple Silicon `.app` bundle.
+- `Multi-Converter_X.Y.Z_aarch64.app.tar.gz.sig` is the Tauri updater signature for the macOS updater archive.
 - Do not upload MSI files, ZIP archives, logs, extra checksum files, engine archives, source archives, portable folders, direct `.exe` app binaries or extra installer aliases as application release assets unless this section is intentionally updated first.
 - Do not upload a separate `.sha256` file for the macOS DMG unless `scripts/validate-release-assets.mjs`, the release workflow and this section are intentionally updated to require it.
 - Do not upload source code archives manually; instead make sure the tag points to the exact commit being released.
@@ -210,23 +210,23 @@ When a public release includes macOS support:
 
 When a public release includes Linux support, it must add exactly these Linux application assets to the selected Windows/macOS release mode:
 
-1. `Multi-Converter_linux-x64.AppImage`
-2. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`
-3. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256`
+1. `Multi-Converter_x86_64.AppImage`
+2. `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`
+3. `Multi-Converter_X.Y.Z_x86_64.AppImage.sha256`
 
-Linux automatic updates are enabled when a release includes Linux. `latest.json` must contain `linux-x86_64`, point to `Multi-Converter_linux-x64.AppImage` under the exact tag and use the exact signature content from `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`.
+Linux automatic updates are enabled when a release includes Linux. `latest.json` must contain `linux-x86_64`, point to `Multi-Converter_x86_64.AppImage` under the exact tag and use the exact signature content from `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`.
 
 For a Linux-only public application release, upload exactly these four application assets:
 
 1. `latest.json`
-2. `Multi-Converter_linux-x64.AppImage`
-3. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`
-4. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256`
+2. `Multi-Converter_x86_64.AppImage`
+3. `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`
+4. `Multi-Converter_X.Y.Z_x86_64.AppImage.sha256`
 
 Linux asset rules:
 
-- `Multi-Converter_linux-x64.AppImage` is the exact Linux x64 package verified on Linux.
-- `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig` signs that installer. The checksum file `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256` contains `<SHA256>  Multi-Converter_linux-x64.AppImage`.
+- `Multi-Converter_x86_64.AppImage` is the exact Linux x64 package verified on Linux.
+- `Multi-Converter_X.Y.Z_x86_64.AppImage.sig` signs that installer. The checksum file `Multi-Converter_X.Y.Z_x86_64.AppImage.sha256` contains `<SHA256>  Multi-Converter_x86_64.AppImage`.
 - Do not upload Linux release assets unless the exact release-named AppImage has passed `npm run verify:linux-appimage` on Linux x64.
 - Do not upload Linux updater aliases, invented signatures, `.deb`, `.rpm`, tarballs, portable folders or extra Linux aliases unless this section and `scripts/validate-release-assets.mjs` are intentionally updated together.
 
@@ -247,13 +247,13 @@ When a public release includes Windows, macOS and Linux together, it must upload
 1. `latest.json`
 2. `Multi-Converter_X.Y.Z_x64-setup.exe.sig`
 3. `Multi-Converter_X.Y.Z_x64-setup.exe.sha256`
-4. `Multi-Converter_windows-x64_setup.exe`
-5. `Multi-Converter_macos-aarch64.dmg`
-6. `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz`
-7. `Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz.sig`
-8. `Multi-Converter_linux-x64.AppImage`
-9. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`
-10. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256`
+4. `Multi-Converter_x64-setup.exe`
+5. `Multi-Converter_aarch64.dmg`
+6. `Multi-Converter_X.Y.Z_aarch64.app.tar.gz`
+7. `Multi-Converter_X.Y.Z_aarch64.app.tar.gz.sig`
+8. `Multi-Converter_x86_64.AppImage`
+9. `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`
+10. `Multi-Converter_X.Y.Z_x86_64.AppImage.sha256`
 
 Validate Windows + macOS + Linux assets with:
 

@@ -7,21 +7,8 @@ export function expectedMacosDmgName(version) {
   return releaseNames(version).macos;
 }
 
-export function stableMacosDmgName(version = "1.0.7") {
-  return `Multi-Converter_${macosArtifactPlatform(version)}.dmg`;
-}
-
-function macosArtifactPlatform(version) {
-  // Keep historical published-release notes valid; new releases are Apple Silicon only.
-  return releaseNames(version).legacy ? "macos-universal" : "macos-aarch64";
-}
-
 export function expectedLinuxAppImageName(version) {
   return releaseNames(version).linux;
-}
-
-export function stableLinuxAppImageName() {
-  return "Multi-Converter_linux-x64.AppImage";
 }
 
 export function releaseNotesBlock(body, language) {
@@ -83,7 +70,7 @@ export function validateReleaseNotes({ body, version, includeMacos = false, incl
     return { ok: false, errors, notesBody };
   }
   const { legacy, macos: macosDmgName, linux: linuxAppImageName } = releaseNames(version);
-  if (!legacy && /Multi-Converter_\d+\.\d+\.\d+_(?:x64-setup\.exe|macos-(?:universal|aarch64)\.dmg|linux-x64\.AppImage)\b(?!\.(?:sig|sha256)\b)/i.test(notesBody)) {
+  if (!legacy && /Multi-Converter_\d+\.\d+\.\d+_(?:x64-setup\.exe|(?:macos-)?(?:universal|aarch64)\.dmg|(?:linux-x64|x86_64)\.AppImage)\b(?!\.(?:sig|sha256)\b)/i.test(notesBody)) {
     errors.push("Name only the unversioned public installers in release notes.");
   }
   if (!trimmedBody) {
@@ -124,11 +111,11 @@ export function validateReleaseNotes({ body, version, includeMacos = false, incl
     errors.push("Release notes still contain draft-only or do-not-publish wording.");
   }
 
-  if (!includeMacos && (notesBody.includes(macosDmgName) || /_macos-(?:universal|aarch64)\.dmg/i.test(notesBody))) {
+  if (!includeMacos && (notesBody.includes(macosDmgName) || /_(?:macos-)?(?:universal|aarch64)\.dmg/i.test(notesBody))) {
     errors.push("Release notes mention a macOS DMG, but this workflow run was not started with include_macos=true.");
   }
 
-  if (!includeLinux && (notesBody.includes(linuxAppImageName) || /_linux-x64\.AppImage/i.test(notesBody))) {
+  if (!includeLinux && (notesBody.includes(linuxAppImageName) || /_(?:linux-x64|x86_64)\.AppImage/i.test(notesBody))) {
     errors.push("Release notes mention a Linux AppImage, but this workflow run was not started with include_linux=true.");
   }
 
@@ -160,7 +147,8 @@ export function validateReleaseNotes({ body, version, includeMacos = false, incl
   if (includeMacos && (!macosDmgVerificationPassed || macosDmgVerificationFailed)) {
     errors.push("Release notes must mention that the macOS DMG was verified on macOS.");
   }
-  const requiresIntel = macosArtifactPlatform(version) === "macos-universal";
+  // Historical published-release notes stay valid; new releases are Apple Silicon only.
+  const requiresIntel = legacy;
   const namesRequiredArchitectures = /Apple\s+Silicon/i.test(notesBody)
     && (!requiresIntel || /Intel/i.test(notesBody));
   if (includeMacos && !namesRequiredArchitectures) {

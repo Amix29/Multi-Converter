@@ -20,10 +20,10 @@ const includeLinux = Boolean(args.linuxAppImage);
 if (!version.match(/^\d+\.\d+\.\d+$/)) fail(`Invalid version "${version}". Expected X.Y.Z.`);
 if (tag !== `v${version}`) fail(`Tag "${tag}" does not match version "${version}". Expected v${version}.`);
 
-const versionedInstaller = `Multi-Converter_${version}_x64-setup.exe`;
 const names = releaseNames(version);
-const macosUpdaterArchiveName = `Multi-Converter_${version}_macos-${names.legacy ? "universal" : "aarch64"}.app.tar.gz`;
-const linuxAppImageName = `Multi-Converter_${version}_linux-x64.AppImage`;
+const versionedInstaller = names.windowsBuild;
+const macosUpdaterArchiveName = names.macosUpdater;
+const linuxAppImageName = names.linuxBuild;
 const installerPath = path.join(bundleDir, versionedInstaller);
 const signaturePath = path.join(bundleDir, `${versionedInstaller}.sig`);
 
@@ -132,7 +132,7 @@ if (args.macosDmg) {
 }
 if (includeLinux) {
   console.log(`Linux AppImage copied as ${names.linux}`);
-  console.log(`Linux updater signature copied as Multi-Converter_${version}_linux-x64.AppImage.sig`);
+  console.log(`Linux updater signature copied as ${linuxAppImageName}.sig`);
 }
 
 function parseArgs(rawArgs) {

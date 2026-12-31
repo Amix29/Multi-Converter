@@ -116,8 +116,8 @@ jobs:
         run: |
           version="${{ steps.version.outputs.version }}"
           tag="${{ steps.version.outputs.tag }}"
-          macos_dmg_name="Multi-Converter_macos-aarch64.dmg"
-          macos_updater_name="Multi-Converter_${version}_macos-aarch64.app.tar.gz"
+          macos_dmg_name="Multi-Converter_aarch64.dmg"
+          macos_updater_name="Multi-Converter_${version}_aarch64.app.tar.gz"
           macos_updater_sig_name="${macos_updater_name}.sig"
           macos_dmg_dir="$RUNNER_TEMP/mc-release-macos-dmg"
           rm -rf "$macos_dmg_dir"
@@ -185,8 +185,8 @@ jobs:
         run: |
           version="${{ steps.version.outputs.version }}"
           tag="${{ steps.version.outputs.tag }}"
-          linux_appimage_name="Multi-Converter_linux-x64.AppImage"
-          linux_appimage_sig_name="Multi-Converter_${version}_linux-x64.AppImage.sig"
+          linux_appimage_name="Multi-Converter_x86_64.AppImage"
+          linux_appimage_sig_name="Multi-Converter_${version}_x86_64.AppImage.sig"
           linux_dir="$RUNNER_TEMP/mc-release-linux-appimage"
           rm -rf "$linux_dir"
           mkdir -p "$linux_dir"
@@ -341,8 +341,8 @@ jobs:
           $platform = "windows"
 
           if ($includeMacos) {
-            $macosDmgName = "Multi-Converter_macos-aarch64.dmg"
-            $macosUpdaterName = "Multi-Converter_${version}_macos-aarch64.app.tar.gz"
+            $macosDmgName = "Multi-Converter_aarch64.dmg"
+            $macosUpdaterName = "Multi-Converter_${version}_aarch64.app.tar.gz"
             $macosUpdaterSigName = "$macosUpdaterName.sig"
             $macosDmgDir = Join-Path $env:RUNNER_TEMP "mc-release-macos-dmg"
             Remove-Item -LiteralPath $macosDmgDir -Recurse -Force -ErrorAction SilentlyContinue
@@ -385,8 +385,8 @@ jobs:
           }
 
           if ($includeLinux) {
-            $linuxAppImageName = "Multi-Converter_linux-x64.AppImage"
-            $linuxAppImageSigName = "Multi-Converter_${version}_linux-x64.AppImage.sig"
+            $linuxAppImageName = "Multi-Converter_x86_64.AppImage"
+            $linuxAppImageSigName = "Multi-Converter_${version}_x86_64.AppImage.sig"
             $linuxDir = Join-Path $env:RUNNER_TEMP "mc-release-linux-appimage"
             Remove-Item -LiteralPath $linuxDir -Recurse -Force -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Path $linuxDir | Out-Null

@@ -8,13 +8,13 @@ const root = process.cwd();
 const version = "1.0.7";
 const tag = `v${version}`;
 const versionedInstaller = `Multi-Converter_${version}_x64-setup.exe`;
-const stableInstaller = "Multi-Converter_windows-x64_setup.exe";
-const macosDmg = `Multi-Converter_${version}_macos-aarch64.dmg`;
-const stableMacosDmg = "Multi-Converter_macos-aarch64.dmg";
-const macosUpdaterArchive = `Multi-Converter_${version}_macos-aarch64.app.tar.gz`;
+const stableInstaller = "Multi-Converter_x64-setup.exe";
+const macosDmg = `Multi-Converter_${version}_aarch64.dmg`;
+const stableMacosDmg = "Multi-Converter_aarch64.dmg";
+const macosUpdaterArchive = `Multi-Converter_${version}_aarch64.app.tar.gz`;
 const macosUpdaterSignature = `${macosUpdaterArchive}.sig`;
-const linuxAppImage = `Multi-Converter_${version}_linux-x64.AppImage`;
-const stableLinuxAppImage = "Multi-Converter_linux-x64.AppImage";
+const linuxAppImage = `Multi-Converter_${version}_x86_64.AppImage`;
+const stableLinuxAppImage = "Multi-Converter_x86_64.AppImage";
 const linuxAppImageSignature = `${linuxAppImage}.sig`;
 const agentsGuidePath = path.join(root, "AGENTS.md");
 const agentsGuide = fs.existsSync(agentsGuidePath) ? fs.readFileSync(agentsGuidePath, "utf8") : "";
@@ -217,7 +217,7 @@ try {
   const oldInstaller = `Multi-Converter_${prior}_x64-setup.exe`;
   const priorTools = createReleaseAssetTestTools({
     version: prior, versionedInstaller: oldInstaller, signing, signingDir, root,
-    stableMacosDmg: "Multi-Converter_macos-universal.dmg", stableLinuxAppImage,
+    stableMacosDmg: "Multi-Converter_macos-universal.dmg", stableLinuxAppImage: "Multi-Converter_linux-x64.AppImage",
     macosUpdaterArchive: `Multi-Converter_${prior}_macos-universal.app.tar.gz`,
   });
   priorTools.writeBundleFixture(preparedBundleDir);
@@ -225,7 +225,7 @@ try {
     windowsNotes.replace(tag, "v" + prior).replace(stableInstaller, oldInstaller));
   priorTools.runValidator(historicalDir, "windows");
   assert.equal(fs.readdirSync(historicalDir).length, 5);
-  fs.writeFileSync(path.join(historicalDir, stableInstaller), "corrupted legacy alias");
+  fs.writeFileSync(path.join(historicalDir, "Multi-Converter_windows-x64_setup.exe"), "corrupted legacy alias");
   priorTools.runValidatorFails(historicalDir, "windows", "Legacy alias");
   const oldDmg = `Multi-Converter_${prior}_macos-universal.dmg`;
   const oldLinux = `Multi-Converter_${prior}_linux-x64.AppImage`;
@@ -453,7 +453,7 @@ try {
     `${staleLinuxAppImagePath}.sig`,
   );
 
-  const unversionedLinuxAppImagePath = path.join(preparedDmgDir, "Multi-Converter_linux-x64.AppImage");
+  const unversionedLinuxAppImagePath = path.join(preparedDmgDir, "Multi-Converter_x86_64.AppImage");
   fs.writeFileSync(unversionedLinuxAppImagePath, "unversioned linux appimage\n");
   signUpdaterFixture(unversionedLinuxAppImagePath, `${unversionedLinuxAppImagePath}.sig`);
   runPrepareFails(
@@ -468,7 +468,7 @@ try {
     `${unversionedLinuxAppImagePath}.sig`,
   );
 
-  const nonElfLinuxAppImagePath = path.join(preparedDmgDir, `Multi-Converter_${version}_linux-x64.AppImage`);
+  const nonElfLinuxAppImagePath = path.join(preparedDmgDir, `Multi-Converter_${version}_x86_64.AppImage`);
   fs.writeFileSync(nonElfLinuxAppImagePath, "versioned but not elf\n");
   signUpdaterFixture(nonElfLinuxAppImagePath, `${nonElfLinuxAppImagePath}.sig`);
   runPrepareFails(

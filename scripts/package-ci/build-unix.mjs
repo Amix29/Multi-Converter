@@ -48,8 +48,8 @@ const select = (dir, suffix, targetName, signed) => {
 };
 const prefix = "Multi-Converter_" + version;
 if (mac) {
-  const dmg = select("dmg", ".dmg", prefix + "_macos-aarch64.dmg", false);
-  select("macos", ".app.tar.gz", prefix + "_macos-aarch64.app.tar.gz", true);
+  const dmg = select("dmg", ".dmg", prefix + "_aarch64.dmg", false);
+  select("macos", ".app.tar.gz", prefix + "_aarch64.app.tar.gz", true);
   run("npm", ["run", "verify:macos-dmg", "--", "--version", version, "--dmg", dmg]);
 
   // Keep the instrumented copies for lifecycle checks. Rebuild without the
@@ -64,7 +64,7 @@ if (mac) {
   copyFileSync(path.join(dmgDir, original), productionDmg);
   run("npm", ["run", "test:macos:native", "--", "--package", productionDmg]);
 } else {
-  const image = select("appimage", ".AppImage", prefix + "_linux-x64.AppImage", true);
+  const image = select("appimage", ".AppImage", prefix + "_x86_64.AppImage", true);
   const pub = path.join(temp, "minisign.pub");
   writeFileSync(pub, Buffer.from(publicKey(), "base64"));
   run("npm", ["run", "verify:linux-appimage", "--", "--version", version, "--appimage",

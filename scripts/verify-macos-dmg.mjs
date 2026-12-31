@@ -22,9 +22,8 @@ if (process.platform !== "darwin" || process.arch !== "arm64") {
 if (!version.match(/^\d+\.\d+\.\d+$/)) {
   fail(`Invalid version "${version}". Expected X.Y.Z.`);
 }
-const expectedDmgName = releaseNames(version).macos;
+const { macos: expectedDmgName, macosBuild: versionedName } = releaseNames(version);
 // package-ci also verifies its private, versioned candidate before lifecycle tests.
-const versionedName = `Multi-Converter_${version}_macos-aarch64.dmg`;
 if (![expectedDmgName, versionedName].includes(path.basename(dmgPath))) {
   fail(`Unexpected DMG name. Expected ${expectedDmgName}, got ${path.basename(dmgPath)}.`);
 }

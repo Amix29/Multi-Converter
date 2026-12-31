@@ -35,19 +35,19 @@ try {
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const expected = [
-    `Multi-Converter_${version}_macos-aarch64.app.tar.gz`,
-    `Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig`,
-    "Multi-Converter_macos-aarch64.dmg",
+    `Multi-Converter_${version}_aarch64.app.tar.gz`,
+    `Multi-Converter_${version}_aarch64.app.tar.gz.sig`,
+    "Multi-Converter_aarch64.dmg",
   ].sort();
   const actual = fs.readdirSync(outDir).sort();
   assert.deepEqual(actual, expected);
   assert.equal(
-    fs.readFileSync(path.join(outDir, "Multi-Converter_macos-aarch64.dmg"), "utf8"),
+    fs.readFileSync(path.join(outDir, "Multi-Converter_aarch64.dmg"), "utf8"),
     fs.readFileSync(input, "utf8"),
     "the public DMG must preserve the original disk image",
   );
   for (const suffix of [".app.tar.gz", ".app.tar.gz.sig"]) {
-    assert.deepEqual(fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_macos-aarch64${suffix}`)),
+    assert.deepEqual(fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_aarch64${suffix}`)),
       fs.readFileSync(path.join(bundleDir, "macos", "Multi-Converter" + suffix)));
   }
 

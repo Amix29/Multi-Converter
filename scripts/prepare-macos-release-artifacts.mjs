@@ -31,9 +31,8 @@ assertSourceVersion(sourceUpdaterSig, "source macOS updater signature");
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-const { macos: dmg, legacy } = releaseNames(version);
+const { macos: dmg, macosUpdater: updaterArchive, legacy } = releaseNames(version);
 const installers = legacy ? [dmg, "Multi-Converter_macos-universal.dmg"] : [dmg];
-const updaterArchive = `Multi-Converter_${version}_macos-${legacy ? "universal" : "aarch64"}.app.tar.gz`;
 const updaterSignature = `${updaterArchive}.sig`;
 
 for (const name of installers) copyFile(sourceDmg, path.join(outDir, name));

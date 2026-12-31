@@ -22,9 +22,8 @@ if (process.platform !== "linux" || process.arch !== "x64") {
 if (!version.match(/^\d+\.\d+\.\d+$/)) {
   fail(`Invalid version "${version}". Expected X.Y.Z.`);
 }
-const expectedAppImageName = releaseNames(version).linux;
+const { linux: expectedAppImageName, linuxBuild: versionedName } = releaseNames(version);
 // package-ci also verifies its private, versioned candidate before lifecycle tests.
-const versionedName = `Multi-Converter_${version}_linux-x64.AppImage`;
 if (![expectedAppImageName, versionedName].includes(path.basename(appImagePath))) {
   fail(`Unexpected AppImage name. Expected ${expectedAppImageName}, got ${path.basename(appImagePath)}.`);
 }
@@ -58,6 +57,7 @@ try {
     fail("Extracted AppImage desktop entry does not mention Multi-Converter.");
   }
 
+  verifyDesktopIntegration(appDir);
   verifyNoForeignPlatformFiles(appDir);
   verifyLinuxSidecar(appDir, "ffmpeg");
   verifyLinuxSidecar(appDir, "ffprobe");
@@ -67,6 +67,25 @@ try {
   console.log(`Linux AppImage verified: ${appImagePath}`);
 } finally {
   fs.rmSync(tempDir, { recursive: true, force: true });
+}
+
+// AppImage catalogues and desktop menus read these two entries from the package root.
+function verifyDesktopIntegration(appDir) {
+  const entries = fs.readdirSync(appDir).filter((name) => name.endsWith(".desktop"));
+  if (entries.length !== 1) fail(`Expected one desktop entry at the AppImage root, found ${entries.length}.`);
+  const categories = fs.readFileSync(path.join(appDir, entries[0]), "utf8").match(/^Categories=(.*)$/gm) ?? [];
+  if (categories.length !== 1 || !/^Categories=[A-Za-z]/.test(categories[0])) {
+    fail("The AppImage desktop entry must declare its application category.");
+  }
+
+  const icon = path.join(appDir, ".DirIcon");
+  if (!fs.existsSync(icon)) fail("The AppImage must contain a readable .DirIcon.");
+  const relative = path.relative(fs.realpathSync(appDir), fs.realpathSync(icon));
+  if (relative.startsWith("..") || path.isAbsolute(relative)) fail("The AppImage .DirIcon must stay inside the package.");
+  const bytes = fs.readFileSync(icon);
+  if (bytes.length < 24 || bytes.toString("latin1", 1, 4) !== "PNG") fail("The AppImage .DirIcon must be a PNG image.");
+  const [width, height] = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  if (width !== height || width < 256) fail(`The AppImage .DirIcon must be at least 256x256, got ${width}x${height}.`);
 }
 
 function verifyOcrResources(appDir) {

@@ -297,9 +297,9 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "appimage_name=Multi-Converter_linux-x64.AppImage" >> "$GITHUB_OUTPUT"
-          echo "appimage_signature_name=Multi-Converter_${version}_linux-x64.AppImage.sig" >> "$GITHUB_OUTPUT"
-          echo "appimage_checksum_name=Multi-Converter_${version}_linux-x64.AppImage.sha256" >> "$GITHUB_OUTPUT"
+          echo "appimage_name=Multi-Converter_x86_64.AppImage" >> "$GITHUB_OUTPUT"
+          echo "appimage_signature_name=Multi-Converter_${version}_x86_64.AppImage.sig" >> "$GITHUB_OUTPUT"
+          echo "appimage_checksum_name=Multi-Converter_${version}_x86_64.AppImage.sha256" >> "$GITHUB_OUTPUT"
 
       - name: Prepare release-named Linux artifacts
         run: npm run prepare:linux-release-artifacts -- --version "${{ steps.version.outputs.version }}" --out-dir "$RUNNER_TEMP/mc-linux-release-artifacts"

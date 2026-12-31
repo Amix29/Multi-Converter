@@ -123,19 +123,19 @@ npm run tauri:build:linux
 The public Linux package is one AppImage:
 
 ```text
-Multi-Converter_linux-x64.AppImage
+Multi-Converter_x86_64.AppImage
 ```
 
 For GitHub Actions, use the manual `Linux AppImage Build` workflow. Provide either `sidecar_release_tag` or `sidecar_staging_run_id` with real Linux FFmpeg/ffprobe sidecars and `.sha256` files. Provide either `engine_release_tag` or `engine_staging_run_id` with `engines-manifest.json` plus the verified Linux advanced engine ZIP assets. The workflow rejects ambiguous inputs when both source types are provided for the same asset class. When a staging run ID is used, it verifies that the referenced workflow completed successfully as `Linux Sidecar Staging` or `Linux Engine Staging` before using the artifact. The workflow runs `npm run test:linux:conversions` before packaging and uploads a `linux-release-artifacts` artifact containing the unversioned AppImage, versioned updater signature and versioned checksum.
 
 Use the manual `Linux Sidecar Staging` workflow before `Linux AppImage Build` when the FFmpeg/ffprobe sidecars still need to be normalized into the expected release asset names. It installs `tar`, `unzip` and `xz-utils`, requires explicit maintainer-approved executable or archive URLs and SHA-256 values for both sidecars, rejects non-HTTPS URLs, rejects AppImages, rejects non-x86_64 ELF files after extraction and uploads a `linux-sidecar-assets` artifact. Accepted archive formats are `.zip`, `.tar.gz`, `.tgz` and `.tar.xz`. `Linux AppImage Build` rejects extra files in that artifact directory before staging the sidecars.
 
-`npm run prepare:linux-release-artifacts` normalizes the versioned private build to `Multi-Converter_linux-x64.AppImage`. The final `npm run prepare:release-assets -- --linux-appimage ...` step accepts the verified public name. Both steps check for a Linux x86_64 ELF file.
+`npm run prepare:linux-release-artifacts` normalizes the versioned private build to `Multi-Converter_x86_64.AppImage`. The final `npm run prepare:release-assets -- --linux-appimage ...` step accepts the verified public name. Both steps check for a Linux x86_64 ELF file.
 
 Before uploading or publishing a Linux AppImage, verify the exact release-named AppImage:
 
 ```bash
-npm run verify:linux-appimage -- --version X.Y.Z --appimage Multi-Converter_linux-x64.AppImage --signature Multi-Converter_X.Y.Z_linux-x64.AppImage.sig
+npm run verify:linux-appimage -- --version X.Y.Z --appimage Multi-Converter_x86_64.AppImage --signature Multi-Converter_X.Y.Z_x86_64.AppImage.sig
 ```
 
 This extracts the AppImage, verifies its AppDir structure, checks the bundled Linux FFmpeg/ffprobe sidecars, rejects obvious Windows/macOS-only files, rejects foreign-platform FFmpeg/ffprobe sidecars without relying on filename extensions and cryptographically verifies the updater signature against the configured Tauri updater public key.
@@ -152,13 +152,13 @@ The Linux sidecar staging workflow can also run from `codex/test` when `MC_ENABL
 
 The Linux release asset set is:
 
-1. `Multi-Converter_linux-x64.AppImage`
-2. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`
-3. `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256`
+1. `Multi-Converter_x86_64.AppImage`
+2. `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`
+3. `Multi-Converter_X.Y.Z_x86_64.AppImage.sha256`
 
-`latest.json` must include `linux-x86_64` and point to `/releases/download/vX.Y.Z/Multi-Converter_linux-x64.AppImage`. The checksum must contain the same unversioned basename.
+`latest.json` must include `linux-x86_64` and point to `/releases/download/vX.Y.Z/Multi-Converter_x86_64.AppImage`. The checksum must contain the same unversioned basename.
 
-The GitHub release body and updater notes must name `Multi-Converter_linux-x64.AppImage`, state that the build is Linux x64, state that Linux automatic updates are enabled and mention that Linux AppImage verification passed on Linux. Do not claim all Linux conversions pass unless the Linux Conversion Matrix has passed with real Linux sidecars.
+The GitHub release body and updater notes must name `Multi-Converter_x86_64.AppImage`, state that the build is Linux x64, state that Linux automatic updates are enabled and mention that Linux AppImage verification passed on Linux. Do not claim all Linux conversions pass unless the Linux Conversion Matrix has passed with real Linux sidecars.
 
 Validate Linux-only assets with:
 
@@ -184,7 +184,7 @@ npm run validate:release-assets -- --version X.Y.Z --dir "<folder>" --platform d
 
 Before publication, test the final downloaded AppImage on a clean Linux desktop:
 
-- mark it executable with `chmod a+x Multi-Converter_linux-x64.AppImage`;
+- mark it executable with `chmod a+x Multi-Converter_x86_64.AppImage`;
 - launch the AppImage from the desktop environment or terminal;
 - verify file selection;
 - verify at least one FFmpeg audio/video conversion;

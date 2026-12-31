@@ -241,9 +241,9 @@ jobs:
         run: |
           version="$(node -p "require('./package.json').version")"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "dmg_name=Multi-Converter_macos-aarch64.dmg" >> "$GITHUB_OUTPUT"
-          echo "updater_archive_name=Multi-Converter_${version}_macos-aarch64.app.tar.gz" >> "$GITHUB_OUTPUT"
-          echo "updater_signature_name=Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig" >> "$GITHUB_OUTPUT"
+          echo "dmg_name=Multi-Converter_aarch64.dmg" >> "$GITHUB_OUTPUT"
+          echo "updater_archive_name=Multi-Converter_${version}_aarch64.app.tar.gz" >> "$GITHUB_OUTPUT"
+          echo "updater_signature_name=Multi-Converter_${version}_aarch64.app.tar.gz.sig" >> "$GITHUB_OUTPUT"
 
       - name: Prepare release-named macOS artifacts
         run: npm run prepare:macos-release-artifacts -- --version "${{ steps.version.outputs.version }}" --out-dir "$RUNNER_TEMP/mc-macos-release-artifacts"

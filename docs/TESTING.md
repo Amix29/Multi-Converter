@@ -1148,8 +1148,8 @@ The committed V1.0.6 evidence is complete in its historical ledger, with
 and OCR gate is required; previous receipts do not validate current changes.
 
 Build npm run tauri:build:macos on Apple Silicon with target aarch64-apple-darwin.
-The single public macOS installer is `Multi-Converter_macos-aarch64.dmg`. The updater archive
-is Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz with a real .sig, using only
+The single public macOS installer is `Multi-Converter_aarch64.dmg`. The updater archive
+is Multi-Converter_X.Y.Z_aarch64.app.tar.gz with a real .sig, using only
 darwin-aarch64 in latest.json. Intel/universal updater entries must be rejected.
 
 Run npm run verify:macos-dmg against the exact final downloaded DMG. Verify app
@@ -1233,7 +1233,7 @@ npm run tauri:build:linux
 Verify the built release-named AppImage before upload:
 
 ```bash
-npm run verify:linux-appimage -- --version X.Y.Z --appimage Multi-Converter_linux-x64.AppImage --signature Multi-Converter_X.Y.Z_linux-x64.AppImage.sig
+npm run verify:linux-appimage -- --version X.Y.Z --appimage Multi-Converter_x86_64.AppImage --signature Multi-Converter_X.Y.Z_x86_64.AppImage.sig
 ```
 
 This verification extracts the AppImage without launching the UI, checks the AppDir structure, verifies bundled FFmpeg/ffprobe sidecars, rejects obvious Windows/macOS-only bundled files, rejects foreign-platform FFmpeg/ffprobe sidecars without relying on filename extensions and cryptographically verifies the updater signature against the configured Tauri updater public key.
@@ -1259,11 +1259,11 @@ On the persistent `codex/test` branch it is also push-runnable when `MC_ENABLE_L
 
 The Linux public installer is the x64 AppImage. Release assets must use:
 
-- `Multi-Converter_linux-x64.AppImage`
-- `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`
-- `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256`
+- `Multi-Converter_x86_64.AppImage`
+- `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`
+- `Multi-Converter_X.Y.Z_x86_64.AppImage.sha256`
 
-`latest.json` must include the Tauri updater platform key `linux-x86_64` pointing to `/releases/download/vX.Y.Z/Multi-Converter_linux-x64.AppImage` and using the exact signature content from `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`.
+`latest.json` must include the Tauri updater platform key `linux-x86_64` pointing to `/releases/download/vX.Y.Z/Multi-Converter_x86_64.AppImage` and using the exact signature content from `Multi-Converter_X.Y.Z_x86_64.AppImage.sig`.
 
 The macOS DMG Build workflow builds and verifies the Apple Silicon DMG on macos-15 and uploads the exact release-named artifact. The mounted app must declare macOS 15.0. Verification checks the ARM64 deployment target of the app, sidecars, embedded libraries and extracted OCR runtime. A newer SDK is allowed. Native user acceptance remains required before public release.
 

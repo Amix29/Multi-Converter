@@ -69,7 +69,7 @@ For a Windows-only release workflow run, do not enable the `include_macos` manua
 
 - Ensure ignored local outputs are not staged: `dist/`, `dist-engines*/`, `engine-sources/`, `tmp/`, `test-results/`, logs, and Playwright artifacts.
 - Publish assets from a clean release asset folder, not directly from a Tauri bundle directory that may still contain older versions.
-- Confirm the clean release asset folder contains exactly `latest.json`, `Multi-Converter_windows-x64_setup.exe`, `Multi-Converter_X.Y.Z_x64-setup.exe.sig` and `Multi-Converter_X.Y.Z_x64-setup.exe.sha256`.
-- Keep the versioned NSIS build as a private input only. Check both Windows updater URLs under `/releases/download/vX.Y.Z/` and the filename inside the checksum against `Multi-Converter_windows-x64_setup.exe`.
+- Confirm the clean release asset folder contains exactly `latest.json`, `Multi-Converter_x64-setup.exe`, `Multi-Converter_X.Y.Z_x64-setup.exe.sig` and `Multi-Converter_X.Y.Z_x64-setup.exe.sha256`.
+- Keep the versioned NSIS build as a private input only. Check both Windows updater URLs under `/releases/download/vX.Y.Z/` and the filename inside the checksum against `Multi-Converter_x64-setup.exe`.
 - Confirm `README.md`, `NOTICE`, `SECURITY.md`, and `CONTRIBUTING.md` are present.
 - Tag only after the NSIS installer has been smoke-tested on a clean Windows user profile.

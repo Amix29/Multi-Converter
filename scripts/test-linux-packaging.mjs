@@ -246,4 +246,8 @@ assert.match(elfLibrary, /ELF_MACHINE_X86_64 = 0x3e/, "Shared ELF parser must id
 assert.match(ffmpegVersionLibrary, /FFMPEG_REQUIRED_VERSION/, "Shared FFmpeg version helper must read the runtime version contract from Rust");
 assert.match(readme, /Multi-Converter_linux-x64\.AppImage/, "README must link to the stable latest Linux AppImage");
 
+const linuxBundle = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.linux.conf.json"), "utf8")).bundle;
+assert.deepEqual(linuxBundle.icon, ["icons/icon.png"], "One large Linux icon keeps the AppImage .DirIcon independent of directory order");
+assert.equal(linuxBundle.category, "Utility", "The Linux desktop entry must declare a category");
+
 console.log("Linux packaging contract tests passed.");

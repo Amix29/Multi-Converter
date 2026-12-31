@@ -26,14 +26,12 @@ if (!["windows", "macos", "linux", "all", "windows-linux", "desktop"].includes(p
   fail(`Invalid --platform "${platformSet}". Expected windows, macos, linux, all, windows-linux or desktop.`);
 }
 
-const { windows: installer, macos: macosDmg, linux: linuxAppImage, legacy } = releaseNames(version);
-const versionedInstaller = `Multi-Converter_${version}_x64-setup.exe`;
+const { windows: installer, macos: macosDmg, linux: linuxAppImage, legacy, windowsBuild: versionedInstaller,
+  macosUpdater: macosUpdaterArchive, linuxBuild: versionedLinuxAppImage } = releaseNames(version);
 const signatureFile = `${versionedInstaller}.sig`;
 const checksumFile = `${versionedInstaller}.sha256`;
-const macosUpdaterArchive = `Multi-Converter_${version}_macos-${legacy ? "universal" : "aarch64"}.app.tar.gz`;
 const macosUpdaterSignature = `${macosUpdaterArchive}.sig`;
 const macosPlatforms = legacy ? ["darwin-aarch64", "darwin-x86_64"] : ["darwin-aarch64"];
-const versionedLinuxAppImage = `Multi-Converter_${version}_linux-x64.AppImage`;
 const linuxAppImageSignature = `${versionedLinuxAppImage}.sig`;
 const linuxAppImageChecksum = `${versionedLinuxAppImage}.sha256`;
 const expectedNames = (includeWindows && !legacy ? publicationFiles(version, platformSet) : [

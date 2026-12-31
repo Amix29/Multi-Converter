@@ -30,8 +30,8 @@ export function assertReleaseWorkflow(releaseWorkflow) {
   assert.match(releaseNotesValidationLibrary, /Release notes mention a macOS DMG, but this workflow run was not started with include_macos=true\./, "shared release-note validation must reject accidental macOS notes in Windows-only runs");
   assert.match(releaseNotesValidationLibrary, /Release notes mention a Linux AppImage, but this workflow run was not started with include_linux=true\./, "shared release-note validation must reject accidental Linux notes in Windows-only runs");
   assert.equal(expectedMacosDmgName("1.0.6"), "Multi-Converter_1.0.6_macos-universal.dmg");
-  assert.equal(expectedMacosDmgName("1.0.7"), "Multi-Converter_macos-aarch64.dmg");
-  assert.equal(expectedLinuxAppImageName("1.0.7"), "Multi-Converter_linux-x64.AppImage");
+  assert.equal(expectedMacosDmgName("1.0.7"), "Multi-Converter_aarch64.dmg");
+  assert.equal(expectedLinuxAppImageName("1.0.7"), "Multi-Converter_x86_64.AppImage");
   assert.match(releaseNotesValidationLibrary, /not\\s\+Apple-signed/, "shared release-note validation must validate unsigned macOS wording before DMG verification");
   assert.match(releaseNotesValidationLibrary, /System Settings/, "shared release-note validation must validate the full System Settings path before DMG verification");
   assert.match(releaseNotesValidationLibrary, /Open Anyway/, "shared release-note validation must validate Open Anyway guidance before DMG verification");
@@ -61,12 +61,12 @@ export function assertReleaseWorkflow(releaseWorkflow) {
   assert.match(releaseWorkflow, /runs-on:\s+ubuntu-22\.04/, "Linux AppImage verification must run on the supported Linux baseline");
   assert.match(releaseWorkflow, /linux-appimage-verify:[\s\S]*?timeout-minutes:\s+30/, "Linux AppImage verification must allow time for AppImage extraction and updater signature verification");
   assert.ok(releaseWorkflow.slice(releaseWorkflow.indexOf("linux-appimage-verify:")).includes(reviewedRustAction), "Linux AppImage verification must install the reviewed Rust action for updater signature verification");
-  assert.match(releaseWorkflow, /linux_appimage_name="Multi-Converter_linux-x64\.AppImage"/);
-  assert.match(releaseWorkflow, /linux_appimage_sig_name="Multi-Converter_\$\{version\}_linux-x64\.AppImage\.sig"/);
-  assert.match(releaseWorkflow, /macos_dmg_name="Multi-Converter_macos-aarch64\.dmg"/);
-  assert.match(releaseWorkflow, /\$macosDmgName = "Multi-Converter_macos-aarch64\.dmg"/);
-  assert.match(releaseWorkflow, /\$linuxAppImageName = "Multi-Converter_linux-x64\.AppImage"/);
-  assert.match(releaseWorkflow, /\$linuxAppImageSigName = "Multi-Converter_\$\{version\}_linux-x64\.AppImage\.sig"/);
+  assert.match(releaseWorkflow, /linux_appimage_name="Multi-Converter_x86_64\.AppImage"/);
+  assert.match(releaseWorkflow, /linux_appimage_sig_name="Multi-Converter_\$\{version\}_x86_64\.AppImage\.sig"/);
+  assert.match(releaseWorkflow, /macos_dmg_name="Multi-Converter_aarch64\.dmg"/);
+  assert.match(releaseWorkflow, /\$macosDmgName = "Multi-Converter_aarch64\.dmg"/);
+  assert.match(releaseWorkflow, /\$linuxAppImageName = "Multi-Converter_x86_64\.AppImage"/);
+  assert.match(releaseWorkflow, /\$linuxAppImageSigName = "Multi-Converter_\$\{version\}_x86_64\.AppImage\.sig"/);
   assert.match(releaseWorkflow, /npm run verify:linux-appimage -- --version "\$\{\{ steps\.version\.outputs\.version \}\}" --appimage "\$LINUX_APPIMAGE_PATH" --signature "\$LINUX_APPIMAGE_SIGNATURE_PATH"/, "release workflow must verify the downloaded Linux AppImage on Linux");
   assert.match(releaseWorkflow, /"--linux-appimage", \$linuxAppImagePath/, "release workflow must prepare clean assets from the downloaded Linux AppImage");
   assert.match(releaseWorkflow, /--linux-appimage-sha256/, "release workflow must bind publication to the verified Linux AppImage hash");
@@ -96,18 +96,18 @@ export function assertReleaseWorkflow(releaseWorkflow) {
   assert.throws(() => publicationFiles("1.0.7", "unrecognised"), /Unsupported/);
   for (const v of ["1.0.7", "1.0.10", "2.0.0"]) {
     const { windows, macos, linux } = releaseNames(v);
-    assert.deepEqual([windows, macos, linux], ["Multi-Converter_windows-x64_setup.exe", "Multi-Converter_macos-aarch64.dmg", "Multi-Converter_linux-x64.AppImage"]);
+    assert.deepEqual([windows, macos, linux], ["Multi-Converter_x64-setup.exe", "Multi-Converter_aarch64.dmg", "Multi-Converter_x86_64.AppImage"]);
     const prefix = "Multi-Converter_" + v + "_";
     for (const [platform, mac, lin] of [["windows", false, false], ["all", true, false], ["windows-linux", false, true], ["desktop", true, true]]) {
       const files = publicationFiles(v, platform);
       assert.deepEqual(files, [
         windows, prefix + "x64-setup.exe.sig", prefix + "x64-setup.exe.sha256",
-        ...(mac ? [macos, prefix + "macos-aarch64.app.tar.gz", prefix + "macos-aarch64.app.tar.gz.sig"] : []),
-        ...(lin ? [linux, prefix + "linux-x64.AppImage.sig", prefix + "linux-x64.AppImage.sha256"] : []),
+        ...(mac ? [macos, prefix + "aarch64.app.tar.gz", prefix + "aarch64.app.tar.gz.sig"] : []),
+        ...(lin ? [linux, prefix + "x86_64.AppImage.sig", prefix + "x86_64.AppImage.sha256"] : []),
         "latest.json",
       ]);
     }
-    for (const ext of ["x64-setup.exe", "macos-aarch64.dmg", "linux-x64.AppImage"]) {
+    for (const ext of ["x64-setup.exe", "aarch64.dmg", "x86_64.AppImage"]) {
       const body = "# Multi-Converter v" + v + "\n## Highlights\n## Download And Installation\n" + windows + "\n## Validation\n" + prefix + ext;
       assert.equal(validateReleaseNotes({ version: v, body }).ok, false);
     }
