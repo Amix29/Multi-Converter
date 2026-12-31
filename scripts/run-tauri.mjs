@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { bundleWindows } from "./lib/windows-bundle.mjs";
-import { ensembleBundle } from "./lib/ocr-ensemble-bundle.mjs";
+import { developmentBundle, ensembleBundle } from "./lib/ocr-ensemble-bundle.mjs";
 import { selectRelease } from "./lib/ocr-release-archive.mjs";
 
 const command = process.argv[2];
@@ -100,6 +100,15 @@ if (process.platform === "win32" && command === "build" && extraArgs.length === 
       JSON.stringify({ bundle: { createUpdaterArtifacts: false } }),
     );
     tauriArgs.push("--config", unsignedBuildConfigPath);
+  }
+
+  const developmentResources = !isRelease && ["dev", "build"].includes(command) ? developmentBundle(process.platform) : null;
+  if (developmentResources) {
+    const file = path.join(os.tmpdir(), `mc-tauri-development-${process.pid}.json`);
+    fs.writeFileSync(file, JSON.stringify({ bundle: { resources: developmentResources } }));
+    process.once("exit", () => fs.rmSync(file, { force: true }));
+    // Directly after the command, so that arguments for the app stay last.
+    tauriArgs.splice(1, 0, "--config", file);
   }
 
   const result = invoke(tauriArgs);

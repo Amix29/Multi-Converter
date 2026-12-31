@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkArchitecture, executable, hash, ranges, validate, weights } from "./lib/ocr-ensemble-profile.mjs";
 import { checkEmbeddedProfile, checkOcrLayout, installedWindowsProfile, releaseProfile } from "./lib/ocr-ensemble-package.mjs";
-import { ensembleBundle, windowsPackageResources } from "./lib/ocr-ensemble-bundle.mjs";
+import { developmentBundle, ensembleBundle, windowsPackageResources } from "./lib/ocr-ensemble-bundle.mjs";
 const sha="a".repeat(64);
 
 function example(target) {
@@ -99,6 +99,15 @@ test("the Windows installer helper lists the packaged OCR files only",()=>{
   const ocr=env=>Object.values(windowsPackageResources(base,windows,env)).filter(target=>target.startsWith("ocr/"));
   assert.deepEqual(ocr({MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE:sha}),["ocr/ensemble/"]);
   assert.ok(ocr({}).includes("ocr/native-v1/"));
+});
+
+test("a Windows checkout without the historical OCR folder can still start the app",()=>{
+  const {resources}=JSON.parse(readFileSync(new URL("../src-tauri/tauri.windows.conf.json",import.meta.url),"utf8")).bundle;
+  const removed=developmentBundle("win32",()=>false);
+  assert.deepEqual(Object.values(removed),[null]);
+  assert.ok(Object.keys(removed).every(key=>resources[key]==="ocr/native-v1/"));
+  assert.equal(developmentBundle("win32",()=>true),null);
+  assert.equal(developmentBundle("linux",()=>false),null);
 });
 
 test("worker headers must match the target architecture",()=>{

@@ -23,6 +23,13 @@ export function ensembleBundle(target, env) {
   };
 }
 
+// A checkout without the historical Windows OCR folder must still start the app.
+export function developmentBundle(platform, exists=existsSync) {
+  const folder="bundled-engine-profiles/windows-x64/native-system/ocr/";
+  if(platform!=="win32" || exists(new URL("../../src-tauri/"+folder,import.meta.url))) return null;
+  return {[folder]:null};
+}
+
 // The installer helper must list the files this package really installs.
 export function windowsPackageResources(base, platform, env) {
   return Object.fromEntries(Object.entries({
