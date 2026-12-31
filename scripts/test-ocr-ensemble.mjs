@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkArchitecture, executable, hash, ranges, validate, weights } from "./lib/ocr-ensemble-profile.mjs";
 import { checkEmbeddedProfile, checkOcrLayout, installedWindowsProfile, releaseProfile } from "./lib/ocr-ensemble-package.mjs";
-import { ensembleBundle } from "./lib/ocr-ensemble-bundle.mjs";
+import { ensembleBundle, windowsPackageResources } from "./lib/ocr-ensemble-bundle.mjs";
 const sha="a".repeat(64);
 
 function example(target) {
@@ -91,6 +92,14 @@ for(const target of ["windows-x64","linux-x64","macos-aarch64"]) {
     assert.equal(resources[target==="windows-x64"?"bundled-engine-profiles/windows-x64/native-system/ocr/":"ocr-resources/"],null);
   });
 }
+
+test("the Windows installer helper lists the packaged OCR files only",()=>{
+  const read=name=>JSON.parse(readFileSync(new URL("../src-tauri/"+name,import.meta.url),"utf8")).bundle.resources;
+  const base=read("tauri.conf.json"),windows=read("tauri.windows.conf.json");
+  const ocr=env=>Object.values(windowsPackageResources(base,windows,env)).filter(target=>target.startsWith("ocr/"));
+  assert.deepEqual(ocr({MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE:sha}),["ocr/ensemble/"]);
+  assert.ok(ocr({}).includes("ocr/native-v1/"));
+});
 
 test("worker headers must match the target architecture",()=>{
   const pe=Buffer.alloc(100),elf=Buffer.alloc(100),mac=Buffer.alloc(100);

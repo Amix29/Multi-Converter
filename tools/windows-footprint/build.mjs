@@ -4,12 +4,13 @@ import { mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync, unlink
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { windowsPackageResources } from "../../scripts/lib/ocr-ensemble-bundle.mjs";
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
 const tauri = path.resolve(tools, "../../src-tauri");
 const readConfig = name => JSON.parse(readFileSync(path.join(tauri, name), "utf8")).bundle;
 const base = readConfig("tauri.conf.json");
-const resources = { ...base.resources, ...readConfig("tauri.windows.conf.json").resources };
+const resources = windowsPackageResources(base.resources, readConfig("tauri.windows.conf.json").resources, process.env);
 const names = new Set(["multi-converter.exe", "uninstall.exe"]);
 for (const sidecar of base.externalBin) names.add(path.basename(sidecar) + ".exe");
 

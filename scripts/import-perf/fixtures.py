@@ -86,6 +86,9 @@ def generate(folder):
     limits = {}
     for fmt in formats:
         key = fmt["id"]
+        # The bundled macOS FFmpeg has no AMR codec, so the app offers no AMR target there.
+        if key == "amr" and sys.platform == "darwin":
+            continue
         limits[key] = 2000 if key in TEXT else LIMIT[fmt["category"]]
         source = SAMPLES / ("sample." + {"mpeg2": "mpg", "tiff": "tif"}.get(key, key))
         for extension in fmt["extensions"]:

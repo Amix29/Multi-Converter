@@ -22,3 +22,10 @@ export function ensembleBundle(target, env) {
     ["bundled-engine-profiles/"+target+"/ensemble/"]:"ocr/ensemble/",
   };
 }
+
+// The installer helper must list the files this package really installs.
+export function windowsPackageResources(base, platform, env) {
+  return Object.fromEntries(Object.entries({
+    ...base, ...platform, ...ensembleBundle("windows-x64",env),
+  }).filter(([,target])=>target!==null));
+}
