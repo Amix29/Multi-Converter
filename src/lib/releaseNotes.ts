@@ -11,14 +11,10 @@ const releaseNoteLanguageAliases: Record<LanguageCode, string[]> = {
   de: ["de", "german", "deutsch"],
   pt: ["pt", "portuguese", "português", "portugues"],
   it: ["it", "italian", "italiano"],
-};
-
-const onlineTranslationTargets: Partial<Record<LanguageCode, string>> = {
-  fr: "fr",
-  es: "es",
-  de: "de",
-  it: "it",
-  pt: "pt",
+  ar: ["ar", "arabic", "العربية"],
+  ru: ["ru", "russian", "русский"],
+  "zh-CN": ["zh-CN", "zh-Hans", "simplified chinese", "简体中文"],
+  ja: ["ja", "japanese", "日本語"],
 };
 
 export function releaseNotesForLanguage(body: string, language: LanguageCode) {
@@ -66,16 +62,13 @@ function releaseNoteBlockPattern(language: string) {
 }
 
 async function translateReleaseNotesOnline(body: string, language: LanguageCode) {
-  const targetLanguage = onlineTranslationTargets[language];
-  if (!targetLanguage) return null;
-
   const controller = new AbortController();
   const timeout = globalThis.setTimeout(() => controller.abort(), releaseNotesTranslationTimeoutMs);
   try {
     const chunks = chunkReleaseNotes(body, releaseNotesTranslationChunkSize);
     const translatedChunks: string[] = [];
     for (const chunk of chunks) {
-      translatedChunks.push(await translateReleaseNotesChunk(chunk, targetLanguage, controller.signal));
+      translatedChunks.push(await translateReleaseNotesChunk(chunk, language, controller.signal));
     }
     return translatedChunks.join("\n").trim();
   } catch {

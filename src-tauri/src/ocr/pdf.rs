@@ -3,8 +3,9 @@ use super::contracts::{
     OcrWarningV1,
 };
 use super::pdf_image::crop_light_page_border;
+use super::pdf_mixed;
 use super::supervisor::{OcrState, emit, ensure_not_canceled};
-use super::{normalize, runtime, validation};
+use super::{normalize, runtime};
 use crate::converters::{self, ExternalCommandProgress};
 use serde::Deserialize;
 use std::fs;
@@ -15,6 +16,9 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 use tauri::AppHandle;
+
+#[path = "pdf_artwork.rs"]
+mod artwork;
 
 const MAX_PDF_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_PDF_PAGES: usize = 2_000;
@@ -77,7 +81,10 @@ pub(super) fn recognize_pdf(
     ensure_not_canceled(&canceled)?;
     let inspection = read_inspection(&inspection_path)?;
     ensure_not_canceled(&canceled)?;
-    let selected = if inspection.pages.iter().any(|page| !page.usable) {
+    let layouts = pdf_mixed::inspect(source, inspection.pages.iter().map(|p| p.usable), &canceled)?;
+    let selected = if inspection.pages.iter().any(|page| !page.usable)
+        || layouts.iter().any(Option::is_some)
+    {
         let mut runtime_progress = |phase: &'static str, value: u8| {
             emit(
                 app,
@@ -101,8 +108,9 @@ pub(super) fn recognize_pdf(
     let mut pages = Vec::with_capacity(inspection.page_count);
     let mut warnings = Vec::new();
 
-    for inspected in inspection.pages {
+    for (inspected, layout) in inspection.pages.into_iter().zip(layouts) {
         ensure_not_canceled(&canceled)?;
+        let native_only = inspected.usable && layout.is_none();
         let page_number = u32::try_from(inspected.page_number)
             .map_err(|_| "OCR_PDF_PAGES:Numéro de page invalide.".to_string())?;
         let progress = 18 + ((inspected.page_number * 74) / inspection.page_count.max(1)) as u8;
@@ -111,7 +119,7 @@ pub(super) fn recognize_pdf(
             OcrProgressV1::document(
                 job_id,
                 progress.min(92),
-                if inspected.usable {
+                if native_only {
                     "native-text"
                 } else {
                     "recognizing"
@@ -120,7 +128,7 @@ pub(super) fn recognize_pdf(
                 Some(inspection.page_count as u32),
             ),
         );
-        let page = if inspected.usable {
+        let page = if native_only {
             native_page(inspected, page_number)
         } else {
             recognize_scanned_page(
@@ -132,6 +140,7 @@ pub(super) fn recognize_pdf(
                 source,
                 temporary.path(),
                 inspected,
+                layout,
                 page_number,
                 job_id,
                 canceled.clone(),
@@ -171,6 +180,7 @@ fn recognize_scanned_page(
     source: &Path,
     temporary: &Path,
     inspected: PdfTextPage,
+    layout: Option<super::pdf_layout::Layout>,
     page_number: u32,
     job_id: &str,
     canceled: Arc<AtomicBool>,
@@ -202,15 +212,20 @@ fn recognize_scanned_page(
     )
     .map_err(|error| classify_pdfium_error(&error.to_string()))?;
     ensure_not_canceled(&canceled)?;
+    let masked = temporary.join(format!("page-{page_number:04}-images.png"));
+    let input = if let Some(layout) = &layout {
+        pdf_mixed::mask(&rendered, &masked, layout)?;
+        &masked
+    } else {
+        &rendered
+    };
     let cropped = crop_light_page_border(
-        &rendered,
+        input,
         &temporary.join(format!("page-{page_number:04}-cropped.png")),
     )?;
     ensure_not_canceled(&canceled)?;
-    let prepared = validation::prepare_image(&cropped.path.to_string_lossy())?;
-    ensure_not_canceled(&canceled)?;
     let output = temporary.join(format!("page-{page_number:04}-ocr.json"));
-    state.execute_worker(selected, &prepared.path, &output, job_id, canceled.clone())?;
+    state.execute_worker(selected, &cropped.path, &output, job_id, canceled.clone())?;
     ensure_not_canceled(&canceled)?;
     let bytes = fs::read(&output).map_err(|error| format!("OCR_RESULT_MISSING:{error}"))?;
     let result: OcrDocumentResultV1 =
@@ -221,24 +236,38 @@ fn recognize_scanned_page(
         .next()
         .ok_or_else(|| "OCR_RESULT_INVALID:Le moteur n’a renvoyé aucune page.".to_string())?;
     page.page_number = page_number;
-    super::pdf_image::restore_selection_page(&mut page, &output, &rendered, &cropped)?;
-    super::selection::capture(&mut page, &output, source)?;
+    if layout.is_some() {
+        artwork::remove_noise(&mut page, &cropped.path);
+        let dims = image::image_dimensions(&rendered).map_err(|e| e.to_string())?;
+        super::pdf_image::restore_crop_geometry(&mut page, &cropped, dims)?;
+        // The worker saw only image regions. Never expose the masked preview.
+        page.selection_preview = None;
+        page.coordinate_space = None;
+    } else {
+        super::pdf_image::restore_selection_page(&mut page, &output, &rendered, &cropped)?;
+        super::selection::capture(&mut page, &output, source)?;
+    }
     let width = inspected.width_points.max(1.0).round() as u32;
     let height = inspected.height_points.max(1.0).round() as u32;
-    if page.selection_preview.is_some() {
-        for block in &mut page.blocks {
-            block.bounding_box.x *= f64::from(width) / f64::from(page.width);
-            block.bounding_box.width *= f64::from(width) / f64::from(page.width);
-            block.bounding_box.y *= f64::from(height) / f64::from(page.height);
-            block.bounding_box.height *= f64::from(height) / f64::from(page.height);
-        }
+    // Both worker paths now return boxes in the full raster coordinate space.
+    for block in &mut page.blocks {
+        block.bounding_box.x *= f64::from(width) / f64::from(page.width);
+        block.bounding_box.width *= f64::from(width) / f64::from(page.width);
+        block.bounding_box.y *= f64::from(height) / f64::from(page.height);
+        block.bounding_box.height *= f64::from(height) / f64::from(page.height);
     }
     page.width = width;
     page.height = height;
-    if page.text.trim().is_empty() && inspected.alphanumeric_characters > 0 {
+    if let Some(layout) = layout {
+        pdf_mixed::merge(&mut page, &inspected.text, layout);
+    } else if inspected.alphanumeric_characters > 0 && !has_recognized_text(&page) {
         preserve_native_fragment(&mut page, &inspected.text);
     }
     Ok(page)
+}
+
+fn has_recognized_text(page: &OcrPageResultV1) -> bool {
+    !page.text.trim().is_empty() || page.blocks.iter().any(|b| !b.text.trim().is_empty())
 }
 
 fn preserve_native_fragment(page: &mut OcrPageResultV1, text: &str) {
@@ -287,6 +316,7 @@ fn native_blocks(text: &str, width: u32, height: u32) -> Vec<OcrTextBlockV1> {
         return Vec::new();
     }
     vec![OcrTextBlockV1 {
+        native_pdf: true,
         text: text.to_string(),
         confidence: 1.0,
         bounding_box: OcrBoundingBoxV1 {
@@ -332,8 +362,8 @@ fn read_inspection(path: &Path) -> Result<PdfTextInspection, String> {
     {
         return Err("OCR_PDF_PAGES:Nombre de pages PDF invalide.".to_string());
     }
-    for page in &inspection.pages {
-        if page.page_number == 0
+    for (index, page) in inspection.pages.iter().enumerate() {
+        if page.page_number != index + 1
             || page.page_number > inspection.page_count
             || page.invalid_character_ratio.is_nan()
             || page.usable
@@ -396,6 +426,19 @@ mod tests {
         assert_eq!(map_runtime_progress("extracting-runtime", 100), 14);
         assert_eq!(map_runtime_progress("verifying-runtime", 100), 16);
         assert_eq!(map_runtime_progress("verifying-models", 100), 18);
+    }
+
+    #[test]
+    fn recognized_blocks_are_not_empty_before_document_normalization() {
+        let mut page: OcrPageResultV1 = serde_json::from_value(serde_json::json!({
+            "pageNumber":1, "source":"ocr", "width":99, "height":77, "text":"", "warnings":[],
+            "blocks":[{"text":"Page 1","confidence":0.97,
+                "boundingBox":{"x":2,"y":3,"width":46,"height":11}}]
+        }))
+        .unwrap();
+        assert!(has_recognized_text(&page));
+        page.blocks[0].text = " ".into();
+        assert!(!has_recognized_text(&page));
     }
 
     #[test]

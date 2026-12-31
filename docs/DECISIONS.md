@@ -1,5 +1,45 @@
 # Multi-Converter Decisions
 
+## V1.0.7 — Public installer filenames
+
+Publish exactly one installer per enabled platform using its stable filename.
+The release tag identifies the version in the download URL. Private build
+outputs may keep a version in their names. Keep the existing versioned
+names for signature files, checksums and the macOS updater archive.
+Each checksum names the actual downloadable installer. Historical releases
+remain unchanged. See [the release asset lists](../AGENTS.md#release-assets).
+
+## 2026-12-31 — The OCR ensemble is the V1.0.7 engine
+
+Ship the Rust ensemble in every V1.0.7 installer. This closes the evaluation
+opened on 2026-12-29 and replaces the single `PP-OCRv6_medium` pipeline. The
+committed profiles in `tools/ocr-runtime/native-ensemble/releases/` select the
+exact files for Windows x64, macOS arm64 and Linux x64. Installer builds,
+package checks, tests and automatic repair all read that profile.
+
+Keep the native ONNX Runtime and Tesseract libraries out of the installer,
+repository and repair archive. The app fetches the official wheel members once
+and checks size and SHA-256 before use. OCR therefore needs a connection the
+first time, then works offline. Conversions never depend on it.
+
+## 2026-12-29 — Native multilingual OCR evaluation
+
+Keep the Rust ensemble in its own Cargo workspace, separate from the
+locked release worker. Load local, byte-pinned ONNX sessions and native
+Tesseract readers on demand and communicate through the existing OCR job
+protocol. The worker never needs a Python interpreter. Keep model preparation
+and research tooling outside the deployed process. Do not select a new
+runtime in the installer until licensing, repair and accuracy have been
+validated together. See the [comparison procedure](../tools/ocr-runtime/native-ensemble/README.md).
+
+## 2026-12-29 — Reading order for OCR table rows
+
+Use the Unicode directional classes from the already locked `unicode-bidi`
+crate to order cells on the same row. The majority of strong letters
+determines the row direction. Ties and numeric rows inherit the page
+direction, defaulting to left-to-right. Keep each block in its original
+logical order so that amounts, reference codes and accents stay intact.
+
 ## 2026-11-12 — Same-format compression and verified lossless presets
 
 Expose a working compression profile for every supported input, including

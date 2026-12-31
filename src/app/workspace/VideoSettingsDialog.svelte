@@ -15,7 +15,7 @@
   import X from "@lucide/svelte/icons/x";
   import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
   import ModalSurface from "../../components/ModalSurface.svelte";
-  import { t, type LanguageCode, type TranslationKey } from "../../i18n";
+  import { languageDirection, t, type LanguageCode, type TranslationKey } from "../../i18n";
   import { api } from "../../lib/api";
   import type { VideoSettings } from "../../lib/api/video";
   import type { FileItem } from "../types";
@@ -287,7 +287,7 @@
       </div>
     {/if}
 
-    <Tabs.Root bind:value={section} disabled={checking} loop class="video-tabs">
+    <Tabs.Root bind:value={section} dir={languageDirection(language)} disabled={checking} loop class="video-tabs">
       <Tabs.List class="video-tab-list" aria-label={title}>
         {#each tabs as item (item.id)}
           <Tabs.Trigger value={item.id}>

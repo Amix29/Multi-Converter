@@ -1,0 +1,42 @@
+{
+  "document": [
+    "Sarado muna ang lumang palengke.",
+    "Sa tabi ng paaralan ang mga puwesto.",
+    "Bukas ang mga ito tuwing umaga."
+  ],
+  "quotes": [
+    "“Nakita mo ba ang saranggola ko?”",
+    "“Oo, sumabit sa puno ng mangga!”"
+  ],
+  "mixed": [
+    "Ang kodigo ng pakete ay MN-831.",
+    "Pakisuri ang tatak bago ito buksan."
+  ],
+  "receipt": [
+    "Saging na saba",
+    "₱45.00",
+    "Gata ng niyog",
+    "₱36.50",
+    "Asukal",
+    "₱28.75"
+  ],
+  "poster": [
+    "GABI NG TULA",
+    "Pagbasa sa ilalim ng mga bituin",
+    "Magdala ng banig at sariling tula."
+  ],
+  "dense": [
+    "Madilim pa nang umalis ang bangka.",
+    "Sa pampang, naghintay ang mga bata.",
+    "Paglitaw ng araw sa likod ng bundok,",
+    "bumalik ang bangkang puno ng isda."
+  ],
+  "message": [
+    "Pinto 3  Upuan 15",
+    "Sa labas na lang tayo magkita."
+  ],
+  "transit": [
+    "Aalis ang tren sa ganap na 07:20.",
+    "Sa susunod na istasyon tayo bababa."
+  ]
+}

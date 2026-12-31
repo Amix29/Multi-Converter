@@ -119,22 +119,18 @@ pub(super) fn replace(root: &Path, item: &Entry, input: impl Read) -> io::Result
 
 // Crash recovery is limited to stale private temporary names in the app root.
 // Normal transfer and validation errors drop the temporary file immediately.
-#[cfg(all(windows, not(debug_assertions)))]
+pub(super) fn temporary(name: &str) -> bool {
+    name.strip_prefix(".mc-repair-")
+        .and_then(|s| s.strip_suffix(".tmp"))
+        .is_some_and(|token| token.len() == 24 && token.bytes().all(|c| c.is_ascii_alphanumeric()))
+}
 pub(super) fn sweep(root: &Path) {
     let Ok(items) = fs::read_dir(root) else {
         return;
     };
     for entry in items.flatten() {
         let name = entry.file_name();
-        let Some(token) = name
-            .to_str()
-            .and_then(|s| s.strip_prefix(".mc-repair-"))
-            .and_then(|s| s.strip_suffix(".tmp"))
-        else {
-            continue;
-        };
-        if token.len() == 24
-            && token.bytes().all(|c| c.is_ascii_alphanumeric())
+        if name.to_str().is_some_and(temporary)
             && entry.file_type().is_ok_and(|t| t.is_file())
             && entry
                 .metadata()

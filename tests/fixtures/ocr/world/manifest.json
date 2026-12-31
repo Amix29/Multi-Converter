@@ -1,0 +1,1735 @@
+{
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "provenance": "Original synthetic examples, rendered offline with Chromium 151.0.7922.34 on Windows. Fonts are not redistributed. All image defects are simulated.",
+  "cases": {
+    "world-ar-document": {
+      "image": "8987f6055f0ce3ea56eae68c53fd13d18179375f53607dcc2207bcc2452a855e",
+      "reference": "a3a8caf7fd3afa0502ff1dfc8ce53f2652c343a64f563adeba8f281dbefb321c"
+    },
+    "world-ar-quotes": {
+      "image": "7c76bd6cf8d93f4ad3cd96779ad25100f852b25a02b71fb0f2549bac333055d7",
+      "reference": "ca6623ee2bcc7536812df38755d633b381f498b6610e7f8b543018527b8411fa"
+    },
+    "world-ar-mixed": {
+      "image": "ed16ab2920d16f93195ce059d33213c034b075143eccebfbc99b496ffd9e4104",
+      "reference": "88cf3ff6b9f77b321eca2aaef5e239ba0e940f67e2c18d48f0f237ab7663548f"
+    },
+    "world-ar-receipt": {
+      "image": "9bd15c3f50bfc07de24151f71b986885137bf2f3b97d918a1f9de7d9da0ac9fb",
+      "reference": "1b249d1d389f38f3c5a1ffebcde3686274eb15a31663d3ef16a297480b4a35e7"
+    },
+    "world-ar-poster": {
+      "image": "a7ca906eabd30370fe7cdc681902ed438c1e17c57de03475bfe2912890da2dfc",
+      "reference": "63c53bbe255d298cc31468998bbb497db7caa864a57f4a2f019627a1eb324a58"
+    },
+    "world-ar-dense": {
+      "image": "bdb19047dcd98ede2edd71ccc2c1d3164731cc28b561a4b768b290778629bd1a",
+      "reference": "3258311736c9bbc2a0f63617c53a2a483070f16378d86b4e571e867585c99f57"
+    },
+    "world-ar-message": {
+      "image": "c84066d73eef8f4417a099605b54a7fc1b5bea1d07decec46fe4693e7bb4f6b2",
+      "reference": "31a6bb77d699b9e86dedcf0fad1e118b3a3dbaf56bed72b84e7e3f4028aa93f4"
+    },
+    "world-ar-transit": {
+      "image": "e2619925a1f2cb7a70f262f5afedc5aea638f7f0ab6bcefd29697da2986f1407",
+      "reference": "3947fa116a7d792beadd28aaae8366c74989bf17d9694168b4dce93493d51768"
+    },
+    "world-ar-shadow": {
+      "image": "0db2957399623c4a03a271c03a5b7e0973e9d4e15ca69d9989bcafad2c3be08b",
+      "reference": "149fc2c4bd8bb62a6325df4ca0359ed287c8636e477944de00743a2b3adfbc9f"
+    },
+    "world-ar-compression": {
+      "image": "18298e058728a2f0613d5536101e106feb827272d8a66a696109f8da365887e8",
+      "reference": "c422d8f559cfa4fc6c80bbda6ce5c642d1dce645883f5c11234d3aa5a92fb3a2"
+    },
+    "world-ar-rotation": {
+      "image": "c19262e1a4d5cee9d6e316d32b492708ff85a8ef3e713ca52b2410d419dfaf51",
+      "reference": "ec26a4ce8e23c5a09d1055d0321f581985c98e5c280f32fcc64970746be792ac"
+    },
+    "world-ar-faded": {
+      "image": "6b712d5c7fc14266d421824e60c9d0797000c814307faeba670542ec21193d05",
+      "reference": "6e7aeb80572f112f757fb4148a4fefa78d6465c5416b6db5d6a37ecd67148b81"
+    },
+    "world-fa-document": {
+      "image": "097278a9b8cc0cf9d18ad9e9d1c2f6775ef1996d92a0b7fa201459c0ef69b1ce",
+      "reference": "11eabd0a4f0675ba9faf9937b259d26d0cc51fd3b9297a9423d15597f033a9e6"
+    },
+    "world-fa-quotes": {
+      "image": "83e5fd5c01d9be95977b09fafa515c7a40ae54829ecd3795c477c70101a7fc2d",
+      "reference": "87c1f060998a01291de7af69be4526ea114dd90e655c2192cec1fceb2e969811"
+    },
+    "world-fa-mixed": {
+      "image": "3bcfcbaba3dc1294163659562a720c37703e9373cebcb8533675339edc231fd7",
+      "reference": "bbb5e24692b4454e526775caea941c465d8850788f76d94c8cb8fbb2b2a4bbcb"
+    },
+    "world-fa-receipt": {
+      "image": "b6e81bb623a17309c41e649945be37d1db8c12e1b9fbd64289a4e87ca9e9c136",
+      "reference": "2543196dd0f4591c962a2286ccaaa073857a980f18476cc4b4480886b6c13ff8"
+    },
+    "world-fa-poster": {
+      "image": "3d8a6c485c0e640bfeb15dbe4e88cb273f6707b646051ee0d3fd9011dd76e54f",
+      "reference": "d42f8756e2f8ed0478dd8fcd0cf754fcd208a0bfdfbe5cea576d1c1f5cc3f3a4"
+    },
+    "world-fa-dense": {
+      "image": "baff9ef774002e483d886e05e6b57ea4972e0ec1063a3ea6dd96aada779a5bf1",
+      "reference": "968add4ccfcf85cf31b73a1135ac4508c8f760e932b7e17ce64257baef555a56"
+    },
+    "world-fa-message": {
+      "image": "fb3542e2ebfe79c30ed7a96ef5950049ae4bea7e7939d9c61a8051d00bea836c",
+      "reference": "8d6456ae11147dbbb436a994ebfe078ba7753950d8c64064f9962158d2c65454"
+    },
+    "world-fa-transit": {
+      "image": "7c0cd43575c85f03f3f0305e67020b4612229854a0d3a8463f567acb92c46d2e",
+      "reference": "63fdb79ff4ccc6fb5eb3fe65bb60bf9d17d5edf31a0e16fc8b0c2f6656afbb35"
+    },
+    "world-fa-shadow": {
+      "image": "a51649993870b4a1763ddf0ae9f1ff16dd93e27ba7bdc448047990111f950079",
+      "reference": "b4f15583d5f36bd884f64a4fbe8663fb39961ea0d76cd082954fcda6851fd6bb"
+    },
+    "world-fa-compression": {
+      "image": "97bff4a58aedfdfdc7886e5fecc7042af7dc7b8f26f5c8f19e1b10c92f165fe4",
+      "reference": "6325e143a601b2ad99e966ef5383a5f2a97dae85593b0998e72fca05daf9a9e7"
+    },
+    "world-fa-rotation": {
+      "image": "ac0b9e101d93d1f3defb8fecf43d35b1736c21fc54d52a65ebdfce2eeb731fc6",
+      "reference": "be766bfa9b6bc0d061a7d07a62d67a8b36653da93ceaf22fcf728874019d2cd6"
+    },
+    "world-fa-faded": {
+      "image": "e44471b027c3851f3119ad602df0b67dfb3647e34615793d689306d61f245213",
+      "reference": "99207ad1e0379b80c4e38ccba8b50183ae3e0fbfa92f08390d2166103cf48337"
+    },
+    "world-ur-document": {
+      "image": "010c1c19e2646ac373ae9b5ffce13bfef78238b81ce06009111252802ce77882",
+      "reference": "b0b9bba410e47f79469ba5460cebee13108a0bd933d39b86284b5f84fc86d64a"
+    },
+    "world-ur-quotes": {
+      "image": "540279a8fb5d8dd37f297951489fd628d744bd48b68cbdd55a76f3a8f801d9ac",
+      "reference": "fb6ffa340f1dda55952d393a5472b6389f8209d4056ae797f9cf8126e0cb07ac"
+    },
+    "world-ur-mixed": {
+      "image": "916e5b920b6493945003e0d33f7c60691f36ad90998f58bf8eb6f4217f613d7e",
+      "reference": "595db918c32916fa156faa23415f0e322d0add14b7ebc7d04480e1642699ed05"
+    },
+    "world-ur-receipt": {
+      "image": "77f4feb695af6be858323bac88be39906187317ade727fd98646e99691cb52c0",
+      "reference": "adcaaa8cb1a5528a73f9a7eed78e0cc534b85182c6d693d049a5e3455c53cc33"
+    },
+    "world-ur-poster": {
+      "image": "d46eb145268c026cdff10b3d510e1c66883713410b163b715e448f145cccbba3",
+      "reference": "c09b82fcda6101b9c1f74c289059e4e46eb394e1dbaffc0cc3fde003c9d2e920"
+    },
+    "world-ur-dense": {
+      "image": "de65d027b31646b485d93cbf03b1800214da27b0293ba33bb28e0abf927292b0",
+      "reference": "7d188c361721f5663c7b3b2f3b2ac2bcce9db05af6005a25d185bbb0deff93af"
+    },
+    "world-ur-message": {
+      "image": "e37fe4303ca0b7af5cca7bcef730fe65456a09a45117969c0dcfcabad822cce4",
+      "reference": "69bc00ba14f446536d551156997a8a815dbc43cbd70f63bc8756d7f545114836"
+    },
+    "world-ur-transit": {
+      "image": "deda7b4407489482a622f1790bef7b4571cc14f74393e01a565102750da5d357",
+      "reference": "6eb4dfe456f779a89c60c9ea5ce92395ac288e013a69f63e490632f182a59194"
+    },
+    "world-ur-shadow": {
+      "image": "3ad2af00a67eaec08377b5f63677dd7f6e7397d79ff35c0e889992d8a2beebc0",
+      "reference": "af5de332a507d6775896d91ed4f3ca6fe4bdd299eec7e79d68fb4af8d3e1214b"
+    },
+    "world-ur-compression": {
+      "image": "2681e4e3ba3906b43ca0ced42169d128f1d742c0ea6871da59328bbb988f62ad",
+      "reference": "23f9b421e32d94042b59f86dabc42897109d73861dda57d163b18bee3aad2c26"
+    },
+    "world-ur-rotation": {
+      "image": "1da34e61d293cc82455f89b53740271aa3ee27f6ac2a92651b8674be57285db8",
+      "reference": "cd39902fffbc0856f61accc6b6b37d7806023966e17bd2e0cb669cb2fbe6a26e"
+    },
+    "world-ur-faded": {
+      "image": "49bd24d7a8c017895cb22d659dc66eae6d92d2bf4a537e7437060d0aef4c295c",
+      "reference": "22da220e1ee4d32176aad6d6113600ac103e0639c7c8a3f2deae94bb7f12a5ef"
+    },
+    "world-he-document": {
+      "image": "dc7751e073b7da6a5201853f42a213e69232aac6a427eed60676f78ec74fb621",
+      "reference": "19c11bd4c93d663c8819f209a71fc06f62c0202e5937c87f6749ec7335eaa082"
+    },
+    "world-he-quotes": {
+      "image": "6a56eb866ddae0aea9bee90d25537ccdc11a99e26a3c2f1a0f57606696372ee6",
+      "reference": "4c30007b25a12c9df0643ac13cfef12337f2b865cc639e10ab8f631c3808a9a7"
+    },
+    "world-he-mixed": {
+      "image": "ea0f08db4f0b51178f6deac285dce1ede49765fa7166800912c0c1b638d6eb4a",
+      "reference": "735a85d668a5f17abcf6d76728157e3d608016bf454d3d94b92be5f32412e0a5"
+    },
+    "world-he-receipt": {
+      "image": "b017af2724250534c6bd6ac9eb556887411b3b8ca8db31e55efcc6060b508660",
+      "reference": "12f0b35beb6236972a9c5d6379f245f712732d8539e8dfc07bcb73a2c34429b0"
+    },
+    "world-he-poster": {
+      "image": "9d4e3791a8bcb3f31eb3101ab919fd3bd95d7c2510aebd14f86ce5e11c808eec",
+      "reference": "b49cf5584d42ecdd707a2d509914341a163b845161d7bb5c30819963e7ddf23e"
+    },
+    "world-he-dense": {
+      "image": "f43a16f5e26abad7a2b802a38f23c27a6cfe498d015b8c468b6ce913be3069fe",
+      "reference": "4db66fec127427b01e6861ca20d83289703f93e4dbb5d41686d6db375773d109"
+    },
+    "world-he-message": {
+      "image": "e7995555e1505f981de62d6f9da5e3820b6f0bffdfd6c2bfdba9cdc793d17d92",
+      "reference": "eb89bcc62bbb6af749055d8c693657a1d8df40dd6a71f30fb3db7c9f70459a7a"
+    },
+    "world-he-transit": {
+      "image": "5eab733dc4af8b434e092ff1b59c4aed11116018c5c0e66f9a7aad201e8b29a1",
+      "reference": "157ba2ce619da1810ab696279801d1a84bb2222eb374f447daf694fd99b31380"
+    },
+    "world-he-shadow": {
+      "image": "465efffa632d4308f6a1147f64911db32018fcc971f7dba59d7fd70f0ca9b4ab",
+      "reference": "93d4c1795ec6baaad31f386ba4360c4020a82d132db94c3f67913f79c8a91680"
+    },
+    "world-he-compression": {
+      "image": "4ead67b52f2ee3f80d681f1210595750f83fb13ce79ac673179a8eb2d40dd8d0",
+      "reference": "c74b3f0cb792f80855af9524c707607cdb1f22470f859a777cc54c2dfda56f82"
+    },
+    "world-he-rotation": {
+      "image": "d87a20e3d04bb72626f7fd854d7cbba63f3c3d70a3dff7a891e39ed958b6a7ed",
+      "reference": "e16cba46e0911f4bbf9c34e94ed55f8b9532a118536be31b8b44792f51ad465e"
+    },
+    "world-he-faded": {
+      "image": "b63b33e9fd85f816e4789e651f23497735246d5053ac8e23897e4c136a67bc12",
+      "reference": "89f1da5766f8ec8509752433bbbb2f16539871fc65714dc4f374d887ac0ef281"
+    },
+    "world-zh-hans-document": {
+      "image": "0554631440f48290e3f10a32df0c2b43f72be04f8268ecda4d286d2b68d9ca51",
+      "reference": "17760f33c296343d523039e4ff411a9e95513faa62a5a590a7f0c9c2a77434dd"
+    },
+    "world-zh-hans-quotes": {
+      "image": "8d8d4710cbab4ca1f3a0d7f1242468b1bfeca2df62ff40aaa4bfd827627fc18e",
+      "reference": "ad9064ffd764711c08f032be5ec96747baa99c7691a207e21526f2f04de2ea78"
+    },
+    "world-zh-hans-mixed": {
+      "image": "9c85e95f57dccb287934d03dd1f4f149286062f28cb539ee1d020d9f75cddb03",
+      "reference": "e0cc5425fc64d224ef2b452baf8ef0de44ad1259aedfd99c457a7ea2d90c38b2"
+    },
+    "world-zh-hans-receipt": {
+      "image": "30ae7943090032aec4c0f8a831b0690f3a78d9b72da2326eaa38c2b894302362",
+      "reference": "bb77f11024292228fe16eaa0e54b9997c9e103bb2d6596a9237db8b5b46c154a"
+    },
+    "world-zh-hans-poster": {
+      "image": "b6724aa8278dfadf2dda6f541b0fd0b0f03cfb3491f0e58695996f564b66d465",
+      "reference": "c4491508de99f7fcab05e41386d435fbba64fb64c9f8b4b02a42cb1e4046f363"
+    },
+    "world-zh-hans-dense": {
+      "image": "7c56cb0a08a7e20cabe0530255002c817fcef95f3e96eac70a3b9b5032ee19f8",
+      "reference": "b44639a457165277cd5525b0a09861c6db77d471e9dff033a5ffd03a0c3a08a3"
+    },
+    "world-zh-hans-message": {
+      "image": "ce732558b6c2170df71030a88ad9bb6d2eb259dd61d3679248029eb3fa6655a7",
+      "reference": "c1fbf2a1b3cf6b4ceb694f39c76b74194e11cecd0fe5ec2a9e2800d5b3a0f0fd"
+    },
+    "world-zh-hans-transit": {
+      "image": "5b7f943ba402d35787e2d17c2e4f56b697d171c5937223359517e1fa4bc12af9",
+      "reference": "b3751ae8f9a617c9303db275d6e82bdf64a6f8ba2a405567d4ea995a5ed48ffc"
+    },
+    "world-zh-hans-shadow": {
+      "image": "6ae82bf5f0882837245a5585e44a9ef99b96a18b86e94017df84da82c99b2e2d",
+      "reference": "ec95a2558ae0ed591f562c64c648c3cf73f14efad93d6efaec9ef68c82ea2160"
+    },
+    "world-zh-hans-compression": {
+      "image": "fdf7333679bc130de4a4cd7a9937492037e2d0792d688e3d69dcd3e794ba23a9",
+      "reference": "f175af4dc089cc0fee8ed60ffc27848148dab07e994cf92b85ce04210d9e3ca4"
+    },
+    "world-zh-hans-rotation": {
+      "image": "159afa3d1ea6f0ce0f3cdc6e59d0b6f5dfab57a313f40173fddde812dfdffd4c",
+      "reference": "497c308a9c519c29c19a073b90cebb6b8ba3bc49f076c0efba3a494380cccf20"
+    },
+    "world-zh-hans-faded": {
+      "image": "2ae325f5e099246c1e9a0987b0934ed3496e4515fd2acf8fe3de7288a9aa46af",
+      "reference": "1f82a35c025acf6fb5b221057b61e0e44a53b9b07d69ba4f6525fcae56dcd119"
+    },
+    "world-zh-hant-document": {
+      "image": "80b0ed23ac5c423c00e60574efa6299f46dbe3b30da43215fbf354dc21ca24cc",
+      "reference": "c2f0f9c65dae96add397c208e4eebb719da15de7937c3f81ed805a2ef6f9c423"
+    },
+    "world-zh-hant-quotes": {
+      "image": "582c4d18f24e3b811b5f591588df472e49904203a59e64c71644a3f8fba5fc3d",
+      "reference": "90a9036975345b4012d65bf647e1089a939ed81d5fdaaf7d93114afe6dd44e22"
+    },
+    "world-zh-hant-mixed": {
+      "image": "13cbf875de3de4a4f7b048f545f9d4d534536505bc1c24bdb348ebc298b11704",
+      "reference": "f73d0f68814d7df3780cc1dccf5c7f7ff268c63bd8c6998fbad7a25faf62c6c8"
+    },
+    "world-zh-hant-receipt": {
+      "image": "cbdf6dd356bd26241ae283265c0b26951465fdd5fa233ad048b1ce1c25b4ca0a",
+      "reference": "99a016b9e0a9b01063646ce7cd47c71a0431793d373a380ab31ec9dad75093a5"
+    },
+    "world-zh-hant-poster": {
+      "image": "5a3e5d600b65f6c9050b36061ca5f90d8e425e33adf956f078f37cbe930d9270",
+      "reference": "541a7e06dfba01426a2474d1beda60739e5def745ac1ff9b6e38558efd8b0909"
+    },
+    "world-zh-hant-dense": {
+      "image": "5f2a8ce5b9533077422e9abaa60fa6d0510f45628f4312e6f755e84cb652279c",
+      "reference": "2090795c9f2b7444c56497536a43253cfa704c23b0872b6d7e83067e133a2abe"
+    },
+    "world-zh-hant-message": {
+      "image": "3cb385aa5f30424a78af5b84e19168e07183201578cb7920db1536b8fd89f5bd",
+      "reference": "65609b2ff5fa55f1de5931ca2421a300ad7fe587c285927721cc6d5aad3a58e9"
+    },
+    "world-zh-hant-transit": {
+      "image": "b1647f214b9282f041ffbe2c54dd795a8156e63979ffd84699b5a369cf98e731",
+      "reference": "f3b46bbedaa9c64d6edaa91d7e7e65e64f76a740e506970cbb8a1681c1cb7de0"
+    },
+    "world-zh-hant-shadow": {
+      "image": "5ffc8ca7c5dacc5d76b06025c19832cc167f53ad679e5bf5af324678159a9091",
+      "reference": "a275a9f5f2d34a4a560da56f90f63cfabf2fbbfb6c0e8a12241b4d3f9f894b5c"
+    },
+    "world-zh-hant-compression": {
+      "image": "a1eeb83f967f9391052d86d55e860dddfb2faf61c567d4033461142d7b0592fc",
+      "reference": "157146d60ef9103dd924d0816a22ab88841acd28129a62297406b13d76c38ab3"
+    },
+    "world-zh-hant-rotation": {
+      "image": "6056977cb62e8e0e5e09b83b0e9a54aef4681702a4cf572fa0a7c54eae646179",
+      "reference": "38678ebd673d8aa9cddb5a43649f68c77baf97727392f76b817b04993c59efd7"
+    },
+    "world-zh-hant-faded": {
+      "image": "bd5151e43dfd334309f94f83a5d4ace97741e4149306a477881d67b04a62f220",
+      "reference": "65dead3014c9397b84a7f1a56abd66c0cb04a661b0cd3597275622601d3447a6"
+    },
+    "world-ja-document": {
+      "image": "91517521a0aea0c347f9d41f2ce79b1e4dcebcb7a29c44abe7ff5496bfbb669a",
+      "reference": "9e3c842fc26dde649ad87a3ae809e2633ac76ed048824f2b5064202f69e2911a"
+    },
+    "world-ja-quotes": {
+      "image": "ccc22d2914fd82ef3ec881b339c74f1334c99c472c5f5efc09d237eb717b8081",
+      "reference": "696194b270d44db9e089106acb6b7fd4a126003535e0da8cb58a411ae4556fcb"
+    },
+    "world-ja-mixed": {
+      "image": "ad3d2173023a82f67bfeed09508fd7bb2b8e9abcea7a44dde4b7ce09194c29a9",
+      "reference": "9ae51d80e415408a0f0472b0b5bace6c867f12a53182eb6bf5068b3868ef2ed7"
+    },
+    "world-ja-receipt": {
+      "image": "5b45decd7e0f158b2d45b992b0ab21209139508eaa750c0b3b4dd858a6668265",
+      "reference": "4219e18218b1bea1ebb7d1c33a895f5137eb1d8fe61d61da88284f0070b2b785"
+    },
+    "world-ja-poster": {
+      "image": "e33e3319e5246e26b5c75e7d265086cd624c065c6dc71cbb28c9fcbd3892901c",
+      "reference": "3d1eff50bc4d4935efcbd7434a0d14d118e16a7363a9ae52a81fd240935fb0ef"
+    },
+    "world-ja-dense": {
+      "image": "1de994b00f78cbcf872badfd4716606370d022731683a2a20a1dd6e38a4833f2",
+      "reference": "688956aa5d7347f9b14647c338bbc55a5009c850e4fc2dc3ec4f78da4c82cac2"
+    },
+    "world-ja-message": {
+      "image": "bb1c1ab8f6b0a4e4934b9972cfcc679b65f77836c842de5f80e9bb79d9f41fbb",
+      "reference": "b3008bb20b217eac1cf264cca73c7e68345793d8eb018bf95f94f1d7954eb405"
+    },
+    "world-ja-transit": {
+      "image": "269f919ab587c63333e23ed89551e0cb81613838d936a47b7fff75fd93d6a679",
+      "reference": "2e51ec4ac96ee31744495591a05376e449eecdd4996650e2a79a40a00b7ec677"
+    },
+    "world-ja-shadow": {
+      "image": "8e3eb30884fcc17f1d2adb0c2f00d05f3ba8dc1f0614a3eff454360470c053bb",
+      "reference": "113744e7cd46554a8f75770f0e3e3952b58702a204cdb9ba89e5a5d8806bb4a1"
+    },
+    "world-ja-compression": {
+      "image": "97ac8e6353b1c30031382ec46e69ea6b1444e6c024545ab626c4b5dc1dd9e608",
+      "reference": "1bd9ba978726fa85206c200da4e2e0978ae09b035c1827ae4553fd5e9a6714d4"
+    },
+    "world-ja-rotation": {
+      "image": "c3ed7f070cd9e91526ef098f12679464560a5ed9059d6b4d1fbf8c7159252e3c",
+      "reference": "0a8fc280cd576ceca8e40344f9ed9d5db071bafa521beab99d864dc89e1966ac"
+    },
+    "world-ja-faded": {
+      "image": "1eb3021d97ec0f4ef2dffe6a8e6c3f5d919a5e85cefee8754885f8db1e4273d0",
+      "reference": "6b8444938c396c6c1e4a492f926e3f2a949d6b1c9802c6504a894fb237fe3e54"
+    },
+    "world-ko-document": {
+      "image": "f86c63614b2b6ec8e54e091f9f9dfacd5862bb0e4ddf23f6be7c012d2d7e7d84",
+      "reference": "d24501b5855a782b638671f55909e538a28727e50cdeaa7d17cfbaa7d6c4f57c"
+    },
+    "world-ko-quotes": {
+      "image": "4a12e4e375f7ad1d90919562152b9acc4441862ceacd78ac473167b2b358f891",
+      "reference": "66254bbaed05323f619e3c44f2922f027aba9aea37d925bc8984c36b4bd2aaf9"
+    },
+    "world-ko-mixed": {
+      "image": "491b23ba817dc23a27c9c37cb0b21191762dfca2090532ee9800fb1c6e459230",
+      "reference": "bcc5b31ac091d20c496c0db01de5736d661f8b7146e6cdef0a386b8e86d0d51f"
+    },
+    "world-ko-receipt": {
+      "image": "3c542f9432bd353f750729b3ef28ea3b7136c36f5b71ef1f4ca2813e4c731a06",
+      "reference": "11dd4a9f013fa20d8f0316c6e3fdc86254be2e87ee18fcf4d529a72bf013d39e"
+    },
+    "world-ko-poster": {
+      "image": "31985c4138c4eccc35c408f60cb1c10108709185b580ab2663f1806c68fd1368",
+      "reference": "f43b8de20c7dcde0912d8deae994965b0938f633e1c66b1b189670a1877d6374"
+    },
+    "world-ko-dense": {
+      "image": "d34d7fb0387b78d407488566b6268f2d7d59d7d24a79608d9dd3e9f70c6864d3",
+      "reference": "4d6be302d0c3193853e874290248ba036022719e2533e0e0ad2bdcfac3ce5d58"
+    },
+    "world-ko-message": {
+      "image": "315c5223ce57e6897db5e893a522f199038f6a337e45f79398c67bef643deaa9",
+      "reference": "ac236c5431c905cb2d654f45bbd36c1f7c2338745e83c4a1fc11c392d399497b"
+    },
+    "world-ko-transit": {
+      "image": "f806e6cb1b32bdc7d209632310f7cbd23380c399af7d454f2fa4642995a0f9a8",
+      "reference": "ab05aa13bffbe343d23182cba1b8b2c17668fea3656f25ea419705202811af23"
+    },
+    "world-ko-shadow": {
+      "image": "1fd487a5e643c826d1fe4234e9a01dfde89e300d4dcf4de2c998dd45c4ae4f3b",
+      "reference": "56ef870f76ca3855e7e762d935175ca2340a702f2af4421640b3bdb2a2c28ce6"
+    },
+    "world-ko-compression": {
+      "image": "9f3b716f25ad3e9775a12ba13035d9cc78f28e8d4224be8c3ffe9f71ea663797",
+      "reference": "022d949e9be616daeca66aad1d60dae43c666fefb8dac4881c9beca2e504d9bf"
+    },
+    "world-ko-rotation": {
+      "image": "fbe29879542a34535733052130811aed1563dff84a3278e912d580ed2a501acc",
+      "reference": "6b54f9f80e53a5a634cf41e6c798dab17f127d07f4323d5f7c5dcb4e4e3a45a2"
+    },
+    "world-ko-faded": {
+      "image": "24c51055159df99226db4ed30506717d65cf8d3a8e26437d3713c816aae8269c",
+      "reference": "70720a77915367c565de1a4e96eed6663708a672cd049f0cdbcf412c686482d7"
+    },
+    "world-th-document": {
+      "image": "3bf1c5a82454f74f26d6d046eb18de4958a10b6757f991edbc2cab7c96e55916",
+      "reference": "73aaab3c69f9d474e9fab6e02aabe5423d3c91869121747161ce003f4a63f975"
+    },
+    "world-th-quotes": {
+      "image": "0a93ffca1940a1300ffb6057425a40bb0f787ff75078a794277fc5d942ab7fd5",
+      "reference": "d5b1c90b116d5356095295db8e78a52fee0a9f3386c644ab29c145c014f35cd9"
+    },
+    "world-th-mixed": {
+      "image": "ab2afeba6166e3e196fe1aea5e5ad2da87978031d76e419937c7987e396b0388",
+      "reference": "01fa67ce90b3cb44acb1b3f49da093d90190a1f19876e6af2b2ca6d7ebdc48c8"
+    },
+    "world-th-receipt": {
+      "image": "833689e6912d485fda6acf03b4d9e33a8f5dc467e6de76068af8397f0c8d196b",
+      "reference": "64cf3e19c9743023ad73cd2a26eb689d3f9647ca37e712a5c86e0cd47be2e2dc"
+    },
+    "world-th-poster": {
+      "image": "983288b346f38a62f0d9341ef4aab555dd49ea0fb64afcf6278dc67e71c9c20f",
+      "reference": "b4c81e554d948f19d0206d810839ed867bb5f911fa75868134c3906a58d45159"
+    },
+    "world-th-dense": {
+      "image": "41e212f896b216189d56519d115c224f71a4dce5310abbb3b0b7ce4236b21f5f",
+      "reference": "ce431fe0418a7e6b29d3c07f09d3177a9f39d809cb5c86dfdcf59e3360c6587b"
+    },
+    "world-th-message": {
+      "image": "3ba85ec12ba91e445d0507336d8cc052b9c9d7f29875f7764212e2028c045d04",
+      "reference": "966b40ef3edcece9cdc7024c648e234878a9efde93f7e2bfb460d2d591646750"
+    },
+    "world-th-transit": {
+      "image": "9f3f51b920e0720d90673a24c98f1f852584e21b9cea1297dcc3e1958ddf4944",
+      "reference": "6431e4ee95caeae0ca2b3c0b50d648fa30b8d010cc6b0499027ae1332b6634d8"
+    },
+    "world-th-shadow": {
+      "image": "dab77c9bc7f8ec19190f7f6dff6addd00246ac7a99679dc5a09938b66efe6696",
+      "reference": "39328d1c82851f860c283d229111b6267189038c18e24adc1b92bc6be3d947d2"
+    },
+    "world-th-compression": {
+      "image": "00e1acdc2ac53582159d4c7711d3f8e9b650792d9de157f6e55b36ada8d3803a",
+      "reference": "9b2b82da1daeebb578a8356811fc9be4b95a636f777d354b2685c561664285b3"
+    },
+    "world-th-rotation": {
+      "image": "0acb4609f265d713bd7234bada02e3f4049b14c07a4a93b082acefacbd5dbab6",
+      "reference": "5851cf93cc9d49d4ad3f70daf566d2c6bdcd2a2d18b1e1f15905af4fcfd45a35"
+    },
+    "world-th-faded": {
+      "image": "506cb61e13058e56003b625f0ac96811a95cdcda351850c49646c6d25e2f74c2",
+      "reference": "c3df802cb50da72a4429aeb55a7f8011c90b9c2c4613e48870c85a26848f3343"
+    },
+    "world-hi-document": {
+      "image": "0d12f3ccce93b81f10062712899dc5c4134fd6e31fa8c26bca051040d10cabdb",
+      "reference": "286894e194e6f3730d8373edbb3e41cfcf8a6082590144256bf558d559fca669"
+    },
+    "world-hi-quotes": {
+      "image": "69ffc741b069a9e44fe9e987463f8d57bc94979558ffab88dce02fa0c9dc2c73",
+      "reference": "590384a98a01cfa47a59906b25282abfaba3b8c680f6edbde2a6884343a2b5b7"
+    },
+    "world-hi-mixed": {
+      "image": "e2af2951dd7e7e8b429d24f5b5e93ef1ad61a1f769eece78dad2f82b46bf8b75",
+      "reference": "4bde4d5bef85bdeea3cc9c0c9f59ee0a917fd4fc09229d68134642cf178c898f"
+    },
+    "world-hi-receipt": {
+      "image": "7e4f4cb25e8bda0a7f926b41bd6f0cfc7fe08a4a6caa780a3c2d7c29a73ad943",
+      "reference": "b0054b2215b5befa01a309d460110dfd2792c9bd00738f96db8d31435d95b14f"
+    },
+    "world-hi-poster": {
+      "image": "5ab075b430dc78d8a4f3bab35891f1a8cc279e44fb8c812ad29132c959ca9f02",
+      "reference": "5e945f6dbd66699aa4e580ad472f1ccffa8c9f01edb4e1712824e13496c075d7"
+    },
+    "world-hi-dense": {
+      "image": "46179d73c625422e2df87f9914b2647f69f823480edb298a39a2d6e3cbb878f0",
+      "reference": "b17c55822710f47973d1bb8329b7589fd4de519b08a34285656a2332a837f975"
+    },
+    "world-hi-message": {
+      "image": "c9cd30cb3bd50e61253dc1fb6daa0f5c56e9e3c5e907a8577f2b124ac833d943",
+      "reference": "7db8bdfc953a4dcc121c557246fe12cf2d5cc0076b4d47e38a5fcc2ca2f81af2"
+    },
+    "world-hi-transit": {
+      "image": "0db10a8b93772d655b2c4317ac8eeb65a9cd07d85fd0d54a4b790c5528a3deb7",
+      "reference": "b19c0ea2022e10d36efe4a3af84b148f8db6ec3e6d7a64414ce188cb11e69725"
+    },
+    "world-hi-shadow": {
+      "image": "fe3efb05d67a940f783167932920b9c630846bae9401442783a11a530908ade5",
+      "reference": "84774155fa1c9620660a398d925a53509c2691d36f9a740a7de4f4305ab56938"
+    },
+    "world-hi-compression": {
+      "image": "3d11d4016f883ee639294e1be185eb9909a548f1024a7d8c72ed76fec0d9a877",
+      "reference": "54e7832df5826bc7c324676aa7934731a586586252639c7413053811b7f204d7"
+    },
+    "world-hi-rotation": {
+      "image": "6080f60f54c27ad6d9826f87f270fa8b7484703b4afc417cee68fe3c31df4fa0",
+      "reference": "d14026ccb8728b69919bbe97faec177bbd82b32cb4fc94747bb9502daa4a05b0"
+    },
+    "world-hi-faded": {
+      "image": "e19295e87ef17fd310b26c450a39909981c8ae8c88fc27e86f9bbb490ffac39a",
+      "reference": "7d122b68c073c84a164f72e93b47c1e98db5e6b44a3f8d8e0a7a9ab98bf40f00"
+    },
+    "world-mr-document": {
+      "image": "3c3c386f642830690ce27891d1159105ccfc7aafdd83d71f11cad5d87e9863d3",
+      "reference": "93cdfc45af470ec291839b1aef666ccaf2acc77ecc50ef7df6acc09f871dd000"
+    },
+    "world-mr-quotes": {
+      "image": "596debfbe68ab3a52a8f4fce13feaa503cb57f218a79a3cc0a5bd9aecc624988",
+      "reference": "bc37c269f6a9fe89d4a5e42451514d0f3fc287b8377cc31af0e5bdae05e906d4"
+    },
+    "world-mr-mixed": {
+      "image": "9512a2aaeb73f33fddf48ccf3609a43d65c38ef43374e9725be54a61e8807516",
+      "reference": "5c9a47a6d3c514842faa792892cb16cf95c7deaf1d80a5a4c47d675a5f379a13"
+    },
+    "world-mr-receipt": {
+      "image": "faad04c0e2c8efec8622c13b43e4b237af92d1a5024da278b8be10a25a91cf72",
+      "reference": "1f4e241a186b72b8836d6986b1769469f855069f740ca497af66cb195d89b3dc"
+    },
+    "world-mr-poster": {
+      "image": "74ee5cca0bc965be26728ba001643a5921fc9f630f7240beb947ca8d0f808a8e",
+      "reference": "86021d198a181da1351337376fd29422245d50d0f1c1520039568d47c6c01e5e"
+    },
+    "world-mr-dense": {
+      "image": "d56e5936a5cd35861aedf3662e73f6e0a25ebbadb6ede02075c83a3c7dc5b869",
+      "reference": "89a949542a70cfba8cb364ea14bdae4797d3954187e74f96521d6e575bc636a8"
+    },
+    "world-mr-message": {
+      "image": "e5473776fd43fb572d0729ef27546af94762f47809ac197012167452a37a861c",
+      "reference": "aecbe1f7af4a40af40fb4f0fa2ed6662aa869d594cfda21a28cec158b5fb7a50"
+    },
+    "world-mr-transit": {
+      "image": "21e3c0f77c24fc53047b738bc1b75330f63d742cb2cb2e79dee11b1d358e0722",
+      "reference": "0320ba8bfbfa1ce455baefe53f930652eea0e4bc2c7a973526bd815b55a5c426"
+    },
+    "world-mr-shadow": {
+      "image": "95d6277bec92d833fc9429a7274f1341f9d38c0e9fb39b30e057ebb124225532",
+      "reference": "f08b9cffb67267832afe458441d42676e9d68d67def83673c1e8c55c54a5e9ec"
+    },
+    "world-mr-compression": {
+      "image": "89f27a7be0ed791737b23b508e46d26a9bec6e4b93b85b7b15f48db798f820ed",
+      "reference": "f784303a390e38943a7dadcba6cf7aa5c99884456548be4a190002fed77576fa"
+    },
+    "world-mr-rotation": {
+      "image": "492cd5d087bf6ccd759561fcaa0dfa49a2ff9fe49dbe93f9ba45bd7d08916fbd",
+      "reference": "3abaf2b619ed7020410da955c0eca671b0110dcaef5310850eebe13af208e5ff"
+    },
+    "world-mr-faded": {
+      "image": "0ec19474f71f30f8a073b536036ce02c9ef1e4e702b8359eb34338ecce3c0117",
+      "reference": "eba0a38a9a16dfee865c37bb18bc8e04816aa9a2e44077dbf3d6dbf94b9ad0cb"
+    },
+    "world-ne-document": {
+      "image": "5495361f6932979d57057d3982339b33b1c5bb1b69c5292ee8a9a947df635d4f",
+      "reference": "f3e8e79006fa621d6e420776387e5f3522c7ba0665035f6d86aa108b7fbf4267"
+    },
+    "world-ne-quotes": {
+      "image": "0139af5e43015d9976c884f019f4010369cbeb61e8c74a0ef39fb28666f5c75b",
+      "reference": "b828f052206a6b0ebd5e971629cf2eb785d1ebfe310372ed261588119fae0fe9"
+    },
+    "world-ne-mixed": {
+      "image": "6aa88705d18f00951b727765ec7c2bc02b1d4331c328fad86bde467589993c34",
+      "reference": "e016ccbe4bb625673da78ccd5a77ac52a6bbc24476a8c98f8d5ac80d21079ba2"
+    },
+    "world-ne-receipt": {
+      "image": "4a1a2c63277209b30660df30dc843df2d7e0fcc5be63babb77644fcfbb8ec0a3",
+      "reference": "1cce300344b5f18e42803321fc68c28b4ff0670b3b57d4896c68904ae225d8ee"
+    },
+    "world-ne-poster": {
+      "image": "7d2020ec6608a5a9ab837ac68cc37c164ffd49dfae86bf9041dfeeca3aacace9",
+      "reference": "12cc78f508c6689e12b0f73730a0e7769b0b6380918f0ea8c2144148ade8149e"
+    },
+    "world-ne-dense": {
+      "image": "f3071020a03e79cadc69948540c1e5e38168ddae4209a255de29931d491e00bf",
+      "reference": "87f173de7f02b9d3d27a330fb29969f33f02a48caa083cff3d2cae8a9cb3f266"
+    },
+    "world-ne-message": {
+      "image": "04325c5b5acfef2032f22eb6b090afe12d80b987dc81cac11cd91f57196577c8",
+      "reference": "a682fcdbfc006b0c47babd2ac0a986e41b88ab1ef0d2694289216c85bf1fa0e8"
+    },
+    "world-ne-transit": {
+      "image": "4e2229035bf3ef432ffd91e565676451d2f2916ad24570ad113dfa7a15472704",
+      "reference": "c57e7f5a3ecabf3082211eb97e1dbfdcce37c51c68f8a9bca0511c35db0d09a7"
+    },
+    "world-ne-shadow": {
+      "image": "f55feab2ea30b6bf38fcf81d0fb08082db8779c3dd4b99154efe231a723bc05e",
+      "reference": "bfc56641fbbe1cc517988d1a4cda0ff50cc8467b4879ac029b956e6a393e7b7a"
+    },
+    "world-ne-compression": {
+      "image": "d287df52f63d12f23ab31e6510449a6fc928f4d68ad58e6c7048fee7ecbd735c",
+      "reference": "19c6ba3fa6e0b91fa9fe791d83ed3f54c1db2d0edb061c1789f7226dbea1f90b"
+    },
+    "world-ne-rotation": {
+      "image": "c37b7f3d933c1bab8a7a49249065d616c9e81f9882e741627c0e60cad2f010bb",
+      "reference": "0a715035a2bc9ce3d76fd4d522e00d80c594bc426a66d0647cd1c076659b5c6c"
+    },
+    "world-ne-faded": {
+      "image": "c2459ddddc83ea956a27b32e5110d4ea4fb1ce2f3cea8cb552c160e036ed0091",
+      "reference": "d4e0cc4390a2e31d9a65128ff944e213fe889773153935b2a76a479df9e512b9"
+    },
+    "world-bn-document": {
+      "image": "eed9e2679e59d888a37d1d9b8b9fe41e2ce123bae364f3835ac92f1dd549903f",
+      "reference": "7f375b11025b17fb3cd00aa27de050804a99bc6b1f38f2766e287186eb009d0c"
+    },
+    "world-bn-quotes": {
+      "image": "2de24dcc84832f60893335e7e8e98bc6e839f5229fd14373940d73fc60819c1e",
+      "reference": "79f69c116c75525712b7e234a3043225bd6e0caeed45426ba0d2e4e1c3317458"
+    },
+    "world-bn-mixed": {
+      "image": "1f5e630613de4f10ab48a2477acf590a938bcae4dc1b7f8835e178e7a488b58d",
+      "reference": "37e9446066b9dfb6ddec96f04f64d169435468e63fca90fd21e4085102888534"
+    },
+    "world-bn-receipt": {
+      "image": "2f9465e5b2894d4c0763aa218e87e23ae0f2bf72153182eba06b53096faaaa40",
+      "reference": "a025ef7826318619874fcee00a44d03fa5f768d5f2db6b956450e8dd16d92039"
+    },
+    "world-bn-poster": {
+      "image": "e15738d21d6601a2bdca22c56b27f0c159d72f65937db0384c5d98e74ed29717",
+      "reference": "9b87bb8becc8fb46d9623fe22ad743efd71e13ad78771584a49249cbed097d55"
+    },
+    "world-bn-dense": {
+      "image": "a8461b82fc824d0d15783e3120598656c1fe277e0a4a0d5511685fd976e05d43",
+      "reference": "e951b86760ae76b1ac40db6d62cbef79735ae46a76c55475ea851c2734bb0824"
+    },
+    "world-bn-message": {
+      "image": "333f4782837b53ab40c38de0138812d3aa1a6b9f10ad3be5a32c654eab921a3f",
+      "reference": "ef1d490553c7d89c64afc2bbc53a360678981dc8301af3026de864c636199543"
+    },
+    "world-bn-transit": {
+      "image": "67403a2569f00b4d52b4ad5416678735c6330ea823e6fb0d52bc8225a7c010f0",
+      "reference": "0f1ad2e2c9e4603709e98ffc220fb9d5e52d1ca870a947e49651d0df40ad0fc9"
+    },
+    "world-bn-shadow": {
+      "image": "5f2609eb9369cced154701caa4fb334c7dc1fc68de319134c39d25b48dc59953",
+      "reference": "2cfaf518e541b312549d874c6bcd335a70089b6d4bd19ab8a7cdb3fc2df78d82"
+    },
+    "world-bn-compression": {
+      "image": "89980d0171912c463dec7e8a63ded236b125d3719131b00ae2bc15ca879c798f",
+      "reference": "f60a410770ee46f2163eaf674083ffba5ba3c1b3c13cf6c871823020479d244f"
+    },
+    "world-bn-rotation": {
+      "image": "17fc17ddd30e0ddb6a114b499f48102183fddd57247664594f8aa973c1b09b7c",
+      "reference": "91d2a24b2109889e2d8394dcf2ddfdc489e27aab527331a06823642e3fdf30b2"
+    },
+    "world-bn-faded": {
+      "image": "94316fe56b7d11f8c826712616770dbbd8e4d7bca3ad9f75e0f06fe76f7db3db",
+      "reference": "b057d9a682d6cf8d82e02a053d39e356df0a6cd06ed74566e6eb816fe6e548a2"
+    },
+    "world-ta-document": {
+      "image": "25bf38710ebd8c5ad354a50094160419697f808786f4b6de6d48986b8e865bba",
+      "reference": "2fc4e64ac770d0c316c97e05193bdaa7ae54509ecab78fc9e80bd605b8a155f3"
+    },
+    "world-ta-quotes": {
+      "image": "069a8b426e1b1a5eb100f32ccd762782a7b56eca009b765e16280d5f2ffc9740",
+      "reference": "5fcdfad31e7cdc2de64feb3e5bafcfb7c934be4bc51394cf51388495e1fd3975"
+    },
+    "world-ta-mixed": {
+      "image": "4cea7e35833a643c3f82ae5130b67cf73618d2bb15ef18b80c62935c9d57a1c2",
+      "reference": "df22da676fed43f9ed2929659d68b90221fb6a2b719b5d8d602a3fb18e973173"
+    },
+    "world-ta-receipt": {
+      "image": "3217c1227981eeed1a4de7807e43eeaee1aa97bfad0f65a224ee79101b6cdb75",
+      "reference": "ab167317a3b9137b2ba73aceda73b09e11f3b2a69c37729c8ba1c4a325cace16"
+    },
+    "world-ta-poster": {
+      "image": "4f1b850ff9067c6b30d34a59b2104a56cb074d038554019da77700a47eb5e8d8",
+      "reference": "c6e7ca0714df61ff62d41ac3ed3e03830d45391fd7bf75570e2f02df33ef81e3"
+    },
+    "world-ta-dense": {
+      "image": "06c7280e4e09ac4d485d9e154e0125555b0c87114915354ea229366d3e095a8d",
+      "reference": "8b3a6bf4cb4b343075ab1c86be4db94d88349ffe59f4fa23a98b8306fe590344"
+    },
+    "world-ta-message": {
+      "image": "d6810e42d6450a5e3434aba0f3540bf8ca14882cd19b1f4991cdc01fbffd8222",
+      "reference": "6f0ca85ee9c32fe8068e5973e31d0f0cabe11e4ff81f51ecf1f9e7d5a220e351"
+    },
+    "world-ta-transit": {
+      "image": "7b8352a565333c702fdc1f7d14712402eb60225e74491cedd5c6cf002866a460",
+      "reference": "ca680222064a5ba068eb51c240d57be683f8384b6eec3e4ab9c0bfbcb99d6176"
+    },
+    "world-ta-shadow": {
+      "image": "cc027bdc5e94a992fbdda09af976e0b458f61d4c0a482a8755e4b3f413fb633a",
+      "reference": "4a2c22fa340e22b71115c2404ebcc1d390d508edcc58fd818dd5bb95823ff476"
+    },
+    "world-ta-compression": {
+      "image": "16193ed2d8c7695db296dfd50448bc0ec9f646f31efebde3a4e784c427828004",
+      "reference": "1c24bf1ad52a4a21ca58de0539badb5969e1d61ed3a8b65ecb701b288a2597bf"
+    },
+    "world-ta-rotation": {
+      "image": "0b72acd1713487644917ee00d34ecbc9895518fdbb50d16ebf51474fbaeef59a",
+      "reference": "1ed74fd5893bcf986cc3c06cdf5faf2f95a405418addafb9417d6a6ee5a93363"
+    },
+    "world-ta-faded": {
+      "image": "14ed0821059c830fcb08702a2eff3aa679dd15fdf189e08fb9549688bf944418",
+      "reference": "44298c29a1752201b888e30cc3869fb9dc687aa22bde94f8469a1f36b2745c13"
+    },
+    "world-te-document": {
+      "image": "47a4eb49dce14b7bf767cf4019dbb9cd9317f2cef0aff050f8ccb68efcdf41c5",
+      "reference": "b30bb1d4d129c6538be824517864c2a04e6db67ba36fffaab678afa35cb37ddc"
+    },
+    "world-te-quotes": {
+      "image": "21e891de222a9e64455d5425609d5ba00f1231b431bf467e29de0381a44e955a",
+      "reference": "14473da242c5136317dac1a78196a2378b0e1efa305511981ef94dd1079832f4"
+    },
+    "world-te-mixed": {
+      "image": "da034229d7bb9bf8596467d93beb3b2e3399dda60242a9672d01e16d267eda5a",
+      "reference": "6d4e566585776996fa4bcd68a0f6686c4e9f6e5bb42b0ea5c512510aadc55d79"
+    },
+    "world-te-receipt": {
+      "image": "bfac086b5721eeedb05ef2e41c11e46e1e3efc61d120ed02f3006738a9f9611b",
+      "reference": "d7ea90bf6db3d246809b50e3cffa3e6f78a48401db49e077d2867106bc990b30"
+    },
+    "world-te-poster": {
+      "image": "a648cb2e688e95877fcb9bf3a335b671b7737830c77d6ef811f50f4d8cb8283b",
+      "reference": "e35ee10a5e0a46c4c81ac01d50c93bed8bbca4dc4b91599805b72d4a9808f75e"
+    },
+    "world-te-dense": {
+      "image": "2f08d3a4e8a5fad25c629bdfe342a3ae01dc0ab644360988a4817789a0ea0160",
+      "reference": "fdb521a2ccc2bdbaad50151c505db6cbab8f2fa8d2880ec0d4e02220981cb03e"
+    },
+    "world-te-message": {
+      "image": "9fc97ed0c9e565ea0c8e4b4a2a0ab1cca21f752251a88dcd2c9a9d338f51287a",
+      "reference": "118ce73ff1f4b0ca056da4823c38325b2ca3b7c15117d15aad9336581bc21c4f"
+    },
+    "world-te-transit": {
+      "image": "0b4890030bd8cd05abfd3b4fa84d80647e74a9b9b7f47692a76ef5c4d575b10f",
+      "reference": "82bf3a2ca2860193cb611acc7e3a740658fb49f13a29158518dedda21209a1e3"
+    },
+    "world-te-shadow": {
+      "image": "63f511ca6e658598bfcc8dd9b06cbc898c666d1c3f8c003ee90a0f16b92cc273",
+      "reference": "3ec889aad2e572f4db5423a244ebc9d142c6386fa32603a60ab49375150d3176"
+    },
+    "world-te-compression": {
+      "image": "cae1bce2bd27aec947794a92b881213ecae164a074ac458ac30f53601aa31f5b",
+      "reference": "2859875f21bd434ad147f1e81d2854cf52ae6d0d57f2e5f2df40e8b1ce172852"
+    },
+    "world-te-rotation": {
+      "image": "5c5ef5cd8094ce145c39e8a6e3a8af31e13a9f82dc4f3f467325ae8d084038d8",
+      "reference": "8c8223c1e5b9b491c8e1d119769a7f3115081dcd25450da7f8ac2cfec8ec66aa"
+    },
+    "world-te-faded": {
+      "image": "684875658129a1f290efb6028108658318f4858b46db31aed9ef711b74451f12",
+      "reference": "82e0141d348a0b587ea6d093b28dab1ddccbe3feb8ac9eb2b1485225023797ab"
+    },
+    "world-gu-document": {
+      "image": "5e10bf9b7e973b2355af7d46b76be0ea0b3d3cc323883da8122eae118f7a37c2",
+      "reference": "c605e99c601006871f15ff6933ad84ca97e3a7620d72538da2ce33b78c2328e9"
+    },
+    "world-gu-quotes": {
+      "image": "8fa7aa8570727341042f13fdc915ea96fc1c699295a2593ae76bf861804f3d2e",
+      "reference": "2bd446741095f8e9238433d30e60c3dacbc5bc1ffc0e9e21be8469f7f92d0437"
+    },
+    "world-gu-mixed": {
+      "image": "74cd4468e1d20530108f0732a586679418b9d762047a6704d0bdc0fdf7f3012c",
+      "reference": "b3e146470fc4a68cc54e2f1c6bfc0e34a6255e5a808f03159b04d4aa90cb5254"
+    },
+    "world-gu-receipt": {
+      "image": "916c9a429d6f8db86a6386f9273e7fd35bad191d6c00ad3002e39eb5969e0b48",
+      "reference": "503f9e9b40482fd3816b210b3c7a2347f28224a1116edca66a173eff2d92a6f6"
+    },
+    "world-gu-poster": {
+      "image": "f1b40c980018925e1de4369470e972edfa9a155c1511a96ea4bfc5635d5dca6e",
+      "reference": "175738226505f9fefd73f4f7e9b3dba4ba32addda5647b85afeb3e30cd24663a"
+    },
+    "world-gu-dense": {
+      "image": "f95b85fe19e6912a402c0265d85475776a64dbb7826d965c5501b7527e91a0f7",
+      "reference": "22f6044c9a4e71ffa8ca0249b8b702778a1d2e6640a20fec18822de25f2ad69f"
+    },
+    "world-gu-message": {
+      "image": "31bd7c778492e0e0ad482095c2c756edf2a32a452373996553d9fbd4150f63a1",
+      "reference": "277acb40839a9971f5fb0c322dcdf2298dbb647ceb209e6c50069f160b167e23"
+    },
+    "world-gu-transit": {
+      "image": "bf96a2ea9f1bae37ff1759854bc90f75eac7f2df8c353a3da4902aafdc6eab7b",
+      "reference": "6e516f73afb674d95a48932cd5cfc52cd85966b160845fadaff5d70301540f65"
+    },
+    "world-gu-shadow": {
+      "image": "4d3e83694d993ba4d43390538aeb7b49275abadbbabdceaa0b9362878934d52b",
+      "reference": "e6f8b5f302d982c31a86e037f9ac3f3935f600d5bdd18d116a574d85b71525e6"
+    },
+    "world-gu-compression": {
+      "image": "f830ed14716c7bf34eacea1ec37ed33764429494d6a1146e1050e2fa0aaa0602",
+      "reference": "ab373e3ab2f8dbf1e63f4b55ef20bbf5b3d05e5542fc66ce6764d1b419a62529"
+    },
+    "world-gu-rotation": {
+      "image": "3c35ea222459c0278e985be1d1e195d7ea748cf5731cb186ae0332bc90e4f171",
+      "reference": "82288fb25fdf150dec7f419c95e32492ace8c9b2a2f8bbf34011e2a2869dacb9"
+    },
+    "world-gu-faded": {
+      "image": "eb4fd6d1f265dca2a24db8ca93c59bfc75e0097e72063c6479cb8297072156a0",
+      "reference": "de1ed3432b5fb86ee3338e445fa8af3491272141a8b4e161bebdfe96c279a5a7"
+    },
+    "world-pa-document": {
+      "image": "83badcee71a2a9b29ab1e3afc3e39fe484484e696cb66d56c02cef762a456d0d",
+      "reference": "f1b8ff17b1d47c342d5348d090027456b913ab14be69b2263665ba6baac4d25e"
+    },
+    "world-pa-quotes": {
+      "image": "0b5b808e0c7391334e7f576e04e6869fe590f84dbc5b44fc164851c76be8b0ac",
+      "reference": "b358ea484b162b10c79224db24edb9b4a4471347137558e44eba396d5a2e5462"
+    },
+    "world-pa-mixed": {
+      "image": "f990a82da6c633fce9424063ca106355e12b8c33c5c30809ee845af6bb30c537",
+      "reference": "b0d31bd31cbb744de6f11cc4b876926e0e9b0d805af94e0735a5a18021457616"
+    },
+    "world-pa-receipt": {
+      "image": "627386f741c0942d83cc04535afdd40bcf52586e2d1c776c3ad059d802088ff6",
+      "reference": "80c2b9e0741a746a1ba81f1a2a4aeed18573cac1dd2dc057ae50ed59b6959755"
+    },
+    "world-pa-poster": {
+      "image": "0368e27ec8a2707678f4a47ee755bbac796ac5a4f51f6e46457821f993a01193",
+      "reference": "6863fb734c017d0c84b43fd9de1234f51eceb5ef476123f62ce7acf2f22d7853"
+    },
+    "world-pa-dense": {
+      "image": "4b81f20ea43e7dff253b0605a6869c9715f5776d3b1dea4e30f988b75483d515",
+      "reference": "d9afe97c746229e163fde43b15f4c8a33c955cdd42d41f0c82e918db1036fdb2"
+    },
+    "world-pa-message": {
+      "image": "c51f65cb0f81d6f9ac7c17309e4aa3e357a165bcb3c7ffec905ce964345b45e1",
+      "reference": "7bafa929c946509a674e51a82a94bd411aac9e54495614e396678b538eddf4b1"
+    },
+    "world-pa-transit": {
+      "image": "287b84b191df4368a2ac159ace11215a6a036fea43cb164abe1aac426eee4b90",
+      "reference": "54a606e10b3141e2976b770fd56a9ee55cf382f68c50cd4958a597485bfbf105"
+    },
+    "world-pa-shadow": {
+      "image": "95cbda1fd596a3f0b81fd8fa81da7d219b19ec89e697796bd43244d0006e5bea",
+      "reference": "cc05eec863b3cc663cd826223cd11e4c81cd2fa1acf911ca64480a6d746a7381"
+    },
+    "world-pa-compression": {
+      "image": "4737c36a42df666e7f3e5a97ee0f475dfdcecf135f7e69ca169c1e8335ee2d72",
+      "reference": "813f70f7e1e0a5d863d266a4b20eca1231dc6902d8b4c07a1632d5924d31319a"
+    },
+    "world-pa-rotation": {
+      "image": "37d49110e75ec65d22be0bdd96ba91574722e699ce0af0c433e8186adf8c4632",
+      "reference": "e56db7c2991f1a353789a708a0071bee17c346be277db9a411e02626edc92bdd"
+    },
+    "world-pa-faded": {
+      "image": "7a82f44d45d3d23dd9ac20d54b165d522fb99a8023a32800932861686a1e2148",
+      "reference": "4b03f07338be658bc0375e07ade101bf6c272713a238200cef7788c2e9950114"
+    },
+    "world-am-document": {
+      "image": "8a57c4f135f094ef3455164acb2d5252d91621cc61b5219b4c7b62847359a066",
+      "reference": "5e521a612583fec74d69e783c132bfd283a8dae2a00181fd7e82a632d1475bd1"
+    },
+    "world-am-quotes": {
+      "image": "6b90f66cb2a959cd6f64fe19da62d3c9235d3515207e5302eba477ed3bbc134d",
+      "reference": "22f83965827a1b8ba216c94c0201cc9e81c75a80c330829e92a6917c2bd2a650"
+    },
+    "world-am-mixed": {
+      "image": "72438b2152d06c61048d8ac95978d39868a7eef21946ea6d0fe7956a70fb70c6",
+      "reference": "4933adffa882ad3be7420795ea7e5e39b41c345b2d0a9087eb0c1bdf96cf548c"
+    },
+    "world-am-receipt": {
+      "image": "68f5c6d44df2ba6b9576685d58ef01ec6cfc6699bf1d433be57a314c0422e0c1",
+      "reference": "43b7f078c6f924c7ab60ce5ed42e27d54feef2c74d8ab728235a2f4bf5f48557"
+    },
+    "world-am-poster": {
+      "image": "bb1b438108d1962477265cc9f0c14ae993084f6796f090140e51f382e3650c9a",
+      "reference": "3477827d1f1e2fd36678d19b36177236fc71c061e15fd38fa02b38a6a27096d9"
+    },
+    "world-am-dense": {
+      "image": "97e01434e0455d79d0414ff3cc55689e97ebb3b54309c8d6e8ba3d7f560a7caf",
+      "reference": "529c652438110da08ede6c6206d311570ed31ce2f80d18a1b49ec10e403cf79f"
+    },
+    "world-am-message": {
+      "image": "f0f4551afaa857511d7b6e40a2007373099eedcd0d00e671886f23a9c64524f8",
+      "reference": "586fa9cc6c9a9e7c96516646f52765e2d7ab3f34600532ccad8bae7aa206eb99"
+    },
+    "world-am-transit": {
+      "image": "6625aafc38459f6e49c2887b360d3da2619919b2c19b166ca2dc4233bd744c5d",
+      "reference": "5318b98a54833350a1e76ca2ae9da9a7f84dbf3967d3f8b55f81da2cde1cd453"
+    },
+    "world-am-shadow": {
+      "image": "0bf963c724043978ab399516c3c4917fc52c39f67743c27ceb2c6a8407b7656d",
+      "reference": "c1447a5f881586bc50523d3fd9e20275ab75de4c84ff48dfb28b76b9e6238b42"
+    },
+    "world-am-compression": {
+      "image": "10df1d1b78704a4e210840d14b3c03146467b7ec70752367258682703b0f909e",
+      "reference": "befc1a449b99266190999ef1cc905cb31c7c476ffd93737833f1b616b3d5b985"
+    },
+    "world-am-rotation": {
+      "image": "f27fbddd9fa96264decb1b7730db869738f61f38bb2945caca3c5ae533044b59",
+      "reference": "6e986e61a304d1eeb9c3209ce888a39ab4e1727cdde1334bdca07b98448d5035"
+    },
+    "world-am-faded": {
+      "image": "4ee228a80e6eb004e99d6c5b61a24977ae6e3b25cfca457face609660bf0d420",
+      "reference": "2cce30325a3dc0e17660e005067536f6bb77297a760f852df13be587fd2a2c1b"
+    },
+    "world-el-document": {
+      "image": "314b09f10756a48b3a382dcc725f05a24abc24d790b40caf21aeaacdd6dbb98a",
+      "reference": "7bd76ddcd739816c2c407eb6e33fc42a1f930c0a3cfb0ee847aad0be3dfe31dd"
+    },
+    "world-el-quotes": {
+      "image": "3c8e384cf72f44f6e1da66e660a6a543aebada805961b070f216791fa28dba47",
+      "reference": "6ffb2bf2907600f049898c12f6870bd1b0b21864b5dc36cd68eb798bef3fea95"
+    },
+    "world-el-mixed": {
+      "image": "6dce51dd1764370f4ec29be166f56e045d8f98273dba8a7da62ce054f2d9e898",
+      "reference": "9e4f3515b96e925459cf29689442b9e6e26781af66a5c06596ae45421d506713"
+    },
+    "world-el-receipt": {
+      "image": "7a6117b344ce701ecde2e2afb742f937ee20ba43f0ec08bf8910e08dcf58ad4e",
+      "reference": "14cac12109aa3439affdbd0d463982b9ee3739dca388676e0b0291c6d6187f3c"
+    },
+    "world-el-poster": {
+      "image": "95fed64aebcbf2b0984625e1f9f1528cf1bd1e54921454e3e65d2c3fb531ecbd",
+      "reference": "00beccf985b7ed9a3edaa74e33cac15c0950790b2d15e6e5dbea8714bc8fb1d1"
+    },
+    "world-el-dense": {
+      "image": "c193fbf505df1f2845bc6ea06c4492fc11178a4bc7b57952e5fbd37053a46245",
+      "reference": "c46ac6dc5ad80f759d74732f14f78b7c4fbbc544bde83f0ab5b27d52dd29b280"
+    },
+    "world-el-message": {
+      "image": "a6b0e19a8aa5b4463e77c289c9055fa448a86e399f1fbf0de035f61cac7bf40e",
+      "reference": "a2c46af3d008d2c5b4f14753d1b5edc9ee005997b547c28dea6d0a2ac7f6e584"
+    },
+    "world-el-transit": {
+      "image": "7018351587973f8277ef8aa344799e542515828b6ba0beaf87e6b5595dcb7c38",
+      "reference": "bddf2efabc62b9780079fe0bab35be33907e2121e3d976fa3e02d58a365e4172"
+    },
+    "world-el-shadow": {
+      "image": "bf025991774cb444468cc723606db17b86bccfb183d7e5fef071864f7f62607f",
+      "reference": "dde8b2c196867ac1644ea05decda3a29c877498de41171996a29726ce85af811"
+    },
+    "world-el-compression": {
+      "image": "a80cf5ad0458fc61cb605f4b5056862ca21e2011a9aa2e2baef96bd60f89ae00",
+      "reference": "83a5d06635b893c88865785e1557e0ef3b3584bdd90f55e932793feca1a3d46b"
+    },
+    "world-el-rotation": {
+      "image": "a15f31ca5167db808e2c1ffa7420498c37c91172e3ec8f55e31f2932ca1ea019",
+      "reference": "f8fd8b7df0d2db8bece3d8b714bd606afd257e6e2b4c780b2fc5b36d5b067976"
+    },
+    "world-el-faded": {
+      "image": "7e03b5d1cc27630bad23d8c897ac9f12ac84dac58e29ae0d737212409c4e771a",
+      "reference": "2ef0ce4a2f9cce756e11b8098402ce3c965f8a20ccb53dca4220e05a3eb9e146"
+    },
+    "world-ru-document": {
+      "image": "134f1c50fbf08df90811b34e98d6653e325afa31c54a8fd528464622c47fcc83",
+      "reference": "a9891609833c54fc0b8df5cea6018913b69258341a9c691f47433f862e5d836f"
+    },
+    "world-ru-quotes": {
+      "image": "0cb41f655bad99fd6cd832e6d538c8b8e9b8b0537fb8b2160c0f18ac2a548240",
+      "reference": "e367bef9efafec4f07ccf91a8eb052807e1d02660b82985e93250f5beddb1264"
+    },
+    "world-ru-mixed": {
+      "image": "6a93e7b5775b798974c171d48b3319efe0b8b1bfbe5f196068789967b99ab22a",
+      "reference": "fb5d722bae609bbd5d6a8dd1c88b6908c6e4bd955168d32db940469a3e7fdc82"
+    },
+    "world-ru-receipt": {
+      "image": "e8f3e06f9c534ad266cd5b4464ae7f90e7ee02537c18fa47c2f4f51498fc6bdb",
+      "reference": "153896f5380dd8c8ab6f200b2cc574fd9d064f20978546eef9fadee29bfd7272"
+    },
+    "world-ru-poster": {
+      "image": "59a7dfb6752b82883da2b380590cccb4e1c6d7dfe55bea94525f240b56299678",
+      "reference": "75776f59dc2e4c9c07e1cfa9393829688dba170085fe704d1c281e70834cd193"
+    },
+    "world-ru-dense": {
+      "image": "0790520b61a620004776e4972aa72e3c02204e10e9d927cd8f9420d626020eba",
+      "reference": "f8850356544ddcb18d62c22164ed98fee4110d543a712ae57c7b704c33e0de96"
+    },
+    "world-ru-message": {
+      "image": "f322d52271b73fb07d907675fa1db7abd299d8a4e7af588070968294b8bad31e",
+      "reference": "83c5953bf81ebb4d4df75c6b4952f1f05436340c96ca8fc16258a550a9ac8df9"
+    },
+    "world-ru-transit": {
+      "image": "1cc5d8a75f24b6fef4344a837a20bcd929163936a68b7330f8d6446833603969",
+      "reference": "5c6159a6308eb1b9b870e9253863b7d1611122ca117e52dc921637c6adf95e9c"
+    },
+    "world-ru-shadow": {
+      "image": "baadcfe7be2a279d421018a014670e87fa63b686581fecf92042cbb1721ab286",
+      "reference": "9ea0a1daa9156d2a26c7a9799dc8b82f785640dea3488b3304bbae4502f85396"
+    },
+    "world-ru-compression": {
+      "image": "932f38f21e7be0400896a0f02baf766c10524d2b0e34503804f4cc6d01e97e19",
+      "reference": "af57bf845387b1c41e205f599d47dcfd5dcadd33b0dd4c4f43357ab168cedb44"
+    },
+    "world-ru-rotation": {
+      "image": "8623b512477009798c127bb5ae1875edf4abdfbfc9b70590d59c44aae962b0d1",
+      "reference": "3668423c8e42b51ed1ae43e8d2618dda23cb8f4e6dff6a175f5204788ae1b86e"
+    },
+    "world-ru-faded": {
+      "image": "448527c86ee4ebee5155048858fdaa1be0cb91be4713e36e57cf5a85d8b8a178",
+      "reference": "8cb6016944437a29ea5e91bde2f86d6e55e261d68757adee6825945805721231"
+    },
+    "world-uk-document": {
+      "image": "2bfc3d5bdb08f531b766598fa682f4878caa2dbf24b5cda33bb86f17715d8f97",
+      "reference": "2d1423e0ded2be576b0ac6fa0a12eca6b4b9ef412aca320935fe9cb34847d31a"
+    },
+    "world-uk-quotes": {
+      "image": "8ae6ff6ccdd789c95db9d73e2ce4c8d47c88bfa3b457e591f13c139934305a9b",
+      "reference": "442963b19bb72a083aeaffaa50f2be656f88bd7a9dd43c771588ad6a8fc3c16d"
+    },
+    "world-uk-mixed": {
+      "image": "8624f45ca0aeebe3cb7b154e2f14615d5f91a698ba3c91ab9e18741b6b1efbe5",
+      "reference": "101a613a5aeb6d1a9694c88cb679d720a932ff3042205adcd9cd91481cb6db52"
+    },
+    "world-uk-receipt": {
+      "image": "411ab6fb6f5594f1f5d56d19309ad186619583a531da6925fdad63cd6b7a724e",
+      "reference": "db1952131f3e4384c481e738ed52af057b3ff9b3eb38a9dac24f3128a23654c3"
+    },
+    "world-uk-poster": {
+      "image": "66a91ad8d0346f671158db122653cf3bc52f58ab0210940c2c7875a17e7d52d1",
+      "reference": "d94ed8b0e65accb2021c362f0c09500e28f2d1bc79467f6f5e432d50b546ee25"
+    },
+    "world-uk-dense": {
+      "image": "8aaf7c0c7f071335e3257dc9b5ef75ee0f1c05d696b8cb9ae90bc3039babfa9f",
+      "reference": "b9d221a574a7dce40f09f0de427140ede00d031c54591cb59450a965164b75a9"
+    },
+    "world-uk-message": {
+      "image": "a43c3ba92d7dba592457bbac407963c1293ecd1dd54a9d30e415cbc3151f897b",
+      "reference": "a29a8fcd9a6a93025ea3a8c37374c6d75b5e4670e70a6bb016babed3ceb42e2a"
+    },
+    "world-uk-transit": {
+      "image": "ff1b51d4c66dc5c2704fd6b62ceb68c8fafbcfb3435a097576a11a587e8c997d",
+      "reference": "f7cc749265df8e1f81ec165f265b73dcf2e92f90a55523be3f433e322356f1a9"
+    },
+    "world-uk-shadow": {
+      "image": "bd672fa035d5c994dd948a89f7dc2f3d040c0b1644253c982c97867a789e01aa",
+      "reference": "5598a9e637620c5cd76f93d1ba33f5924543f88088d0504dbc2b69c1fd4f4495"
+    },
+    "world-uk-compression": {
+      "image": "163855c06954b97db792fb5ebfbb3b43b73255c5949b79be1047d5b644395e70",
+      "reference": "af6e6b53b3d42bba201cd7c59d73ac3bd3ebeb980a92553553260383ecbca387"
+    },
+    "world-uk-rotation": {
+      "image": "29547954781863aad05b701e8c876963db725f64d8062050108f10a313ced8d2",
+      "reference": "40f19536321a9daaf6cf6cb449226728da672c5ad0d5c2412521c8b6cc03e961"
+    },
+    "world-uk-faded": {
+      "image": "a2e0a23526fed3d3c3b06df112373b5eb179c7f712dc18fc461640dceef0de9e",
+      "reference": "63ddeb5db5ef88f6b7b6ef2ed66a4039cd4f82306495d00460a619f5c39e16a0"
+    },
+    "world-fr-document": {
+      "image": "0620ac15ec69d5606f7ad73187d366b2db997944b081ca237a0a4635825b3b3b",
+      "reference": "7cedd049789509e882fbfcb9878b619907ebc0a81310e16b974ec5a0bf7e6e61"
+    },
+    "world-fr-quotes": {
+      "image": "086ab156364344e343bacfd0fdb3250f30211e4802173769f5751941f7fa6b97",
+      "reference": "6d6bc5270a12e54ef86615ccad29d965122597016ac35382a78db381b5bff8f4"
+    },
+    "world-fr-mixed": {
+      "image": "17b0fcfef662c488fcf35fdea035c9dea939a24d808b14914940606cc3f0352c",
+      "reference": "ced2e734e396a9f3fb404de3eced8a031ca862095dfd443b54609e9a589e498c"
+    },
+    "world-fr-receipt": {
+      "image": "086fcc3f7587857dec61b152b7006910f5895cf5024edaf438a2a9c8ecb8f50d",
+      "reference": "2a4a8f03016fc27225f5d5c69e36a7da3703dbb4afae67682ca96591ff75024f"
+    },
+    "world-fr-poster": {
+      "image": "53be19b7e8cf554caeb08b0beac5ce72aaab9a4c08fc34f8a3edbc148c91af35",
+      "reference": "af10d5914677e1758692b1a6990a9e25e4c0cba3fb6f2ab577ac1e255a322212"
+    },
+    "world-fr-dense": {
+      "image": "9e349b89bc8a4707fbaf35e84c343264aebbc9f98c392ab6764c3932430cceca",
+      "reference": "713a13f17408fa7e04afd9b2a03c95980df675141ba0afc0c355c546a12f69b9"
+    },
+    "world-fr-message": {
+      "image": "6d34dbf60cffc3f402ef9fd32909d4b611fd533d838bd499c495bd24bc3c7119",
+      "reference": "c6f72d9b2aa362ae2a56956bcaa48e6a61756a2bc48e7886ab63665fdd756bb1"
+    },
+    "world-fr-transit": {
+      "image": "16301991f21a7ca874908269d0117947d79f104b14e8a09d2849e624b52fc492",
+      "reference": "f73972f0243b78cbff666dbea37b25da1a49eec1e8b1e8abeef68419e5c1decf"
+    },
+    "world-fr-shadow": {
+      "image": "ada8a0466ebb7e98d47a9460a8fca4f13b68cbcaa8355b6efef6ee0cd62fca35",
+      "reference": "c5a83a1ba523ef85dfe8edc33423bf8d16f079f3ecd57f5a71f9ca5b7c1e3334"
+    },
+    "world-fr-compression": {
+      "image": "218f183f8a973fd495e95b699586c1d7046a7a993c82d7e24bacf9018584e2df",
+      "reference": "305918acc060844f7455adf6ab603f72bf3f0a1a3b4009e88f5ff87ba8e963a6"
+    },
+    "world-fr-rotation": {
+      "image": "8133f99a8af3bf77b49d8d89966514c594dfbbcc67c88ddb0194090089daa414",
+      "reference": "dcf3cf8329ed72cc3e33ba1575d76e82e9b9fccf5c3cbb3ad543def1a114c35e"
+    },
+    "world-fr-faded": {
+      "image": "4440cc14ab161e7db900e50582aded52f6d44591f3fca9b6d45cd8faa9dd0663",
+      "reference": "815f48658920b5de93b008513f58f7c60049585c3239f331f23d20990cce169d"
+    },
+    "world-en-document": {
+      "image": "ca280064747a3ec9ac5f800e1075605a8b618ee36b5134ec775ac81eb4442fa1",
+      "reference": "1a7f0368463cc230f6adab12be3a04940f0e3d289b354ec60e0ac292158a1875"
+    },
+    "world-en-quotes": {
+      "image": "c6a18315ed0b5559f2888b042eff6d2ca4361ea6e0023a080cd3929da3a652a1",
+      "reference": "40ea8093048ce3ccbdfffac113c654f7d5534852268af0ed4130c6709bab6468"
+    },
+    "world-en-mixed": {
+      "image": "2e5f2cba1798ed497c9da2a2029aeea51047c69e1c0c6e7839346912c72e1d64",
+      "reference": "d4a149cf4dadb032bc12f4db2bd59cbdc41def9d40265b1deb97753a21f6d8e7"
+    },
+    "world-en-receipt": {
+      "image": "feb33626229a895d5795805bc75b3db87f3d859b04fa0b7172db22852e2d78fd",
+      "reference": "a7cc36e352c87a6e18e9fa7ffdd9d28e4a118ab6088d127f29f72ff8c6dd45b7"
+    },
+    "world-en-poster": {
+      "image": "b3dd52f409a48c76042ecf505c1ce53a40fb3a5a59df0d17101c06a8a9fb708d",
+      "reference": "4bbc8af56b63c29b16fadc20d9530885da81d36a5357794ffbf9d281c1ec4f6f"
+    },
+    "world-en-dense": {
+      "image": "8422ac7e8c1c5cfc0364b7a3fbaf1d465dc7195ff151987af5e15a7dc6186dd5",
+      "reference": "4250061bcb2562bd3fff4680fcff9a8b0441fc21a276c77d118b422bbb7daa55"
+    },
+    "world-en-message": {
+      "image": "060ea51c44c630b1557e563285933532488411dc76b55aabbfeb2dd4fafc8f1d",
+      "reference": "b59180d1fd00c943c9c0fbdb12f19416cb896a458bd708b2d6d6b2620f3c0d92"
+    },
+    "world-en-transit": {
+      "image": "da607cb11ae81fe9e0b42044dab9d4a5cd81c5201d7300668e777305e8785125",
+      "reference": "92c11facaef7eadba502499841dd2e3ff13d503e778ab1466803b68763bd334b"
+    },
+    "world-en-shadow": {
+      "image": "4afdc0488e899bba6a147931238b98d66109ee1baf050919eccac29b07b227cb",
+      "reference": "febbcf11f720b1f80645639bb5a8a6a716ca981ec6a748ff58a39537e91313c4"
+    },
+    "world-en-compression": {
+      "image": "de0ecfb2eac63a11ab73b32abc24884b534cfb747d91a1cb391a7a6061c84179",
+      "reference": "4c55e29343f8fa94ef0451ce59817edabaae6aca20ea4bf28feb59d9ac64a8d9"
+    },
+    "world-en-rotation": {
+      "image": "30c1358106a7d1097122a9f9cf4147daf26fa36390dcbad13a38537237d55686",
+      "reference": "37bf8f84b583361fb1bc3b90a6cacd1b929b9f0aa4e0d21f9bc6229cbe339b64"
+    },
+    "world-en-faded": {
+      "image": "c1bc87c4a524f7f88228a44907035f5e27f918ea7e2a36e2453e8dc0375bc7f4",
+      "reference": "05fc22ea6db1df9bb2c00747e19f5829d822995c1166d9246166fb471899363f"
+    },
+    "world-es-document": {
+      "image": "9219402cc9946395f0b832e8e1430574b7bf192b0d27baae70229423a44ad6f1",
+      "reference": "80d9b1dc54163442957bf9a75fd881165ce070023428c85218e361e21b7b88c5"
+    },
+    "world-es-quotes": {
+      "image": "baea0c39fb30e18741e0976e03700cf3bef31fc8669c72e8650f48b151c570e1",
+      "reference": "25ada87ad4effd4120a5896dfe4765e06cf753af3d11f55bc6cf2923fd868654"
+    },
+    "world-es-mixed": {
+      "image": "7852e18859cca09ef3308f54d3601690f748b563ec75196a549369c657636f1d",
+      "reference": "544e3dc932535bb39e2c39473c3708c300a42b9aeb37d3eef2f163ca1db81147"
+    },
+    "world-es-receipt": {
+      "image": "e0c047750db2a80b729e9ae6ede646bb921384b45908044c63f4a7c978afef1e",
+      "reference": "f9131d5aeb1f8bfc54032f90a5736d8ff3a125beabecc45adfa404a37af16fd8"
+    },
+    "world-es-poster": {
+      "image": "dd83c7db4ecc3c84c25aaf1450c899512a08cfd54c44b0187ebb3a6a1188ce7c",
+      "reference": "151be7df6d8086668c3500d1aa5a2a5e76e637ab6b4c454ef8fa7df92669cf05"
+    },
+    "world-es-dense": {
+      "image": "f03cccadb546bc65ca5d45ee7e821b70c0979bc8888eb1bc46eb20a05b273a16",
+      "reference": "de6481e6325bdc272a6c1c9907b71e8da40f03c91ed8efafcf16e6b790aeb052"
+    },
+    "world-es-message": {
+      "image": "9b921d82a712b15d6b4233462e46923f00dad232854c8c4fca4530fbf229bdb4",
+      "reference": "28d8f49737f9a5c8a69bc4fc1e4e20e88a9b12565a5b3b52dfebf8cec200c1d5"
+    },
+    "world-es-transit": {
+      "image": "3425a4ca4f62d44fd642a709dacc2968535056dfc7e21fc7370605dc6cb5cf28",
+      "reference": "3cb872ec250ee88d348865a405a62e97210cf6ca52e30c13cba486b73d02fabc"
+    },
+    "world-es-shadow": {
+      "image": "b4371ff99d44f52f71b47b40f9ef273837944bbb9134c6d73766b550a5f558da",
+      "reference": "f198e57b9ad68006651ac5bffcd4852a18caa19eb5dfbba86415bde734f3bb28"
+    },
+    "world-es-compression": {
+      "image": "fbc9c4740d3d3de702b94cffa2f5bf7da2d80fd8ee462b6b954e673a38bf4e06",
+      "reference": "67b15511f603b5a07217989d90526c3e8da1c90a21e5ae5ad9524463a59323eb"
+    },
+    "world-es-rotation": {
+      "image": "323b37b3868cbb2df4216ae1759565adbf7ded74725fcdfd1f9ba71c6947006d",
+      "reference": "f08f0fc7b257c92924f3d91db99f4a4383c9a6ab71873ea424dcdccb1cd1ce78"
+    },
+    "world-es-faded": {
+      "image": "f86c820994f5606d2303b0155c142c89a9aa14ff6609deedc364d259c2590773",
+      "reference": "122e2e9463dea526d696e2c78bd53b8cc993f17126bb70d2159be4994e4bc921"
+    },
+    "world-de-document": {
+      "image": "83281c70a82273475a17fed9754f213a07f9b5c86b1d6ab5c1e4c5f877eecaf3",
+      "reference": "11ca530939b3f98dd17f6f965b9340f5a23af1f1c3cdd81fcf7a7170cbb11266"
+    },
+    "world-de-quotes": {
+      "image": "06065e6a5a0ad4299d8d1de22af95d3e69960680c88829f4f5b3109e1c69a992",
+      "reference": "417e82f122fa028c173b6c2f1e985d77d3ea264f7a7d09376e7cebedb8863ec5"
+    },
+    "world-de-mixed": {
+      "image": "aa8c202d9a4f82be54f7d70e9416b61ccb8d791c3dc911c47852e5450ab8a171",
+      "reference": "7c52c6c0a39f6a4bba561f584ec0a11595fde42ae9042055d658594a4257338c"
+    },
+    "world-de-receipt": {
+      "image": "348cf0eb8167ed5e87f69b4b16e1e23a452877374761017ab40aa78db679e85e",
+      "reference": "27232a2645922187c6ca3da5801f75f0d9335c8910bd1b060ade05cf14fc695b"
+    },
+    "world-de-poster": {
+      "image": "e108c0ebfcaf9b46795220ece957fa161a7ae21da9c3f8c8d490d3d345c10907",
+      "reference": "b69ab963dbaa7057fb8741c3b983ed6319f96e4ffdc8075f5785359d4892bdbb"
+    },
+    "world-de-dense": {
+      "image": "13f2b3e1570130d222d2bd5fc2567dcdb31ccfd85f321bc0616d8536648e2e9e",
+      "reference": "a5189d925a32b597f51e4180148e4c88a2d55eb87bb611e4a81cd402fb33446e"
+    },
+    "world-de-message": {
+      "image": "8ea5aa9929551d9c9e886eea1f63ee151acfc4360bca28b59e910b2eb7ea8910",
+      "reference": "2d3769ab280653dbe550f91fe4a7b0d6c7b1be1066a20b1d348147e220afc26f"
+    },
+    "world-de-transit": {
+      "image": "4d5b070e79d1b0bddf6c065865b6520c5d398037bc3d35fe2a1e5214f10baa43",
+      "reference": "47aab227df80efdea10537715bf26cfbe13e7185a4911cb74922a7946c7d7840"
+    },
+    "world-de-shadow": {
+      "image": "c0524c139dac983c3969e932f4101f713ead580ac4a747ea472a95530449026b",
+      "reference": "e52a60524ac0ff027af88f41fb9cb2f23d855f9f7ebe34997612db2b9a9a0704"
+    },
+    "world-de-compression": {
+      "image": "c1f124ecf0449491a2c80b1efd48811364717f410276f6ae94d683b2f7496ee4",
+      "reference": "5bbe706f5fa10df723ea6253c4b60e993ea6879932b17893e442896e2785106c"
+    },
+    "world-de-rotation": {
+      "image": "cf97232323b02c6032653a0b7bffc86356a4aff830f37df271e2bfe45a131e3b",
+      "reference": "65df0014c897d19ceb8acd465025911b7a991be4bfd2b5805d7ffda82cf8d86f"
+    },
+    "world-de-faded": {
+      "image": "adcb07211adff06ac5a3820e924e8f6641559151ad3f72dc39640c59a542d38e",
+      "reference": "ff7cb2cd46684ff2e9ef7616ef039c0621860b49e1b491a94808eeebb7378530"
+    },
+    "world-pt-document": {
+      "image": "d0a9925b379060c581929e9f8b7556d9404650a861e490a6b2553636dc5b172f",
+      "reference": "b002e10fa92991bfd0b355fc3b301b943ecf489993530b399c9dbbf8215a745c"
+    },
+    "world-pt-quotes": {
+      "image": "567f0827696bfd7639b105464a8a1e944094242796a1371d86dead08a3345425",
+      "reference": "65121294edd0c97857d16ff2ae02bb673746fbf10435ae930f5a75401bcd51ff"
+    },
+    "world-pt-mixed": {
+      "image": "7abdd70cfbb7cd6cc658d11c90f0d1c840ec3c427877019b5f2ba0efc31c6627",
+      "reference": "2a14eaf7201b2fa195d84f5dc4bacd73a12d6dbf5695f479ea41f65a9f1d77a0"
+    },
+    "world-pt-receipt": {
+      "image": "ce9cb2191064379195baeec550a2b7c4c724a4e4f02e902d3a50ff0f68eed368",
+      "reference": "02db3be02f438386d58c69fdd858fb2a92d3946e3bea48db014cdaa5ee8f4c82"
+    },
+    "world-pt-poster": {
+      "image": "0ff492741451fddd2312d2479d494d37d84896da883e2c5d76df9e33cffead34",
+      "reference": "10236d9cedb2138227e35529a5776bca09a63d8b032768deff56612693f70a67"
+    },
+    "world-pt-dense": {
+      "image": "e9d3f98ce24b361cad505bc3d756e323f7b741de0a8871451444d0f1850b8485",
+      "reference": "51d8ef3f1cb9133cc2a3075ca68328c3f32c4f15e7f85d9b2bd56225ada720d0"
+    },
+    "world-pt-message": {
+      "image": "485280de07cd87f8a7299393f0d88396ea566d81fb4c281a5cb9e1a8740c0010",
+      "reference": "fb26643cb881c3b736538ffcf99ebc57fc2daaf19eb4c772787b08302c381509"
+    },
+    "world-pt-transit": {
+      "image": "58d7d1afd3b2ba86bc24eb39663a9f50e1167706bae183cbf2801a8d1528796b",
+      "reference": "f0b4cfe857b4312854412e3f1d8184904fd09a78115ddb45af06abb5fb5c5a62"
+    },
+    "world-pt-shadow": {
+      "image": "972a6f6acce4252553cb315b830fb4a6db08806e8dd3e1489cee473e85b3bea2",
+      "reference": "8470663092480a566c50d87840cf8bf7ecd07e381a8173dfb3cb2519e338fd8a"
+    },
+    "world-pt-compression": {
+      "image": "e44dfbb270281e5efceac8c631ae8b5c1a00c17d68fb583b20a9115b73a69e3d",
+      "reference": "c7ab35bda2e8f6ac79b67369c93fa82b56873236d20db572c92f587c2ddb1218"
+    },
+    "world-pt-rotation": {
+      "image": "e1df303f1af3ad2d7059ad7da7ed12ec98e13ea3a949b728170611c2f1af5246",
+      "reference": "277f34d9c7dfb9549a91d824c2f30ff2e89110250eb62b9d18c6f0cfc15d23a5"
+    },
+    "world-pt-faded": {
+      "image": "165ba9b8c18d58f915f0fddf3ccdbee768bfa251b7d37667930b908ba03e138d",
+      "reference": "9dd313d749abd7fc38d8b7cdf3841c64edf129d8863f304e31c54f28be6065cf"
+    },
+    "world-it-document": {
+      "image": "08a85f7f43f218dd73bf60500fc639816fd4548286c5ba280112f8127336daee",
+      "reference": "af89b6132d3c4bceffa234cc7f477b7912dadea86f25d6ecef5b59070675198d"
+    },
+    "world-it-quotes": {
+      "image": "3737d7d1d838c69d575d8830eeec5d2f3c4a283b21a3f08cd9f34e5a015cca8f",
+      "reference": "6a5d4759a4582fc3e2adf0e4fa72ff48447d2cc6ee42e882aa6b935b624626d6"
+    },
+    "world-it-mixed": {
+      "image": "bd871e7d656aec734a71b5284a63e5803de5540d7bb49cf333b12f808e62128a",
+      "reference": "f81a47268414d4851798dbb8473fb77aceff95255b440b5516a10093cd7bd215"
+    },
+    "world-it-receipt": {
+      "image": "3cc717a125de7ab46283cda4c76d2653845cda17519444f7deb29d8a4b291ec7",
+      "reference": "9e549145bcd8cca0cb1af70f142847b2c87b6e005f91b16f345cc294ad933f22"
+    },
+    "world-it-poster": {
+      "image": "13ffc91aa2853eac84cd524ea9f8eb6b90b47bd283b9a7d13866e22f31f01d3c",
+      "reference": "6fa3020ae1f8d3c695bc18c73bdc7155b7367c61fee42da9ef0fee587658f4ba"
+    },
+    "world-it-dense": {
+      "image": "61dbcf73c0ce8e96b92f16ded37840ffe3722e03f5a3865938764fc38d13525e",
+      "reference": "0feae10150c0e6fcfa97a5281fee8e2fa8334002e682b45b6193146bdc1e22fc"
+    },
+    "world-it-message": {
+      "image": "78ef53ece20d14c9285a07604737b2fe0b46eb81303817df5308faf6814b9c2e",
+      "reference": "5d26baf1773b2c785acdae955fe7f645ccb6832c7c0fb24a37a47532f524a544"
+    },
+    "world-it-transit": {
+      "image": "4b9f17260145a06e39a6aabcf917ce1b56e4e15d64fc263870a48bcb619dcc52",
+      "reference": "7e7d2bd9a4dde746d49339712dddd3a0474d59ea9f7a30e0537716c0ce19d27b"
+    },
+    "world-it-shadow": {
+      "image": "b2bbc6f410a2262f6f18d160fbad6c3ee164a1bbee456e591d567ca0309afbd9",
+      "reference": "47e70b4029c6837c61a72e09af7e68404050ac0630f334e6afa4622633b61699"
+    },
+    "world-it-compression": {
+      "image": "4703d3386ce29d0017de52875738b2733ac93b2dad54968f9b0c27720328186e",
+      "reference": "8aee4ea3f15ac5ac773f6f28743b554061738eb38429de7e4115ca89a252a230"
+    },
+    "world-it-rotation": {
+      "image": "bb4d9f37f39a05717c7ad269a153431e0eeb3b53aae3d2d0423435c9d1b855a6",
+      "reference": "1b62cdcb9a0c5c31d62155a300d10ec09981f0a6c5d4fb5b8c9f6ec26b3b54bc"
+    },
+    "world-it-faded": {
+      "image": "1426eaaeb5416b4082dfc1c63bdae40d911af812857e3590043f438bf0d41734",
+      "reference": "eca322ae13588912d48434586564a0ff5bdd78c67091783e1644fa03cbc50358"
+    },
+    "world-tr-document": {
+      "image": "0b597ae1c84c3b515e3aee7975716b836b816d7ffe4cfd6f683267f7e175fafd",
+      "reference": "60735cc187b65594f694967b2c4983965557ab69f48418fb657d2e3b0bd3f4f3"
+    },
+    "world-tr-quotes": {
+      "image": "fe6cd840da3c07985e69ef2be323d6c6106e53f7b47aaaa30890c5272a34980d",
+      "reference": "9e0a0e83a762cdb48ae9dc736b47f54dc5f9505348f3e99b219de01ac42004a1"
+    },
+    "world-tr-mixed": {
+      "image": "034b85fc5468d0325844af82b5b1c4cd528af05e42eeae38bda4521f5b63fb6a",
+      "reference": "d46cc16877636baa8aa6ebf5b5af871f92e0707a58b8b64db72c565e414363e5"
+    },
+    "world-tr-receipt": {
+      "image": "3e0480f01f5db78fc762cdd533bdd4cbac644149adce323228f7477d31c5cb11",
+      "reference": "13326b07e2945cec032996c091789a0116c9276a6d054c739968589e1f2c51cd"
+    },
+    "world-tr-poster": {
+      "image": "dbf533495d73f097d3c51ae6d3899bf188d9e55a8fc398862c8453fd5c1814b3",
+      "reference": "77a30f3fd0043c313edf338c6d9aea76039052154a2abbce9aea9cb2f1f77dd3"
+    },
+    "world-tr-dense": {
+      "image": "d6950d0769a2d8a33bc06eddc6b016411c05772b96698d529b2178b7f457125b",
+      "reference": "b6203faaf9d57d0a170c580ae72f1ac6e408df48bd96f9ba7897b64ef63b3043"
+    },
+    "world-tr-message": {
+      "image": "c866f669a34d3844b05cfc5ebefcdb87232e9594a6882f3656afe53890fde54a",
+      "reference": "e871e83d01051d4c4e9e2708ed1fdeae5c148d569c09ad2b7212c457c225fdb2"
+    },
+    "world-tr-transit": {
+      "image": "29ede842a26f87a6a3077f44e01917ecbaa2f1d2d1649254c8eb4de771487a6b",
+      "reference": "3a0d844fb4c78bf47e54e4e9e2845040b0646503e6597280e76f72c01aec014a"
+    },
+    "world-tr-shadow": {
+      "image": "4942f8cf3345a9ee082534d9e2886116cd589301b4e5c341e0d0d71dea21b345",
+      "reference": "e015178fa42fc3b9116cfd4d0858256ad18b612606539c194bb5ee70881013a4"
+    },
+    "world-tr-compression": {
+      "image": "fc3ae5e3fab8b0b888cf36c6a1fb95c845f74ee480d442bd65137e4abac1ce35",
+      "reference": "ec4f2cb76860ec170e71ca2ac4455cbc09c6db50917b158ff2fc176a316cceee"
+    },
+    "world-tr-rotation": {
+      "image": "eb83293fb3fe2fb9b6f9b7ce9cabcd0552554ac7eac187d7ed7b83743a525439",
+      "reference": "4cfdb453035d6639f2d850ddb6b176ad6284d0ac3531565f6ddde499c8833038"
+    },
+    "world-tr-faded": {
+      "image": "723e1d2acb75ae0b34d5f88264aa78b0d7c8c82f6a6685a8af1262f688b2c995",
+      "reference": "570843005b7f90d5e47cd313623b1321d59d31126df44469847b3db3e9cbd0e8"
+    },
+    "world-vi-document": {
+      "image": "4f08c2da7d8b51cfdde82660989c7cb8fdf64c59b20c163f268d79c29bb9c9cd",
+      "reference": "34d1fce483ca502a770d0d6e7d236203755eaef3aebe07aa1d0c877506ae2c99"
+    },
+    "world-vi-quotes": {
+      "image": "45422a993805b0f91e87ba8d184139c03a8e80f3667a80b6b7e7110b91aef07b",
+      "reference": "e953e8c4f7f3efebc6e60723d72348dab3113086f3b82ccae373dc2307afaecc"
+    },
+    "world-vi-mixed": {
+      "image": "684ccf2209e837eee5f24e9643d34ab5822399895963475c9e21d51fc6b86573",
+      "reference": "6f6692796c9b043ed6bf721157fb263b66d8f8c0f27aced53734c42104a26770"
+    },
+    "world-vi-receipt": {
+      "image": "70055fbcf08398dd63a66fc39e85db20c5e63673a163e02c6a95001794725cc5",
+      "reference": "a6e564c96d17da22a186ba06ff8a456fa47a5b5a608b50bf2c3a164e54369466"
+    },
+    "world-vi-poster": {
+      "image": "bb77fcf529bcc66cacd6464d0bcc102ca0acf1942a446aa0eaf11cfe2e103331",
+      "reference": "108eb4d57e240bdbfdb27d7f8f225fa09b32b32786cb94deeaec32c155717a6b"
+    },
+    "world-vi-dense": {
+      "image": "3f3dafc89f280f3a7403f041da03d64d6b019b41d6776b9b7df49045770b0c78",
+      "reference": "ccecfa61f5b50cea2493b0dc70213da57c6bd61df01f7f89b0eb16498132f683"
+    },
+    "world-vi-message": {
+      "image": "023db7225005cd20f9f6cb513e14fdc9f269d2adfca78017b9c2cf4bfabb637d",
+      "reference": "721e7a6b43d70c505690a73eb5eed25e3b0dcd5e89a0030fa4dcb2a72a399794"
+    },
+    "world-vi-transit": {
+      "image": "2ccb72799c98656f91069050aca8f71488254c426c6188e935aa358844ca73d1",
+      "reference": "777b580a2a76e9d3ec65345de4b05b92a2ab7e5b27536b9b7ef4f4804c1184ea"
+    },
+    "world-vi-shadow": {
+      "image": "a158adb4cdc0582000185bc07702cdf0d7476f86ce705c025ef74d43d46eafc8",
+      "reference": "1863605a052da0b2bcffa9bfdb43273bb96275bd5dc5706634881ccf1a6c7952"
+    },
+    "world-vi-compression": {
+      "image": "16d4d9879b6b3c63738abaf0ec4b1576b4fe10515e2f935832bec90eafe3f9a5",
+      "reference": "9230cbca5836328f7112c930d9621285c507f29d97422ba2a16cb8c789ff1efb"
+    },
+    "world-vi-rotation": {
+      "image": "b6e9df1eeb40f39be080b51fd372638052d49fa174800aff6a95ba82a0ad3ada",
+      "reference": "890997297a715ac5ba3a804709b2876935ceac21879d01dd84223432157cbbce"
+    },
+    "world-vi-faded": {
+      "image": "3ec644ceeffc60af3224e78bb0b1b995330743989d49ea7135cde2db86eb9f46",
+      "reference": "08f58a11c138a5134edd75d650e00690b770346b8e995a480414917366604b23"
+    },
+    "world-id-document": {
+      "image": "0149119d43a800b6581bce1113787aa2f54b71f3bc2df7a89e87ef66b55568eb",
+      "reference": "984a255508847ca8a81b75b5c253e6780b8154cedfd2bd13ee6b8f44f80347ba"
+    },
+    "world-id-quotes": {
+      "image": "b11800f3e70f8eb500565579d4b939b6f65c8a8e409a8ed80ead3b4ae4e153bd",
+      "reference": "ed4a1b204419491ab204582c20a47613fd06acbc334c4ea1a874a2acb6273cc6"
+    },
+    "world-id-mixed": {
+      "image": "ccc3c2c2b4d1a5ac3456cd2cd67d450b632168b587c55fe111ad24ce0a7f8f91",
+      "reference": "5284f1af7a48f13f5b251b90b1839524f6f7771a1e69ea2ecfd488e12c4ed033"
+    },
+    "world-id-receipt": {
+      "image": "87af392d105a4432df657c811568b0b820a1755de738c0d3eef5ffeb5adf3de0",
+      "reference": "9d034906656a6fbd5f32a81f419181955d6742d69689090517fa6a8ff5ff71e0"
+    },
+    "world-id-poster": {
+      "image": "4b60b8ca1f1c0869471833a8368a2de28cb6fd5d8fe70da3020ea19c8163bb9f",
+      "reference": "6fe098da23620a09e736b9af4fa9504c57326d14bf3146ce2c924deffe0ef840"
+    },
+    "world-id-dense": {
+      "image": "143b14b821b2ae7e0cb699be202eaf7de9ed8716833d830a41e84f7a30d01623",
+      "reference": "33904e8880ee3accb1ab5f5194cee8b0eb0f6e59f9ca697228e487c0c0d28896"
+    },
+    "world-id-message": {
+      "image": "5d499510df34b09fbc6230b9eb235ca2c389dc2b27ef55ed91214a22dc707e6c",
+      "reference": "a68fc5d64341f24b654689300db84040f0d0219399f7ba92cfb8ee203b606e54"
+    },
+    "world-id-transit": {
+      "image": "3f9c7e234baa4bcdfc89daa60c762a41fc1076383eaf6184b4afaa082c206ee7",
+      "reference": "3a59f67899a23c613b2f4af2db6f5dfbef6fd68d3f518fc430a7b1746eedcda7"
+    },
+    "world-id-shadow": {
+      "image": "d8e674f20faeffb3bcf8364485588b89f666fe1a1754a5f6c13d0d4180c8f94a",
+      "reference": "e9d719740d66915313bc15afa43f24ea2e315f8cba3bd04ea4a77380ccb1b00a"
+    },
+    "world-id-compression": {
+      "image": "58d29ac250cd13dc6ea28ecec0ba84795ca1d9cc25fa201fc196d06f91820dd2",
+      "reference": "02594b1de81edf18dac06127260f3f9c1c766504b36ec12a0a74dac00f803a63"
+    },
+    "world-id-rotation": {
+      "image": "9e789e9a98b0831644bc002ce886e4128b76a839e16db91d394bd96741003dac",
+      "reference": "3a597b12966e5c26124a86b5a45b75e763c2828366c09ea255ce4ad48678cbe8"
+    },
+    "world-id-faded": {
+      "image": "b3e784c31f0a0e2798a0f6595dbb1a20d1439f08b31d833939977637d6edb610",
+      "reference": "c6e6a7ae4631e05c4ce40ce8c06cf5bf0e978d95c1fdf6ef87bd591677445b20"
+    },
+    "world-ms-document": {
+      "image": "61372b4a0f2809937993546c900b5d2974c99f40ec3f70ee260586137ebb0972",
+      "reference": "4fb646e523f14e619b6d9408458958563c8d8d310b42235bbbe70e4d071fd46e"
+    },
+    "world-ms-quotes": {
+      "image": "99434b770cce5802ebb728d455782745d497c844b117a7c7653efcf977ea85ea",
+      "reference": "711fc40c75cb4adf19d233ace4a02824765092f5ff9c191130f6fdb3f2051f28"
+    },
+    "world-ms-mixed": {
+      "image": "91e68f9527a01efc6b400aa5a2e7631c61bcd69e16161973738c8e7dbc1dcf0e",
+      "reference": "c11ffafa81abebf32a6f8908ec578e20dca60a954c7d59c170b75f8d3e9fbce1"
+    },
+    "world-ms-receipt": {
+      "image": "7629b1fa0317e02219e57334f1c6b34a8c027914a5a8f37602bc1c75039803bd",
+      "reference": "7a0087cfd5058fc3066783e25ead87029812584ea9fd159de733af60cbcfc095"
+    },
+    "world-ms-poster": {
+      "image": "0aa8badc0cae98925c4996bc1056f845c7494acbb22548656d57e672ed2c797e",
+      "reference": "f93bb1c445457f1effe627c1fbbbfa448d7f16725155b334f6be9d6339163fc2"
+    },
+    "world-ms-dense": {
+      "image": "b2818572a44a8c9186794f2855a478261a7fa8632fe983d2e2478d235676448e",
+      "reference": "8b28aa1d17fec04a29f9857a0433fd6c3a9fa5e6fd6d3bd7b238a8049a2c7d35"
+    },
+    "world-ms-message": {
+      "image": "1456fe917115ed59535a4087c0ff64ceef4d3a9b5b69f0cedf832d196d8c7d2c",
+      "reference": "e46deb1eb683029678022a34a75bd1068fcb56d2e70ea62cc3c402a46f3dd1f6"
+    },
+    "world-ms-transit": {
+      "image": "df989462b83537339980188a7a468976be4755c5266fbc40666674f877f27959",
+      "reference": "5fc17cc948eee527c4f4bce8484725ab20b1c64b047681df43bd40b8edeb9c0e"
+    },
+    "world-ms-shadow": {
+      "image": "a50892369e30cb18212804570e1032ddffed16dab493fc659c997112549b3564",
+      "reference": "383aaad00f373a1ec1eb8679178cc0370c9ec95f66461d95c7359293c5faac62"
+    },
+    "world-ms-compression": {
+      "image": "78d4bc620458b4414686ab6f1de90a4bd9e67d701f263c3d012b0cf7f96f320d",
+      "reference": "aab7ac60e6fe8f41f74b6b63e5b2a2f6e73bff055c886b3b60bfa7c4ee3a91ce"
+    },
+    "world-ms-rotation": {
+      "image": "abaf7190b5cf313441d903d64c8c80891ae201f30a6e26476c89edb711b82e6f",
+      "reference": "59dbef8233a4b504f4262cc709d0641ee62cdca98b9031bfa3ce682a043e79c2"
+    },
+    "world-ms-faded": {
+      "image": "ae2b70706e2629e129430c4d7fdbd9b96800f4dc9828232d4e214cef455e9329",
+      "reference": "448d176633e0972be42d6b31df243dcb449a573461a2a2d210c90173c6bf36d5"
+    },
+    "world-tl-document": {
+      "image": "72d5c8d37e3fb7b0c39ea73f5e9df5053d0c41910691571be59e8b15450f3df9",
+      "reference": "c4812462926459633587a996ae70c525d8ae12783779e344eef063e61105674d"
+    },
+    "world-tl-quotes": {
+      "image": "54cf2d1f0eaf5ef3133d1d12ce0f0433d7031dc7e4308a6c1c137ea87a642416",
+      "reference": "ef148179f6639853d9cb3072475943731ba103e860138d4d318c374491fd8ba2"
+    },
+    "world-tl-mixed": {
+      "image": "45a022da20bd163f69d27e25d7c72bc0b7a23144da8e0a5800fc12548c526e4e",
+      "reference": "9a784221906e8b80a1f0314187437b308b1f9566c29b250c55ace5c86a901c51"
+    },
+    "world-tl-receipt": {
+      "image": "9094ff79bc379d90e2bc7ef9a0a31e11b9a501b470abcd0a862f2070029baa1a",
+      "reference": "58b1a04fa03bb4de437b1076feed98879bd91125efce62d1cf710f79c656a565"
+    },
+    "world-tl-poster": {
+      "image": "89bf3bb13361e6f34a3aceca5cb24bcbeab6bad9b2cf9d17a9e5257f1f958b7a",
+      "reference": "5ac54987bf0a4cb49d3f01fc2b3853e13dab154f02cbca9455bde6c1e2d5951d"
+    },
+    "world-tl-dense": {
+      "image": "ff09605eee6856b1d950ef6279d35fcc212ec8b3b9646d68ebe40f07ba6e2ae0",
+      "reference": "4d2d04fdc2141bf50132a328866267c49b684fc1b8b0ea302c89660fdfa7d933"
+    },
+    "world-tl-message": {
+      "image": "d4ec65f78bcaf7746f185001cbf514619d0b70ef1bbd93e8e4cfa199b9408453",
+      "reference": "a137cd57edddec5762c223f7c15dd7c7b86b1e7aab799c13aa3c3df74cbc3783"
+    },
+    "world-tl-transit": {
+      "image": "8ca7432adc5108aeb1ab6ae80d9655f68b3b93819cc05f5e874a71da94fa3076",
+      "reference": "f50ba9de9c2f200986ef6ad4f0cc69f8d17883b74dd0007f83876aae467dbe95"
+    },
+    "world-tl-shadow": {
+      "image": "a1266ad9bb0122c947bc87861fbaec18b19ae76d4ac47bda3b0a7cfe6dce09be",
+      "reference": "8e522c84be541c57bbf8af40462ca7e142225e0a7d0f4898f6439d8e50340469"
+    },
+    "world-tl-compression": {
+      "image": "b1873ec827ab2ccb63a729e28ae0a690d2e0c35fb85ccf4211a9d6ee3ae9de4b",
+      "reference": "e122b0ec1e14d7b0aa9e2401ae4d3672f09c961cdce5fedf96fce2b3dc84f551"
+    },
+    "world-tl-rotation": {
+      "image": "288d0c809afdd0bed2ac1e49f26d9d03476f3907cea31791d7bad8e9d31d0e0e",
+      "reference": "b873efc7687af875f38a864a6aeaefc3e2486bfe8acc335c1452bec4f3076945"
+    },
+    "world-tl-faded": {
+      "image": "3adaaee0ff2efbd6d9d7229183306b258893ac29b3b764de2859813f1295d562",
+      "reference": "00860c705447275855174dc408e9d9e14786dbbe02dbd517c7ed9290ec1de834"
+    },
+    "world-sw-document": {
+      "image": "02fb6e00a89cd099b23a3ce383692640541a8d13c392fd3d8bc51d276f7d09ff",
+      "reference": "a829ebdb7b0ec1d213a8e3b29aacc67d45320f534d72bfc5ead08b7e39c420f1"
+    },
+    "world-sw-quotes": {
+      "image": "d2413c21a48dd9803464a06c40b6f169eb21a5da4f5f3274509dcd1974b4707a",
+      "reference": "84006282c52cd151812c23367085347f7bbb96a110fc37bfa5052d1a2823db1e"
+    },
+    "world-sw-mixed": {
+      "image": "2220035fd5201fc48d5d202c4a929d7312909556f66700734afa96d3083d8f23",
+      "reference": "69893d96cb88d7d1d151868a0291935690fd8c28af767577051df305ae29ab50"
+    },
+    "world-sw-receipt": {
+      "image": "6f05ee061522017f3922b14b64068f444fdaba19711b3a826481756aa6b02ef9",
+      "reference": "9a36d3135ed44edd2c15b37a5be63e4b17224d45db7252266ef937b6288c3435"
+    },
+    "world-sw-poster": {
+      "image": "48abc6caf1b10f10e82164b32581bdf90848679f0025b7b59aa53848286114c2",
+      "reference": "2a85ad88581729b260b5c696f7bc978ea4e4d5846047a8bb4cd6d55d7048b3eb"
+    },
+    "world-sw-dense": {
+      "image": "c9c3ca2b1966d0cebae6ae5b3d1cf9585ee0d151d3ce9c46652f6e050a979ef9",
+      "reference": "abf3e3d4c84133b92a49b5d196286e5fe97199a38e5dbea1c37dc01b19ae4185"
+    },
+    "world-sw-message": {
+      "image": "cc5517816f33ee9ae22d0168bd6707c4f0836d5fad850ecfd1de4f1ef3f9a1ce",
+      "reference": "377dd0340d24d82e3eae4b77e305717dfe6bd0072b27f8ad73cd7d372cfc06ef"
+    },
+    "world-sw-transit": {
+      "image": "2b97e4bee562452a7ce2c1c408bdcf3cf8e215c3fa400a9baf5738019aa347c4",
+      "reference": "6022bfb4ed8993db0cefa197acad7e077445f448464b5fd2fe505b3d9109db5e"
+    },
+    "world-sw-shadow": {
+      "image": "b0dee72cb280e48ddc3955a76b5f62ee1cc9909a6df6febfe397505ddda75cfd",
+      "reference": "340d360e1bf42e87ca9a87e72d8dabf6f9f2516c5bbe2922aad467885bdf50a5"
+    },
+    "world-sw-compression": {
+      "image": "0bfd23420e9b957c2b83acc74725f178ed90ae44f439401e6770812e44a55a18",
+      "reference": "fb45bd411deda91e197c268c557aee8f9d716a30cc096b1df04429b41301b17a"
+    },
+    "world-sw-rotation": {
+      "image": "2355908697a1a85b383496212a4c6a868fc3818896633ad7a7b9b7976ef6213b",
+      "reference": "92040ed98d78baab9faebccbab76c2db24c4333fc414919238903b6e53246123"
+    },
+    "world-sw-faded": {
+      "image": "a1af829e08a9c1a290400b6d49337f94b949a37ca5be397d37b2a4a82a7152fb",
+      "reference": "e755189d275aef23a298d2b973f6f9ab0c5a9c1e5240dd59acb742f056687047"
+    },
+    "world-pl-document": {
+      "image": "caf1b7940d74f3533c22ce79da4f8414457945adbc84dbcdd68ad00fb440f769",
+      "reference": "12223e5cf3b438c5e04045e0e5809078d10a57ada3cb2ca5696f8c4a049aec81"
+    },
+    "world-pl-quotes": {
+      "image": "76ad8b02d0ed069f1f6650a34c8ac6adb38803b40d2d28b4cf261f8db2343380",
+      "reference": "264ba0b3ccda46217459600712b650b6bdf785d2082e464009c46266be32c1c6"
+    },
+    "world-pl-mixed": {
+      "image": "bdc13c0962a637358096b72df3423e67a5fee27c6099622ea84a7a3b9ff72803",
+      "reference": "5a760f6b3c9d370832a537dc11736e51af843699f24b53233a4a21852a10872a"
+    },
+    "world-pl-receipt": {
+      "image": "102d9af10a8312a2184f3e4bcef6c694e694a2512520f1d41685ff1d05d43654",
+      "reference": "8e60f9a05abdb5512aa977a53e4dc9b1ca37d0e869b3498e8cc5ea9433f96f97"
+    },
+    "world-pl-poster": {
+      "image": "899de8d5a0737c64274abf8664d9fbc5f95f137deb993b048459de2a20ae135e",
+      "reference": "d0540612adcd4f1a161d8547438d0da20c34ffd9ca91ccad355e10d7aa1fa7b5"
+    },
+    "world-pl-dense": {
+      "image": "87bbda29ad7039ae20de2f88dc32620461d09f5abf12ecfcb2db84f2c88401a4",
+      "reference": "2813b19c4fbbce1a17787d460116ff1e16ccedd244b16644a59bfcb74815f23c"
+    },
+    "world-pl-message": {
+      "image": "2c17c01c3af66b712509bfb636594893a02c5eaf00de504f28b625eac952da4c",
+      "reference": "92c0676ccefd90b45265ba0d1fe61655fe223e04a1d6c9d1ff8a0359e1b299ee"
+    },
+    "world-pl-transit": {
+      "image": "7172b36c6d678d2ef64f65c669b9de2b19fc9409047bb8b5b141640500b57c27",
+      "reference": "307f5a15240927f7111f2f53fc2b2c613055fb42baa8bad3c9c666a3b20f7969"
+    },
+    "world-pl-shadow": {
+      "image": "751c5a32ce0e78fbb8115b78626bab0b2b6d1df49d44cbfb281a18c213f92b4d",
+      "reference": "a20e05ca893ffc24d6222a66be0bf71b036fe4d28b4a196c69a5b1933f9e1c87"
+    },
+    "world-pl-compression": {
+      "image": "e0171f665667a05a9222b7b001d5e453144b297167c40fb57d2c1458e027b830",
+      "reference": "117b1c89a7fdb49d2dbdbfc1ce186ed430d357af77282f2f6c4b6fc3dd62958e"
+    },
+    "world-pl-rotation": {
+      "image": "35ca469349875ed4f1e9e303d8ee6cc4f195487fdd1d090f3ac83c99e2b657aa",
+      "reference": "e99a87ac59498136e63933982a655937624fa892c2da8d4627bb361e9e81fefa"
+    },
+    "world-pl-faded": {
+      "image": "ec44af9f0d9f46467100935e5a6d862be74b4ecfb97e0e2447628ddb7dc4dae1",
+      "reference": "9dbc19e06fce8dcb842de69cb52690e2df623704d5adb8c3e29d0c97319cfa45"
+    },
+    "world-ha-document": {
+      "image": "852003f19bc8e51ab9cccb7496bfb0285477cbcfb17b3982acbaf206d73463ec",
+      "reference": "e60d19b5cb37c22c6f5d3a0c37453f6e8b42440c39a71e36210a9115d8497fcb"
+    },
+    "world-ha-quotes": {
+      "image": "b539b0363f7ecc3c5c2bcadab58da45ab0b31cd728f25064ec4224d0244c45f9",
+      "reference": "d71fb4afe0be0f158bb33ce4af590f44ff4f5678e3594a9de98c9a9c71a4ab00"
+    },
+    "world-ha-mixed": {
+      "image": "92dcf1709c94b51a3b164da1feb39a2ad47d5cbf73e40009e7a10f94e5395649",
+      "reference": "a60fcd06a29d178eab4087984bdb7a4df98ddd1f668199ddbaf7c655707f5e7d"
+    },
+    "world-ha-receipt": {
+      "image": "eb8404518bf82d1b86c2bc3739a65eea218073c82e898e43250c6bb28414cb45",
+      "reference": "b113484b8796f43c9ccf2a2bcf4728eefb8c65b0e2b43171139924e2577fbbb3"
+    },
+    "world-ha-poster": {
+      "image": "07118911c2365ba1359955b2e6a8ae0d3fb37712cb955833a290bdaa47f4287a",
+      "reference": "f006473114dce2249db7c1709523a49ff70963f4167f00ba2ac856e7b12ea32e"
+    },
+    "world-ha-dense": {
+      "image": "030dc46d4e7de001900fb2b226903babebf0c20a7f46263bf9b52e197fd29834",
+      "reference": "0e932c028e3edea04947d09fd60525d99e4abaa544339933f46b29f3981c0448"
+    },
+    "world-ha-message": {
+      "image": "894a7a589af84c37525efa6497158da4966e06d532e4f0b5ea6f31b48a97a481",
+      "reference": "c8eaf93ddcbcf1c4dbc84ca6e6712ca102642d5136f3d87f35db10cd9dba76c9"
+    },
+    "world-ha-transit": {
+      "image": "39e3357d91eec630cffb64b1e144bc53df0ca429c164c5054a5a469ef8a10e19",
+      "reference": "223073242e2327d088213c62ff0b2d2895b3e76eeaaf44fdbb5f9ff56d5f8ece"
+    },
+    "world-ha-shadow": {
+      "image": "0e7bf59e9f92472377121fe82f1c09206c7c59f6a614f46272b4c38b68ae3ed2",
+      "reference": "2a214f8007935105182c991ecae9e21a258014370371feb07d407463d7bd69d0"
+    },
+    "world-ha-compression": {
+      "image": "8b3259c06a1fd144bacf6c6826805e9d3ec3b809782b23a9162c10f8fbad2e12",
+      "reference": "04b5f4682486423323dd87430bc325f3a7c8404348ea5171e199b79622c7085a"
+    },
+    "world-ha-rotation": {
+      "image": "dc1c2a11a741f38ce732c07c6a092f243510cd086a2747853ed12ccb16da2168",
+      "reference": "960c6825c7aa67458c3d39ea94f6bedc4ffd89a4c9d941af42efc5e64c641932"
+    },
+    "world-ha-faded": {
+      "image": "78ac59157405fdc5151c4bd7836d0761a6fc09689ee79ade72eaf251baef9b0c",
+      "reference": "2b6fb72bbcca2d6541a8723750238def97f592e9d54951dc645b97a878a1c239"
+    },
+    "world-yo-document": {
+      "image": "1a2643479b2bdc1d9b84c21efee1448c23911a434aa47171a5b59c2dc9f6ef9e",
+      "reference": "e02124b53b66ee7a2cb6763cc90e01072ee6cbf76822e9684dca5d6e8e6b66ad"
+    },
+    "world-yo-quotes": {
+      "image": "37d1feb1421f2cfaa2df78d7ac47448a56f851399b0dfd8ca8f4fd682e825695",
+      "reference": "46763d6947341ee0fe357796fbc9b8949149a9a712787cb23f3e736eb5caa376"
+    },
+    "world-yo-mixed": {
+      "image": "0bfc25d6d6913db9e3dfd7285e1d000b89007d2b33a319db035e5aa6453ba7c9",
+      "reference": "dcba1aa84b56a58abbb03db4e7d80d63ae0b4a60c1aebdf0222abbba3e1e3483"
+    },
+    "world-yo-receipt": {
+      "image": "74b36679d7eea1b792e08a17d1b00a4e3782aba5410535d5ad6e5718f03e9f1c",
+      "reference": "da5c5c2b28bb1713595aacd4d48d404df564922505b3e40c5d346a63dbd984d0"
+    },
+    "world-yo-poster": {
+      "image": "94b84c67004af1c1939499d7d51d8648aa94e8959872083bf63890022d2b53a5",
+      "reference": "bc76ac7daacae0cc4c42a9e1202830dec087baf622c6b8a0adcbd872e1284528"
+    },
+    "world-yo-dense": {
+      "image": "11d09913272e11fc05b475cd48375759c18f025838bf455933ae573a00c42630",
+      "reference": "b5df3c47120dc832bd02ef26aaec8d05aff41374b6842a202c8082e7832f920d"
+    },
+    "world-yo-message": {
+      "image": "835216a8b17de9ca79a01a8b3489688ee603a668419cd6ca7fd932ab9ba70908",
+      "reference": "7982d30c8e4c0cac7f4205cb7cef91e04bc58fc2cdd048b601678f1af2ff9ba8"
+    },
+    "world-yo-transit": {
+      "image": "2a99abb9b5dc74f63a3fde859bc0316da9afe573fdd867b510ebf1f7cc00b09c",
+      "reference": "c95d40c68cabfcf00f1dd221eafd4a6b6e1a22ae0af943385ac41aff2b706be3"
+    },
+    "world-yo-shadow": {
+      "image": "19d4a0e9de89c33a0929543194f89c3de8a1b1aee990cd69678a50a9ebb4d605",
+      "reference": "71996ad5b7dddb272b0c028d7d8417018015aa8da7205b2b3def3a35e7df3e1f"
+    },
+    "world-yo-compression": {
+      "image": "242cea4686d293cd927d49618a7917df06482940d3049e36e725292e5af86bc4",
+      "reference": "64c4825a2460796762807a58a03a3647a20bef217bd311f7155151dbcd378aef"
+    },
+    "world-yo-rotation": {
+      "image": "60f8fc0b67e3113ae1de61bac64b2b818749c8f84d99bd15ca598f44d1ad17fd",
+      "reference": "2b7124e81187bebee334a02584a81cc0028f6e369728f7465e6b473f49603092"
+    },
+    "world-yo-faded": {
+      "image": "e02adc0365ab5de3ef73f8db41fcc41e73ca582702cf8b8ed73ad38ca7262a24",
+      "reference": "99bdf904f6261fa59218b269390c998bfceef5195ab1a6a0971b6653ccd194d6"
+    }
+  }
+}

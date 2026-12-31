@@ -12,8 +12,8 @@ Preserve Multi-Converter's local, private and open-source conversion contract.
   this is not release authorization.
 - Document and PDF editors were cancelled by the maintainer on 2026-10-29.
   Do not reintroduce editor workspaces, draft management or editing commands.
-- Keep document/PDF conversion and packaged local `PP-OCRv6_medium` OCR.
-  Do not substitute another model tier or a remote API silently.
+- Keep document/PDF conversion and the packaged local OCR ensemble.
+  Do not substitute another model set or a remote API silently.
 - Failed conversion or OCR jobs must report errors and preserve source files.
 - Existing local drafts and assets from earlier development builds are user data;
   removing editor support does not authorize deleting them.

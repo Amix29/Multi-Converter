@@ -1,0 +1,37 @@
+{
+  "classic": [
+    ["È già l'ora di prendere il treno.", "Perché non vieni anche tu?"],
+    ["Il caffè è pronto in cucina.", "C'è anche un po' di tiramisù."],
+    ["Giulia disegnò un cielo blu.", "Più in là dipinse due gabbiani."],
+    ["La città si sveglia all'alba.", "Il fornaio ha già acceso il forno."],
+    ["Lunedì riaprirà la biblioteca.", "L'ingresso sarà gratuito per tutti."]
+  ],
+  "punctuation": [
+    ["«Che bella giornata!» disse Lia.", "«Andiamo a piedi?»"],
+    ["Lotto  208  0017", "Scaffale C  Ripiano 6"],
+    ["Il sole filtra tra le foglie.", "La luce cade sul muro."],
+    ["Un passo dopo l'altro.", "Da qui si vede il mare."],
+    ["Dov’è finito l’ombrello?", "È lì, dietro la porta!"]
+  ],
+  "design": [
+    ["Note sul lago", "Concerto per due violini", "Sabato alle ore 21"],
+    ["Vie di pietra", "Un viaggio tra i borghi", "Partenza dalla piazza"],
+    ["Sapori di casa", "Gnocchi al ragù", "Il pranzo è servito"],
+    ["Il filo rosso", "Racconti di Viola Rami", "In libreria da giovedì"],
+    ["Mani e argilla", "Crea la tua prima tazza", "Materiali inclusi"]
+  ],
+  "difficult": [
+    ["La ricevuta è valida per un anno.", "Conservala insieme al biglietto."],
+    ["Il ponte è chiuso per lavori.", "Seguite il sentiero a destra."],
+    ["L'ultima visita inizia alle 17.", "È richiesta la prenotazione."],
+    ["Scarica il modulo di iscrizione.", "Firma in fondo alla pagina."],
+    ["La chiave è nel cassetto.", "Ricordati di chiudere il cancello."]
+  ],
+  "structured": [
+    ["Fattura di vendita", "Quaderno", "4,80 €", "Matita", "1,50 €", "Totale", "6,30 €"],
+    ["Orari di apertura", "Lunedì", "08:30", "Mercoledì", "10:15", "Venerdì", "09:45"],
+    ["Indirizzo postale", "Destinatario", "Elia Venti", "Via", "Via Ninfa 9", "Città", "Colleluce"],
+    ["Scorte di magazzino", "Fogli di rame", "16", "Punte in acciaio", "35", "Rulli di gomma", "8"],
+    ["Menù del giorno", "Zuppa di farro", "6,50 €", "Risotto ai funghi", "9,00 €", "Sorbetto al limone", "3,50 €"]
+  ]
+}

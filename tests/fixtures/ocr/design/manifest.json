@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "provenance": "Original synthetic layouts and text rendered by the Multi-Converter maintainers with Chromium on Windows. No embedded font files.",
+  "cases": [
+    {
+      "id": "fr-poster",
+      "lines": [
+        "FESTIVAL DE MUSIQUE",
+        "Clair de lune",
+        "Concert en plein air",
+        "Samedi 12 juillet à 21 h",
+        "Entrée libre, dès 19 h 30."
+      ],
+      "sha256": "6b490d7715af32164e5d4fefd8d5b06c284a5c91786fa71e976a112ade1b9fd3"
+    },
+    {
+      "id": "en-cover",
+      "lines": [
+        "FIELD NOTES",
+        "A place to breathe",
+        "The quiet side of the coast",
+        "Travel & design",
+        "Issue 08 / Spring 2026"
+      ],
+      "sha256": "bed7427a845c66ef30341cfe73884354251dbad3707423604985b0b7385c11ef"
+    },
+    {
+      "id": "es-ticket",
+      "lines": [
+        "CINE DE VERANO",
+        "La última sesión",
+        "¿Nos vemos en la plaza?",
+        "Viernes 18 de julio",
+        "Fila 7 / Asiento 12"
+      ],
+      "sha256": "99cf236acc91fdf15aaec444aea03cde4d54e29b9dba8242d0706e47aceb266c"
+    },
+    {
+      "id": "de-agenda",
+      "lines": [
+        "PROGRAMM",
+        "Kunst und Stadt",
+        "10:30 Uhr",
+        "Rundgang im Museum",
+        "14:00 Uhr",
+        "Gespräch über Design",
+        "Eintritt frei."
+      ],
+      "sha256": "44db214de18ca03838fa051649486eb1a73000f9291fc0c1c5919b75f7c18a0c"
+    },
+    {
+      "id": "it-menu",
+      "lines": [
+        "Osteria del Porto",
+        "Il menù di oggi",
+        "Pasta al limone",
+        "Pane e olio",
+        "Caffè e biscotti",
+        "Pranzo dalle 12:30"
+      ],
+      "sha256": "7a28901f009c5633a97ec38787e7578ec7479b980cd6cade3bf9a3ecded03c99"
+    },
+    {
+      "id": "pt-card",
+      "lines": [
+        "OFICINA DE DESIGN",
+        "Luz e cor",
+        "Fotografia à beira-mar",
+        "Sábado, das 9 às 12 horas.",
+        "Inscrição gratuita"
+      ],
+      "sha256": "2e242bb3a53ce1d290645f1477d77c066d0106dfc87bd8e011365d952da005e5"
+    },
+    {
+      "id": "ja-exhibit",
+      "lines": [
+        "春の写真展",
+        "海と光",
+        "静かな朝、青い空。",
+        "入場無料"
+      ],
+      "sha256": "33f40f7ef667d813441950515dae7e152049b3eb9d5b97bff17db958ca257dd5"
+    },
+    {
+      "id": "fr-normal",
+      "lines": [
+        "Au fil de l'eau",
+        "Un pas de plus vers la mer.",
+        "Rendez-vous à 14 h 30.",
+        "Paris, Lyon et Lille"
+      ],
+      "sha256": "5cb5a85f2706951934f91bcd2e34499e185e44b35371a487948805b23977432b"
+    },
+    {
+      "id": "fr-tight",
+      "lines": [
+        "Au fil de l'eau",
+        "Un pas de plus vers la mer.",
+        "Rendez-vous à 14 h 30.",
+        "Paris, Lyon et Lille"
+      ],
+      "sha256": "a87e8f9d5cb106d23614b21bff1e2fabdd95aea162886c1253bf955d7cbc6202"
+    },
+    {
+      "id": "fr-wide",
+      "lines": [
+        "Au fil de l'eau",
+        "Un pas de plus vers la mer.",
+        "Rendez-vous à 14 h 30.",
+        "Paris, Lyon et Lille"
+      ],
+      "sha256": "5beb688a6f10e4b99b1dcd3e22dc88481bced062dd29fe578ea239ab06df4859"
+    },
+    {
+      "id": "fr-tracked",
+      "lines": [
+        "Au fil de l'eau",
+        "Un pas de plus vers la mer.",
+        "Rendez-vous à 14 h 30.",
+        "Paris, Lyon et Lille"
+      ],
+      "sha256": "88c0ab1ad16667059ea691fb95ea67decc0db9e1abcaefacadf109d17a25390e"
+    },
+    {
+      "id": "en-table",
+      "lines": [
+        "PRINT STUDIO",
+        "Order  2026  0184",
+        "Paper size: A4",
+        "Total due: $12.50",
+        "Thank you for your order!"
+      ],
+      "sha256": "8f1451baeeeaa69beeb92fb363ff023247501788d69f7936b28c3e21dc893d80"
+    },
+    {
+      "id": "ar-concert",
+      "lines": [
+        "مهرجان الموسيقى",
+        "ليالي العود",
+        "الجمعة، ٢١ يونيو",
+        "المسرح الكبير",
+        "تُفتح الأبواب الساعة ٧:٣٠ مساءً."
+      ],
+      "sha256": "e5973f979fb45b76b449ea3ad97abc9bb494d4a0173925f56f8e49141632c5a6"
+    },
+    {
+      "id": "ru-festival",
+      "lines": [
+        "ЗИМНИЙ ФЕСТИВАЛЬ",
+        "Лёд и звёзды",
+        "Каток «Северное сияние»",
+        "Суббота, 14 декабря",
+        "18:00–21:30 · Вход свободный"
+      ],
+      "sha256": "8f11b76b99e8aa83d90598b4898702353e22064a504fa7d930df2da84de09e4d"
+    },
+    {
+      "id": "zh-CN-lecture",
+      "lines": [
+        "周末读书会",
+        "城市与记忆",
+        "从一张旧地图，读懂一座城。",
+        "6 月 15 日（周六）14:30",
+        "市图书馆 · 三楼报告厅"
+      ],
+      "sha256": "d1afd6384d9974537763e7d4f2002f28813411da6dfbeb5e6ee19e5e7b8d6690"
+    }
+  ]
+}

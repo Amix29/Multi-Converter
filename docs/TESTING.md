@@ -1,6 +1,20 @@
 # Testing Matrix
 
-This document describes the current desktop release test split by platform. The published baseline is V1.0.6 on Windows x64, universal macOS and Linux x64. V1.0.7 is in development with conversion and local `PP-OCRv6_medium` OCR; see `V1_0_7_PLAN.md` for scope and `V1_0_7_VALIDATION.md` for the combined gate. Use this document to avoid false confidence from checks that ran on only one operating system.
+This document describes the current desktop release test split by platform. The published baseline is V1.0.6 on Windows x64, universal macOS and Linux x64. V1.0.7 is in development with conversion and local multilingual OCR; see `V1_0_7_PLAN.md` for scope and `V1_0_7_VALIDATION.md` for the combined gate. Use this document to avoid false confidence from checks that ran on only one operating system.
+
+## Native multilingual OCR
+
+The Windows quality job and the native Linux and macOS jobs run the locked
+Rust unit tests and the latency report contract. These use synthetic data.
+Tests that require private staging run separately with the pinned model and
+library set. See the [worker instructions](../tools/ocr-runtime/native-ensemble/README.md)
+for those tests and the full image corpus.
+
+The typography report records worker initialization, first request and
+per-suite p50, p95 and maximum request times in milliseconds. Failed matches
+stay in the timing distribution. The network monitor, per-page text, block
+and spacing checks remain mandatory. Compare the same host class, CPU thread
+budget, worker digest and fixtures. A fast subset cannot qualify a package.
 
 ## README technology versions
 
@@ -52,6 +66,15 @@ updater key. Never publish a test package or enable this feature for a release.
 The fresh runner receives the package, public test key and updater test host.
 It exercises the actual WebView, offline OCR, conversions, exports and recovery
 of the extracted worker. The Windows job drives the installed WebView2 externally.
+
+On a healthy installation, CI times three checks of the reader, media and
+document resources plus native diagnostics. Each Windows check must finish
+within 5 seconds. Linux and macOS allow a median of 5 seconds and a maximum
+of 15 seconds. Repairs have separate limits in `scripts/package-ci/performance.mjs`.
+
+The OCR import test requires the first image to appear in under 5 seconds
+before extraction starts. The 40-case corpus reports median recognition time
+separately. That median has no pass/fail threshold.
 
 The update fixture uses the checksum-pinned published 1.0.6 install and the
 current Tauri updater in an isolated 1.0.6 host with a loopback feed. It checks
@@ -134,12 +157,13 @@ and native Apple Silicon/Linux x64 conversion jobs automatically. The reusable
 jobs keep their model artifacts scoped by platform so simultaneous calls cannot
 overwrite one another. Manual single-platform dispatch remains available.
 
-Every Windows quality gate tests the freshly compiled native OCR worker
-first. Before packaging, the job stages the SHA-256 verified repair profile,
-restores its committed locks and checks them against the staged files. This
-keeps the installer aligned with the repair index on branch pushes, PR merge
-refs and manual runs. Run `python -B scripts/test-windows-repair-staging.py`
-on Windows to check the plan without downloading or replacing any resources.
+Every platform prepares the OCR reader from the committed profile in
+`tools/ocr-runtime/native-ensemble/releases/`. Run
+`npm run prepare:ocr:release -- --tests` to fetch the published repair archive,
+verify every byte and prepare a private test reader. The same archive feeds the
+installer, automatic repair and `npm run test:ocr:ensemble:repair`, so they
+cannot use different bytes. The Windows gate checks the staged files again
+right before packaging.
 
 The exact installed Windows candidate is checked through its real WebView:
 Home navigation, OCR text, recursive supported-only folder import, four PNG
@@ -498,6 +522,7 @@ npm run test:pdfium-wrapper
 npm run clippy:pdfium-wrapper
 npm run test:ocr:runtime
 npm run test:ocr:corpus
+npm run test:ocr:typography
 npm run build
 npm run tauri:build
 ```
@@ -852,6 +877,193 @@ part of the normal Rust suite. PDFium runtime tests need
 `MULTI_CONVERTER_TEST_PDFIUM_LIBRARY` set to the real platform library. Preview
 OCR fixtures validate UI behavior only and are never runtime evidence.
 
+### Large multilingual PDF exports
+
+Run `npm run test:ocr:large-pdf` with the native FFmpeg, PDFium and OCR
+resources prepared for the host. This exercises the Tauri PDF-to-TXT command
+on Windows x64, macOS arm64 or Linux x64. To test just the comparison logic
+without engines, use `npm run test:ocr:large-pdf -- --self-test`.
+
+The test builds three temporary PDFs of about 23 MiB each from checksummed
+synthetic images. Each interface language has five pages that require OCR.
+Three are scans, one includes a short label, and one includes a selectable
+title long enough to make PDFium mark the page as readable.
+The images account for the file size. PDFium checks the text layer before
+conversion and a second hash of the source verifies that it stayed intact.
+
+| Document | Pages | What the export must preserve |
+|---|---:|---|
+| Mixed | 48 | 24 text pages, 12 scans and 12 pages with both a selectable heading and three lines only present in the image. Six headings are short and six pass the native text threshold. |
+| Searchable | 120 | 96 text pages, six scans including the first and last pages, and 18 scans with an invisible text layer. Each line must appear exactly once. |
+| Scripts | 20 | Four documents and a concert poster per language in Arabic, Russian, Simplified Chinese and Japanese. The mixed pages have Latin headings. |
+
+The first two PDFs cover French, English, Spanish, German, Portuguese and Italian.
+All exports must match every reference page in order, including form feeds,
+line breaks, accents, case, punctuation and spaces. Only Unicode NFC, line
+endings and a leading UTF-8 BOM are normalized. The source language is preserved.
+The three documents are scored independently of the OCR image suite. A good score
+on one document cannot compensate for a missing line on another.
+
+The Windows quality job and reusable native workflow retain
+`test-results/ocr-large-pdf/<platform>.json` even on a mismatch. Look for
+`missingRaster` when a page contains only the selectable heading in the export.
+The regression must fail if a selectable heading hides an image, or if an
+existing text layer appears twice. Rust tests also cover cropped page
+coordinates, a scan beside a label, rectified scans with native captions,
+images painted outside the page bounds, and the difference between a
+single watermark and a searchable scan with an invisible text layer.
+The figure tests preserve the order of a heading, image captions and the
+body even when superscripts interrupt baseline matching. A photo grid
+with empty gutters must not generate a line across unrelated thumbnails.
+The reading-order tests distinguish wrapped paragraphs from tables,
+check both reading directions and keep native and merged pages unchanged.
+
+### Exact OCR text, spacing and layout
+
+Run `npm run test:ocr:typography` with the native worker and models staged.
+The Windows, macOS and Linux jobs use the same 718 checksum-pinned PNGs.
+All pages must pass. A failure in one language cannot be offset by other languages.
+
+**Balanced quality set (250 images)** uses 25 unique documents for each
+interface language (French, English, Spanish, German, Portuguese, Italian,
+Arabic, Russian, Simplified Chinese and Japanese). Each category uses five
+matching layouts with independently written text. The expected reading order
+in a table is one block per cell, row by row. Arabic labels are on the right
+and values on the left. The other nine sets read left to right.
+
+| Category | Five cases per language |
+| --- | --- |
+| Ordinary text | Letters, notices, memos, prose and notes in local scripts |
+| Punctuation and spaces | Local quotations, repeated spaces, tight and wide word spacing, questions and exclamations |
+| Design | Concert poster, travel advert, menu, book cover and workshop flyer |
+| Degraded input | Blur, perspective with uneven lighting, low contrast, JPEG artifacts and rotation |
+| Structured text | Invoice, schedule, contact details, stock list and prices |
+
+These are synthetic layouts. The scan and camera defects are simulated.
+An exact-page score measures the number of entirely correct documents, not
+the percentage of characters read correctly. The 36 regression pages
+below are reported separately to keep the ten language totals comparable.
+
+- **Typography (21)** covers a short message and a two-line document for
+  each interface language and each language in the clean OCR corpus.
+  An additional Spanish page requires both inverted marks in “¡Hola, María!”
+  and “¿Dónde está el café?”.
+- **Design (15)** covers a concert poster, magazine cover, cinema ticket,
+  two-column program, menu, workshop invitation, exhibition poster and
+  receipt, plus posters in Arabic, Russian and Simplified Chinese. These mix large headings, small print, serif, sans serif,
+  monospace, italics, colored backgrounds and illustrations. Read the
+  program across each row. Preserve both double spaces in the order ID.
+  Four more posters use identical French copy, typefaces and artwork.
+  Compare `fr-normal` with `fr-tight` and `fr-wide` for word spacing, and
+  with `fr-tracked` for letter spacing.
+
+**Multilingual stress tests (432 images)** exercise 35 languages in 36
+tracks. Simplified and traditional Chinese have separate references. This
+measures OCR coverage independently of the interface. Each interface language
+has 12 stress tests. The report groups the Simplified Chinese track
+(`zh-Hans`) with the corresponding UI locale (`zh-CN`). Traditional Chinese
+is scored separately.
+
+Every primary language has 40 mandatory pages across the four suites.
+French has four additional spacing controls, English has a table and
+Spanish has an inverted punctuation case. The `primaryLanguages` report
+includes those extra cases. The worker receives a random identifier and a
+temporary copy of each image without the language or layout in its name.
+
+| Writing systems | Tracks |
+| --- | --- |
+| Arabic and Hebrew, read right to left | Arabic, Persian, Urdu, Hebrew |
+| East and Southeast Asian | Simplified Chinese, traditional Chinese, Japanese, Korean, Thai |
+| South Asian | Hindi, Marathi, Nepali, Bengali, Tamil, Telugu, Gujarati, Punjabi (Gurmukhi) |
+| Cyrillic, Greek and Ethiopic | Russian, Ukrainian, Greek, Amharic |
+| Latin | English, French, German, Italian, Portuguese, Spanish, Polish, Turkish, Vietnamese, Indonesian, Malay, Tagalog, Swahili, Hausa, Yoruba |
+
+Each track has eight distinct pages. They cover prose, quotations, mixed
+scripts and codes, an itemized receipt, a poster, dense text, a message
+and a timetable. Receipt cells follow the language's reading direction,
+item then amount on each row. Mixed text must be returned in logical
+Unicode order, including numbers and Latin identifiers. The worker receives
+only the image with an opaque filename, without a language or layout hint.
+
+Four more images repeat the same text under controlled changes. Compare
+the shaded document with the clean one, compressed quotations with the
+original, rotated mixed text with straight lines, and faded dense text
+with its high-contrast counterpart. The report counts exact pairs, losses,
+recoveries and pairs where both reads fail.
+
+Run `npm run test:ocr:world` for just these 432 reads. The report goes to
+`test-results/ocr-world/<platform>.json`. In either run, `world` groups
+failures by language, writing system, reading direction and layout. It
+counts empty pages, incorrect blocks, amounts in their expected cells and
+edit distance in Unicode grapheme clusters, including spaces and newlines.
+These diagnostics never grant partial credit.
+
+The test covers the native OCR worker output before Rust post-processing
+and UI selection. It compares both the page text and the ordered text blocks against
+handwritten references. Only Unicode NFC is applied. Case, punctuation,
+accents, space types, line breaks and block count must match exactly.
+
+The Rust unit test `quality_references_keep_interior_spaces_and_row_order`
+uses the same 250 references to test the next step independently. It sends
+decomposed characters and reversed blocks with staggered cells through
+`normalize_result` and checks the page, document and individual blocks.
+This catches changes to sorting or internal whitespace even when the
+recognizer returns the correct text.
+
+The Rust test `multilingual_references_preserve_logical_cells_and_text`
+also sends all 288 distinct multilingual references through the same
+normalizer in both block orders. For the Arabic, Persian, Hebrew and Urdu
+receipts, the item is on the right and its amount is on the left. A
+separate mixed-page test checks the direction of individual rows, Latin
+codes, local digits and numeric rows without a strong letter.
+
+The report in `test-results/ocr-typography/<platform>.json` includes
+suite totals, the first mismatch per failed page and reference positions
+for missing, extra or substituted spaces and changed line breaks. When
+all other characters match, spacing diagnostics can follow text across
+line breaks. Otherwise they compare only lines at the same position with
+identical non-whitespace characters and report the excluded line count.
+These diagnostics never change the exact comparison. If selectable text
+differs from page text, its spacing is reported separately. The `quality`
+section groups exact pages and page spacing errors by language, category
+and their combination. Each combination must include all five cases.
+These results are separate from the 40-case corpus and its timing metrics.
+
+### Checking a change in OCR precision
+
+Run the full typography suite twice on each host, once with the original
+weights and once with the actual candidate weights. Keep the same detector,
+routing, preprocessing and decoding settings when isolating a reader change.
+Save each report before the next run overwrites it. Record the weight hashes
+and runtime separately so the comparison can be reproduced.
+
+```sh
+node scripts/compare-ocr-quality.mjs ref/windows-x64.json trial/windows-x64.json ref/macos-aarch64.json trial/macos-aarch64.json ref/linux-x64.json trial/linux-x64.json
+```
+
+The comparator checks the image hashes and reference text against the
+repository and scores the reported page text and ordered blocks again.
+It lists every lost and gained page by host. A gain cannot cancel a loss.
+Each candidate must still pass all 718 pages on its own host. This check
+does not attest to the model files loaded by a worker or replace host tests.
+
+Run `node --test scripts/test-ocr-typography-contract.mjs scripts/test-ocr-world-contract.mjs` to check the
+comparator and fixture coverage without running the model. For intentional
+changes, update the reference text first. Regenerate only the affected suite
+on Windows with Playwright Chromium and the fonts named in the generator.
+
+| Reference under `tests/fixtures/ocr/` | Regeneration command |
+| --- | --- |
+| `quality/<language>.json` | `node scripts/prepare-ocr-quality.mjs` |
+| `typography/manifest.json` | `node scripts/prepare-ocr-typography.mjs` |
+| `design/manifest.json` | `node scripts/prepare-ocr-design.mjs` |
+| `world/text/<language>.json` | `node scripts/prepare-ocr-world.mjs` |
+
+Review the rendered text against the original references before committing.
+The quality manifest pins the PNG bytes and the reference text separately.
+Never derive references from recognition results. CI reads the checked-in
+images directly so host fonts do not affect the results.
+
 Minimum automated coverage:
 
 - native-text, scanned and mixed PDFs;
@@ -936,8 +1148,7 @@ The committed V1.0.6 evidence is complete in its historical ledger, with
 and OCR gate is required; previous receipts do not validate current changes.
 
 Build npm run tauri:build:macos on Apple Silicon with target aarch64-apple-darwin.
-The final user installer is Multi-Converter_X.Y.Z_macos-aarch64.dmg, plus the
-identical stable alias Multi-Converter_macos-aarch64.dmg. The updater archive
+The single public macOS installer is `Multi-Converter_macos-aarch64.dmg`. The updater archive
 is Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz with a real .sig, using only
 darwin-aarch64 in latest.json. Intel/universal updater entries must be rejected.
 
@@ -1022,7 +1233,7 @@ npm run tauri:build:linux
 Verify the built release-named AppImage before upload:
 
 ```bash
-npm run verify:linux-appimage -- --version X.Y.Z --appimage Multi-Converter_X.Y.Z_linux-x64.AppImage --signature Multi-Converter_X.Y.Z_linux-x64.AppImage.sig
+npm run verify:linux-appimage -- --version X.Y.Z --appimage Multi-Converter_linux-x64.AppImage --signature Multi-Converter_X.Y.Z_linux-x64.AppImage.sig
 ```
 
 This verification extracts the AppImage without launching the UI, checks the AppDir structure, verifies bundled FFmpeg/ffprobe sidecars, rejects obvious Windows/macOS-only bundled files, rejects foreign-platform FFmpeg/ffprobe sidecars without relying on filename extensions and cryptographically verifies the updater signature against the configured Tauri updater public key.
@@ -1044,22 +1255,21 @@ The manual `Linux Engine Staging` workflow performs that source validation and p
 
 On the persistent `codex/test` branch it is also push-runnable when `MC_ENABLE_LINUX_APPIMAGE=1` and either `MC_LINUX_SIDECAR_RELEASE_TAG` or `MC_LINUX_SIDECAR_STAGING_RUN_ID` provides the sidecars, plus either `MC_LINUX_ENGINE_RELEASE_TAG` or `MC_LINUX_ENGINE_STAGING_RUN_ID` provides the advanced engines. Its push paths include the AppImage verifier, shared ELF parser, shared FFmpeg version contract helper and shared updater signature verifier, so changes to binary-shape, version or signature validation can be tested before publication. The workflow installs the Linux Tauri dependencies, stages the downloaded sidecars through `npm run prepare:linux-sidecars`, stages advanced engines through `npm run prepare:linux-engine-release-assets`, rejects CI placeholders through `npm run test:linux:conversions`, builds the AppImage with updater signing credentials, normalizes release asset names with `npm run prepare:linux-release-artifacts`, verifies the release-named AppImage with `npm run verify:linux-appimage`, and uploads the `linux-release-artifacts` workflow artifact.
 
-`npm run prepare:linux-release-artifacts` rejects AppImage sources that are not x86_64 ELF files and unversioned source names. Normalize from the Tauri-generated versioned AppImage, not from the stable alias. The shared ELF parser is covered by `npm run test:elf` and by the Linux sidecar, AppImage and release-asset tests.
+`npm run prepare:linux-release-artifacts` rejects AppImage sources that are not x86_64 ELF files and unversioned source names. Use the versioned Tauri output as the private build input. The shared ELF parser is covered by `npm run test:elf` and by the Linux sidecar, AppImage and release-asset tests.
 
 The Linux public installer is the x64 AppImage. Release assets must use:
 
-- `Multi-Converter_X.Y.Z_linux-x64.AppImage`
 - `Multi-Converter_linux-x64.AppImage`
 - `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`
 - `Multi-Converter_X.Y.Z_linux-x64.AppImage.sha256`
 
-`latest.json` must include the Tauri updater platform key `linux-x86_64` pointing to the versioned AppImage and using the exact signature content from `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`.
+`latest.json` must include the Tauri updater platform key `linux-x86_64` pointing to `/releases/download/vX.Y.Z/Multi-Converter_linux-x64.AppImage` and using the exact signature content from `Multi-Converter_X.Y.Z_linux-x64.AppImage.sig`.
 
 The macOS DMG Build workflow builds and verifies the Apple Silicon DMG on macos-15 and uploads the exact release-named artifact. The mounted app must declare macOS 15.0. Verification checks the ARM64 deployment target of the app, sidecars, embedded libraries and extracted OCR runtime. A newer SDK is allowed. Native user acceptance remains required before public release.
 
 When Release is started with include_macos=true, macOS DMG verification runs on Apple Silicon before publication. A failed native verification blocks the release job.
 
-The GitHub `Release` workflow first runs a lightweight `release-preflight` job before allocating release runners. For every release, it validates the GitHub release body through `scripts/validate-release-notes.mjs`, the same shared rules used by release asset validation. For Windows-only runs, it rejects accidental macOS DMG and Linux AppImage mentions. For Linux runs, it requires the versioned Linux x64 AppImage name, enabled Linux automatic-update wording and positive Linux AppImage verification wording before publication.
+The GitHub `Release` workflow first runs a lightweight `release-preflight` job before allocating release runners. For every release, it validates the GitHub release body through `scripts/validate-release-notes.mjs`, the same shared rules used by release asset validation. For Windows-only runs, it rejects accidental macOS DMG and Linux AppImage mentions. For Linux runs, it requires the exact unversioned Linux x64 AppImage name, enabled Linux automatic-update wording and positive Linux AppImage verification wording before publication.
 
 For macOS or Linux publication of the current baseline, the same preflight also runs:
 
@@ -1161,8 +1371,7 @@ success conclusion and exact head commit before use.
 The macOS conversion and DMG workflows require the ARM OCR archive and one
 shared model copy. The Linux AppImage workflow requires only Linux x64. They
 run the OCR corpus with active-network process observation, package verification
-and two launch smokes. Internal Phase 8 artifacts intentionally omit public
-stable aliases; Phase 9 creates aliases only in the final clean release folder.
+and two launch smokes. Keep exactly one installer per platform in staged release artifacts and in the final release folder. Only private build inputs may retain versioned installer names.
 CI evidence can close Phase 8 for sequencing, but it does not replace the
 clean-machine Gatekeeper, native picker/drop or final downloaded-package
 receipts required for publication.

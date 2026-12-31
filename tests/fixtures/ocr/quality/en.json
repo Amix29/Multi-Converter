@@ -1,0 +1,37 @@
+{
+  "classic": [
+    ["Zoë left her scarf at the café.", "Look for a blue silk square."],
+    ["The ferry is due at half past six.", "Watch for the white flag on the quay."],
+    ["Please file André's résumé today.", "The office closes early on Fridays."],
+    ["Fresh peaches are back in season.", "Ask for a slice of crème brûlée."],
+    ["A fox slipped through the hedge.", "Its footprints led to the old mill."]
+  ],
+  "punctuation": [
+    ["“Wait here,” said Nell. “I’ll be back.”", "Was that the last train?"],
+    ["Batch  403  0091", "Shelf B  Drawer 17"],
+    ["We met by the end of the pier.", "A small boat lay in the sun."],
+    ["Take one step at a time.", "Keep both feet on the path."],
+    ["Isn't this Mae’s raincoat?", "Yes, it’s hers!"]
+  ],
+  "design": [
+    ["After Midnight", "Jazz in the courtyard", "Friday at 9 pm"],
+    ["Salt and Sky", "Walk the western headland", "Meet at the old lighthouse"],
+    ["Morning Table", "Warm bread and cherry jam", "Breakfast until eleven"],
+    ["The Paper Boat", "A story by Ida Vale", "Read the opening chapter"],
+    ["Ink on Wood", "Carve your first stamp", "All tools provided"]
+  ],
+  "difficult": [
+    ["The parcel arrived on Tuesday.", "A signature is required."],
+    ["The east entrance is closed.", "Please use the garden gate."],
+    ["Two tickets remain unclaimed.", "Collect them before noon."],
+    ["Save the draft as a PDF.", "Attach the signed cover sheet."],
+    ["The tide turns at 7:15 am.", "Return before the path floods."]
+  ],
+  "structured": [
+    ["Studio invoice", "Sketchbook", "$12.50", "Ink refill", "$4.25", "Total", "$16.75"],
+    ["Ferry departures", "North Wharf", "07:45", "Pebble Island", "09:10", "Home Port", "11:30"],
+    ["Mailing address", "Recipient", "Ivy Quill", "Street", "8 Pebble Way", "Town", "Wrenford"],
+    ["Supplies on hand", "Brass clips", "48", "Map tubes", "12", "Archive boxes", "6"],
+    ["Lunch menu", "Onion soup", "£4.50", "Herb omelette", "£7.25", "Pear tart", "£3.80"]
+  ]
+}

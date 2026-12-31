@@ -7,6 +7,8 @@ import { fileHash } from "./lib/direct-engine-resources.mjs";
 import { readOfficeProfile, validateOcrProfileMarker } from "./lib/windows-engine-profile.mjs";
 import { nsisBinaryExpectation } from "./lib/tauri-bundle-binary.mjs";
 import { nativeOcrRoot, verifyNativeOcr } from "./lib/native-ocr-profile.mjs";
+import { checkEmbeddedProfile, checkEnsembleFolder, releaseProfile } from "./lib/ocr-ensemble-package.mjs";
+import { selectRelease } from "./lib/ocr-release-archive.mjs";
 
 // Decode the exact installer into a hash consumer, never an installed tree.
 const argument = name => process.argv[process.argv.indexOf(name) + 1];
@@ -14,35 +16,55 @@ if (!process.argv.includes("--installer")) throw Error("Usage: --installer <setu
 const installer = path.resolve(argument("--installer"));
 const sevenZip = process.env.MULTI_CONVERTER_7ZIP ?? path.join(process.env.ProgramFiles ?? "C:/Program Files", "7-Zip/7z.exe");
 const profile = await readOfficeProfile(process.cwd());
-const ocrProfile = await verifyNativeOcr();
-const lock = JSON.parse(await fs.readFile("src-tauri/ocr-runtime-lock.json", "utf8"));
-const selected = lock.platformSelections.find(item => item.platform === "windows-x64");
+selectRelease("windows-x64");
+const release = releaseProfile("windows-x64");
+const ocrProfile = release ? null : await verifyNativeOcr();
+const lock = release ? null : JSON.parse(await fs.readFile("src-tauri/ocr-runtime-lock.json", "utf8"));
+const selected = lock?.platformSelections.find(item => item.platform === "windows-x64");
 const officePrefix = "engines/libreoffice/compatible/";
 const expected = new Map();
 const direct = nativeOcrRoot;
 
-for (const [folder, prefix, manifestName, artifact] of [
-  [`${direct}/models`, "ocr/native-v1/models/", "models-lock.json", ocrProfile.modelArtifact],
-  [`${direct}/runtime/windows-x64`, "ocr/native-v1/runtime/windows-x64/", "runtime-manifest.json", ocrProfile.artifact],
-]) {
-  const manifest = JSON.parse(await fs.readFile(path.join(folder, manifestName), "utf8"));
-  if (manifestName === "runtime-manifest.json") validateOcrProfileMarker(manifest, ocrProfile);
-  for (const key of ["fileCount", "totalBytes", "aggregateSha256"]) if (manifest[key] !== artifact[key]) throw Error("Packaged manifest metadata differs from embedded expectation");
-  const hash = createHash("sha256");
-  for (const entry of manifest.files) {
-    hash.update(`${entry.path}\0${entry.bytes}\0${entry.sha256}\n`);
-    expected.set(prefix + entry.path, { bytes: entry.bytes, sha256: entry.sha256 });
+if (release) {
+  const stage = path.resolve("src-tauri/bundled-engine-profiles/windows-x64/ensemble");
+  checkEnsembleFolder(stage, release);
+  // Use the verified stage for the exact notice inventory. Worker and
+  // model bytes in the decoded NSIS stream must match the release pins.
+  await addTree(path.join(stage, "legal"), "ocr/ensemble/legal/");
+  for (const [name, pin] of Object.entries(release.profile.files)) {
+    if (name === "mc-ocr-ensemble.exe" || name.startsWith("models/")) {
+      expected.set("ocr/ensemble/" + name, pin);
+    }
   }
-  if (manifest.files.length !== artifact.fileCount || hash.digest("hex") !== artifact.aggregateSha256) throw Error("Manifest differs from embedded OCR lock");
-  await addFile(path.join(folder, manifestName), prefix + manifestName);
+} else await expectLegacyOcr();
+
+async function expectLegacyOcr() {
+  for (const [folder, prefix, manifestName, artifact] of [
+    [`${direct}/models`, "ocr/native-v1/models/", "models-lock.json", ocrProfile.modelArtifact],
+    [`${direct}/runtime/windows-x64`, "ocr/native-v1/runtime/windows-x64/", "runtime-manifest.json", ocrProfile.artifact],
+  ]) {
+    const manifest = JSON.parse(await fs.readFile(path.join(folder, manifestName), "utf8"));
+    if (manifestName === "runtime-manifest.json") validateOcrProfileMarker(manifest, ocrProfile);
+    for (const key of ["fileCount", "totalBytes", "aggregateSha256"]) if (manifest[key] !== artifact[key]) throw Error("Packaged manifest metadata differs from embedded expectation");
+    const hash = createHash("sha256");
+    for (const entry of manifest.files) {
+      hash.update(`${entry.path}\0${entry.bytes}\0${entry.sha256}\n`);
+      expected.set(prefix + entry.path, { bytes: entry.bytes, sha256: entry.sha256 });
+    }
+    if (manifest.files.length !== artifact.fileCount || hash.digest("hex") !== artifact.aggregateSha256) throw Error("Manifest differs from embedded OCR lock");
+    await addFile(path.join(folder, manifestName), prefix + manifestName);
+  }
+  await addTree("src-tauri/ocr-resources/licenses", "ocr/licenses/");
+  await addFile("src-tauri/ocr-resources/README.md", "ocr/README.md");
 }
+
 for (const engine of ["pdfium", "pandoc", "libvips"]) await addTree(`src-tauri/bundled-engines/${engine}`, `engines/${engine}/`);
-await addTree("src-tauri/ocr-resources/licenses", "ocr/licenses/");
-await addFile("src-tauri/ocr-resources/README.md", "ocr/README.md");
 await addFile("LICENSE", "licenses/LICENSE.txt");
 await addFile("NOTICE", "licenses/NOTICE.txt");
 for (const tool of ["ffmpeg", "ffprobe"]) await addFile(`src-tauri/binaries/${tool}-x86_64-pc-windows-msvc.exe`, `${tool}.exe`);
-const applicationBinary = nsisBinaryExpectation(await fs.readFile(path.join(path.dirname(installer), "../../multi-converter.exe")));
+const sourceBinary = await fs.readFile(path.join(path.dirname(installer), "../../multi-converter.exe"));
+if (release) checkEmbeddedProfile(sourceBinary, release);
+const applicationBinary = nsisBinaryExpectation(sourceBinary);
 expected.set("multi-converter.exe", applicationBinary);
 
 const listing = execFileSync(sevenZip, ["l", "-slt", installer], { encoding: "utf8", windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
@@ -56,6 +78,11 @@ const entries = listing.split(/\r?\n----------\r?\n/)[1]?.split(/\r?\n\r?\n/).fi
 if (entries.some(item => item.name === "ocr/runtime/windows-x64.zip" || item.name?.startsWith("engine-archives/"))) throw Error("Nested engine ZIP unexpectedly shipped");
 if (entries.some(item => /^(engines|ocr|licenses)\//.test(item.name) && !expected.has(item.name) && !item.name.startsWith(officePrefix))) throw Error("Unexpected packaged engine/OCR resource");
 const resources = entries.filter(item => expected.has(item.name) || item.name?.startsWith(officePrefix));
+const ocrEntries = entries.filter(item => /^ocr\//i.test(item.name));
+if (ocrEntries.some(item => !expected.has(item.name)) ||
+  new Set(ocrEntries.map(item => item.name.toLowerCase())).size !== ocrEntries.length) {
+  throw Error("Unexpected or duplicate packaged OCR resource");
+}
 if (resources.filter(item => item.name.startsWith(officePrefix)).length !== profile.expectedLibreOffice.files) throw Error("Incorrect Office membership");
 const present = new Set(resources.map(item => item.name));
 for (const name of expected.keys()) if (!present.has(name)) throw Error(`Missing packaged file: ${name}`);
@@ -68,7 +95,7 @@ for (const entry of resources) {
 const listFile = path.join(os.tmpdir(), `mc-setup-hash-${process.pid}.txt`);
 await fs.writeFile(listFile, resources.map(item => item.name.replaceAll("/", "\\")).join("\n"), "utf8");
 const office = [];
-const originalModels = JSON.parse(await fs.readFile("tools/ocr-runtime/native-worker/model-sources.json", "utf8"));
+const originalModels = release ? [] : JSON.parse(await fs.readFile("tools/ocr-runtime/native-worker/model-sources.json", "utf8"));
 const modelSources = new Map(originalModels.map(model => {
   const file = model.files.find(file => file.rfilename === "inference.onnx");
   return [`ocr/native-v1/models/${model.id}/inference.onnx`, { id: model.id, bytes: file.size, sha256: file.lfs.sha256 }];
@@ -110,7 +137,9 @@ if (aggregate.digest("hex") !== profile.expectedLibreOffice.aggregateSha256) thr
 const report = { date: new Date().toISOString(), installerBytes: (await fs.stat(installer)).size,
   installerSha256: await fileHash(installer), verifiedResourceFiles: index, verifiedResourceBytes: total,
   compression: "solid LZMA, 128 MiB dictionary", applicationBinary, office: profile.expectedLibreOffice,
-  ocr: { runtime: ocrProfile.artifact, originalRuntime: selected.artifact, models: ocrProfile.modelArtifact,
+  ocr: release ? { profile: "ensemble", sha256: release.sha256, verifiedResourceFiles: ocrEntries.length,
+    descriptorOffset: sourceBinary.indexOf(release.bytes), descriptorBytes: release.bytes.length }
+    : { runtime: ocrProfile.artifact, originalRuntime: selected.artifact, models: ocrProfile.modelArtifact,
     originalModels: lock.modelArtifact, encoding: "byte-shuffle4-v1", restoredModels },
   validation: "Every application/engine/OCR/model/notice file decoded into SHA-256 consumers and matched to source hashes or pinned aggregate; no engine tree extracted",
   limits: "Does not install or launch the graphical application; updater signature verified separately" };

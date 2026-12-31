@@ -1,0 +1,42 @@
+{
+  "document": [
+    "La cigüeña volvió al campanario.",
+    "Aún se ven ramas junto al nido.",
+    "El balcón seguirá cerrado hasta mayo."
+  ],
+  "quotes": [
+    "«¿Quién dejó la brújula aquí?»",
+    "«¡Creí que la llevabas tú!»"
+  ],
+  "mixed": [
+    "Tu envío lleva el código PK-409.",
+    "Guarda el recibo hasta el miércoles."
+  ],
+  "receipt": [
+    "Piña madura",
+    "2,75 €",
+    "Puré de tomate",
+    "1,89 €",
+    "Aceitunas",
+    "3,20 €"
+  ],
+  "poster": [
+    "SUEÑOS DE BARRO",
+    "Taller de cerámica junto al río",
+    "Trae un delantal y mucha imaginación."
+  ],
+  "dense": [
+    "Al caer la tarde sonó el acordeón.",
+    "El niño guardó el lápiz en el cajón",
+    "y salió al patio sin hacer ruido.",
+    "Bajo la higuera ya bailaba su abuela."
+  ],
+  "message": [
+    "Andén 6  Vía 2",
+    "¡Avísame en cuanto llegues!"
+  ],
+  "transit": [
+    "El tranvía de las 08:35 va al centro.",
+    "Bájate después del túnel."
+  ]
+}

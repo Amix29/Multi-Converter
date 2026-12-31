@@ -2,6 +2,8 @@ mod contracts;
 mod normalize;
 pub(crate) mod pdf;
 mod pdf_image;
+mod pdf_layout;
+mod pdf_mixed;
 mod pdf_selection;
 pub mod preview;
 pub(crate) mod runtime;
@@ -13,12 +15,16 @@ mod worker_platform;
 
 pub use contracts::{OcrDocumentResultV1, OcrRuntimeInfoV1};
 pub use supervisor::OcrState;
+#[cfg(all(test, debug_assertions))]
+pub(crate) use supervisor::tests::check_native_reader;
 
 use tauri::{AppHandle, State};
 
 #[tauri::command]
-pub fn get_ocr_runtime_info(app: AppHandle) -> Result<OcrRuntimeInfoV1, String> {
-    runtime::runtime_info(&app)
+pub async fn get_ocr_runtime_info(app: AppHandle) -> Result<OcrRuntimeInfoV1, String> {
+    tauri::async_runtime::spawn_blocking(move || runtime::runtime_info(&app))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

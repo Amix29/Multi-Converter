@@ -59,3 +59,56 @@ test("image imports, OCR cancellation and media analysis do not wait for Office"
   });
   expect(invoke).not.toHaveBeenCalledWith("recognize_image", expect.anything());
 });
+
+test("a slow OCR download never blocks video analysis, conversion or concurrent checks", async () => {
+  const slow = deferred();
+  const called: string[] = [];
+  invoke.mockClear();
+  invoke.mockImplementation(async (name: string, args) => {
+    if (name === "repair_resources") {
+      called.push(args.scope);
+      if (args.scope === "reader") await slow.pending;
+      return { selectiveRepair: true, downloadedBytes: args.scope === "reader" ? 11 : 0 };
+    }
+    if (name === "bootstrap_dependencies") return { checks: [] };
+    if (name === "describe_paths") return { files: ["video"] };
+    if (name === "start_conversion") return { outputPath: "out/movie.mp4" };
+    throw new Error("Unexpected native operation " + name);
+  });
+  const api = createTauriApi();
+  const checks = [api.bootstrapDependencies(), api.bootstrapDependencies()];
+  try {
+    expect(called.sort()).toEqual(["documents","media","reader"]);
+    await expect(api.describePaths(["movie.mov"])).resolves.toMatchObject({ files: ["video"] });
+    await expect(api.convert({
+      id: "movie", inputPath: "movie.mov", targetFormat: "mp4", outputDir: "out",
+    })).resolves.toMatchObject({ outputPath: "out/movie.mp4" });
+    expect(invoke).not.toHaveBeenCalledWith("bootstrap_dependencies");
+  } finally {
+    slow.done();
+  }
+  for (const result of await Promise.all(checks)) expect(result.downloadedBytes).toBe(11);
+});
+
+test("a failed document check cannot clear the OCR barrier before it settles", async () => {
+  const slow = deferred();
+  invoke.mockClear();
+  invoke.mockImplementation(async (name: string, args) => {
+    if (name !== "repair_resources") throw Error("Unexpected " + name);
+    if (args.scope === "documents") throw Error("Office");
+    if (args.scope === "reader") await slow.pending;
+    return { selectiveRepair: true };
+  });
+  const api = createTauriApi();
+  const checked = expect(api.bootstrapDependencies()).rejects.toThrow("Office");
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const job = expect(api.recognizeImage("image.png", "one")).rejects.toThrow("Canceled");
+  try {
+    expect(await api.cancelOcr("one")).toBe(true);
+    await job;
+    expect(invoke).not.toHaveBeenCalledWith("recognize_image", expect.anything());
+  } finally {
+    slow.done();
+  }
+  await checked;
+});

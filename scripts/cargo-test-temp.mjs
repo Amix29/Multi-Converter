@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { developmentMarker } from "./lib/ocr-ensemble-bundle.mjs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -7,6 +8,7 @@ const args = process.argv.slice(2);
 const targetName = process.env.MULTI_CONVERTER_CARGO_TARGET_NAME ?? "mc-cargo-target-tests";
 const env = {
   ...process.env,
+  MULTI_CONVERTER_OCR_ENSEMBLE_DEV: developmentMarker(),
   CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR ?? path.join(os.tmpdir(), targetName),
 };
 // Unit/conversion tests resolve the real engines from the source staging tree;

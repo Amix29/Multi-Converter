@@ -8,7 +8,6 @@ import process from "node:process";
 export function createReleaseAssetTestTools({
   linuxAppImage,
   linuxAppImageSignature,
-  macosDmg,
   macosUpdaterArchive,
   macosUpdaterSignature,
   root,
@@ -24,20 +23,19 @@ export function createReleaseAssetTestTools({
 }) {
   function writeWindowsAssets(dir, releaseNotes = windowsNotes, options = {}) {
     const installerBytes = Buffer.from("fake installer\n", "utf8");
-    const installerPath = path.join(dir, versionedInstaller);
+    const installerPath = path.join(dir, stableInstaller);
     const signaturePath = path.join(dir, `${versionedInstaller}.sig`);
     fs.writeFileSync(installerPath, installerBytes);
-    fs.writeFileSync(path.join(dir, stableInstaller), installerBytes);
     signUpdaterFixture(installerPath, signaturePath);
     const signature = fs.readFileSync(signaturePath, "utf8").trim();
     const platforms = {
       "windows-x86_64": {
         signature,
-        url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${versionedInstaller}`,
+        url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${stableInstaller}`,
       },
       "windows-x86_64-nsis": {
         signature,
-        url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${versionedInstaller}`,
+        url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${stableInstaller}`,
       },
     };
     if (options.includeDarwinUpdater) {
@@ -62,10 +60,10 @@ export function createReleaseAssetTestTools({
       const linuxSignature = fs.readFileSync(path.join(dir, linuxAppImageSignature), "utf8").trim();
       platforms["linux-x86_64"] = {
         signature: linuxSignature,
-        url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${linuxAppImage}`,
+        url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${stableLinuxAppImage}`,
       };
     }
-    fs.writeFileSync(path.join(dir, `${versionedInstaller}.sha256`), `${sha256(installerBytes)}  ${versionedInstaller}`);
+    fs.writeFileSync(path.join(dir, `${versionedInstaller}.sha256`), `${sha256(installerBytes)}  ${stableInstaller}`);
     fs.writeFileSync(
       path.join(dir, "latest.json"),
       `${JSON.stringify(
@@ -84,7 +82,6 @@ export function createReleaseAssetTestTools({
   function writeMacosAssets(dir) {
     const dmgBytes = Buffer.from("fake dmg\n", "utf8");
     const updaterBytes = Buffer.from("fake macos updater archive\n", "utf8");
-    fs.writeFileSync(path.join(dir, macosDmg), dmgBytes);
     fs.writeFileSync(path.join(dir, stableMacosDmg), dmgBytes);
     const updaterPath = path.join(dir, macosUpdaterArchive);
     fs.writeFileSync(updaterPath, updaterBytes);
@@ -93,11 +90,10 @@ export function createReleaseAssetTestTools({
 
   function writeLinuxAssets(dir) {
     const appImageBytes = fakeX86_64Elf("fake linux appimage\n");
-    const appImagePath = path.join(dir, linuxAppImage);
+    const appImagePath = path.join(dir, stableLinuxAppImage);
     fs.writeFileSync(appImagePath, appImageBytes);
-    fs.writeFileSync(path.join(dir, stableLinuxAppImage), appImageBytes);
     signUpdaterFixture(appImagePath, path.join(dir, linuxAppImageSignature));
-    fs.writeFileSync(path.join(dir, `${linuxAppImage}.sha256`), `${sha256(appImageBytes)}  ${linuxAppImage}`);
+    fs.writeFileSync(path.join(dir, `${linuxAppImage}.sha256`), `${sha256(appImageBytes)}  ${stableLinuxAppImage}`);
   }
 
   function writeLinuxLatest(dir, releaseNotes, options = {}) {
@@ -112,7 +108,7 @@ export function createReleaseAssetTestTools({
           platforms: {
             "linux-x86_64": {
               signature,
-              url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${linuxAppImage}`,
+              url: `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${stableLinuxAppImage}`,
             },
           },
         },
@@ -137,13 +133,13 @@ export function createReleaseAssetTestTools({
       signing.updaterSignatureVerifierPath,
       ...(platform === "all" || platform === "macos" || platform === "desktop" ? [
         "--macos-dmg-sha256",
-        sha256(fs.readFileSync(path.join(dir, macosDmg))),
+        sha256(fs.readFileSync(path.join(dir, stableMacosDmg))),
         "--macos-updater-sha256",
         sha256(fs.readFileSync(path.join(dir, macosUpdaterArchive))),
       ] : []),
       ...(platform === "linux" || platform === "windows-linux" || platform === "desktop" ? [
         "--linux-appimage-sha256",
-        sha256(fs.readFileSync(path.join(dir, linuxAppImage))),
+        sha256(fs.readFileSync(path.join(dir, stableLinuxAppImage))),
       ] : []),
     ], {
       cwd: root,
@@ -168,7 +164,7 @@ export function createReleaseAssetTestTools({
       "--updater-signature-verifier",
       signing.updaterSignatureVerifierPath,
     ];
-    const dmgPath = path.join(dir, macosDmg);
+    const dmgPath = path.join(dir, stableMacosDmg);
     if (fs.existsSync(dmgPath)) {
       args.push("--macos-dmg-sha256", sha256(fs.readFileSync(dmgPath)));
     }
@@ -176,7 +172,7 @@ export function createReleaseAssetTestTools({
     if (fs.existsSync(updaterPath)) {
       args.push("--macos-updater-sha256", sha256(fs.readFileSync(updaterPath)));
     }
-    const linuxAppImagePath = path.join(dir, linuxAppImage);
+    const linuxAppImagePath = path.join(dir, stableLinuxAppImage);
     if (fs.existsSync(linuxAppImagePath)) {
       args.push("--linux-appimage-sha256", sha256(fs.readFileSync(linuxAppImagePath)));
     }
@@ -252,8 +248,8 @@ export function createReleaseAssetTestTools({
     signUpdaterFixture(installerPath, path.join(dir, `${versionedInstaller}.sig`));
   }
 
-  function runPrepare(bundleDir, outDir, releaseNotes, macosDmg, macosUpdaterArchivePath, macosUpdaterSignaturePath) {
-    const result = runPrepareProcess(bundleDir, outDir, releaseNotes, macosDmg, macosUpdaterArchivePath, macosUpdaterSignaturePath);
+  function runPrepare(...args) {
+    const result = runPrepareProcess(...args);
     assert.equal(result.status, 0, result.stderr || result.stdout);
   }
 
@@ -386,6 +382,9 @@ export function createReleaseAssetTestTools({
       windowsHide: true,
     });
     assert.equal(result.status, 0, result.stderr || result.stdout);
+    // Tauri signs the file contents and emits "<input>.sig". The public
+    // sidecar keeps the version even when the download basename omits it.
+    if (signaturePath !== filePath + ".sig") fs.renameSync(filePath + ".sig", signaturePath);
     assert.ok(fs.existsSync(signaturePath), `Missing generated signature: ${signaturePath}`);
   }
 

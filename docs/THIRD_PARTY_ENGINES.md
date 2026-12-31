@@ -51,7 +51,15 @@ For bundled FFmpeg/ffprobe binaries, the same rule applies even though they are 
 | libvips | Advanced bundled | LGPL-2.1-or-later, with many image codec dependencies that may carry separate terms. | Include libvips license and notices for all bundled DLLs/codecs. |
 | 7-Zip | Future archive engine | LGPL with additional unRAR restriction if RAR support is included. | Document 7-Zip usage, link to source, and avoid implying RAR creation support unless explicitly verified. |
 
-## V1.0.7 OCR development engine
+## V1.0.7 OCR engine
+
+The desktop app ships the [native ensemble](../tools/ocr-runtime/native-ensemble/README.md):
+the project worker, its models and their notices. ONNX Runtime and Tesseract
+libraries are not redistributed. The app fetches the official wheel members
+from PyPI and checks them before use. See [runtime files](OCR_ENSEMBLE_RUNTIME.md)
+and [model origins](OCR_ENSEMBLE_WEIGHTS.md).
+
+## Retired V1.0.7 OCR development engine
 
 The Phase 3 worktree prepares `PP-OCRv6_medium` with PaddlePaddle 3.3.1,
 PaddleOCR 3.7.0, PaddleX 3.7.0 and ONNX Runtime 1.26.0. Five official model

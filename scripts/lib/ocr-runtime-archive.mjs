@@ -10,6 +10,7 @@ export function ocrRuntimeArchivePath(root, platform) {
 
 export function ocrRuntimeLibraryEnvironment(workerPath) {
   if (process.platform !== "linux") return {};
+  if (path.basename(workerPath) === "mc-ocr-ensemble") return { LD_LIBRARY_PATH: undefined };
   const internal = path.join(path.dirname(workerPath), "_internal");
   return { LD_LIBRARY_PATH: [path.join(internal, "paddle", "libs"), internal].join(path.delimiter) };
 }

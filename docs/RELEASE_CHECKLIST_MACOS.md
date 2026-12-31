@@ -1,5 +1,30 @@
 # macOS Apple Silicon DMG Release Checklist
 
+## Finder presentation
+
+For local builds and DMG verification, activate a Python 3.12 virtual environment and run
+`python3 -m pip install --only-binary=:all: --require-hashes -r scripts/macos-dmg-requirements.txt`.
+Tauri builds the signed app and updater archive. The wrapper uses dmgbuild to place
+the untouched app and the Applications shortcut in a Finder icon view, even on headless runners.
+The installer background is rendered at 1× and 2× with the macOS SDK.
+
+To regenerate the Mac icon after changing the artwork, run on macOS
+
+```sh
+art=$(mktemp -d)
+swift scripts/macos-installer.swift "$art"
+iconutil -c icns "$art/Multi-Converter.iconset" -o src-tauri/icons/icon.icns
+cp "$art/Multi-Converter.iconset/icon_512x512.png" src-tauri/icons/macos.png
+npm run test:macos-packaging
+```
+
+Open the verified DMG in Finder. Check that the arrow points from the app to
+Applications, both labels fit, and the instruction and slogan are legible.
+Launch the installed copy. Compare Finder, Spotlight, the running Dock icon,
+the app header and the file drop area in both light and dark themes.
+
+## Supported platforms
+
 Applies to V1.0.7 and later, following the maintainer decision of 2026-10-30.
 Windows x64 and Linux x64 remain supported. V1.0.6 established the published macOS baseline
 as a universal Intel + Apple Silicon DMG. V1.0.7 must restage and revalidate
@@ -7,7 +32,7 @@ all Mac engines as ARM packages; those historical universal assets are not ARM e
 
 ## V1.0.7 Feature Gate
 
-Multi-Converter contains conversion and local PP-OCRv6_medium OCR. Document and
+Multi-Converter contains conversion and local multilingual OCR. Document and
 PDF editors are cancelled. Validate conversion, PDF native-text extraction,
 scanned/mixed PDF OCR and copying image text. No model download during use,
 cloud inference or document editing may return through packaging changes.
@@ -16,7 +41,7 @@ cloud inference or document editing may return through packaging changes.
 
 - Build on an Apple Silicon Mac with target aarch64-apple-darwin.
 - Use src-tauri/tauri.macos.conf.json and native arm64 sidecars/engines.
-- Ship Multi-Converter_X.Y.Z_macos-aarch64.dmg and identical stable alias Multi-Converter_macos-aarch64.dmg.
+- Publish a single installer named `Multi-Converter_macos-aarch64.dmg`. Keep versioned build outputs private.
 - Ship Multi-Converter_X.Y.Z_macos-aarch64.app.tar.gz and its .sig from the same build.
 - latest.json includes darwin-aarch64 only for Mac. Reject darwin-x86_64 and darwin-universal.
 - Use ad-hoc signing unless Apple Developer ID credentials are configured. Updater signatures do not establish Apple signing or notarization.

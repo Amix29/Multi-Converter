@@ -1,4 +1,4 @@
-//! Remove only byte-identical, superseded files from the pinned Office distribution.
+//! Remove only byte-identical, superseded files from pinned distributions.
 use super::same_installed_file;
 use std::collections::BTreeSet;
 use std::fs::{self, OpenOptions};
@@ -73,6 +73,46 @@ fn retire_one(path: &Path, size: u64, expected: &str) -> bool {
     }
     // FileDispositionInfo acts on the exact file we read, with no path re-open.
     unsafe { SetFileInformationByHandle(file.as_raw_handle(), 4, &1, 1) != 0 }
+}
+
+// An in-place NSIS upgrade copies the new worker over the old one. Its
+// versioned Rust notices otherwise remain inside the strictly verified tree.
+// Both pinned serde_json versions shipped these exact notice bytes.
+pub(super) fn retire_ocr_notices(root: &Path) {
+    const RUNTIME: &str = "ocr/native-v1/runtime/windows-x64";
+    const NOTICES: [(&str, u64, &str); 2] = [
+        (
+            "LICENSE-APACHE",
+            9723,
+            "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+        ),
+        (
+            "LICENSE-MIT",
+            1023,
+            "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+        ),
+    ];
+    let packaged = |name: &str| {
+        super::MANIFEST
+            .lines()
+            .any(|p| p.eq_ignore_ascii_case(name))
+    };
+    if !packaged(&format!("{RUNTIME}/runtime-manifest.json")) {
+        return;
+    }
+    for version in ["1.0.154", "1.0.157"] {
+        let relative = format!("{RUNTIME}/licenses/rust/serde_json-{version}");
+        let dir = root.join(relative.replace('/', "\\"));
+        let mut removed = false;
+        for (name, size, hash) in NOTICES {
+            if !packaged(&format!("{relative}/{name}")) {
+                removed |= retire_one(&dir.join(name), size, hash);
+            }
+        }
+        if removed && dir.canonicalize().is_ok_and(|p| p == dir) {
+            let _ = fs::remove_dir(dir); // Only when empty. Never recurse.
+        }
+    }
 }
 
 pub(super) fn retire(root: &Path) {

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import os from "node:os";
+import { ensembleBundle } from "./ocr-ensemble-bundle.mjs";
 import path from "node:path";
 
 // NSIS File still encounters MAX_PATH in long worktree paths. A short junction
@@ -23,7 +24,9 @@ export function bundleWindows(invoke, env) {
         "bundled-engine-profiles/windows-x64/v3/libreoffice/": null,
         "bundled-engine-profiles/windows-x64/native-system/ocr/": null,
         [path.relative(source, path.join(alias, "libreoffice"))]: "engines/libreoffice/compatible/",
-        [path.relative(source, path.join(nativeAlias, "ocr"))]: "ocr/native-v1/",
+        ...(ensembleBundle("windows-x64",env) ?? {
+          [path.relative(source, path.join(nativeAlias, "ocr"))]: "ocr/native-v1/",
+        }),
       },
     } }));
     return invoke(["bundle", "--bundles", "nsis", "--config", config]);

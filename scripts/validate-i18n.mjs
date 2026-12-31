@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const i18nDir = join(root, "src", "i18n");
-const languages = ["fr", "en", "es", "de", "pt", "it"];
+const languages = readdirSync(i18nDir).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5));
 
 const dictionaries = Object.fromEntries(
   languages.map((language) => [language, JSON.parse(readFileSync(join(i18nDir, `${language}.json`), "utf8"))]),
@@ -14,7 +14,12 @@ const base = dictionaries.fr;
 const baseKeys = Object.keys(base).sort();
 const errors = [];
 
+for (const key of baseKeys.filter(key => key.startsWith("language."))) {
+  if (!languages.includes(key.slice("language.".length))) errors.push(`Missing dictionary for "${key}"`);
+}
+
 for (const language of languages) {
+  if (!baseKeys.includes(`language.${language}`)) errors.push(`Missing language label for "${language}"`);
   const dictionary = dictionaries[language];
   const keys = Object.keys(dictionary).sort();
   const missing = baseKeys.filter((key) => !(key in dictionary));
@@ -31,6 +36,7 @@ for (const language of languages) {
       continue;
     }
 
+    if (value.startsWith("[TODO ")) errors.push(`${language}: untranslated key "${key}"`);
     const expected = placeholders(base[key]);
     const actual = placeholders(value);
     for (const name of expected.filter((item) => !actual.includes(item))) {

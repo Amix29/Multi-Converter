@@ -1,0 +1,37 @@
+{
+  "classic": [
+    ["À l’aube, Zoé a quitté le port.", "Les voiliers rentraient déjà."],
+    ["Le chœur répète à huis clos.", "Anaïs jouera de la flûte traversière."],
+    ["François a reçu trois échantillons.", "Le tissu écru plaît à sa sœur."],
+    ["Noël approche à grands pas.", "La bûche aux poires est prête."],
+    ["Élodie connaît ce sentier côtier.", "Il mène aux îles à marée basse."]
+  ],
+  "punctuation": [
+    ["Léa sourit : « Quelle surprise ! »", "« On y retourne demain ? »"],
+    ["Dossier  0827  54", "Bâtiment B  Étage 2  Porte 17"],
+    ["Il ne reste que dix minutes.", "On se voit au bout du quai."],
+    ["Une lampe dans la nuit", "Un feu de bois sur la plage"],
+    ["N'est-ce pas l’heure du départ ?", "Oui, j’arrive… Attends-moi !"]
+  ],
+  "design": [
+    ["Échos du soir", "Quatuor à cordes", "Vendredi à 20 h 30"],
+    ["Cap sur l’île", "Escapade en voilier", "Départ du vieux port à 9 h"],
+    ["Côté jardin", "Brunch sous la tonnelle", "Tartes salées et jus pressés"],
+    ["La clé des bois", "Un roman de Maëlle Sivrac", "En librairie le 15 août"],
+    ["Papier plié", "Atelier de reliure", "Dès 8 ans, matériel fourni"]
+  ],
+  "difficult": [
+    ["Le reçu porte le numéro 8046.", "Conservez-le jusqu’au retrait."],
+    ["Accès au théâtre par la cour.", "La séance débute à 18 h 45."],
+    ["La pièce jointe a été vérifiée.", "Merci de signer le feuillet bleu."],
+    ["Dernier arrêt avant la forêt.", "Le vélo est accepté à bord."],
+    ["Réserver une table pour huit.", "Prévoir deux chaises hautes."]
+  ],
+  "structured": [
+    ["Facture F-203", "Reliure", "18,50 €", "Livraison", "4,80 €", "Total TTC", "23,30 €"],
+    ["Navette du lac", "Pont de pierre", "08 h 05", "Hôtel de ville", "08 h 17", "Île aux pins", "08 h 40"],
+    ["Fiche de contact", "Prénom", "Cléo", "Adresse", "6 rue des Iris", "Commune", "Brumefeuille"],
+    ["Stock de rentrée", "Cahiers lignés", "84 unités", "Stylos bleus", "120 unités", "Règles", "32 unités"],
+    ["À la carte", "Œuf poché", "6,50 €", "Truite fumée", "14,00 €", "Crème brûlée", "5,80 €"]
+  ]
+}

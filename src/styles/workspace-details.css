@@ -52,7 +52,7 @@
   position: absolute;
   grid-area: auto;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
 }
 .workspace-source.has-preview {
   display: grid;

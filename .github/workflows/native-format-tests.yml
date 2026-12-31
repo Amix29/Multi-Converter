@@ -11,15 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  ocr:
-    uses: ./.github/workflows/ocr-runtime-staging.yml
-    with:
-      platform: ${{ inputs.platform }}
-
   # Homebrew selects its binary deployment target from the build host.
   # The distributed app must still run on macOS 15.
   stage:
-    needs: ocr
+    if: inputs.platform != 'windows-x64'
     name: Stage native engines (${{ inputs.platform }})
     runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
     timeout-minutes: 120
@@ -41,20 +36,6 @@ jobs:
           python-version: "3.12.10"
       - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
       - run: npm ci
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ocr-models-${{ inputs.platform }}
-          path: ${{ runner.temp }}/ocr-models
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ocr-runtime-${{ inputs.platform }}
-          path: ${{ runner.temp }}/ocr-runtime
-      - name: Verify the same-run OCR worker and models
-        shell: bash
-        env:
-          PLATFORM: ${{ inputs.platform }}
-        run: npm run stage:ocr-runtime-artifacts -- --platform "$PLATFORM" --runtime-dir "$RUNNER_TEMP/ocr-runtime" --models-dir "$RUNNER_TEMP/ocr-models"
-
       - name: Restore the released Linux engines and rebuild current PDFium
         if: runner.os == 'Linux'
         shell: bash
@@ -129,7 +110,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           cp "$MULTI_CONVERTER_ENGINE_MANIFEST" src-tauri/engines-manifest.json
-          tar -cf "$RUNNER_TEMP/inputs.tar" src-tauri/binaries src-tauri/bundled-engines src-tauri/ocr-resources src-tauri/ocr-runtime-lock.json src-tauri/engines-manifest.json
+          tar -cf "$RUNNER_TEMP/inputs.tar" src-tauri/binaries src-tauri/bundled-engines src-tauri/engines-manifest.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: runner.os != 'Windows'
         with:
@@ -141,6 +122,8 @@ jobs:
 
   native:
     needs: stage
+    # Windows stages its engines in this job, so its stage job is skipped.
+    if: ${{ !failure() && !cancelled() }}
     name: Native conversions (${{ inputs.platform }})
     runs-on: ${{ fromJSON('{"windows-x64":"windows-2025","macos-aarch64":"macos-15","linux-x64":"ubuntu-22.04"}')[inputs.platform] }}
     timeout-minutes: 120
@@ -162,23 +145,14 @@ jobs:
           python-version: "3.12.10"
       - uses: dtolnay/rust-toolchain@d86e0fa8f147d6539442c26a61ebba8becc19489 # 1.96.0
       - run: npm ci
-      - if: runner.os == 'Windows'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ocr-models-${{ inputs.platform }}
-          path: ${{ runner.temp }}/ocr-models
-      - if: runner.os == 'Windows'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ocr-runtime-${{ inputs.platform }}
-          path: ${{ runner.temp }}/ocr-runtime
-      - if: runner.os == 'Windows'
-        name: Verify the same-run OCR worker and models
+      - name: Test native OCR pipeline and latency reporting
         shell: bash
-        env:
-          PLATFORM: ${{ inputs.platform }}
-        run: npm run stage:ocr-runtime-artifacts -- --platform "$PLATFORM" --runtime-dir "$RUNNER_TEMP/ocr-runtime" --models-dir "$RUNNER_TEMP/ocr-models"
-
+        run: |
+          cargo test --locked --manifest-path tools/ocr-runtime/native-ensemble/Cargo.toml
+          cargo check --locked --manifest-path tools/ocr-runtime/pdf-bench/Cargo.toml
+          npm run prepare:ocr:release -- --tests
+          npm run test:ocr:ensemble
+          node --test scripts/test-ocr-typography-contract.mjs
       - name: Stage the verified Windows conversion engines
         if: runner.os == 'Windows'
         shell: pwsh
@@ -220,11 +194,16 @@ jobs:
         run: node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml --lib bundled_vp9_encodes_exact_pixels -- --ignored --nocapture
       - name: Verify the native OCR runtime and accuracy corpus
         run: |
-          node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml public_model_range_and_local_reuse -- --ignored --nocapture
-          node scripts/cargo-test-temp.mjs test --locked --manifest-path src-tauri/Cargo.toml prepared_ocr_archive_extracts_and_verifies_every_resource -- --ignored --nocapture
+          npm run test:ocr:ensemble:repair
           npm run test:ocr:runtime
           npm run test:ocr:corpus
         shell: bash
+      - name: Check OCR text, punctuation and spacing in every language
+        id: ocr_images
+        run: npm run test:ocr:typography
+      - name: Check large mixed PDFs through Tauri
+        if: ${{ !cancelled() && (steps.ocr_images.outcome == 'success' || steps.ocr_images.outcome == 'failure') }}
+        run: npm run test:ocr:large-pdf
       - name: Compile the release-only Unix repair paths
         if: runner.os != 'Windows'
         run: cargo check --release --locked --lib --manifest-path src-tauri/Cargo.toml
@@ -233,7 +212,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ocr-corpus-${{ inputs.platform }}
-          path: test-results/phase-6/ocr-corpus.json
+          path: |
+            test-results/phase-6/ocr-corpus.json
+            test-results/ocr-typography/${{ inputs.platform }}.json
+            test-results/ocr-large-pdf/${{ inputs.platform }}.json
           if-no-files-found: warn
       - name: Run conversions and decoded-content checks
         run: npm run test:conversions -- --video-stress
@@ -321,6 +303,15 @@ jobs:
           name: package-inputs-${{ inputs.platform }}
           path: ${{ runner.temp }}
       - run: tar -xf "$RUNNER_TEMP/inputs.tar"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        if: runner.os == 'macOS'
+        with:
+          python-version: "3.12.10"
+      - name: Install pinned Finder layout tools
+        if: runner.os == 'macOS'
+        run: 'python3 -m pip install --only-binary=:all: --require-hashes -r scripts/macos-dmg-requirements.txt'
+      - name: Prepare the OCR worker, models and notices
+        run: npm run prepare:ocr:release
       - name: Build the instrumented package with a disposable signing key
         run: node scripts/package-ci/build-unix.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -353,6 +344,8 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12.10"
+      - name: Select the OCR release expected in the package
+        run: node scripts/prepare-ocr-release.mjs --profile
       - name: Read the last successful import measurements
         env:
           GH_TOKEN: ${{ github.token }}

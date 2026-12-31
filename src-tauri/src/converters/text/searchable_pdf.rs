@@ -54,6 +54,8 @@ pub(in crate::converters) fn convert(
         .iter_mut()
         .filter(|page| page.source == "ocr")
     {
+        // The original PDF already supplies these blocks. Only add the scan.
+        page.blocks.retain(|block| !block.native_pdf);
         let before = page.blocks.len();
         page.blocks.retain(|block| block.confidence >= threshold);
         if before != page.blocks.len() {

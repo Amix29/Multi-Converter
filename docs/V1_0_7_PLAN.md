@@ -132,7 +132,8 @@ This is unreleased work, not new installer or cross-platform acceptance.
 - `codex/test` remains the persistent integration/CI validation branch; `main` is the public stable branch.
 
 The maintainer cancelled document and PDF editing on 2026-10-29. Multi-Converter
-is a file converter. The active V1.0.7 objective is local `PP-OCRv6_medium` OCR
+is a file converter. The active V1.0.7 objective is local multilingual OCR (the
+ensemble that replaced the single `PP-OCRv6_medium` pipeline on 2026-12-31)
 for PDF-to-text conversion and copying text from images, alongside the existing
 conversion workflows. There is no document creation, rich-text workspace,
 PDF modification, draft management or editor-specific native command surface.
@@ -149,7 +150,7 @@ until the remaining gates close.
   FFmpeg/ffprobe, PDFium, LibreOffice, Pandoc and libvips paths.
 - Image text extraction and explicit copy through the OCR dialog.
 - PDF hybrid extraction: usable native text first; local OCR for scanned pages.
-- Packaged local `PP-OCRv6_medium` resources, CPU selection, verification, progress,
+- Packaged local OCR ensemble, CPU selection, verification, progress,
   cancellation and cleanup, without fetching models during inference or using cloud OCR.
 - Import only convertible files from individual selections and nested folders. Report unsupported files with a localized count.
 - Start directly on file import, including on first launch. Keep the existing settings, feedback and update behavior.

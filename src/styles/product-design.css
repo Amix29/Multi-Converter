@@ -17,8 +17,9 @@ body { background-image:url('./theme/assets/paper-grid-light.svg'); background-s
 .process-step.is-active { color:var(--accent-strong); background:var(--accent-soft); box-shadow:0 1px 0 var(--border); }
 .process-step::after { height:2px; background:var(--accent-strong); }
 .brand h1 { font-weight:950; letter-spacing:-.035em; }
-.brand-mark img,.sketch-orbit img { content:url('./theme/assets/logo.svg'); }
-[data-theme="dark"] .brand-mark img,[data-theme="dark"] .sketch-orbit img { content:url('./theme/assets/logo-dark.svg'); }
+[data-theme="dark"] img.standard-mark { content:url('./theme/assets/logo-dark.svg'); }
+.brand-mark img.macos-mark { width:100%; height:100%; }
+.sketch-orbit img.macos-mark { inset:0; width:100%; height:100%; }
 .screen-copy h2,.settings-header h2 { font-family:var(--font-display); font-weight:950; letter-spacing:-.035em; }
 .screen-copy p { font-family:var(--font-body); }
 .eyebrow,.label { font-family:var(--font-body); letter-spacing:.03em; font-weight:850; }

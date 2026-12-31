@@ -32,4 +32,4 @@
   let nodes = $derived(markdownNodes(tokens));
 </script>
 
-<div class="release-note-content"><MarkdownNodes {nodes} /></div>
+<div class="release-note-content" dir="auto"><MarkdownNodes {nodes} /></div>

@@ -54,6 +54,30 @@ pub mod format_test_api {
     }
 }
 
+// Read the signed bundle's own artwork instead of relying on the cached
+// Launch Services icon of a previously installed version. Tauri sets the
+// development icon itself when running without an application bundle.
+#[cfg(target_os = "macos")]
+fn set_dock_icon() {
+    use objc2::{AllocAnyThread, MainThreadMarker};
+    use objc2_app_kit::{NSApplication, NSImage};
+    use objc2_foundation::{NSBundle, ns_string};
+
+    let Some(main_thread) = MainThreadMarker::new() else {
+        return;
+    };
+    let Some(path) = NSBundle::mainBundle()
+        .pathForResource_ofType(Some(ns_string!("icon")), Some(ns_string!("icns")))
+    else {
+        return;
+    };
+    if let Some(icon) = NSImage::initWithContentsOfFile(NSImage::alloc(), &path) {
+        let application = NSApplication::sharedApplication(main_thread);
+        // SAFETY: AppKit requires a non-null NSImage on the main thread.
+        unsafe { application.setApplicationIconImage(Some(&icon)) };
+    }
+}
+
 pub fn run() {
     runtime_log::install_panic_hook();
     let builder = tauri::Builder::default();
@@ -66,6 +90,8 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(ocr::OcrState::default())
         .setup(|_| {
+            #[cfg(target_os = "macos")]
+            set_dock_icon();
             runtime_log::write("startup", "Multi-Converter starting");
             cleanup_stale_temp_output_folders();
             cleanup_stale_clipboard_folders();

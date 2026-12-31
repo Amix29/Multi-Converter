@@ -47,7 +47,7 @@ Before a V1.0.7 Windows release:
 
 - `docs/V1_0_7_VALIDATION.md` must mark the combined Windows feature and release gates passed;
 - the converter/OCR native acceptance matrix must pass for the final Svelte candidate; document/PDF editors are cancelled;
-- real `PP-OCRv6_medium` inference must pass the fixtures in `docs/V1_0_7_OCR.md`;
+- real OCR ensemble inference must pass the fixtures in `docs/V1_0_7_OCR.md`;
 - scanned PDF to TXT/Markdown/HTML and copy-text-from-image must work offline in the packaged application;
 - OCR progress, cancellation, limits, cleanup and original-file integrity must pass;
 - `npm run test:windows:native` must validate the exact installed candidate from a dedicated clean Windows x64 profile;
@@ -69,6 +69,7 @@ For a Windows-only release workflow run, do not enable the `include_macos` manua
 
 - Ensure ignored local outputs are not staged: `dist/`, `dist-engines*/`, `engine-sources/`, `tmp/`, `test-results/`, logs, and Playwright artifacts.
 - Publish assets from a clean release asset folder, not directly from a Tauri bundle directory that may still contain older versions.
-- Confirm the clean release asset folder contains exactly `latest.json`, the versioned setup `.exe`, its `.sig`, its `.sha256`, and `Multi-Converter_windows-x64_setup.exe`.
+- Confirm the clean release asset folder contains exactly `latest.json`, `Multi-Converter_windows-x64_setup.exe`, `Multi-Converter_X.Y.Z_x64-setup.exe.sig` and `Multi-Converter_X.Y.Z_x64-setup.exe.sha256`.
+- Keep the versioned NSIS build as a private input only. Check both Windows updater URLs under `/releases/download/vX.Y.Z/` and the filename inside the checksum against `Multi-Converter_windows-x64_setup.exe`.
 - Confirm `README.md`, `NOTICE`, `SECURITY.md`, and `CONTRIBUTING.md` are present.
 - Tag only after the NSIS installer has been smoke-tested on a clean Windows user profile.

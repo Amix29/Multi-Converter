@@ -1,10 +1,10 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const i18nDir = join(root, "src", "i18n");
-const languages = ["fr", "en", "es", "de", "pt", "it"];
+const languages = readdirSync(i18nDir).filter(name => name.endsWith(".json")).map(name => name.slice(0, -5));
 const base = readDictionary("fr");
 const baseKeys = Object.keys(base);
 

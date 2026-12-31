@@ -12,6 +12,12 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 
+#[path = "worker_diagnostics.rs"]
+mod diagnostics;
+#[cfg(test)]
+use diagnostics::append_stderr_tail;
+use diagnostics::{capture_stderr, worker_runtime_error};
+
 const PAGE_TIMEOUT: Duration = Duration::from_secs(180);
 const STDERR_TAIL_BYTES: usize = 8 * 1024;
 
@@ -75,6 +81,13 @@ impl OcrState {
         let result = super::pdf::recognize_pdf(self, app, source, job_id, canceled);
         self.clear(job_id);
         result
+    }
+
+    // Never replace a mapped library or mix models within a running request.
+    pub(crate) fn retire_for_repair(&self) -> Result<(), String> {
+        let mut slot = self.worker.try_lock().map_err(|_| "OCR_BUSY")?;
+        drop(slot.take());
+        Ok(())
     }
 
     pub(crate) fn shutdown(&self) {
@@ -323,6 +336,16 @@ fn start_worker(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     runtime::configure_worker_environment(&mut command);
+    if runtime.executable.file_stem().and_then(|s| s.to_str()) == Some("mc-ocr-ensemble") {
+        let threads = std::thread::available_parallelism()
+            .map_or(2, usize::from)
+            .min(4);
+        command
+            .arg("--threads")
+            .arg(threads.to_string())
+            .env("OMP_THREAD_LIMIT", "1")
+            .env("OMP_NUM_THREADS", "1");
+    }
     configure_runtime_library_path(&mut command, runtime)?;
     #[cfg(windows)]
     {
@@ -437,48 +460,6 @@ pub(super) fn ensure_not_canceled(canceled: &AtomicBool) -> Result<(), String> {
     }
 }
 
-fn capture_stderr(mut stderr: ChildStderr) -> Arc<Mutex<Vec<u8>>> {
-    let tail = Arc::new(Mutex::new(Vec::new()));
-    let captured = tail.clone();
-    std::thread::spawn(move || {
-        let mut buffer = [0u8; 4096];
-        while let Ok(read) = stderr.read(&mut buffer) {
-            if read == 0 {
-                break;
-            }
-            append_stderr_tail(&captured, &buffer[..read]);
-        }
-    });
-    tail
-}
-
-fn append_stderr_tail(tail: &Arc<Mutex<Vec<u8>>>, bytes: &[u8]) {
-    let mut tail = tail.lock().unwrap_or_else(|error| error.into_inner());
-    if bytes.len() >= STDERR_TAIL_BYTES {
-        tail.clear();
-        tail.extend_from_slice(&bytes[bytes.len() - STDERR_TAIL_BYTES..]);
-        return;
-    }
-    let overflow = tail
-        .len()
-        .saturating_add(bytes.len())
-        .saturating_sub(STDERR_TAIL_BYTES);
-    if overflow > 0 {
-        tail.drain(..overflow);
-    }
-    tail.extend_from_slice(bytes);
-}
-
-fn worker_runtime_error(code: &str, message: &str, tail: &Arc<Mutex<Vec<u8>>>) -> String {
-    let tail = tail.lock().unwrap_or_else(|error| error.into_inner());
-    let detail = bounded_detail(&String::from_utf8_lossy(&tail));
-    if detail.trim().is_empty() {
-        format!("{code}:{message}")
-    } else {
-        format!("{code}:{message} Détail moteur : {detail}")
-    }
-}
-
 fn terminate_child(child: &mut Child) {
     if matches!(child.try_wait(), Ok(Some(_))) {
         return;
@@ -522,4 +503,4 @@ fn kill_process_tree(pid: u32) {
 
 #[cfg(test)]
 #[path = "supervisor_tests.rs"]
-mod tests;
+pub(crate) mod tests;

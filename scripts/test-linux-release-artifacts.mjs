@@ -6,14 +6,14 @@ import os from "node:os";
 import path from "node:path";
 
 const root = process.cwd();
-const version = "9.8.7";
+const version = "1.0.7";
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-linux-release-artifacts-"));
 const bundleDir = path.join(tempDir, "bundle");
 const outDir = path.join(tempDir, "out");
 
 try {
   fs.mkdirSync(path.join(bundleDir, "appimage"), { recursive: true });
-  const appImagePath = path.join(bundleDir, "appimage", "Multi-Converter_9.8.7_amd64.AppImage");
+  const appImagePath = path.join(bundleDir, "appimage", `Multi-Converter_${version}_amd64.AppImage`);
   const signaturePath = `${appImagePath}.sig`;
   const appImageBytes = fakeElf("fake appimage\n");
   fs.writeFileSync(appImagePath, appImageBytes);
@@ -36,7 +36,6 @@ try {
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const expected = [
-    `Multi-Converter_${version}_linux-x64.AppImage`,
     `Multi-Converter_${version}_linux-x64.AppImage.sha256`,
     `Multi-Converter_${version}_linux-x64.AppImage.sig`,
     "Multi-Converter_linux-x64.AppImage",
@@ -44,14 +43,29 @@ try {
   const actual = fs.readdirSync(outDir).sort();
   assert.deepEqual(actual, expected);
   assert.deepEqual(
-    fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_linux-x64.AppImage`)),
     fs.readFileSync(path.join(outDir, "Multi-Converter_linux-x64.AppImage")),
-    "stable AppImage alias must match the versioned AppImage",
+    appImageBytes,
+    "public AppImage must match the signed input",
   );
+  assert.deepEqual(fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_linux-x64.AppImage.sig`)), fs.readFileSync(signaturePath));
   assert.equal(
     fs.readFileSync(path.join(outDir, `Multi-Converter_${version}_linux-x64.AppImage.sha256`), "utf8"),
-    `${sha256(appImageBytes)}  Multi-Converter_${version}_linux-x64.AppImage`,
+    `${sha256(appImageBytes)}  Multi-Converter_linux-x64.AppImage`,
   );
+
+  const priorImage = path.join(tempDir, "Multi-Converter_1.0.6_amd64.AppImage");
+  fs.writeFileSync(priorImage, appImageBytes);
+  fs.copyFileSync(signaturePath, priorImage + ".sig");
+  const priorOut = path.join(tempDir, "prior");
+  const prior = spawnSync(process.execPath, [
+    "scripts/prepare-linux-release-artifacts.mjs",
+    "--version", "1.0.6", "--appimage", priorImage, "--out-dir", priorOut,
+  ], { cwd: root, encoding: "utf8", windowsHide: true });
+  assert.equal(prior.status, 0, prior.stderr || prior.stdout);
+  const priorName = "Multi-Converter_1.0.6_linux-x64.AppImage";
+  assert.deepEqual(fs.readdirSync(priorOut).sort(),
+    [priorName, priorName + ".sig", priorName + ".sha256", "Multi-Converter_linux-x64.AppImage"].sort());
+  assert.equal(fs.readFileSync(path.join(priorOut, priorName + ".sha256"), "utf8"), `${sha256(appImageBytes)}  ${priorName}`);
 
   const staleBundleDir = path.join(tempDir, "stale-bundle");
   const staleOutDir = path.join(tempDir, "stale-out");
@@ -74,7 +88,7 @@ try {
     windowsHide: true,
   });
   assert.notEqual(staleResult.status, 0, "stale Linux AppImage source version unexpectedly passed");
-  assert.match(`${staleResult.stderr}\n${staleResult.stdout}`, /appears to be version 1\.0\.4, expected 9\.8\.7/);
+  assert.match(`${staleResult.stderr}\n${staleResult.stdout}`, /appears to be version 1\.0\.4, expected 1\.0\.7/);
 
   const stableBundleDir = path.join(tempDir, "stable-bundle");
   const stableOutDir = path.join(tempDir, "stable-out");
@@ -97,12 +111,12 @@ try {
     windowsHide: true,
   });
   assert.notEqual(stableResult.status, 0, "unversioned Linux AppImage source unexpectedly passed");
-  assert.match(`${stableResult.stderr}\n${stableResult.stdout}`, /filename must include version 9\.8\.7/);
+  assert.match(`${stableResult.stderr}\n${stableResult.stdout}`, /filename must include version 1\.0\.7/);
 
   const wrongArchBundleDir = path.join(tempDir, "wrong-arch-bundle");
   const wrongArchOutDir = path.join(tempDir, "wrong-arch-out");
   fs.mkdirSync(path.join(wrongArchBundleDir, "appimage"), { recursive: true });
-  const wrongArchPath = path.join(wrongArchBundleDir, "appimage", "Multi-Converter_9.8.7_amd64.AppImage");
+  const wrongArchPath = path.join(wrongArchBundleDir, "appimage", `Multi-Converter_${version}_amd64.AppImage`);
   fs.writeFileSync(wrongArchPath, fakeElf("wrong arch appimage\n", { machine: 0xb7 }));
   fs.writeFileSync(`${wrongArchPath}.sig`, "wrong arch appimage signature\n");
   const wrongArchResult = spawnSync(process.execPath, [

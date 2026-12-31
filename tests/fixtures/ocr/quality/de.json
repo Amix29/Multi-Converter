@@ -1,0 +1,37 @@
+{
+  "classic": [
+    ["Über den Dächern wird es hell.", "Die Fähre legt um sechs Uhr ab."],
+    ["Jörg gießt die weißen Rosen.", "Im Frühjahr blühen hier Narzissen."],
+    ["Für zwölf Gäste ist noch Platz.", "Die Küche schließt um acht."],
+    ["Äpfel und Birnen sind reif.", "Die Ernte beginnt am frühen Morgen."],
+    ["Östlich der Brücke liegt ein See.", "Die Straße führt direkt ans Ufer."]
+  ],
+  "punctuation": [
+    ["Mia rief: „Endlich Schnee!“", "„Kommst du mit?“, fragte sie."],
+    ["Auftrag  0462  17", "Halle A  Reihe 3  Platz 12"],
+    ["Am Ende der Gasse steht ein Baum.", "Dort hole ich dich um zehn ab."],
+    ["Ein Tag am Meer", "Mit dem Rad durch die Dünen"],
+    ["Wie geht’s dir heute?", "Mir geht's gut – vielen Dank!"]
+  ],
+  "design": [
+    ["Blaue Stunde", "Jazz im Innenhof", "Freitag ab 19 Uhr"],
+    ["Ab in die Berge", "Mit der Bahn ins Grüne", "Hin und zurück für 29 Euro"],
+    ["Kleine Auszeit", "Frühstück im Hof", "Frische Brötchen und Kaffee"],
+    ["Das große Blau", "Ein Roman von Rike Mondtal", "Ab März im Buchhandel"],
+    ["Ton und Farbe", "Töpfern für Anfänger", "Mittwoch von 15 bis 17 Uhr"]
+  ],
+  "difficult": [
+    ["Der Schlüssel liegt im Büro.", "Bitte vor 16 Uhr abholen."],
+    ["Der Weg führt über die Brücke.", "Bei Nässe bitte vorsichtig gehen."],
+    ["Die Bücher sind zurückgegeben.", "Es sind keine Gebühren offen."],
+    ["Nächster Halt am Südtor.", "Anschluss an die Linie 38."],
+    ["Öffnen Sie zuerst das Fenster.", "Schließen Sie danach die Tür."]
+  ],
+  "structured": [
+    ["Rechnung R-381", "Druck", "32,40 €", "Versand", "5,90 €", "Gesamt", "38,30 €"],
+    ["Öffnungszeiten", "Montag", "09–17 Uhr", "Freitag", "08–16 Uhr", "Samstag", "10–13 Uhr"],
+    ["Kontaktblatt", "Vorname", "Jürgen", "Straße", "Erlenweg 7", "Wohnort", "Farnwinkel"],
+    ["Lagerbestand", "Schrauben", "350 Stück", "Dübel", "90 Stück", "Nägel", "125 Stück"],
+    ["Mittagskarte", "Kürbissuppe", "5,40 €", "Käsespätzle", "12,90 €", "Apfelküchle", "6,20 €"]
+  ]
+}

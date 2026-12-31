@@ -83,5 +83,5 @@
   }
   input:focus-visible { outline: none; }
   input::placeholder { color: var(--muted); font-size: .82rem; font-weight: 500; }
-  span { color: var(--muted); font-weight: 600; padding-right: 5px; }
+  span { color: var(--muted); font-weight: 600; padding-inline-end: 5px; }
 </style>

@@ -103,11 +103,16 @@ const supervisor = fs.readFileSync(path.join(root, "src-tauri", "src", "ocr", "s
 const workerPlatform = fs.readFileSync(path.join(root, "src-tauri", "src", "ocr", "worker_platform.rs"), "utf8");
 const runtimeSmoke = fs.readFileSync(path.join(root, "scripts", "test-ocr-runtime.mjs"), "utf8");
 const runtimeArchiveHelpers = fs.readFileSync(path.join(root, "scripts", "lib", "ocr-runtime-archive.mjs"), "utf8");
-const corpusRunner = fs.readFileSync(path.join(root, "scripts", "test-ocr-corpus.mjs"), "utf8");
+const testWorker = fs.readFileSync(path.join(root, "scripts", "lib", "ocr-test-worker.mjs"), "utf8");
+for (const name of ["test-ocr-corpus.mjs", "test-ocr-typography.mjs"]) {
+  const runner = fs.readFileSync(path.join(root, "scripts", name), "utf8");
+  expect(runner.includes('from "./lib/ocr-test-worker.mjs"') && runner.includes("await openOcrTestWorker(temporary)"),
+    `${name} doit démarrer le worker OCR commun`);
+}
 expect(supervisor.includes('configure_runtime_library_path(&mut command, runtime)?'), "Le superviseur doit configurer les bibliothèques de la plateforme");
 expect(workerPlatform.includes('command.env("LD_LIBRARY_PATH", library_dir)'), "Linux doit résoudre les bibliothèques Paddle embarquées");
 expect(!`${supervisor}${workerPlatform}`.includes("DYLD_LIBRARY_PATH"), "macOS doit conserver la résolution de bibliothèques PyInstaller validée");
-expect(runtimeSmoke.includes("ocrRuntimeLibraryEnvironment(workerPath)") && corpusRunner.includes("ocrRuntimeLibraryEnvironment(workerPath)"), "le smoke et le corpus doivent utiliser les bibliothèques du worker réellement exécuté");
+expect(runtimeSmoke.includes("ocrRuntimeLibraryEnvironment(workerPath)") && testWorker.includes("ocrRuntimeLibraryEnvironment(workerPath)"), "les tests OCR doivent utiliser les bibliothèques du worker réellement exécuté");
 expect(runtimeArchiveHelpers.includes("path.dirname(workerPath)") && runtimeArchiveHelpers.includes('"paddle", "libs"') && runtimeArchiveHelpers.includes("LD_LIBRARY_PATH") && !runtimeArchiveHelpers.includes("process.env.LD_LIBRARY_PATH"), "les tests OCR doivent résoudre leurs bibliothèques dans le worker extrait sans hériter d’un ancien runtime");
 for (const marker of [
   'HF_HUB_OFFLINE", "1',

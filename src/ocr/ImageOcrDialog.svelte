@@ -162,7 +162,7 @@
             ><ChevronRight size={18} aria-hidden="true" /></button>
           </div>
         {/if}
-        <h2 id="ocr-title" title={file?.name ?? props.fileName}>
+        <h2 id="ocr-title" dir="auto" title={file?.name ?? props.fileName}>
           {#if waiting}<ScanText size={21} aria-hidden="true" />{t(props.language, "goal.ocr")}{:else}{file?.name ?? props.fileName}{/if}
         </h2>
       </div>

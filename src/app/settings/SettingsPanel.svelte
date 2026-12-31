@@ -5,6 +5,7 @@
   import UpdateProgress from "../../components/UpdateProgress.svelte";
   import {
     languageLabel,
+    languageDirection,
     languageOptions,
     t,
     type LanguageCode,
@@ -47,10 +48,6 @@
   const closeButtonRef: { current: HTMLButtonElement | null } = $state({
     current: null,
   });
-  const handleLanguageSelection = (value: string) => {
-    if (languageOptions.includes(value as LanguageCode))
-      props.onLanguage(value as LanguageCode);
-  };
   const handleLanguageKeyDown = (
     event: KeyboardEvent & { currentTarget: HTMLButtonElement },
     languageOption: LanguageCode,
@@ -68,13 +65,14 @@
       return;
     event.preventDefault();
     const currentIndex = languageOptions.indexOf(languageOption);
+    const forward = languageDirection(props.language) === "rtl" ? "ArrowLeft" : "ArrowRight";
     const nextIndex =
       event.key === "Home"
         ? 0
         : event.key === "End"
           ? languageOptions.length - 1
           : (currentIndex +
-              (["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1) +
+              ([forward, "ArrowDown"].includes(event.key) ? 1 : -1) +
               languageOptions.length) %
             languageOptions.length;
     const nextLanguage = languageOptions[nextIndex];
@@ -156,18 +154,22 @@
             role="radiogroup"
             aria-labelledby="language-setting-title"
           >
-            {#each languageOptions as languageOption (languageOption)}<button
+            {#each languageOptions as languageOption (languageOption)}
+              {@const nativeName = languageLabel(languageOption, languageOption)}
+              {@const translatedName = languageLabel(props.language, languageOption)}
+              <button
                 type="button"
                 class={`language-choice ${props.language === languageOption ? "is-selected" : ""}`}
                 role="radio"
                 aria-checked={props.language === languageOption}
                 tabindex={props.language === languageOption ? 0 : -1}
                 data-language-option={languageOption}
-                onclick={() => handleLanguageSelection(languageOption)}
+                onclick={() => props.onLanguage(languageOption)}
                 onkeydown={(event) =>
                   handleLanguageKeyDown(event, languageOption)}
               >
-                {languageLabel(props.language, languageOption)}
+                <span lang={languageOption} dir={languageDirection(languageOption)}>{nativeName}</span>
+                {#if translatedName !== nativeName}<small>{translatedName}</small>{/if}
               </button>{/each}
           </div>
         </section>

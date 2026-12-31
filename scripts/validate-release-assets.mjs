@@ -3,7 +3,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectedMacosDmgName, stableMacosDmgName, validateReleaseNotes } from "./lib/release-notes-validation.mjs";
+import { validateReleaseNotes } from "./lib/release-notes-validation.mjs";
+import { publicationFiles, releaseNames } from "./lib/release-names.mjs";
 import { isX86_64Elf } from "./lib/elf.mjs";
 
 const args = parseArgs(process.argv.slice(2));
@@ -25,29 +26,29 @@ if (!["windows", "macos", "linux", "all", "windows-linux", "desktop"].includes(p
   fail(`Invalid --platform "${platformSet}". Expected windows, macos, linux, all, windows-linux or desktop.`);
 }
 
+const { windows: installer, macos: macosDmg, linux: linuxAppImage, legacy } = releaseNames(version);
 const versionedInstaller = `Multi-Converter_${version}_x64-setup.exe`;
-const stableInstaller = "Multi-Converter_windows-x64_setup.exe";
 const signatureFile = `${versionedInstaller}.sig`;
 const checksumFile = `${versionedInstaller}.sha256`;
-const macosDmg = expectedMacosDmgName(version);
-const stableMacosDmg = stableMacosDmgName(version);
-const macosUpdaterArchive = `Multi-Converter_${version}_macos-aarch64.app.tar.gz`;
+const macosUpdaterArchive = `Multi-Converter_${version}_macos-${legacy ? "universal" : "aarch64"}.app.tar.gz`;
 const macosUpdaterSignature = `${macosUpdaterArchive}.sig`;
-const linuxAppImage = `Multi-Converter_${version}_linux-x64.AppImage`;
-const stableLinuxAppImage = "Multi-Converter_linux-x64.AppImage";
-const linuxAppImageSignature = `${linuxAppImage}.sig`;
-const linuxAppImageChecksum = `${linuxAppImage}.sha256`;
-const expectedNames = [
-  ...(includeWindows ? [checksumFile, "latest.json", signatureFile, stableInstaller, versionedInstaller] : []),
-  ...(includeMacos ? [macosDmg, stableMacosDmg, macosUpdaterArchive, macosUpdaterSignature] : []),
-  ...(includeLinux ? [linuxAppImage, stableLinuxAppImage, linuxAppImageSignature, linuxAppImageChecksum, ...(includeWindows ? [] : ["latest.json"])] : []),
-].sort();
+const macosPlatforms = legacy ? ["darwin-aarch64", "darwin-x86_64"] : ["darwin-aarch64"];
+const versionedLinuxAppImage = `Multi-Converter_${version}_linux-x64.AppImage`;
+const linuxAppImageSignature = `${versionedLinuxAppImage}.sig`;
+const linuxAppImageChecksum = `${versionedLinuxAppImage}.sha256`;
+const expectedNames = (includeWindows && !legacy ? publicationFiles(version, platformSet) : [
+  ...(includeWindows ? [checksumFile, signatureFile, installer, "Multi-Converter_windows-x64_setup.exe"] : []),
+  ...(includeMacos ? [macosDmg, macosUpdaterArchive, macosUpdaterSignature] : []),
+  ...(includeLinux ? [linuxAppImage, linuxAppImageSignature, linuxAppImageChecksum] : []),
+  ...(includeWindows || includeLinux ? ["latest.json"] : []),
+  ...(includeMacos && legacy ? ["Multi-Converter_macos-universal.dmg"] : []),
+  ...(includeLinux && legacy ? ["Multi-Converter_linux-x64.AppImage"] : []),
+]).sort();
 const actualNames = fs.readdirSync(dir).filter((name) => fs.statSync(path.join(dir, name)).isFile()).sort();
 
 assertArrayEqual(actualNames, expectedNames, "Release asset set must contain exactly the required files.");
 
-const versionedPath = path.join(dir, versionedInstaller);
-const stablePath = path.join(dir, stableInstaller);
+const installerPath = path.join(dir, installer);
 const signaturePath = path.join(dir, signatureFile);
 const checksumPath = path.join(dir, checksumFile);
 const latestPath = path.join(dir, "latest.json");
@@ -55,33 +56,29 @@ const latestPath = path.join(dir, "latest.json");
 let latest = null;
 
 if (includeWindows) {
-  const versionedHash = sha256File(versionedPath);
-  const stableHash = sha256File(stablePath);
-  if (versionedHash !== stableHash) {
-    fail(`Stable setup alias hash does not match versioned installer hash.\n${versionedHash}\n${stableHash}`);
-  }
-
+  const installerHash = sha256File(installerPath);
+  if (legacy) checkAlias("Multi-Converter_windows-x64_setup.exe", installerHash);
   const checksumText = fs.readFileSync(checksumPath, "utf8").trim();
-  if (checksumText !== `${versionedHash}  ${versionedInstaller}`) {
-    fail(`Checksum file must be "<sha256>  ${versionedInstaller}".`);
+  if (checksumText !== `${installerHash}  ${installer}`) {
+    fail(`Checksum file must be "<sha256>  ${installer}".`);
   }
 
   const signature = fs.readFileSync(signaturePath, "utf8").trim();
   if (!signature || signature.length < 100) {
     fail("Updater signature is missing or unexpectedly short.");
   }
-  verifyUpdaterSignature(versionedPath, signaturePath);
+  verifyUpdaterSignature(installerPath, signaturePath);
 
   latest = JSON.parse(fs.readFileSync(latestPath, "utf8"));
   if (latest.version !== version) fail(`latest.json version is ${latest.version}, expected ${version}.`);
   if (!latest.pub_date || Number.isNaN(Date.parse(latest.pub_date))) fail("latest.json pub_date is missing or invalid.");
   if (typeof latest.notes !== "string" || latest.notes.length < 200) fail("latest.json notes are missing or too short.");
 
-  const expectedUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${versionedInstaller}`;
+  const expectedUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${installer}`;
   const expectedPlatforms = [
     "windows-x86_64",
     "windows-x86_64-nsis",
-    ...(includeMacos ? ["darwin-aarch64"] : []),
+    ...(includeMacos ? macosPlatforms : []),
     ...(includeLinux ? ["linux-x86_64"] : []),
   ];
   const actualPlatforms = Object.keys(latest.platforms ?? {}).sort();
@@ -101,7 +98,7 @@ if (includeWindows) {
       fail("macOS updater signature is missing or unexpectedly short.");
     }
     verifyUpdaterSignature(path.join(dir, macosUpdaterArchive), path.join(dir, macosUpdaterSignature));
-    for (const platform of ["darwin-aarch64"]) {
+    for (const platform of macosPlatforms) {
       const entry = latest.platforms?.[platform];
       if (!entry) fail(`latest.json missing platform ${platform}.`);
       if (entry.url !== expectedMacosUpdaterUrl) fail(`latest.json ${platform} URL is ${entry.url}, expected ${expectedMacosUpdaterUrl}.`);
@@ -119,22 +116,15 @@ if (includeWindows) {
 
 if (includeLinux) {
   const appImagePath = path.join(dir, linuxAppImage);
-  const stableAppImagePath = path.join(dir, stableLinuxAppImage);
   const signaturePath = path.join(dir, linuxAppImageSignature);
   const checksumPath = path.join(dir, linuxAppImageChecksum);
   const stat = fs.statSync(appImagePath);
   if (!stat.isFile() || stat.size <= 0) fail(`Linux AppImage is missing or empty: ${linuxAppImage}`);
   if (!isX86_64Elf(appImagePath)) fail(`Linux AppImage is not an x86_64 ELF executable: ${linuxAppImage}`);
-  const stableStat = fs.statSync(stableAppImagePath);
-  if (!stableStat.isFile() || stableStat.size <= 0) fail(`Stable Linux AppImage alias is missing or empty: ${stableLinuxAppImage}`);
-  if (!isX86_64Elf(stableAppImagePath)) fail(`Stable Linux AppImage alias is not an x86_64 ELF executable: ${stableLinuxAppImage}`);
-  const versionedHash = sha256File(appImagePath);
-  const stableHash = sha256File(stableAppImagePath);
-  if (versionedHash !== stableHash) {
-    fail(`Stable Linux AppImage alias hash does not match versioned AppImage hash.\n${versionedHash}\n${stableHash}`);
-  }
+  const appImageHash = sha256File(appImagePath);
+  if (legacy) checkAlias("Multi-Converter_linux-x64.AppImage", appImageHash);
   const checksumText = fs.readFileSync(checksumPath, "utf8").trim();
-  if (checksumText !== `${versionedHash}  ${linuxAppImage}`) {
+  if (checksumText !== `${appImageHash}  ${linuxAppImage}`) {
     fail(`Linux checksum file must be "<sha256>  ${linuxAppImage}".`);
   }
   const signature = fs.readFileSync(signaturePath, "utf8").trim();
@@ -142,8 +132,8 @@ if (includeLinux) {
     fail("Linux updater signature is missing or unexpectedly short.");
   }
   verifyUpdaterSignature(appImagePath, signaturePath);
-  if (args.linuxAppImageSha256 && versionedHash !== args.linuxAppImageSha256.toLowerCase()) {
-    fail(`Linux AppImage SHA-256 mismatch. Expected ${args.linuxAppImageSha256}, got ${versionedHash}.`);
+  if (args.linuxAppImageSha256 && appImageHash !== args.linuxAppImageSha256.toLowerCase()) {
+    fail(`Linux AppImage SHA-256 mismatch. Expected ${args.linuxAppImageSha256}, got ${appImageHash}.`);
   }
   if (!includeWindows) {
     latest = JSON.parse(fs.readFileSync(latestPath, "utf8"));
@@ -159,18 +149,12 @@ if (includeLinux) {
 
 if (includeMacos) {
   const dmgPath = path.join(dir, macosDmg);
-  const stableDmgPath = path.join(dir, stableMacosDmg);
   const stat = fs.statSync(dmgPath);
   if (!stat.isFile() || stat.size <= 0) fail(`macOS DMG is missing or empty: ${macosDmg}`);
-  const stableStat = fs.statSync(stableDmgPath);
-  if (!stableStat.isFile() || stableStat.size <= 0) fail(`Stable macOS DMG alias is missing or empty: ${stableMacosDmg}`);
-  const versionedDmgHash = sha256File(dmgPath);
-  const stableDmgHash = sha256File(stableDmgPath);
-  if (versionedDmgHash !== stableDmgHash) {
-    fail(`Stable macOS DMG alias hash does not match versioned DMG hash.\n${versionedDmgHash}\n${stableDmgHash}`);
-  }
+  const dmgHash = sha256File(dmgPath);
+  if (legacy) checkAlias("Multi-Converter_macos-universal.dmg", dmgHash);
   if (args.macosDmgSha256) {
-    const actual = versionedDmgHash;
+    const actual = dmgHash;
     if (actual !== args.macosDmgSha256.toLowerCase()) {
       fail(`macOS DMG SHA-256 mismatch. Expected ${args.macosDmgSha256}, got ${actual}.`);
     }
@@ -232,6 +216,10 @@ function validateLinuxUpdaterEntry(latestJson) {
 function readPackageVersion() {
   const pkg = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8"));
   return pkg.version;
+}
+
+function checkAlias(alias, hash) {
+  if (sha256File(path.join(dir, alias)) !== hash) fail(`Legacy alias ${alias} differs from its versioned installer.`);
 }
 
 function sha256File(file) {

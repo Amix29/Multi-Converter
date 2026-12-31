@@ -21,7 +21,7 @@ Release preparation is handled by the project maintainers. Contributors are not 
 V1.0.7 has two official workstreams:
 
 - a local document editor built with the MIT Tiptap/ProseMirror packages;
-- local OCR with `PP-OCRv6_medium` for PDF-to-text conversion and copying text from images.
+- local multilingual OCR for PDF-to-text conversion and copying text from images.
 
 Read `docs/README.md` and `docs/V1_0_7_PLAN.md` before contributing to either area. Editor work must preserve the Tiptap JSON, bounded ODT and `mc-asset://` contracts. OCR work must follow `docs/V1_0_7_OCR.md`, remain offline and must not add a cloud fallback.
 

@@ -4,14 +4,15 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { readElfHeader } from "./lib/elf.mjs";
+import { checkEmbeddedProfile, releaseProfile, verifyOcrTree } from "./lib/ocr-ensemble-package.mjs";
+import { selectRelease } from "./lib/ocr-release-archive.mjs";
 import { readRequiredFfmpegVersion } from "./lib/ffmpeg-version.mjs";
+import { releaseNames } from "./lib/release-names.mjs";
 
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
 const version = args.version ?? readPackageVersion();
 const appImagePath = args.appimage ? path.resolve(args.appimage) : fail("Missing --appimage <path>.");
-const signaturePath = args.signature ? path.resolve(args.signature) : `${appImagePath}.sig`;
-const expectedAppImageName = `Multi-Converter_${version}_linux-x64.AppImage`;
 const expectedSidecarVersion = readRequiredFfmpegVersion(root);
 const requiredAdvancedEngines = ["pdfium", "libreoffice", "pandoc", "libvips"];
 
@@ -21,8 +22,16 @@ if (process.platform !== "linux" || process.arch !== "x64") {
 if (!version.match(/^\d+\.\d+\.\d+$/)) {
   fail(`Invalid version "${version}". Expected X.Y.Z.`);
 }
-if (path.basename(appImagePath) !== expectedAppImageName) {
+const expectedAppImageName = releaseNames(version).linux;
+// package-ci also verifies its private, versioned candidate before lifecycle tests.
+const versionedName = `Multi-Converter_${version}_linux-x64.AppImage`;
+if (![expectedAppImageName, versionedName].includes(path.basename(appImagePath))) {
   fail(`Unexpected AppImage name. Expected ${expectedAppImageName}, got ${path.basename(appImagePath)}.`);
+}
+const signatureName = `${versionedName}.sig`;
+const signaturePath = args.signature ? path.resolve(args.signature) : path.join(path.dirname(appImagePath), signatureName);
+if (path.basename(signaturePath) !== signatureName) {
+  fail(`Unexpected AppImage signature name. Expected ${signatureName}, got ${path.basename(signaturePath)}.`);
 }
 
 assertFile(appImagePath, "Linux AppImage");
@@ -61,6 +70,24 @@ try {
 }
 
 function verifyOcrResources(appDir) {
+  selectRelease("linux-x64");
+  const release = releaseProfile("linux-x64");
+  const roots = new Set();
+  const marker = path.sep + "ocr" + path.sep;
+  for (const file of findFiles(appDir, name => path.relative(appDir, name).includes(marker))) {
+    const relative = path.relative(appDir, file);
+    roots.add(path.join(appDir, relative.slice(0, relative.indexOf(marker) + marker.length - 1)));
+  }
+  if (roots.size !== 1) fail("Expected one OCR resource root in AppImage.");
+  const worker = verifyOcrTree([...roots][0], release);
+  if (release) {
+    const bin = path.join(appDir, "usr", "bin");
+    const apps = findFiles(bin, file => /^multi-converter$/i.test(path.basename(file)), { maxDepth: 0 });
+    if (apps.length !== 1) fail("Expected one Multi-Converter executable in AppImage.");
+    checkEmbeddedProfile(fs.readFileSync(apps[0]), release);
+    assertLinuxElfExecutable(worker, "OCR worker");
+    return;
+  }
   const lock = readJson(path.join(root, "src-tauri", "ocr-runtime-lock.json"), "Unable to read OCR runtime lock");
   const modelLocks = findFiles(appDir, (filePath) => filePath.endsWith(`${path.sep}ocr${path.sep}models${path.sep}models-lock.json`), { maxDepth: 16 });
   if (modelLocks.length !== 1) fail(`AppImage: ${modelLocks.length} manifeste(s) de modèles OCR trouvé(s), attendu 1.`);

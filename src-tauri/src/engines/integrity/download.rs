@@ -39,6 +39,7 @@ fn missing<'a>(
     inventory: &'a str,
     index: &'static str,
     scope: Option<crate::engines::RepairScope>,
+    native: bool,
 ) -> Result<Vec<Part<'a>>> {
     let mut rows = index.lines().skip(1).peekable();
     let mut packages = BTreeMap::new();
@@ -52,7 +53,7 @@ fn missing<'a>(
     for line in inventory.lines() {
         let item = entry(line).map_err(|e| e.to_string())?;
         let row = rows.next().ok_or("Incomplete repair index")?;
-        if !selected(item.id, scope) || healthy(root, &item) {
+        if (item.id == "ocr" && native) || !selected(item.id, scope) || healthy(root, &item) {
             continue;
         }
         let mut fields = row.split('\t');
@@ -116,7 +117,7 @@ pub(super) fn repair(
     inventory: &str,
     scope: Option<crate::engines::RepairScope>,
 ) -> Result<RepairReport> {
-    let missing = missing(root, inventory, INDEX, scope)?;
+    let missing = missing(root, inventory, INDEX, scope, super::ensemble::active())?;
     #[cfg(not(debug_assertions))]
     {
         let ids: BTreeSet<_> = missing.iter().map(|p| p.item.id.to_owned()).collect();

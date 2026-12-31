@@ -13,10 +13,8 @@
   }
   function formatMegabytes(bytes: number) {
     const value = bytes / (1024 * 1024);
-    return `${Math.max(0, Math.round(value))} Mo`;
-  }
-  function updateDetailsTrigger() {
-    return document.querySelector<HTMLElement>("[data-update-details-trigger]");
+    const count = Math.max(0, Math.round(value)).toLocaleString(props.language);
+    return `${count} ${t(props.language, "common.megabytes")}`;
   }
   let props: {
     language: LanguageCode;
@@ -43,6 +41,7 @@
   <div
     class="progress-track"
     role="progressbar"
+    aria-label={t(props.language, "update.installing")}
     aria-valuemin={0}
     aria-valuemax={100}
     aria-valuenow={props.progress ?? undefined}

@@ -1,0 +1,42 @@
+{
+  "document": [
+    "Die Bücherei zieht im März um.",
+    "Bis dahin bleibt der Lesesaal geöffnet.",
+    "Für die Rückgabe gibt es ein Außenfach."
+  ],
+  "quotes": [
+    "„Hörst du das Geräusch draußen?“",
+    "„Das ist bloß der Wind“, sagte sie."
+  ],
+  "mixed": [
+    "Der Schlüssel für Raum BZ-704 fehlt.",
+    "Bitte im Büro gegenüber nachfragen."
+  ],
+  "receipt": [
+    "Käsebrötchen",
+    "2,40 €",
+    "Apfelschorle",
+    "1,95 €",
+    "Nusskuchen",
+    "3,65 €"
+  ],
+  "poster": [
+    "GRÜNES DACH",
+    "Ein Garten über den Dächern der Stadt",
+    "Führung für Groß und Klein"
+  ],
+  "dense": [
+    "Der Schnee knirschte unter den Füßen.",
+    "Hinter der Brücke bog der Weg nach Süden.",
+    "Zwischen zwei Bäumen glänzte plötzlich",
+    "die zugefrorene Fläche des kleinen Sees."
+  ],
+  "message": [
+    "Block 7  Reihe 11",
+    "Der Eingang liegt an der Südseite."
+  ],
+  "transit": [
+    "Die Fähre legt um 06:58 Uhr ab.",
+    "Fahrräder bitte über die Rampe schieben."
+  ]
+}

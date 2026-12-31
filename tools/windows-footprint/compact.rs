@@ -7,6 +7,8 @@ const MANIFEST: &str = include_str!(env!("MC_INSTALL_MANIFEST"));
 
 fn optimize(root: PathBuf) -> io::Result<()> {
     let root = root.canonicalize()?;
+    // A best-effort compression failure must not block OCR upgrade cleanup.
+    legacy::retire_ocr_notices(&root);
     let mut stored = 0u64;
 
     for relative in MANIFEST.lines() {

@@ -1,5 +1,26 @@
 # V1.0.7 Local OCR Contract And Evidence
 
+## Multilingual OCR worker in Rust
+
+The [native ensemble](../tools/ocr-runtime/native-ensemble/README.md) runs
+detection, routing, recognition, script-specific reconciliation and block
+layout in a persistent Rust process. It accepts the existing V1 image job.
+The PDF supervisor still chooses the source for each page, retains native text
+and owns cancellation, reading order and export.
+
+This is the engine shipped by V1.0.7 on every desktop target since
+2026-12-31. The committed release profiles pin its worker, models and
+libraries. Each target must pass the 718 images and 138 PDF pages of the
+qualification set. The status and runtime sections below record the earlier single-model pipeline and its
+independent validation.
+
+The desktop image preparer composites transparency on a contrasting
+background before passing an opaque raster to the reader. A cropped mixed
+page can contain a flat illustration with no text. Discard a short, weak
+page-scale guess only after checking the colour regions and their geometry
+on the masked image. Keep unrelated small glyphs, dark ink, confident words
+and all selectable PDF text. The check does not apply to full-page scans.
+
 ## 2026-12-12 — Startup and recovery
 
 Image and PDF metadata can be imported while startup checks run. Expanded
@@ -322,10 +343,35 @@ installed candidate; the maintainer's interactive OCR review remains separate.
 
 The current PDFium wrapper `0.4.0` retains the `--inspect-text` command first
 introduced by 0.3.0. Each page keeps native text when it contains at least 12
-alphanumeric characters and less than 2 percent invalid characters. Only
-insufficient pages are rendered as PNG at 300 DPI and passed to OCR. Light page
-borders may be cropped locally without rescaling the text or changing the
-source.
+alphanumeric characters and less than 2 percent invalid characters. Pages
+below this threshold use a 300 DPI PDFium render. A selectable heading on
+its own cannot establish that the rest of the page has a text layer.
+
+For a page with usable text, the backend looks for painted images in the
+page and nested forms. When it locates images it masks the surrounding
+content on a temporary render and recognizes the remaining pixels locally.
+The original file remains intact. Text boxes are mapped back to page
+coordinates before merging. Existing text has priority over overlapping
+recognition results. Only newly recognized blocks are candidates for a
+searchable PDF overlay. When invisible text spans the top, middle and bottom
+of a scan, the backend keeps that layer and skips recognition for that image.
+A single watermark leaves the scan eligible for OCR. This check is per image,
+so another scan on the same page can still be read. Pages with no detected
+images keep the native path.
+
+When superscripts or formulas make line alignment ambiguous, a single
+heading above a figure can still be separated from the body below it.
+The merger rejects weak detections that span scattered thumbnails with
+their center in empty space. It keeps captions inside individual images.
+For OCR-only pages, two sustained columns of prose can be read one column
+at a time in the detected direction. Native and merged pages keep their
+own grouping.
+
+Image placement and line alignment are best effort for unusual content
+streams, transforms and multi-column layouts. An image may be a photograph
+and a detected region does not guarantee accurate text. The
+[large PDF tests](TESTING.md#large-multilingual-pdf-exports) check preservation
+of headings, scanned text and searchable layers, including exact multiplicity.
 
 If OCR returns no text but an exploitable native fragment exists, that fragment
 is retained with an `ocr-empty-native-fallback` warning. A required page
@@ -362,8 +408,11 @@ clear permission.
 - remote URLs, corrupted files, wrong real types and password-protected PDFs
   are rejected;
 - output is Unicode NFC with LF endings and no trailing spaces;
-- blocks stay ordered by page, then by deterministic anchored rows and left-to-right
-  within each row; this does not reconstruct semantic newspaper columns or tables;
+- blocks stay ordered by page and deterministic anchored rows. Rows with more
+  strong right-to-left letters than left-to-right letters read from the right.
+  Ties and numeric rows inherit the page direction, with left-to-right as the
+  final fallback. Only cells move. Codes, digits and text within each cell
+  keep their logical order. This heuristic does not infer a table schema;
 - low confidence alone never deletes recognized text.
 
 ## Commands

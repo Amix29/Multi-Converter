@@ -25,6 +25,9 @@ pub struct OcrBoundingBoxV1 {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OcrTextBlockV1 {
+    // Internal only. Never accept this flag from the OCR worker.
+    #[serde(skip)]
+    pub native_pdf: bool,
     pub text: String,
     pub confidence: f64,
     pub bounding_box: OcrBoundingBoxV1,

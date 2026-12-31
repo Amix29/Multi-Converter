@@ -1,0 +1,37 @@
+{
+  "classic": [
+    ["Mañana abrirá la nueva biblioteca.", "Habrá cuentos para niños y niñas."],
+    ["La cigüeña volvió al campanario.", "Anidó allí durante tres veranos."],
+    ["Inés preparó café y tostadas.", "Raúl exprimió seis naranjas."],
+    ["El pingüino se zambulló de golpe.", "Después nadó hacia la orilla."],
+    ["La última función será el sábado.", "Las entradas se venden aquí."]
+  ],
+  "punctuation": [
+    ["«Ya es otoño», dijo Lucía.", "Le respondí con una sonrisa."],
+    ["Pedido  2048  0037", "Piezas de cerámica blanca"],
+    ["Un día de sol en el sur.", "El mar se tiñe de azul."],
+    ["El tren de las seis sale hoy.", "Nos vemos en el andén."],
+    ["¿Qué tal el viaje, Sofía?", "¡Qué alegría volver a verte!"]
+  ],
+  "design": [
+    ["Noche de jazz", "Un trío bajo las estrellas", "Viernes 9 de mayo a las 21 h"],
+    ["Rumbo al norte", "A pie por los acantilados", "Salida desde el puerto"],
+    ["Entre fogones", "Menú de temporada", "Sopa de calabaza y tomillo"],
+    ["La isla de sal", "Relatos de una viajera", "Segunda edición ilustrada"],
+    ["Papel y tinta", "Taller de estampación", "Trae tu propio cuaderno"]
+  ],
+  "difficult": [
+    ["El río creció durante la noche.", "El puente sigue cerrado."],
+    ["La taquilla abre a las diez.", "Guarde el billete hasta la salida."],
+    ["Firme al pie de la página.", "Adjunte una copia del recibo."],
+    ["Se busca una bicicleta azul.", "Lleva un timbre de latón."],
+    ["Revisión anual del vehículo.", "Próxima cita en septiembre."]
+  ],
+  "structured": [
+    ["Factura 0318", "Papel", "12,50 €", "Tinta", "8,75 €", "Total", "21,25 €"],
+    ["Horarios del museo", "Visita guiada", "10:30", "Taller infantil", "12:15", "Cierre", "18:00"],
+    ["Ficha de contacto", "Nombre", "Iria Nube", "Calle", "Rama Azul, 7", "Localidad", "Villabruma"],
+    ["Inventario del aula", "Lápices", "48", "Cuadernos", "12", "Tijeras", "6"],
+    ["Carta del día", "Gazpacho", "4,80 €", "Arroz al horno", "10,50 €", "Flan de huevo", "3,25 €"]
+  ]
+}

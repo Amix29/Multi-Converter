@@ -115,6 +115,19 @@ pub(super) struct ResolvedRuntime {
 }
 
 pub(super) fn runtime_info(app: &AppHandle) -> Result<OcrRuntimeInfoV1, String> {
+    use crate::engines::integrity::ensemble;
+    if ensemble::active() {
+        return Ok(OcrRuntimeInfoV1 {
+            schema_version: 1,
+            available: ensemble::available(app),
+            model: "Multi-Converter OCR".into(),
+            runtime: "native".into(),
+            runtime_version: "Rust / ONNX Runtime 1.26.0 / Tesseract".into(),
+            provider: "cpu".into(),
+            provider_fallback_reason: None,
+            languages: "fr en es de it pt ru ar zh-CN ja fa ur he zh-Hans zh-Hant ko th hi mr ne bn ta te gu pa am el uk tr vi id ms tl sw pl ha yo".split_whitespace().map(str::to_owned).collect(),
+        });
+    }
     info::runtime_info(app)
 }
 
@@ -124,12 +137,25 @@ pub(super) fn selected_runtime(
     progress: &mut dyn FnMut(&'static str, u8),
 ) -> Result<ResolvedRuntime, String> {
     ensure_not_canceled(canceled)?;
-    let lock = parse_lock()?;
-    let selection = selection(&lock)?;
+    use crate::engines::integrity::ensemble;
     #[cfg(windows)]
     if !crate::engines::visual_cpp::ready() {
         return Err("OCR_RUNTIME_MISSING:Visual C++ x64 · Paramètres".to_owned());
     }
+    if ensemble::active() {
+        progress("verifying-runtime", 0);
+        let ready = ensemble::ensure(app, canceled)?;
+        verify_worker_architecture(&ready.executable, platform_key(), canceled)?;
+        progress("verifying-runtime", 100);
+        progress("verifying-models", 100);
+        return Ok(ResolvedRuntime {
+            executable: ready.executable,
+            models_dir: ready.models,
+            provider: "cpu".into(),
+        });
+    }
+    let lock = parse_lock()?;
+    let selection = selection(&lock)?;
     let resolved = resolve_runtime(app, &selection, canceled, progress)?;
     if !resolved.executable.is_file() || !resolved.models_dir.is_dir() {
         return Err(
@@ -286,7 +312,7 @@ fn resource_root(app: &AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| format!("OCR_RESOURCE_DIR:{error}"))
 }
 
-fn platform_key() -> &'static str {
+pub(crate) fn platform_key() -> &'static str {
     platform_key_for(std::env::consts::OS, std::env::consts::ARCH)
 }
 

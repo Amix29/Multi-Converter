@@ -18,7 +18,7 @@
   warm-white primary-button labels. See the
   [UI validation](audits/2026-11-01/application-design-system.json).
 - V1.0.7 objectives:
-  - local `PP-OCRv6_medium` OCR for PDF-to-text conversion and copying text from images.
+  - local multilingual OCR for PDF-to-text conversion and copying text from images.
 
 ## Comprehensive Audit — 2026-10-29
 
@@ -79,7 +79,7 @@ no product fixes were applied by this audit. Raw evidence is in
 ## Documentation Rules
 
 - Distinguish implemented behavior from planned behavior.
-- Do not claim OCR is available before real packaged `PP-OCRv6_medium` inference passes.
+- Do not claim OCR is available before real packaged inference passes.
 - Document/PDF editing was cancelled on 2026-10-29; editor reports below are historical.
 - Keep the authorized development metadata synchronized at `1.0.7`; this does not authorize a release.
 - Keep public release notes in English.

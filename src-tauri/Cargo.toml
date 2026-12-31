@@ -59,6 +59,7 @@ tauri = { version = "2.12.0", features = [] }
 tempfile = "3"
 thiserror = "2"
 time = { version = "0.3", features = ["formatting"] }
+unicode-bidi = "=0.3.18"
 unicode-normalization = "=0.1.25"
 uuid = { version = "1", features = ["v4"] }
 zip = { version = "=9.0.5", default-features = false, features = ["deflate"] }
@@ -69,5 +70,10 @@ tauri-plugin-process = "2.3.1"
 
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 reqwest = { version = "=0.13.4", default-features = false, features = ["blocking", "rustls-no-provider", "system-proxy"] }
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSApplication", "NSImage"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSBundle", "NSString"] }
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Networking_WinHttp"] }

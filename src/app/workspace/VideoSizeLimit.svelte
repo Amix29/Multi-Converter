@@ -17,7 +17,7 @@
 
 <NumberField {language} label={t(language, "video.size")} {form} {min} {max} preventSubmit
   value={invalidValue ?? value} invalid={invalidValue !== undefined}
-  unit={language === "fr" ? "Mo" : "MB"} placeholder={t(language, "video.noSizeLimit")}
+  unit={t(language, "common.megabytes")} placeholder={t(language, "video.noSizeLimit")}
   onValue={(next, invalid) => {
     onInvalid(invalid);
     if (invalid === undefined) onChange(next);

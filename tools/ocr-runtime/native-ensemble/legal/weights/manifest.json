@@ -1,0 +1,466 @@
+{
+  "schemaVersion": 1,
+  "notices": {
+    "APACHE-2.0.txt": {
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "PLEIAS-MIT.txt": {
+      "url": "https://raw.githubusercontent.com/Pleias/Pleias-OCR/cce6d306bfa456e2412070d8046556eaa46033dd/LICENSE",
+      "bytes": 1063,
+      "sha256": "7891037c0dc0d0b5b716af669265468134d1b47e167f8beed593d890b25b171a"
+    },
+    "PG-OCR-LICENSE.txt": {
+      "url": "https://huggingface.co/loay/pg-ocr-multilingual-v1/resolve/10ff90679fd8f1930a1ecc9373f881f8ca668e98/LICENSE",
+      "bytes": 9765,
+      "sha256": "6b56e80f3e0db6c1df36a617747900bd421a7ac1a7f53d98f5c1943a42268748"
+    },
+    "WARAQA-NOTICE.txt": {
+      "url": "https://huggingface.co/ieasybooks-org/waraqa/resolve/e4832897906b6de6fdbe4245653031ddc70ede33/NOTICE",
+      "bytes": 920,
+      "sha256": "60f9a601c682d2f68ceb86679df4018d54f88a221550518a065de3da4baee722"
+    },
+    "AGPL-3.0.txt": {
+      "source": "LICENSE",
+      "bytes": 34523,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    }
+  },
+  "sources": {
+    "detector": {
+      "base": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det_onnx/resolve/61323801669c338b7891481ec7bac61ce31b576a/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "3046e3aab0194a2291bb3941c93b980c2b3a938a24a5be88354968f6d6187ac8"
+      }
+    },
+    "small": {
+      "base": "https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx/resolve/b8f84f0b80c529de40b4fbb3544b84fa7233a513/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "7d46dbd183ac09bd5a2e6b4577dcb29240751b1c00eb6813eca308d529f86806"
+      }
+    },
+    "latin": {
+      "base": "https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx/resolve/89d3a50e2c27e2e7cceeab0e944c25c807d5db4f/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74"
+      }
+    },
+    "arabic": {
+      "base": "https://huggingface.co/PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx/resolve/14aaedcd75825982689ecf5cd64ab33ee083215a/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74"
+      }
+    },
+    "devanagari": {
+      "base": "https://huggingface.co/PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx/resolve/251aec19e36739540d35e2cc943f6aa7503b98e5/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74"
+      }
+    },
+    "korean": {
+      "base": "https://huggingface.co/PaddlePaddle/korean_PP-OCRv5_mobile_rec_onnx/resolve/5c6f574b8e2230adf4287b33e736d71b9fabd28e/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74"
+      }
+    },
+    "th": {
+      "base": "https://huggingface.co/PaddlePaddle/th_PP-OCRv5_mobile_rec_onnx/resolve/1d4adbbafb1034a2fd6618498575b81ea7b69f69/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74"
+      }
+    },
+    "waraqa": {
+      "base": "https://huggingface.co/ieasybooks-org/waraqa/resolve/e4832897906b6de6fdbe4245653031ddc70ede33/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt",
+        "WARAQA-NOTICE.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "37b8e8d54656b4f7d0b262dc656615f6400eb613c471d8f1f6ee33a4192bcd88"
+      }
+    },
+    "pg": {
+      "base": "https://huggingface.co/loay/pg-ocr-multilingual-v1/resolve/10ff90679fd8f1930a1ecc9373f881f8ca668e98/",
+      "license": "LicenseRef-PG-OCR",
+      "terms": [
+        "PG-OCR-LICENSE.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "8e0c126552a9a141ebc9afc9c42b73f8a0d5db10d7d78f6e36aefe5804cf0b2e"
+      }
+    },
+    "pleias": {
+      "base": "https://huggingface.co/PleIAs/Pleias-OCR/resolve/62cdc1b3e666d80e03c27183315808670ab22a9c/",
+      "license": "MIT",
+      "terms": [
+        "PLEIAS-MIT.txt"
+      ],
+      "evidence": {
+        "path": "README.md",
+        "sha256": "d7ebd2617dc4a048a5a95c725c0cde22a847b80e551ddde25458c8927a7abf64"
+      }
+    },
+    "tessdata_best": {
+      "base": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "LICENSE",
+        "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+      }
+    },
+    "tessdata_fast": {
+      "base": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/",
+      "license": "Apache-2.0",
+      "terms": [
+        "APACHE-2.0.txt"
+      ],
+      "evidence": {
+        "path": "LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      }
+    },
+    "local": {
+      "license": "AGPL-3.0-or-later",
+      "terms": [
+        "AGPL-3.0.txt"
+      ],
+      "training": {
+        "license": "OFL-1.1",
+        "base": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/",
+        "lock": "fonts.lock.json",
+        "recipe": "train_marks.py"
+      }
+    }
+  },
+  "resources": {
+    "small.onnx": {
+      "bytes": 10686783,
+      "sha256": "faf8be1bd0ed9203e7febeb250dfc92353932bf0703e89070a834f5725f3bb4c",
+      "source": "small",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 21159378,
+        "sha256": "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+      },
+      "modifiedNotice": true
+    },
+    "latin.onnx": {
+      "bytes": 4093219,
+      "sha256": "4182332f18f7a9350f3306196d126a920dc1fb6a58b63f17db5feb198d30959f",
+      "source": "latin",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 8042023,
+        "sha256": "7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498"
+      },
+      "modifiedNotice": true
+    },
+    "arabic.onnx": {
+      "bytes": 4071503,
+      "sha256": "70cdc494a5186d02699b6bc21d46c1880df2a0f6f51ce8809ad113faac399d17",
+      "source": "arabic",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 7998947,
+        "sha256": "799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110"
+      },
+      "modifiedNotice": true
+    },
+    "devanagari.onnx": {
+      "bytes": 4027827,
+      "sha256": "e917c9afa26156609edcd6ccea0628921f15af9b3ac3cf9571841b475c49cc00",
+      "source": "devanagari",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 7912311,
+        "sha256": "cb789212ce96c69d3e74728ae4309d179281d68cb3945d0616b67cafab41c986"
+      },
+      "modifiedNotice": true
+    },
+    "korean.onnx": {
+      "bytes": 6803821,
+      "sha256": "17d48df71a9f4a2ddf636fbe90b9fc3a67d8647d050475dc3d8dcac432e77293",
+      "source": "korean",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 13418787,
+        "sha256": "92f0b7785e64fc9090106a241cf4c1eb97472824558272751b88a2a4476d3a08"
+      },
+      "modifiedNotice": true
+    },
+    "th.onnx": {
+      "bytes": 4017091,
+      "sha256": "1e2aaf94a5d066519cba9fdf7919bbe532889d1c892777ca645791e85b289a05",
+      "source": "th",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 7891015,
+        "sha256": "27618be66018f8598ac0a526a593f9f1cebf794e7eded93428e8fb016e537f5f"
+      },
+      "modifiedNotice": true
+    },
+    "base.onnx": {
+      "bytes": 5654866,
+      "sha256": "8a560fe2aa4b077a9f5a27097c96ea92424c46807efb7dbdaaa8236fd98aeccf",
+      "source": "pleias",
+      "path": "onnx/rec_base.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 11206021,
+        "sha256": "9497f6f647c9c6e4e16ab635427a2675e419dacdb9fca310cc9860aadfa72a9e"
+      },
+      "modifiedNotice": false
+    },
+    "world.onnx": {
+      "bytes": 2972719,
+      "sha256": "7ebd167ce87b24b6e35f1b9af0fe14ca51d32065a1dea6c5454b5db4dc9259cd",
+      "source": "pleias",
+      "path": "onnx/rec_world.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 5858024,
+        "sha256": "da25375851b7ad7f1508cd2cbc9de6c7fa63be88fb4b4bbc7ec8a1c680647479"
+      },
+      "modifiedNotice": false
+    },
+    "rtl.onnx": {
+      "bytes": 2575699,
+      "sha256": "41ba2b75c33cdb0be6e241895de46df1d2f1a572cca004d9c23a53d3043a8ccc",
+      "source": "pleias",
+      "path": "onnx/rec_rtl.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 5070092,
+        "sha256": "e8c338271bda8864823a486cfa8a1487a9ed4a16760c3b97ee91a60fc73410c2"
+      },
+      "modifiedNotice": false
+    },
+    "arabic.yml": {
+      "bytes": 6165,
+      "sha256": "21368419e6c016c31db55d316d59e11c128e1913e6e6fe10287084710043d3a6",
+      "source": "arabic",
+      "path": "inference.yml",
+      "preparation": "verbatim"
+    },
+    "devanagari.yml": {
+      "bytes": 5027,
+      "sha256": "9bd172dd26440c8ce94d1cde5d5baea6aefdc7cf3c5c8492e0beedef656d4e54",
+      "source": "devanagari",
+      "path": "inference.yml",
+      "preparation": "verbatim"
+    },
+    "korean.yml": {
+      "bytes": 96039,
+      "sha256": "f757fa1c40e99edcf27e9cce879b93eb2a51fa46f5ef39095689b8c37dd75998",
+      "source": "korean",
+      "path": "inference.yml",
+      "preparation": "verbatim"
+    },
+    "th.yml": {
+      "bytes": 4667,
+      "sha256": "f6ba7fefc38ca1ff398ddafa75d67d16e0b3757c4e6c833adffee98a981766c9",
+      "source": "th",
+      "path": "inference.yml",
+      "preparation": "verbatim"
+    },
+    "small.yml": {
+      "bytes": 150579,
+      "sha256": "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1",
+      "source": "small",
+      "path": "inference.yml",
+      "preparation": "verbatim"
+    },
+    "latin.yml": {
+      "bytes": 6817,
+      "sha256": "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84",
+      "source": "latin",
+      "path": "inference.yml",
+      "preparation": "verbatim"
+    },
+    "detector.onnx": {
+      "bytes": 31125737,
+      "sha256": "3deefa69fb6673133a5e937472ab73ce0f9d3996e824fc3c0b5de3a81d9a76ea",
+      "source": "detector",
+      "path": "inference.onnx",
+      "preparation": "fp16-storage",
+      "original": {
+        "bytes": 62032837,
+        "sha256": "eb13b44b25bb36f89528b68720af8a61d9cf381176107f465db1757b65d086e1"
+      },
+      "modifiedNotice": true
+    },
+    "pg.onnx": {
+      "bytes": 53966218,
+      "sha256": "f2492cd9f8e5d1c7c7de9320d4379fe860150404fc993947cbee381b25a81450",
+      "source": "pg",
+      "path": "model_int8.onnx",
+      "preparation": "verbatim"
+    },
+    "pg.json": {
+      "bytes": 21029,
+      "sha256": "eb3da96199b2ae157c33cbef52c1d17d22bfd5617e5b3f32184f76debca2f593",
+      "source": "pg",
+      "path": "vocab.json",
+      "preparation": "verbatim"
+    },
+    "families.json": {
+      "bytes": 171746,
+      "sha256": "1b827be666595c2f5e573a30416eeaa1facf54aea063f7fc53ce829c3334fe18",
+      "source": "pleias",
+      "path": "onnx/vocabs.json",
+      "preparation": "verbatim"
+    },
+    "route-enc.onnx": {
+      "bytes": 790532,
+      "sha256": "ec76a71c7b3ef27ced5155cfce0a948fc9b5d551d976d6e9014093f680d7f8b9",
+      "source": "pleias",
+      "path": "onnx/route_v2_enc.onnx",
+      "preparation": "verbatim"
+    },
+    "route-page.onnx": {
+      "bytes": 1088543,
+      "sha256": "1ee4cccc9869b3e763e3a1166ac083baca4cf85a8fea132333a40ad2caf15300",
+      "source": "pleias",
+      "path": "onnx/route_v2_page.onnx",
+      "preparation": "verbatim"
+    },
+    "waraqa.onnx": {
+      "bytes": 14430201,
+      "sha256": "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6",
+      "source": "waraqa",
+      "path": "models/v1-int8.onnx",
+      "preparation": "verbatim"
+    },
+    "marks.onnx": {
+      "bytes": 297961,
+      "sha256": "66a4796a0fb870a8f26ea23b0dc38171de3a04a8a462ac50a1910c2673c3e8a0",
+      "source": "local",
+      "preparation": "train-ofl"
+    },
+    "best-Gujarati.traineddata": {
+      "bytes": 7074537,
+      "sha256": "82f06ffd7c0db4232e00af1b8c90b596c28b49a77453d9a54ce5b99a16b3e0a5",
+      "source": "tessdata_best",
+      "path": "script/Gujarati.traineddata",
+      "preparation": "verbatim"
+    },
+    "fast-Gujarati.traineddata": {
+      "bytes": 5017100,
+      "sha256": "94643022c1dc06a6b1a96f7dbc3bcc77f455b38e6843cc115a4c9c460b0b32aa",
+      "source": "tessdata_fast",
+      "path": "script/Gujarati.traineddata",
+      "preparation": "verbatim"
+    },
+    "fast-guj.traineddata": {
+      "bytes": 1418394,
+      "sha256": "fa69658614b4946a9afae8853d67e0689838803dfa3d12c2e35ec53ee6f8df34",
+      "source": "tessdata_fast",
+      "path": "guj.traineddata",
+      "preparation": "verbatim"
+    },
+    "fast-pan.traineddata": {
+      "bytes": 497721,
+      "sha256": "1ec0907fc3534065ea9ae190c6bb7ec9e5c74fd9d2fa996aaec7407f11ad8131",
+      "source": "tessdata_fast",
+      "path": "pan.traineddata",
+      "preparation": "verbatim"
+    },
+    "pan.traineddata": {
+      "bytes": 11893154,
+      "sha256": "6971b1f5c4094da3d73cd13bc79429de912a31919330324556a26e3b4802b905",
+      "source": "tessdata_best",
+      "path": "pan.traineddata",
+      "preparation": "verbatim"
+    }
+  },
+  "excluded": {
+    "small.onnx": {
+      "bytes": 10686539,
+      "sha256": "d2451e769156dda2c0bbae22ed79dec8d48a459cd9cd952b04d21e5252b14079",
+      "reason": "missing-modification-notice"
+    },
+    "latin.onnx": {
+      "bytes": 4092975,
+      "sha256": "b12651ee8fd648fed38a33609b6c8ede61fd6bca7b14924e7c3bbe82b15bb504",
+      "reason": "missing-modification-notice"
+    },
+    "arabic.onnx": {
+      "bytes": 4071259,
+      "sha256": "008fa278045858952e3516c0465bcb62a5cb60f8c02247ba7d60b863a6460282",
+      "reason": "missing-modification-notice"
+    },
+    "devanagari.onnx": {
+      "bytes": 4027583,
+      "sha256": "1ef3dbc530834cb533bf675c49679433c0ac54fdfc1dd787dae7f3cfa5e4cbb2",
+      "reason": "missing-modification-notice"
+    },
+    "korean.onnx": {
+      "bytes": 6803577,
+      "sha256": "cc64985038a94ffa3b81c7b5e7348c7206283053da6e58e8b4736cb5e435bdcd",
+      "reason": "missing-modification-notice"
+    },
+    "th.onnx": {
+      "bytes": 4016847,
+      "sha256": "3cbdb9056b4d88f828bfc9bb2b1b5e243b31e0e28ae6e75284eb975fd4967de4",
+      "reason": "missing-modification-notice"
+    },
+    "detector.onnx": {
+      "bytes": 31125493,
+      "sha256": "b5c5e8073bb786cc60a19cdf145e90deb6a84ad8cea38571ec8d078a9d54fc84",
+      "reason": "missing-modification-notice"
+    },
+    "marks.onnx": {
+      "bytes": 297961,
+      "sha256": "fbe2ff05190454655e5f77b0113690d4e47510834a0a769d9a154426784930b3",
+      "reason": "unverified-training-fonts"
+    }
+  }
+}

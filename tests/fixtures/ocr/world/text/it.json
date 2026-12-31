@@ -1,0 +1,42 @@
+{
+  "document": [
+    "Il forno riaprirà lunedì mattina.",
+    "È già possibile prenotare il pane.",
+    "Per le torte c’è un giorno d’attesa."
+  ],
+  "quotes": [
+    "«Perché non ci fermiamo un po’?»",
+    "«Sì, c'è un bel prato laggiù!»"
+  ],
+  "mixed": [
+    "L’armadietto VA-308 è già occupato.",
+    "Rivolgiti alla reception per la chiave."
+  ],
+  "receipt": [
+    "Caffè macinato",
+    "6,40 €",
+    "Biscotti al tè",
+    "3,25 €",
+    "Miele d’acacia",
+    "8,90 €"
+  ],
+  "poster": [
+    "CITTÀ DI CARTA",
+    "Piccole case, grandi idee",
+    "Laboratorio per bambini dai sei anni"
+  ],
+  "dense": [
+    "Lungo il viale si sentì un fruscio.",
+    "Qualcosa si mosse tra le foglie secche.",
+    "Era un riccio, più piccolo di una mela,",
+    "che cercava un riparo per la notte."
+  ],
+  "message": [
+    "Fila 5  Posto 18",
+    "Ci vediamo all’uscita del teatro."
+  ],
+  "transit": [
+    "L’autobus delle 18:42 è in ritardo.",
+    "La corsa successiva partirà in orario."
+  ]
+}

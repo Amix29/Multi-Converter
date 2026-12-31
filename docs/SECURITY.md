@@ -64,8 +64,11 @@ The application sends no document metadata, input or OCR results for repair.
 
 ## Local OCR Boundary
 
-`PP-OCRv6_medium` runs from packaged, hash-verified resources with CPU selection,
-offline environment flags and no cloud or model-download fallback. Image-text
+OCR runs on the CPU from hash-verified files and has no cloud fallback. The
+installer carries the worker, models and notices. The app fetches the official
+ONNX Runtime and Tesseract libraries once from PyPI, pinned by size and
+SHA-256. Later runs are offline. A repair may fetch only the damaged file, from
+PyPI or from the project repair archive. No image, text or file name is sent. Image-text
 copy is explicit and the clipboard plugin grants only `allow-write-text`.
 PDF conversion retains usable native text and OCRs pages that need recognition;
 there is no PDF mutation or editor-only text-layer command.

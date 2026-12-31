@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { releaseNames } from "./lib/release-names.mjs";
 
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
 const version = args.version ?? readPackageVersion();
-const expectedName = `Multi-Converter_${version}_macos-aarch64.dmg`;
 const outDir = path.resolve(args.outDir ?? path.join(os.tmpdir(), "mc-macos-dmg-artifact", `v${version}`));
 const sourceDmg = args.dmg ? path.resolve(args.dmg) : findSourceDmg(args.bundleDir);
 
@@ -13,11 +13,13 @@ if (!version.match(/^\d+\.\d+\.\d+$/)) {
   fail(`Invalid version "${version}". Expected X.Y.Z.`);
 }
 assertFile(sourceDmg, "source macOS DMG");
+const sourceVersion = path.basename(sourceDmg).match(/(?:^|[^\d])(\d+\.\d+\.\d+)(?:$|[^\d])/)?.[1];
+if (sourceVersion && sourceVersion !== version) fail(`Source DMG version ${sourceVersion} does not match ${version}.`);
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-const outputPath = path.join(outDir, expectedName);
+const outputPath = path.join(outDir, releaseNames(version).macos);
 fs.copyFileSync(sourceDmg, outputPath);
 assertFile(outputPath, "prepared macOS DMG");
 

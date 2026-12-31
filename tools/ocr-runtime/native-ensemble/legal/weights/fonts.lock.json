@@ -1,0 +1,667 @@
+{
+  "revision": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+  "repository": "google/fonts",
+  "license": "OFL-1.1",
+  "families": [
+    {
+      "family": "arimo",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "11cce536cd2f3864d767003af5dcd739e2e15818cf2279b6175edeadd3960992",
+          "bytes": 4384
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "3ea06d7e7151a1241987ffa38efa1bfa1f6e8b1f5b6a0d0af393577b53a8091c",
+          "bytes": 1256
+        },
+        {
+          "name": "Arimo[wght].ttf",
+          "sha256": "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca",
+          "bytes": 496268
+        },
+        {
+          "name": "Arimo-Italic[wght].ttf",
+          "sha256": "a80fc54fd0233c1dfe298577c4d00f5ae81d5bb83510975e473c47e699b7f4ed",
+          "bytes": 543196
+        }
+      ]
+    },
+    {
+      "family": "carlito",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "58402f82a7c332a700294988fe7554fbb0a63a8d27ccc1ee3bbc640311990a00",
+          "bytes": 4424
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "df30d0f10b8a16549dbb1c2031d71b0efaaad6907b0596bcc00ab9ef256aa332",
+          "bytes": 1953
+        },
+        {
+          "name": "Carlito-Regular.ttf",
+          "sha256": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595",
+          "bytes": 628032
+        },
+        {
+          "name": "Carlito-Italic.ttf",
+          "sha256": "0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c",
+          "bytes": 615236
+        },
+        {
+          "name": "Carlito-Bold.ttf",
+          "sha256": "bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db",
+          "bytes": 682468
+        },
+        {
+          "name": "Carlito-BoldItalic.ttf",
+          "sha256": "b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517",
+          "bytes": 808508
+        }
+      ]
+    },
+    {
+      "family": "caladea",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "ccdab61d371d8c8683a128a92cd7d498dbdb1d37689f7cb21f1bf6b16658d213",
+          "bytes": 4393
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "2882ac7a977dc5becaa69f87ea75d3495c3521dae07982cc52c955e480a329b5",
+          "bytes": 1380
+        },
+        {
+          "name": "Caladea-Regular.ttf",
+          "sha256": "f1e899278b7b4491aba5b6a8253c4b04c050cc59b21865be5c37559a775153cd",
+          "bytes": 81600
+        },
+        {
+          "name": "Caladea-Italic.ttf",
+          "sha256": "4359a8e24f748b6447b1ff6d7a174febe70961d29f8bb8634b56dacd740a3deb",
+          "bytes": 83780
+        },
+        {
+          "name": "Caladea-Bold.ttf",
+          "sha256": "ae3cb2dcbc925809dd29d2a44e9802211cab66be541bacbfc9c08c74b27c3742",
+          "bytes": 84492
+        },
+        {
+          "name": "Caladea-BoldItalic.ttf",
+          "sha256": "ccabaa7b7e2fdf253d2b1a5fa699dd8a3df8d835a9eb285ad82631a677eb76c0",
+          "bytes": 83356
+        }
+      ]
+    },
+    {
+      "family": "cousine",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "b81c4d4dc0a9f72c9155e78187316e016e2012a8102468804173dc61468b906d",
+          "bytes": 4387
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "b313f9d3baa509688cfd77c23c64e261b215b96b6b97fe4e1cd3b4507f093eb3",
+          "bytes": 2122
+        },
+        {
+          "name": "Cousine-Regular.ttf",
+          "sha256": "1da22250675fc4c42fcf3a9736c44bc0570516105331443b663fd5cfbd1412fe",
+          "bytes": 296856
+        },
+        {
+          "name": "Cousine-Italic.ttf",
+          "sha256": "ea2a76ae3d0ece9cd59f0d30fdc08dd70e8f5f457beee5b0852a7b50c2286c7c",
+          "bytes": 306880
+        },
+        {
+          "name": "Cousine-Bold.ttf",
+          "sha256": "17c8a7245156d2253531c9e529474937b09d9f641c5ae7695c5e33f22822eef4",
+          "bytes": 298048
+        },
+        {
+          "name": "Cousine-BoldItalic.ttf",
+          "sha256": "848e858726fee0ae27b754e4cd6a2755209bf1428a8c91f747696d58c33906c3",
+          "bytes": 308292
+        }
+      ]
+    },
+    {
+      "family": "opensans",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "fbbbcfef55318de350562559b671360de6d597112ecc5c73881b05092db89602",
+          "bytes": 4389
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "50305d75a1b32bc4b5f59a037a71b0db45be509479519f7fded5b9cfa86217e8",
+          "bytes": 5184
+        },
+        {
+          "name": "OpenSans[wdth,wght].ttf",
+          "sha256": "36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878",
+          "bytes": 532636
+        },
+        {
+          "name": "OpenSans-Italic[wdth,wght].ttf",
+          "sha256": "fe269381e992f32e135801740998544d6235061e37c93ec067ad2be3edd5b17b",
+          "bytes": 583992
+        }
+      ]
+    },
+    {
+      "family": "roboto",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41",
+          "bytes": 4394
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "6fef19da54fb62d152f0c7b21710e6849950db7ecf852ea29511c593dad462f0",
+          "bytes": 1463
+        },
+        {
+          "name": "Roboto[wdth,wght].ttf",
+          "sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+          "bytes": 488584
+        },
+        {
+          "name": "Roboto-Italic[wdth,wght].ttf",
+          "sha256": "9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182",
+          "bytes": 530944
+        }
+      ]
+    },
+    {
+      "family": "montserrat",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+          "bytes": 4400
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "c48dbcaee013b8f6a33e7e6a79191adbf098a36839367d9750598594ff664e5f",
+          "bytes": 6727
+        },
+        {
+          "name": "Montserrat[wght].ttf",
+          "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+          "bytes": 744936
+        },
+        {
+          "name": "Montserrat-Italic[wght].ttf",
+          "sha256": "51607f316bc020e59f03cbf51543eecffbea501c0b31d73e5b82927c5cca442c",
+          "bytes": 762376
+        }
+      ]
+    },
+    {
+      "family": "lato",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+          "bytes": 4407
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "85d1b42a51078429a73f5bf6dcdd05ec84e0550f9040609a82db2d7d3fa72022",
+          "bytes": 11899
+        },
+        {
+          "name": "Lato-Regular.ttf",
+          "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+          "bytes": 656568
+        },
+        {
+          "name": "Lato-Italic.ttf",
+          "sha256": "e399c44efe1387100531d26c7e4800c5d12251b890d6654a3098c7c679cb1786",
+          "bytes": 722900
+        },
+        {
+          "name": "Lato-Bold.ttf",
+          "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
+          "bytes": 656544
+        },
+        {
+          "name": "Lato-BoldItalic.ttf",
+          "sha256": "62c1b7f0d2e74b45960154c3520efc337b553db0961bfdc950d5618334596cc8",
+          "bytes": 698364
+        }
+      ]
+    },
+    {
+      "family": "inter",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+          "bytes": 4377
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "4779e99019ec27729ee584a0ff8ba16586a363bc98fee88316d3726adaabf0a4",
+          "bytes": 1345
+        },
+        {
+          "name": "Inter[opsz,wght].ttf",
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "bytes": 876576
+        },
+        {
+          "name": "Inter-Italic[opsz,wght].ttf",
+          "sha256": "acd98e64795781b2058f07b18475e0ecee2a0fe2b42a49e2f9e37d0d6bf66ce6",
+          "bytes": 906596
+        }
+      ]
+    },
+    {
+      "family": "raleway",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "7e946cf1171784d1015279e7dc35f827957a6b5d1f1f659ae0c98e5f5e37ed9b",
+          "bytes": 4497
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "206017b9829b8f0a9aa3d2af2e8118520d8bff4930b4c834a52f057fc5965c9f",
+          "bytes": 1013
+        },
+        {
+          "name": "Raleway[wght].ttf",
+          "sha256": "8bbcc3eb8275c388f4bcd998832f8a4b943eadbaf6a595205312774b5951aefb",
+          "bytes": 312352
+        },
+        {
+          "name": "Raleway-Italic[wght].ttf",
+          "sha256": "96629caf2202183fab46c70237055a7d67e6a5400b85413d45a77ed6f2a0770c",
+          "bytes": 318476
+        }
+      ]
+    },
+    {
+      "family": "sourcesans3",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "09746787287a289323b0ec3cff4d1a4a801331b82b7207c1e186f5d26619a392",
+          "bytes": 4579
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "f855c7833e0c780c90e5a797a003f86e1201990c0af65b9c75d0a04c9be05ed7",
+          "bytes": 995
+        },
+        {
+          "name": "SourceSans3[wght].ttf",
+          "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9",
+          "bytes": 646340
+        },
+        {
+          "name": "SourceSans3-Italic[wght].ttf",
+          "sha256": "39e3ab05ccd7cb94907c31005bb5bec1d5432f0b096a2b782976e217a540eb6c",
+          "bytes": 395372
+        }
+      ]
+    },
+    {
+      "family": "sourceserif4",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
+          "bytes": 4400
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "f7b88902c1d2f41839a3f7bf6723d1e64044c7c183b82871ce770a95f24b84e3",
+          "bytes": 1132
+        },
+        {
+          "name": "SourceSerif4[opsz,wght].ttf",
+          "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",
+          "bytes": 1209508
+        },
+        {
+          "name": "SourceSerif4-Italic[opsz,wght].ttf",
+          "sha256": "15fbc7e4679489a501998c3669272637a6646388ef7e4bd77eebb5bf967a1f42",
+          "bytes": 855432
+        }
+      ]
+    },
+    {
+      "family": "notosans",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+          "bytes": 4396
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "9fd9566184e9833ae3a33b8950e2782a8abb1f0a9d6fb2c51b3fb615f2d78cfe",
+          "bytes": 32340
+        },
+        {
+          "name": "NotoSans[wdth,wght].ttf",
+          "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+          "bytes": 2049096
+        },
+        {
+          "name": "NotoSans-Italic[wdth,wght].ttf",
+          "sha256": "58e6e0ebd1931b29a365aa2d3e2ee9a9e831a3af7cf3ad1462d4e72154f0b291",
+          "bytes": 2322640
+        }
+      ]
+    },
+    {
+      "family": "notoserif",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+          "bytes": 4396
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "659cf6a2475eabfa3e3bbb92e3ed15c604e6fb035b3b1057d469cc88e67357bb",
+          "bytes": 29397
+        },
+        {
+          "name": "NotoSerif[wdth,wght].ttf",
+          "sha256": "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713",
+          "bytes": 1887192
+        },
+        {
+          "name": "NotoSerif-Italic[wdth,wght].ttf",
+          "sha256": "e87acbc6c0efd0d9a20d6a8cbbda2b266c14be3a3a6f5af8ec9d7b2460570ad1",
+          "bytes": 2448496
+        }
+      ]
+    },
+    {
+      "family": "playfairdisplay",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
+          "bytes": 4449
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "c517b3fff83a7fc2cf41648efccc298eb55ff4776677685d6b5753e8be1e4eef",
+          "bytes": 1208
+        },
+        {
+          "name": "PlayfairDisplay[wght].ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "bytes": 300724
+        },
+        {
+          "name": "PlayfairDisplay-Italic[wght].ttf",
+          "sha256": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
+          "bytes": 278688
+        }
+      ]
+    },
+    {
+      "family": "oswald",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652",
+          "bytes": 4483
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "3d5119d2e99a15e7c2973937d10a77e7aa1fc6a28fe173b02e059485aa596097",
+          "bytes": 4396
+        },
+        {
+          "name": "Oswald[wght].ttf",
+          "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+          "bytes": 172088
+        }
+      ]
+    },
+    {
+      "family": "inconsolata",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "29bd0cfd0fb2a45f9b057c834a057724bae1f63b525a8ac83d3e7525706d9f80",
+          "bytes": 4350
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "d8318dfb63d4012e3b5686c535f922c9a71ddeb2f2e897363b21078ea8d48e3e",
+          "bytes": 778
+        },
+        {
+          "name": "Inconsolata[wdth,wght].ttf",
+          "sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb",
+          "bytes": 347180
+        }
+      ]
+    },
+    {
+      "family": "ibmplexmono",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+          "bytes": 4456
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "006b605a8a45174a3f8ad9456006233ff8f13cf3cae7fe7602904334dc323c7c",
+          "bytes": 6329
+        },
+        {
+          "name": "IBMPlexMono-Regular.ttf",
+          "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+          "bytes": 135580
+        },
+        {
+          "name": "IBMPlexMono-Italic.ttf",
+          "sha256": "3362fc791b0652193328b862c1c5f23a789bc7288b1617fa63302f88689a2a34",
+          "bytes": 143920
+        },
+        {
+          "name": "IBMPlexMono-Bold.ttf",
+          "sha256": "ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be",
+          "bytes": 137784
+        },
+        {
+          "name": "IBMPlexMono-BoldItalic.ttf",
+          "sha256": "af4e05a761e98c1adf064c48a6352c9bec1a6ad70982cd2a544149323391f98e",
+          "bytes": 144512
+        }
+      ]
+    },
+    {
+      "family": "ibmplexsans",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+          "bytes": 4456
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "85f7e73668461cfacc4d9ecf94a7b67dd14dc24a71c0ae2cecd36215f0ca856c",
+          "bytes": 1554
+        },
+        {
+          "name": "IBMPlexSans[wdth,wght].ttf",
+          "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+          "bytes": 537244
+        },
+        {
+          "name": "IBMPlexSans-Italic[wdth,wght].ttf",
+          "sha256": "0b94c5e981993764db32bf9c610ecc60cbd34ad77ec2f10ba03c64ab75124d8e",
+          "bytes": 599624
+        }
+      ]
+    },
+    {
+      "family": "merriweather",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "715bd349bfa6116f99e351e1548321dcfa25b91df65502d22ca8d624557697d2",
+          "bytes": 4438
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "d061c22dfa77eb430594ba91d6ae1f81431f2d3d1f9dea8c245d5ffee2646b54",
+          "bytes": 5392
+        },
+        {
+          "name": "Merriweather[opsz,wdth,wght].ttf",
+          "sha256": "d0ed0e359e396af7ad05e73dffd11a3a4c326ea0d0283c56bd9361cb2cc86a96",
+          "bytes": 4628080
+        },
+        {
+          "name": "Merriweather-Italic[opsz,wdth,wght].ttf",
+          "sha256": "f68a8f4989258679e4fbaf50aa42400132b5373c2d9d2514ba82ef6e85947a0b",
+          "bytes": 4591168
+        }
+      ]
+    },
+    {
+      "family": "librebaskerville",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "3624eddd4c8f8a908130a417ae7cd089c9da69899c4e0ca1a5217d0a6fae16fd",
+          "bytes": 4542
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "e29f1dcebfdf5918d29c4d373e1a6a0ae3bcb94538aa63362fdcc7bf095cc9c8",
+          "bytes": 1464
+        },
+        {
+          "name": "LibreBaskerville[wght].ttf",
+          "sha256": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d",
+          "bytes": 171900
+        },
+        {
+          "name": "LibreBaskerville-Italic[wght].ttf",
+          "sha256": "223959683dc73ec4437bd61fabaa4b3f22209e22855ffd3aee36ba61a5116e97",
+          "bytes": 167456
+        }
+      ]
+    },
+    {
+      "family": "alegreya",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "f6f60d5d4cf4f4b1fc4e41353c897a2f5a16e6396c0cd8fa8bdfd2f4586a9a68",
+          "bytes": 4395
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "d575cb9aa23331b584f7dd07251cd311694f88a5047c0562e118d779c6a00ebd",
+          "bytes": 1369
+        },
+        {
+          "name": "Alegreya[wght].ttf",
+          "sha256": "ba5564634b93a8f8ba57b48cd4f1ae7417d2b4656fbac779028679b00de3cf12",
+          "bytes": 425288
+        },
+        {
+          "name": "Alegreya-Italic[wght].ttf",
+          "sha256": "fa915eec76227935dc5fb678953c94b71287c360928013cfdb441dfe52f5a391",
+          "bytes": 425852
+        }
+      ]
+    },
+    {
+      "family": "spacegrotesk",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+          "bytes": 4495
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "3713adf5c1a21affdbede103b6bb23f551d4195771fa8bc1b91ce813bd1623ee",
+          "bytes": 1509
+        },
+        {
+          "name": "SpaceGrotesk[wght].ttf",
+          "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+          "bytes": 136676
+        }
+      ]
+    },
+    {
+      "family": "cormorantgaramond",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+          "bytes": 4387
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "466f46793256e2a6dceb42b87df6e2058225a6e26f142b592b1c69d64e83e1f4",
+          "bytes": 1423
+        },
+        {
+          "name": "CormorantGaramond[wght].ttf",
+          "sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+          "bytes": 1195560
+        },
+        {
+          "name": "CormorantGaramond-Italic[wght].ttf",
+          "sha256": "0f48ea6abb2084537854f7174c470991a463b13036309e3b50a81511611c530d",
+          "bytes": 715644
+        }
+      ]
+    },
+    {
+      "family": "exo2",
+      "files": [
+        {
+          "name": "OFL.txt",
+          "sha256": "7f95a8eeecc6904ffc81cd10cc8ebc7fcee72a67922924bf45f02dff03b88127",
+          "bytes": 4386
+        },
+        {
+          "name": "METADATA.pb",
+          "sha256": "465b6e658106342dab756a190234bb03d1d7d3bdcb21e68b6d74f9807a781b43",
+          "bytes": 1234
+        },
+        {
+          "name": "Exo2[wght].ttf",
+          "sha256": "205a448676a2586f9c57c25f3d5c58ca8db7e6cf5edf7506783a010c6fe2bfb5",
+          "bytes": 303940
+        },
+        {
+          "name": "Exo2-Italic[wght].ttf",
+          "sha256": "bad568cea9ed23d6ae4aea41ad3f7747752952aabdd85d7f01474af392a21b32",
+          "bytes": 302556
+        }
+      ]
+    }
+  ]
+}

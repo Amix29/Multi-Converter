@@ -49,7 +49,7 @@
       {#each [32, 8] as bits}
         <button type="button" aria-pressed={bits === value.bitDepth}
           onclick={() => depth(bits === 32 ? 32 : 8)}>
-          <strong>{bits} {language === "de" ? "Bit" : language === "it" ? "bit" : "bits"}</strong>
+          <strong>{t(language, "preset.bits", { value: bits })}</strong>
           <span>{t(language, bits === 32 ? "ico.alpha" : "ico.palette")}</span>
         </button>
       {/each}

@@ -159,41 +159,28 @@ jobs:
       - run: npm run catalog:check
       - run: npm ci
       - run: npx playwright install chromium
+      - name: Test native OCR pipeline and latency reporting
+        shell: bash
+        run: |
+          cargo test --locked --manifest-path tools/ocr-runtime/native-ensemble/Cargo.toml
+          cargo check --locked --manifest-path tools/ocr-runtime/pdf-bench/Cargo.toml
+          npm run prepare:ocr:release -- --tests
+          npm run test:ocr:ensemble
+          npm run test:ocr:ensemble:repair
+          node --test scripts/test-ocr-typography-contract.mjs
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12.10"
-      - name: Check Windows repair staging on branch and pull request builds
-        run: python -B scripts/test-windows-repair-staging.py
-      - name: Build and verify current Windows OCR resources
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install uv==0.11.21
-          npm run build:ocr-runtime:platform -- --platform windows-x64 --install
-          npm run prepare:ocr-runtime -- --platform windows-x64 --output-dir "$RUNNER_TEMP/ocr-runtime-artifact" --verify-reproducible
-          npm run prepare:ocr-models -- --allow-download --output-dir "$RUNNER_TEMP/ocr-models"
-          npm run stage:ocr-runtime-artifacts -- --platform windows-x64 --runtime-dir "$RUNNER_TEMP/ocr-runtime-artifact" --models-dir "$RUNNER_TEMP/ocr-models"
-          npm run inventory:ocr-runtime-licenses
-      - name: Prepare source-built native Windows OCR
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install PyYAML==6.0.2 pefile==2023.2.7
-          python tools/ocr-runtime/native-worker/download-sources.py --cache "$RUNNER_TEMP/native-ocr-sources"
-          python tools/ocr-runtime/native-worker/prepare-models.py --onnx-source "$RUNNER_TEMP/native-ocr-sources/models" --output src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr/models --shuffle
-          export CARGO_TARGET_DIR="$RUNNER_TEMP/mc-native-ocr-target"
-          cargo fmt --manifest-path tools/ocr-runtime/native-worker/Cargo.toml -- --check
-          cargo build --locked --release --manifest-path tools/ocr-runtime/native-worker/Cargo.toml --bin mc-offline-ocr
-          cargo test --locked --release --manifest-path tools/ocr-runtime/native-worker/Cargo.toml --bin mc-offline-ocr
-          cargo clippy --locked --release --manifest-path tools/ocr-runtime/native-worker/Cargo.toml --all-targets -- -D warnings
-          npm run prepare:windows-native-ocr -- --write-lock --worker "$CARGO_TARGET_DIR/release/mc-offline-ocr.exe" --ort-source "$RUNNER_TEMP/native-ocr-sources/onnxruntime"
-          npm run prepare:windows-native-ocr -- --check
-          python tools/ocr-runtime/native-worker/audit-runtime-imports.py --runtime src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr/runtime/windows-x64 --report tmp/native-ocr-imports-ci.json
-          python tools/ocr-runtime/native-worker/test-lifecycle.py --worker src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr/runtime/windows-x64/ocr-worker.exe --models src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr/models --report tmp/native-ocr-lifecycle-ci.json
+      - name: Check the installer cleanup helper
+        run: python -B tools/windows-footprint/test_legacy.py -v
       - run: cargo install cargo-audit --locked
         if: steps.cargo-audit-cache.outputs.cache-hit != 'true'
       - run: "python -m pip install --only-binary=:all: Pillow==13.0.0 psutil==7.2.2"
       - run: npm run test:windows:ci
+        id: windows_ci
+      - name: Check large mixed PDFs through Tauri
+        if: ${{ !cancelled() && (steps.windows_ci.outcome == 'success' || steps.windows_ci.outcome == 'failure') }}
+        run: npm run test:ocr:large-pdf
       - if: github.ref == 'refs/heads/codex/test'
         run: python scripts/test-readme-start.py desktop
 
@@ -227,6 +214,17 @@ jobs:
           path: ${{ steps.installer.outputs.dir }}
           if-no-files-found: error
           compression-level: 0
+
+      - name: Retain native OCR accuracy evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ocr-quality-windows-x64
+          path: |
+            test-results/phase-6/ocr-corpus.json
+            test-results/ocr-typography/windows-x64.json
+            test-results/ocr-large-pdf/windows-x64.json
+          if-no-files-found: warn
 
       - name: Retain native format-pair results
         if: always()
@@ -284,9 +282,14 @@ jobs:
           run-id: ${{ inputs.conversion_platform == 'installed-windows' && inputs.installer_run_id || github.run_id }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/verified-installer
+      # The checkout selects the expected OCR release. The artifact itself
+      # cannot choose which set of tests the runner will execute.
+      - name: Select the committed OCR release
+        run: node scripts/prepare-ocr-release.mjs --profile
       - name: Verify the download, install silently and exercise the installed OCR worker
         shell: pwsh
         run: |
+          $ensemble = Test-Path Env:MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE
           $dir = Join-Path $env:RUNNER_TEMP 'verified-installer'
           $payload = Get-Content -LiteralPath "$dir/payload.json" -Raw | ConvertFrom-Json
           $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
@@ -300,7 +303,12 @@ jobs:
           if ((Get-FileHash -LiteralPath "$install/multi-converter.exe").Hash -ne $payload.applicationBinary.sha256) {
             throw 'Installed application fingerprint changed'
           }
-          python tools/ocr-runtime/native-worker/test-lifecycle.py --worker "$install/ocr/native-v1/runtime/windows-x64/ocr-worker.exe" --models "$install/ocr/native-v1/models" --report "$dir/installed-ocr.json"
+          node scripts/lib/ocr-ensemble-package.mjs --installed-windows $install "$dir/payload.json"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!$ensemble) {
+            python tools/ocr-runtime/native-worker/test-lifecycle.py --worker "$install/ocr/native-v1/runtime/windows-x64/ocr-worker.exe" --models "$install/ocr/native-v1/models" --report "$dir/installed-ocr.json"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12.10"
@@ -330,6 +338,18 @@ jobs:
           node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-clean.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+          # First launch verifies the worker and provisions the upstream DLLs.
+          # Exercise that exact runtime, including the deferred Tesseract path.
+          $ensemble = Test-Path Env:MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE
+          if ($ensemble) {
+            $cache = Join-Path $env:LOCALAPPDATA 'com.multiconverter.desktop/ocr-ensemble/windows-x64'
+            $worker = Join-Path $cache 'mc-ocr-ensemble.exe'
+            $pins = (Get-Content -Raw -LiteralPath '.local-only/ocr-ensemble/windows-x64/release.json' | ConvertFrom-Json).files
+            if ((Get-FileHash -LiteralPath $worker).Hash -ne $pins.'mc-ocr-ensemble.exe'.sha256) { throw 'Incorrect active OCR worker' }
+            python tools/ocr-runtime/native-worker/test-lifecycle.py --ensemble --worker $worker --models "$install/ocr/ensemble/models" --report "$dir/installed-ocr.json"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
           python scripts/import-perf/benchmark.py $exe windows-x64
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
@@ -339,27 +359,56 @@ jobs:
           Set-Content -LiteralPath $legacy -Value 'synthetic legacy DLL from a different build'
           New-Item -ItemType Directory -Force "$install/ocr/models" | Out-Null
           Set-Content -LiteralPath "$install/ocr/models/legacy.yml" -Value 'old model metadata'
+          function Switch-TestByte([string]$File) {
+            $stream = [IO.File]::Open($File, 'Open', 'ReadWrite', 'None')
+            try {
+              $stream.Position = $stream.Length - 1
+              $original = $stream.ReadByte()
+              $stream.Position = $stream.Length - 1
+              $stream.WriteByte($original -bxor 1)
+            } finally { $stream.Dispose() }
+          }
+          $noticeHashes = @{}
+          if ($ensemble) {
+            # The Rust notice is a single aggregate. Reinstall must restore it.
+            $current = Join-Path $install 'ocr/ensemble/legal/rust'
+            $noticeHashes['NOTICES.txt'] = (Get-FileHash -LiteralPath "$current/NOTICES.txt").Hash
+            Switch-TestByte "$current/NOTICES.txt"
+          } else {
+            # Simulate the native 1.0.154 -> 1.0.157 serde_json update.
+            $rustNotices = Join-Path $install 'ocr/native-v1/runtime/windows-x64/licenses/rust'
+            $obsolete = Join-Path $rustNotices 'serde_json-1.0.154'
+            $current = Join-Path $rustNotices 'serde_json-1.0.157'
+            New-Item -ItemType Directory -Path $obsolete -ErrorAction Stop | Out-Null
+            foreach ($notice in @('LICENSE-APACHE', 'LICENSE-MIT')) {
+              $noticeHashes[$notice] = (Get-FileHash -LiteralPath "$current/$notice").Hash
+              Copy-Item -LiteralPath "$current/$notice" -Destination $obsolete -ErrorAction Stop
+            }
+          }
           $installer = Get-Item "$dir/Multi-Converter_*_x64-setup.exe"
           $setup = Start-Process -FilePath $installer.FullName -ArgumentList @('/S', "/D=$install") -Wait -PassThru -WindowStyle Hidden
           if ($setup.ExitCode -ne 0) { throw "Upgrade failed ($($setup.ExitCode))" }
           if (!(Test-Path -LiteralPath $legacy)) { throw 'Missing legacy regression fixture' }
+          if (!$ensemble -and (Test-Path -LiteralPath $obsolete)) { throw 'Obsolete OCR licenses remain after upgrade' }
+          foreach ($notice in $noticeHashes.Keys) {
+            if ((Get-FileHash -LiteralPath "$current/$notice").Hash -ne $noticeHashes[$notice]) {
+              throw "Current OCR license changed during upgrade: $notice"
+            }
+          }
           node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-upgrade.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-          # A same-size edit must be repaired from the published archive before inference.
-          $active = Join-Path $install 'ocr/native-v1/runtime/windows-x64/onnxruntime.dll'
+          # A same-size edit must be repaired before inference.
+          $active = if ($ensemble) { Join-Path $cache 'onnxruntime.dll' }
+                    else { Join-Path $install 'ocr/native-v1/runtime/windows-x64/onnxruntime.dll' }
           $expected = (Get-FileHash -LiteralPath $active -Algorithm SHA256).Hash
-          $stream = [IO.File]::Open($active, 'Open', 'ReadWrite', 'None')
-          try {
-            $stream.Position = $stream.Length - 1
-            $original = $stream.ReadByte()
-            $stream.Position = $stream.Length - 1
-            $stream.WriteByte($original -bxor 1)
-          } finally { $stream.Dispose() }
+          if ($ensemble -and $expected -ne $pins.'onnxruntime.dll'.sha256) { throw 'Incorrect active ONNX Runtime' }
+          Switch-TestByte $active
+          if ((Get-FileHash -LiteralPath $active).Hash -eq $expected) { throw 'Failed to damage the active library' }
           node scripts/test-installed-windows-ocr.mjs $exe "$dir/app-tamper.json"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ((Get-FileHash -LiteralPath $active -Algorithm SHA256).Hash -ne $expected) {
-            throw 'The downloaded ONNX Runtime differs from the original installer'
+            throw 'The repaired ONNX Runtime differs from the verified library'
           }
       - name: Verify installed offline operation, engine recovery, signed upgrade and uninstall
         if: github.ref == 'refs/heads/codex/test'

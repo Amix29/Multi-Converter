@@ -4,19 +4,14 @@ Cette page est une checklist technique de conformité et de packaging pour les m
 
 La version publique V1.0.6 fournit des moteurs locaux pour Windows x64, macOS universel et Linux x64. Sous Windows, les exécutables FFmpeg/ffprobe actuellement validés sont les builds Gyan `8.1.1-essentials_build-www.gyan.dev`, configurés avec `--enable-gpl`. Ils doivent être documentés et redistribués comme composants tiers GPL/LGPL séparés du code AGPL-3.0-or-later de Multi-Converter.
 
-## Préparation OCR V1.0.7
+## OCR V1.0.7
 
-V1.0.7 prévoit le modèle local `PP-OCRv6_medium` pour convertir les PDF numérisés en formats texte et copier le texte détecté dans une image. Ce moteur n'est pas encore intégré : ne l'ajoutez pas au manifeste embarqué, à `NOTICE` ou aux archives de publication avant que le runtime exact soit choisi et validé.
+V1.0.7 embarque le moteur OCR multilingue décrit dans `tools/ocr-runtime/native-ensemble/README.md`. Les profils de `tools/ocr-runtime/native-ensemble/releases/` fixent la taille et le SHA-256 de chaque fichier pour Windows x64, macOS Apple Silicon et Linux x64.
 
-Le futur paquet OCR doit :
-
-- épingler les versions exactes de PaddleOCR, du runtime d'inférence et du modèle ;
-- vérifier chaque archive et fichier de modèle par SHA-256 avant extraction ;
-- inclure les licences Apache-2.0 et toutes les notices des dépendances redistribuées ;
-- fonctionner hors ligne sans téléchargement de modèle pendant une conversion ;
-- fournir un paquet réel et testé pour Windows x64, macOS Apple Silicon + Intel et Linux x64 ;
-- appliquer des limites sur la taille source, le nombre de pages, les pixels décodés, le temps, la mémoire et les fichiers temporaires ;
-- être couvert par un validateur de manifeste et par les matrices décrites dans `docs/V1_0_7_OCR.md`.
+- L'installateur contient le programme OCR, les modèles et leurs notices.
+- ONNX Runtime et Tesseract ne sont pas redistribués. L'application récupère les fichiers officiels sur PyPI, puis fonctionne hors ligne.
+- L'archive de réparation contient aussi le code source correspondant au programme et au modèle sous licence du projet.
+- `npm run prepare:ocr:release -- --tests` prépare et vérifie le profil de la plateforme.
 
 Les ressources OCR générées, téléchargées ou extraites restent hors Git tant qu'un mainteneur n'approuve pas explicitement leur ajout. Consultez aussi `docs/THIRD_PARTY_ENGINES.md` et `docs/V1_0_7_PLAN.md`.
 

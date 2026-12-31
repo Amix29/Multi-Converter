@@ -97,7 +97,7 @@
           invalid={numberError} min={range[0]} max={range[1]} required
           describedBy={numberError ? "video-setting-error" : settings.rate === "bitrate" ? undefined : "video-rate-help"}
           value={Number.isFinite(settings.value) ? settings.value : null}
-          unit={settings.rate === "quality" ? undefined : settings.rate === "size" ? (language === "fr" ? "Mo" : "MB") : label("kbps")}
+          unit={settings.rate === "quality" ? undefined : settings.rate === "size" ? t(language, "common.megabytes") : label("kbps")}
           onValue={(value) => update({ value: value ?? NaN })} />
       </div>
       {#if settings.rate !== "bitrate"}<p id="video-rate-help">{#if settings.rate === "size"}

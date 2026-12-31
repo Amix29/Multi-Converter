@@ -51,7 +51,7 @@ test("Bits select supports keyboard, typeahead, dismissal and stream-copy state"
   expect(errors).toEqual([]);
 });
 
-test("all six language preferences persist and both themes follow their owner", async ({
+test("all ten language preferences persist and both themes follow their owner", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
@@ -60,9 +60,11 @@ test("all six language preferences persist and both themes follow their owner", 
   await page.getByRole("button", { name: "Paramètres" }).click();
   const settings = page.locator(".settings-panel");
   await expect(settings).toContainText(manifest.version);
-  for (const language of ["en", "es", "de", "pt", "it", "fr"]) {
+  await expect(settings.getByRole("radio")).toHaveCount(10);
+  for (const language of ["en", "es", "de", "pt", "it", "ar", "ru", "zh-CN", "ja", "fr"]) {
     await settings.locator(`[data-language-option="${language}"]`).click();
     await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await expect(page.locator("html")).toHaveAttribute("dir", language === "ar" ? "rtl" : "ltr");
     await expect(
       settings.locator(`[data-language-option="${language}"]`),
     ).toHaveAttribute("aria-checked", "true");

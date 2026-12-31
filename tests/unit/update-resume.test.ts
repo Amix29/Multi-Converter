@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../../src/i18n";
+import { languageOptions, t } from "../../src/i18n";
 import {
   matchesPendingVersion,
   updateCheckErrorMessage,
@@ -14,7 +14,7 @@ describe("installed update state", () => {
   });
 
   it("never reports success for either browser or native timeouts", () => {
-    for (const language of ["fr", "en", "es", "de", "it", "pt"] as const) {
+    for (const language of languageOptions) {
       for (const error of [
         new Error("update-check-timeout"),
         "operation timed out",

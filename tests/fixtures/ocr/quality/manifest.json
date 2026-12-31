@@ -1,0 +1,1007 @@
+{
+  "schemaVersion": 1,
+  "license": "CC0-1.0",
+  "provenance": "Original synthetic examples rendered in Chromium on Windows. Fonts are not redistributed. Photo and scan defects are simulated.",
+  "cases": {
+    "ar-classic-letter": {
+      "image": "1d71d22830272b8ffa37968149aa934943b7a9237459dd6cd188dffe3d9f4002",
+      "text": "848ae73b3595cb010ea47959f9a7e8f762243350ca0e69145c2cb0b6fb339461"
+    },
+    "ar-classic-notice": {
+      "image": "3e4e1982671118b6569efe6925822fea11862c471313be7d6e7ca126bd8dab24",
+      "text": "fa733308a72254c6067eec7dcd721e3aac2f5e52bd7cce04b7980e6a3360a138"
+    },
+    "ar-classic-memo": {
+      "image": "d73a0fcb0272323470370b64d685ed996a88d8fee1c214db9c24d5e27f37b8a5",
+      "text": "5bfc82f83e850206ae180a43f9aff0547628406f3db44d86e8b61617a5cd0af0"
+    },
+    "ar-classic-book": {
+      "image": "4b583ffdd0484e6fc1ccf42f1946d0d0f473415269003d3e5faa5c8937520767",
+      "text": "c93f0a009eaedb696d80fba5c9afed36ab84d0562e687023f41c835f80df50f8"
+    },
+    "ar-classic-note": {
+      "image": "ea66104eea66e85b0adc0fc268466866aee883343b2fcf3fa94fd1cf9fa9894f",
+      "text": "1f96630706739353f1f2acf280cd9e227120427a3db0301330fc310c54bbc402"
+    },
+    "ar-punctuation-quotes": {
+      "image": "cd159b2458e35ea9ee4fe80dedeca9301937f181fc872f7b6f2c186f7dd5081b",
+      "text": "89c4bb6cb6fd2edefdd4e906c306ad42dd294255b309b0eaeea5875fd85aa474"
+    },
+    "ar-punctuation-double": {
+      "image": "4e35e6defb1277cf0e19f375b7658670b3d218ff2fcdf19e4bd93009f8cba003",
+      "text": "535b6c0767a939c4dffa970fafe88b9a1bac09e7ff1b1241a7e69d9d6884072c"
+    },
+    "ar-punctuation-tight": {
+      "image": "7a9dea54173dc6cf120f069fb37aae1898b9421ba87865758c2750ce1985ecbd",
+      "text": "74b4e2990e07fc2b0af0a483761405d5eea018f51db52830d2c9a094cb23bf9d"
+    },
+    "ar-punctuation-wide": {
+      "image": "8081daf90d2c7b609d40c30562e75754edbb7a6bd20f3dcba3a36cf6824e692c",
+      "text": "4a605cd06fb245dc46817b18e6731179ccb99849258a4010d4886e6e1b60fb38"
+    },
+    "ar-punctuation-marks": {
+      "image": "6ddf80e5b4ba63095628af686e24c0c65ad028357b366e082099df457094de7e",
+      "text": "2aab7b0df693b6b12e42b638c4345ee9768db51bcd095f126cc64bcfd79b9dc9"
+    },
+    "ar-design-concert": {
+      "image": "bbb15213aca49d0dc53e3b2fbceb66ce3da4c05ddc3ad3d6f0073b359059098a",
+      "text": "689de03f0dbf2e1fe938a466957945e665a76e786d707f9536e38cc715c04204"
+    },
+    "ar-design-travel": {
+      "image": "2bdba852925d966fe7086dc8a1f1c2c0968aa3712798425921d8e4936ff8981b",
+      "text": "5d87c8f6456e8aff923334c65e122e8d5dde4f9ab9e17a2b53897a9bb388c95f"
+    },
+    "ar-design-menu": {
+      "image": "c7649c8002b549f90660aefcd0af7a2484bb5414750ec64d16aa47a760ba008a",
+      "text": "43e7ecf055be25d7c5bb0ef824b38dbd48eabaf30c0c1b9fe8bfdec794842a63"
+    },
+    "ar-design-cover": {
+      "image": "324398a2431099ea8cb5e226682e45f31b972b5380a0c9faa44f0088a5335d84",
+      "text": "7eb7fa93e6b9cf6cb368b3a17a1ae426bdd83d71fbed21146d758343a6b015d8"
+    },
+    "ar-design-workshop": {
+      "image": "5e9090a71d060c2438006075d387c6076d793acc51ede2fdc6bb8ffcd62419ed",
+      "text": "f84a0a3567518834b633a0f866fffb0580bd9da555089f2caa42c511d441f1dc"
+    },
+    "ar-difficult-blur": {
+      "image": "64d10c8337f5f7c97ee0ec0bc846cb4822763cd20519c04317feb196118f7c03",
+      "text": "83fc50b875cde0e9695d75a3e82b1a547c33e223125fcc9c75bf5a4926f367e2"
+    },
+    "ar-difficult-perspective": {
+      "image": "867f374755cfd7de4fcc5faca0943bf77bdf08c2c31035e0fd62b5b692134051",
+      "text": "f012b2ff7c52a3fa53c3485895b6cf57cae1e7dd740463cafa3e0cd0b1871667"
+    },
+    "ar-difficult-contrast": {
+      "image": "73c13fa1720cc99fe683cb7b869b82deca25268debb73500fff03f2f7b276df6",
+      "text": "a41c6bd82668d6d379f2ef8d31b7c765664d6ba5a9e775b32a722df9677adf59"
+    },
+    "ar-difficult-compression": {
+      "image": "71560b7c35d6b86810b5722673a4a4d4ce53807a3debf9b9a785620d60562046",
+      "text": "f78a608d3825ab6a4b6afc4148df07cff953e511acfe3c073815742c5b703235"
+    },
+    "ar-difficult-rotation": {
+      "image": "3f895ae72078f18f2030d0babab9938e638d7b4d8e82a086b8b606dc9f1493a5",
+      "text": "acc1ed354fd4a1ffc149c1e5569542e18d302b0cf762a4d49f5ad24611f5bcc8"
+    },
+    "ar-structured-invoice": {
+      "image": "634827567da1eb3cbb8af98dd721908ea07582f407f6e5365adeb9d0177491a6",
+      "text": "f4aa56a1aafae5247de256e26be964ee30752e9e9ac97e11fc5578ae1fd5bd62"
+    },
+    "ar-structured-schedule": {
+      "image": "bd76268ad6ad83cefaeacd944df75f3eb1ac9c38d232fe1230bfff22d7fbddac",
+      "text": "6c968477f2d3efbb13b6f6bc7a2d54fb71a08deeb28b7a377b9228e54fb9f31c"
+    },
+    "ar-structured-contacts": {
+      "image": "e4f8fc5eb5add55a0b6fb8f2ea27ff732c95a73d89cf599a88a4fb600e8941a4",
+      "text": "c36989695345b355040095889f8ce19656375c51d266a7c3517a6e9b1be037bb"
+    },
+    "ar-structured-stock": {
+      "image": "984e4f5a830b3a05619dde566d17bf3055711bd9924ddeaa83ca66fc781f9218",
+      "text": "69d6b6e98eb4c66e68217096a5652454ae938b46bfdec53748282217f589e89c"
+    },
+    "ar-structured-prices": {
+      "image": "9a194776c5195304aaa8be0ecdd6a6d2f21ef0d0b2845ee6c3027b5668879d76",
+      "text": "8a0067d5bca8980c2d467c3dc33e8f938d89e5c076b38cd459d8c585b1586d39"
+    },
+    "de-classic-letter": {
+      "image": "fd53ab20e1c0f78e08d2dfda8257ca9f2f1ff1bb0e80dcd6474616b90941b072",
+      "text": "a894dc0af11fad36cf65f38a89bceaa09f2bec9905994093ee911bb4b210e383"
+    },
+    "de-classic-notice": {
+      "image": "ef2b2310234a5a702abf384c47412764fed2caa16ac60a8b45fb3f0430305828",
+      "text": "d3ada1b3b81dc5d403a8f4d6e403d6fee6945f2f65cea9b7103579865de1405e"
+    },
+    "de-classic-memo": {
+      "image": "a6e4516104512d94cee6b5593fbdb163df4144903003a80c891c542b7267c530",
+      "text": "297458956935d65b2becc4bd335c7f6783c3b332fcb098010a3a3e27455f6de8"
+    },
+    "de-classic-book": {
+      "image": "84381c382d3364d13ae677e239963a4b1cbf823f5627b0f007ad93e8a3ac1835",
+      "text": "669a9a99a84f93c0f4022b1c84df4f16d5b75f3d4b924279fbde89e4b36058e5"
+    },
+    "de-classic-note": {
+      "image": "a1e368f8fee75376b719d21b6ae6a0de33a1949d191c40a9321417329424bdf5",
+      "text": "7d7740a1248dc7c6aa58dc9df1067c3f0040e21f17c21a09bc246178eb8ef4a7"
+    },
+    "de-punctuation-quotes": {
+      "image": "0be476137b5690a9139e702a749f4cdf21c4593381760b99aed4895286aa9da6",
+      "text": "9d81f98c2736b1ae74fc709f08b31740a4ef99f5d9b31ea583118f4be79b2337"
+    },
+    "de-punctuation-double": {
+      "image": "2018402d1c61bbf29867cc17f32e51ff858f17fa6ff742c9931ecc0fcfc03ebb",
+      "text": "f2ce56d0e6ccf30c245bcdb072eb14d8f762470e6b27aeb6cdd05a1098c259df"
+    },
+    "de-punctuation-tight": {
+      "image": "2fc53dc52e8014fda5b7552c27f8f4cd0d7c4bf9908ead4b390bff5b92c74fa4",
+      "text": "6a521eb873e2efd0582a81964a529e865a99116ad34d4c9a78bbccd509541760"
+    },
+    "de-punctuation-wide": {
+      "image": "d62db244cfb10699d03d3c70635fc8191edcec81fb1ee96421351d54b811d6f8",
+      "text": "8a10b978754af6152e9188738cedfa4c382bd775878bb9b09d9bba72b4bf4f0d"
+    },
+    "de-punctuation-marks": {
+      "image": "d5eedec36f913c3511c6b31f3b7956b9f5bf198a97818c05fbab77fd209e164a",
+      "text": "592b28b954071d45de89f007cbb3af399a65d619bb7014695f96fc24616f8ab8"
+    },
+    "de-design-concert": {
+      "image": "dccc48f51b730a4178074ccf5c2549651dc92c923c2b15a101d99fefca7737a3",
+      "text": "59d69a4fb91ce3b82d53ba36b549c270e7584ea06173fdd774b5be20ab18bf86"
+    },
+    "de-design-travel": {
+      "image": "e7e61285d8ec1850e4f8e0567f3e7fe778dcd8f54c54ffca3e7c84040275965c",
+      "text": "6a3b5d0b8e9526c9be6da3ee977fd74e741212b4c83c6bf26a1af3ba0fea0ad6"
+    },
+    "de-design-menu": {
+      "image": "44d26ec5d69aab48f0caf732cc4d5812d076747b2ea95bc5dca00e840524473e",
+      "text": "9a4eb8516a005da51b4c563ddb032fc716a115884e052261ddb40cf5952048cc"
+    },
+    "de-design-cover": {
+      "image": "c3d0eff876951ebe9bc35bb2376b290f145f62cb5231108c0badcff8b1323907",
+      "text": "3f3a7d716791ba901d50a3ba81084783de88e139f85710526428e2709d561125"
+    },
+    "de-design-workshop": {
+      "image": "426a079628d00b967ad52ef75f17ebeb13c22854b8c64f5156a2d6c5e83ea869",
+      "text": "d9369c2e9d87c7c242186906548e043b30acac5da4a661cb10a4b1a6429d5821"
+    },
+    "de-difficult-blur": {
+      "image": "4650bcbf2db0b0c73a7ac07a9d460900db17b054e443777c5438fa4e2c21ac1d",
+      "text": "d9c4d8e7ab2f12bb64f94357c832a723cb9fa8e93d30e23fcc22202dfc3df897"
+    },
+    "de-difficult-perspective": {
+      "image": "1a82a13408c7dd19397280ec2b9a48b54388322b9b0bc1119227ca334be820c9",
+      "text": "32c9b8891b42504c4b70f0400fbf1956457d7a82583f8831bb0eee2c1234c801"
+    },
+    "de-difficult-contrast": {
+      "image": "2b8261e9cef828539adf9f6eca19e9a090f464c4c290550b135230bd4a4eb8a6",
+      "text": "ebdcc8653daa069b58f4b7b85511a13028ea050c1c5d46becff1ab50c62ffb62"
+    },
+    "de-difficult-compression": {
+      "image": "c1835330084624948ec90937b55057711edfed54784d55d04898c71242b634d6",
+      "text": "007c0531e09964a5539284d3ce039ca6ade42c3f017413888e81014e8b0134ea"
+    },
+    "de-difficult-rotation": {
+      "image": "b68156c9e6f307b38a52d05a892691d421412cf63571e5a024132558602cbbb7",
+      "text": "e64a1c494af99f67c8365e6784cfbf4b683e144ab9edcc7f0a8960211dbddab6"
+    },
+    "de-structured-invoice": {
+      "image": "299d3715efc8e58b749b8203da24c9e78abdb5e28a24a9d4b0449f87fd53fb65",
+      "text": "4399f1846bd033004752cdbe85f995ef1fda3ba0a5f293f2d5a2d454274ff32c"
+    },
+    "de-structured-schedule": {
+      "image": "020f5ad7bc7c360cea1b3f589323945c836b154f74c9155d267e960cfae70de8",
+      "text": "2df0fdd8ec9bce23a8699cc462e760ebe1ff47982f18d94217779052ec492164"
+    },
+    "de-structured-contacts": {
+      "image": "ac50dd01679bf595abd5297502b2ee02cbfd31c67d8c2a7df10b70dfe42643c5",
+      "text": "e062a9d6d382be76c63e057075cd6c4e76675759caa5969e09db66dec4ea2591"
+    },
+    "de-structured-stock": {
+      "image": "a062663f8099101c6c116a2ba2b701e9080f185fbb6d59aebf8a9b64e463eb97",
+      "text": "84a959e2e839495f7f0e9d29482d057475cb4715ca38b9cb509066cd43ebb573"
+    },
+    "de-structured-prices": {
+      "image": "f04c46ceb0a0b1d98d21bcdfa21b044d0cceb31a733d349cfcbe26494673f8f7",
+      "text": "5c500d8bb7dbc9182957589b8cd4d389add4597281536d4e2984f652d9ca48bb"
+    },
+    "en-classic-letter": {
+      "image": "0c66f5a47b52dbcc1f01be6d06368ece99bcd8fde2b7a66d6e7ddb3d6dbf2b9d",
+      "text": "d44e6d0f835fb5318ee4dcae3c86d0e5033780b33619e36c7427211b7b257e4a"
+    },
+    "en-classic-notice": {
+      "image": "3437cdc91a1208b9fb94d5224e85f5e1a9b9487c6dcd11d0a0e3d5dee5dfa308",
+      "text": "cbb9ff1eca2fff6c55ff92a1b092389b531f0bdc6c5967987c20cdba61540c38"
+    },
+    "en-classic-memo": {
+      "image": "3fdc7ff5415276afe2993289f65974b16fcd67ee6d4e58af8c67c0ab5176ee88",
+      "text": "0cd35fb97e276ed242e771b4ae4c248f310867e0bad1b84e71f190eb7ac2c825"
+    },
+    "en-classic-book": {
+      "image": "6120038092ce811ec28ab6e2ac1042409e354cbdd6701854901f6a3c00e98454",
+      "text": "f8656929c02bea088836bc00a412fdd826f684160f242a741c7eb8bd0764a9ec"
+    },
+    "en-classic-note": {
+      "image": "1f8eee724404b7d55edc3feadd1253525b2f99149c0ec55c9c10595ccea4c21e",
+      "text": "adebba052f1567289b0a5f5cf3d9560accd142207d3bd98ec903254b43e2b5b5"
+    },
+    "en-punctuation-quotes": {
+      "image": "54f878d71f9c6e4598d942e8b0e8d284e4ea9787b9de59b8bb2a4c006dd8d96a",
+      "text": "80a0cc7f9be264424140b995ed9dad8c6872a92a664e0fd80ca7233d1f2a31f6"
+    },
+    "en-punctuation-double": {
+      "image": "eb4adf39e5c0f7e9bcfc5cdf2a7bc3c56ee295b343b950d02f6b095f62a89dc1",
+      "text": "b446eb96c2f36c08e1b6f03af3035b8ca07b02316b6e70683165ec75f0232762"
+    },
+    "en-punctuation-tight": {
+      "image": "a0b9c494bafdbe0fcad7900646604c35ffe0304d715b0623ded797a33a9e05b3",
+      "text": "06659fdc49bb2b0cc1104ac97fbe7f71e423e53b8eadf59d3ec03f81a8c8e6a7"
+    },
+    "en-punctuation-wide": {
+      "image": "b2724d8bd2e1aaa17d1e2dcdc2016d250d4e7a090ee321092fef961ab39da03a",
+      "text": "d8b49ed7de91cbd64a1b740ff03e946b46fdb634b2bec09c6e8030ba56ae0721"
+    },
+    "en-punctuation-marks": {
+      "image": "789f5425b0fad109e847d9d61b4cf26cd7715d0f500dd995f8bdce4cf8ff7cc7",
+      "text": "9b86cdafd45d66a5e0a2f8cf128471192913c91d969491f65d1da44cf8875b8d"
+    },
+    "en-design-concert": {
+      "image": "bb20f00fff7f3f1f40251ec3bad54d4212fc17f0347195fc2b02aa9fa85181e0",
+      "text": "2ad72ce12ed9adacff7f7bf7e06888ad1285400f88546aefdb489e022ba2e8f8"
+    },
+    "en-design-travel": {
+      "image": "e993d108fa730ebc0a8166e4a441a9279a8becc583156517baf666fb4dfc2e71",
+      "text": "fcc97d3a91e750ea32cb53e2e02f4b6d582ec3da1a91995b66285b3bfaa740c9"
+    },
+    "en-design-menu": {
+      "image": "000f24e793f6241d14713789f99a11583dc9e219f6eeb836183de828c80a9ac4",
+      "text": "8d4a9bbf61834a051d02e06a2b8d6f62d279897b08a21dcb6b211bfbb465be1e"
+    },
+    "en-design-cover": {
+      "image": "21f7048fc3da29caba36af5838ea9806411b55836f207d7449c995224cf24ef0",
+      "text": "4d086b21a588ea7539f8f02ebd10903b9d4e9f9b504a3dc937e67043d5394789"
+    },
+    "en-design-workshop": {
+      "image": "c88d944186089f58f83fb3f63167f27a30476923774522731aab6543733d7c3d",
+      "text": "1ec0f883452b7269214cd6f0333933534f18fd1cfaccfefadbc78feda2569a62"
+    },
+    "en-difficult-blur": {
+      "image": "6337026bd9710deb3a300671fb969860d5b25d7cf31c50c9d0493cc77af2d1f7",
+      "text": "771e725172baa2268b7ef5ca9556ed40dced5d52f6647a2acb67faf5c645b11c"
+    },
+    "en-difficult-perspective": {
+      "image": "b564c887b2eade5652a6ed9ae06866bef727e90d219a88b0858a5c941de56e3c",
+      "text": "747dd1bd777d4e99763908d1c4b76d9363fd6e1fd4469b53f95d8cd777f1ff54"
+    },
+    "en-difficult-contrast": {
+      "image": "5e07271abe2db812138c41aec6deb4f273c94644a80f7b0665b60356c7afd84a",
+      "text": "39be922a14ed61f063c0721bedda3de28dd47dfe09004530332c0e4e6e6f0095"
+    },
+    "en-difficult-compression": {
+      "image": "6c47f9b0e6d1b8a3c0ffbfab7c06ed0bca1c861bc83d1debae19eb65383db350",
+      "text": "539af4e371a5c81f3131a3fa298cbe75f52fc3e5c487b8962d6025cc2d7447f2"
+    },
+    "en-difficult-rotation": {
+      "image": "74842ba27402902dd235aaec637dd6c6e718973a9ad806cff4fa2584f04ba451",
+      "text": "3413f9fcce72213d91e13354cd0efe683a35c9510b4e3a863e1dc645ece4baee"
+    },
+    "en-structured-invoice": {
+      "image": "55c615ad06d9da0ed81d7ee712cb626dc53713ae61505fe11e15efdbf37c4add",
+      "text": "ba08a3e7c895c07de3dc1a6670acb8af3bd7d62d7d3ca0ab8a62002a4fc22291"
+    },
+    "en-structured-schedule": {
+      "image": "da6f934e17c5d8a679423e2944ba6295f20030ca0bc278b0cd65d4d69fe96d63",
+      "text": "474b9ab35b2a4fbec951ebb9dcd892edd0af850acdd72b5123a02a3779f10716"
+    },
+    "en-structured-contacts": {
+      "image": "8863068f8402814e91d15a11f93d5e7f96b878a33198b22649576967af2e3003",
+      "text": "bc0711abb79be374b349d114df39ee49160a01f004918d069fd59bc0b914f009"
+    },
+    "en-structured-stock": {
+      "image": "ffb2e0dab0330d3a64927f229c982a9cba226bee347e927be02736c9dff9c82a",
+      "text": "be448fb606ddd094f356e3a93979f3d9b8d1ee8f3ffb1898fc59022bb91f3523"
+    },
+    "en-structured-prices": {
+      "image": "0594ca013e2708a5da17176800c79a22f9f6cec3df25392568f2199c9232b025",
+      "text": "131acc0de2ed0ff94f66fb027904ce2b55f1a605809836b8bb96029d8b3a58d6"
+    },
+    "es-classic-letter": {
+      "image": "33c86eb29c5cb19abafc271e47d5ff83fa67f1c6eda0b2e5aa7e28484b5f44ea",
+      "text": "b10df695d37f8a0ddf6463759ac764a87a80194b891f3194b0c39cc254f9356d"
+    },
+    "es-classic-notice": {
+      "image": "af5eb14d3d0a9eacc7663a713e35c7751c50b75ac065f43800426d8ba4d05949",
+      "text": "a22c8f688f0bb14c2a6c72c6c1eff5f73991e81392875cb9301942920fdfbe90"
+    },
+    "es-classic-memo": {
+      "image": "8f108bc506f62981eb8380ba34f021fa7a8e06c9aec598688ceef6afdc19d4ac",
+      "text": "3da0144d378e3a5a52fa6b17ca10aa408c90f7d51212a891c6ec0d44e8341156"
+    },
+    "es-classic-book": {
+      "image": "64b72bb4ecd9d1265a4756f5af4fe406e5de57fb84ef77052b66527b1975cfb1",
+      "text": "d551c258690bac5b9704b3abb1383d8ceb64ab871460ccf3ca12e48fb9aa8acf"
+    },
+    "es-classic-note": {
+      "image": "e21b25c434c1286f394f75b79691db7f421afac637fb28a1bf83364bc014268e",
+      "text": "684f723eec7b35a7e9dabf1633f1ac7de9dfd8e07a76fbaf11310e6554b5f090"
+    },
+    "es-punctuation-quotes": {
+      "image": "5bd69d330faeb5f30ae9b1bff2c1125c160551ea07da05d6b3b886b8f7a2bb14",
+      "text": "c7de568561e62c13a0d1fd3802af13b2fde09b20e38148b665a8cfcd5bbf87b8"
+    },
+    "es-punctuation-double": {
+      "image": "bcdf39d90351a2b85a604a7dc684da73cd3fa1667cac52d51a7137c6be759c1c",
+      "text": "6cabc56bff82f3117c637a236463c9374b2c5514c8aae06751cd54e9c202be18"
+    },
+    "es-punctuation-tight": {
+      "image": "3b30a268eab3690204a357877db05a432207a39d97a91e5bc9455a6cb36f9e40",
+      "text": "a3b59e87beb4f8e9e64ee9e50616f135e852afd124223f5e290b1bbf22bb22e7"
+    },
+    "es-punctuation-wide": {
+      "image": "42ca55008b111a01d31e2898934ce96122978484d6cbbf09fcc66952eb1ecce4",
+      "text": "70bf4a3ca6c3b01ab3039f6b01a6607faf231e9769e04550af854dda764c3eb3"
+    },
+    "es-punctuation-marks": {
+      "image": "6d7c496bcb36bd6827420a1ad5a820be54a24d12d161ca73f4ab6cca638ddc84",
+      "text": "524f9cf77e28220f163bf3fdc4699e102f56120f824da7c2bfe2c88b35009202"
+    },
+    "es-design-concert": {
+      "image": "48cbcf2b07c0aacf0ddf27402ca55c13242f65de8e007ce19eb6943ec479eb46",
+      "text": "c94a252c3ce01297c4a43b1ffdad4b152fba103076296e4a05220b0f76172d39"
+    },
+    "es-design-travel": {
+      "image": "225c4c21588e53924bbd21e1b3389d0858d1fcb4c5cd8ec54b487f87e4f24e67",
+      "text": "c124d6021f71f3b9f331b84227e90e112f75ea9581d200ac62464cd52a08c55f"
+    },
+    "es-design-menu": {
+      "image": "7d2a4ad051d2c9368e76aa102b0fabb5c2e921f1fbce3002cece4ef01f6afd33",
+      "text": "e5e6183c7bb7ef2b7b84a41c1fdc15c9fd7177a4caa8698bf0546dfac78a4b73"
+    },
+    "es-design-cover": {
+      "image": "a8da5822de7bd7bcaa6539d64bbe268495b6025bfcdb4833151ae49559824a05",
+      "text": "b57907907e3a44e090daf624069c247c8a960050ebae9a02c90f4284430bc3ce"
+    },
+    "es-design-workshop": {
+      "image": "e5e365c6b2ec839d690c35ea042fe2cc8d8e5afc09571c80d734ec0eaea7f74f",
+      "text": "179e9b6365bf172ecb1db57c88489a1ac46a3cda58507210bbcd9705e1ccf825"
+    },
+    "es-difficult-blur": {
+      "image": "85f8cab05baa72f0f0efedd7d98c09fd7146b07afeac0b58b9c16b8bc8f2a554",
+      "text": "79f3796eef72c6d14555d99995b3caaeafc022e71f1a4cf2d573a8e6f89320d1"
+    },
+    "es-difficult-perspective": {
+      "image": "eb1070c89f0e4a590317f63c7000fb3bab750b10e555628b6ccf7c41d3f22a92",
+      "text": "a149246698da5cce7071a7c6ccf4691cd94879a6f8abadb872dc9a316f15714e"
+    },
+    "es-difficult-contrast": {
+      "image": "cda3dbcb86d09167e5c7bb08ea2d8f4c37a32c5c3469226a08631a21a29c9dca",
+      "text": "6b89a88097b47342cabe2b0b4ef727164d77f3df432474f44160a85496ffb071"
+    },
+    "es-difficult-compression": {
+      "image": "3999ca7b2ca685487dea07b47a40b5e2938504f2a8d3d10b65f043ae512d367f",
+      "text": "8ca5ca6555d9c4ceded4440aabeeaebfaba3fabce146a0f463a0c699535e6a89"
+    },
+    "es-difficult-rotation": {
+      "image": "7b0a0d457bce49d7f11bc4d3083a582ddb541e1b90217596094452e123b4bba5",
+      "text": "68f44f19e09cf5b58a9f21e63a1a1b965e71640e65d3b540ab8e695a85c88f43"
+    },
+    "es-structured-invoice": {
+      "image": "0cdfbbabe0ac7a64e39723e9e3c219a82f1a665ad180d17fe2a9534b6c4b8bcd",
+      "text": "5eee603353a6257684a05481a85782a010008c47d83c3e205b4827f505fd610e"
+    },
+    "es-structured-schedule": {
+      "image": "fd4c81584c9e0d7b2e66f1ce8a30e76d941c03d7dd7e78bc4e9ada98e4789f02",
+      "text": "e49b3d92c81970caecaca62ea48d8942f5a61d997384552de694bba1ddbe640d"
+    },
+    "es-structured-contacts": {
+      "image": "9cbfd278877e838794ccc7ac3805ca3ccf03e57df44efb4d3155e94de5ef4b49",
+      "text": "aa32af8c899f1934015390a962c8612b52eb9d201d258c448efed73ef861599b"
+    },
+    "es-structured-stock": {
+      "image": "d0199ba9cb74527133dad232c627fc7d293b160cedbd246d3b0c22a701da25f8",
+      "text": "df717438118cc1e72831f2cd139107c721e54bec8e6e82308a0e3516da24173c"
+    },
+    "es-structured-prices": {
+      "image": "534eaf21622a828421beded582a431a0ee828d26bf770a5d04cbb090708eff48",
+      "text": "473ec68f5a99da0fa082f6d8a219d092bd69a61afd8ade19592a4c9f03b6f861"
+    },
+    "fr-classic-letter": {
+      "image": "6210f3deed00fb1247b0861d07f5b23c091d8d116ba8ca520d9e8530d03c09be",
+      "text": "ac806beeb5a9e74efa6450511a299ce3afd6e71704e627f99ad8380a2a015c5e"
+    },
+    "fr-classic-notice": {
+      "image": "3b5a25b8b7f8e9d98a1aa1b58aa6381159a0531ad206c17e4c18ce83457542dc",
+      "text": "b67319fd7176112396b04503be1e08adb465fd9c299a8cce270d0a19cd5a2fc8"
+    },
+    "fr-classic-memo": {
+      "image": "85b400184d5b0e97fbb2e04d0346e275ed9885d96b35372dbf5110d4b77afbfc",
+      "text": "2e5e8e57be18cd19d9b9ddf46902aaff68f00fda7cc2d857acc0c2333aec6e7e"
+    },
+    "fr-classic-book": {
+      "image": "9ba1473027502c08988daaabfda70d82e5ca45264d0a45ec87d15beb4119ce91",
+      "text": "f12034733fa600fec763c682f6deff41feb6a09d1fb4cdb6330b12b5cbf7d598"
+    },
+    "fr-classic-note": {
+      "image": "28dacf2e23a862d1d4cadeb36f63eb0285d84db8bae4a06f39453e47217f622d",
+      "text": "dbca3c55f6059c001e0e44139a84d0a083ab3ad294356131c92b98078bf64ea5"
+    },
+    "fr-punctuation-quotes": {
+      "image": "5f7d32518521d5ab1abff8852135bade2be7c81af5b9bb143538e10391498935",
+      "text": "bfd7cc4cbb804b4bf940113e4187d0418c2f69dfa9be8d94bb051e99f36cd9f9"
+    },
+    "fr-punctuation-double": {
+      "image": "bf57cdad7967c460058325275acd49c90943eada3563ef42ca25ddc9fa201ece",
+      "text": "c701b0ecdf0353a675df9aacbccb1ba81eb95c03652edc2342f8ce9bfb139b6c"
+    },
+    "fr-punctuation-tight": {
+      "image": "ce2bcfd85148cb25094467684f95e79c6408f6e1cc3c30deb5eaf5d40d1229aa",
+      "text": "6525ed106aaedd859b9520b4f4e4b30643b9ab5a92482d08a62de099489378b5"
+    },
+    "fr-punctuation-wide": {
+      "image": "e1da7268c05c7caa1f99d24a9cea575b43dd59bc79f75730911405d7a7de0abe",
+      "text": "64f1962112730079cb4d47649a0945da294938394323d487a0744d5ded1a7a4b"
+    },
+    "fr-punctuation-marks": {
+      "image": "75ec04062728ae9bb3dae5daad36052b2b4c3288c17364c4d1913f067fa8f730",
+      "text": "032af37f1f26131c5c27bc65a31ade0197a7aa26c8777be465ed0520ec33fcf6"
+    },
+    "fr-design-concert": {
+      "image": "a00c69b494a680e1abd566cd2a1556b63a5fdf0a8f62057a4227b73bb6507f61",
+      "text": "0f1f8aaccf201e440c2342b5de00b613ea8c70bac062f1fd5cf322542a385ac9"
+    },
+    "fr-design-travel": {
+      "image": "727edc9e9cdeec2705b258a467cdcca36c6817609de8080f5b3a5c37f3bdc131",
+      "text": "4b1ddd7dcafcc62e0ede1723a87639bcb859e1d85f392afb88e501ce35340e89"
+    },
+    "fr-design-menu": {
+      "image": "66460836784b176dc89ca67d43f3fa08c54b9cf93e26cf24e36dc386c100ace9",
+      "text": "28c241bda783ca8eea455e820b50ba062578a1464025d9b4d9ccf26f37d56204"
+    },
+    "fr-design-cover": {
+      "image": "d87670c77a470cdaad2515f3d28a36de5d48373fce5c1471dd8f7c29134d9b27",
+      "text": "9880456d8cd7f17271b7e2ed925ddedf0d1803b7f52c79712d74d154e4579862"
+    },
+    "fr-design-workshop": {
+      "image": "1031514bb43b30a92d400595e9fdd4cd5d3264a2d0cfeeeeb76a8c78e639ccea",
+      "text": "a84be1f9070b5619da5b2095b8e466a0ea278b271dcd75eebcf1a3af67739a60"
+    },
+    "fr-difficult-blur": {
+      "image": "4ac3c368505686377bb860022952fa6a4f033fee0e0dcf8c091df137b9d3b860",
+      "text": "f64f125fe7831717f667a78c8fa581bb23ecdceab20123de5d3d026b28a41d91"
+    },
+    "fr-difficult-perspective": {
+      "image": "acd05ab7d0da74dea01b2ad9b4097663ab7412def338bac4bcfbe405e6f80eaa",
+      "text": "daf9ed1243e82c73a22ca9c1b0c1a3fe382a73f7c11f6c256d80d2355140aab7"
+    },
+    "fr-difficult-contrast": {
+      "image": "11b9c786a79fd0bdcba4c26f59fb4403fdd2e46f973488f133019080635aef9e",
+      "text": "1b9fb48afa5d159bc8e8bcb582adc822e55dc966a4505a4c27fffa564ac53f14"
+    },
+    "fr-difficult-compression": {
+      "image": "df41ea85145aeadb60a64a8d3ede9fe3ebeba8ca60ff3cdfa5e5877645d2ca8a",
+      "text": "2a833c2950d20f704e835e59f7224d97880854d595af58dac9b2410e0ac58762"
+    },
+    "fr-difficult-rotation": {
+      "image": "e3cf975751c424fa2e3f796f9dd915a57c94a8efce95a97f3bf4be5d482e9481",
+      "text": "8bc7d0a27fb0b4414e68d24d77cc0617f7262f173d465533f56ada5f3b66f8c0"
+    },
+    "fr-structured-invoice": {
+      "image": "d768827d99c8a51269cd3e51a6cc8e1b23a8673bbd7ac69bcdee9f497ff265b4",
+      "text": "ae65baf4fb4547128b1cabe2177863425cfa57254cdba05cfa424217f56f1c77"
+    },
+    "fr-structured-schedule": {
+      "image": "e6240d896622ddd8a95c224d4e9a09e1675f96a8699e44a4e73791c13468ee3c",
+      "text": "6394203dbc53a79090682610d9c988db6cefa1fe09c14d529a3b65b1d2c204f6"
+    },
+    "fr-structured-contacts": {
+      "image": "c8fcbf26b5aafbcee40a95188103354408126835c3719fd1c0b0d1a2aa663d08",
+      "text": "579b65b64b20acfd487fdb1864e702e1491d1cfa5a9fb0668f658bcd08941846"
+    },
+    "fr-structured-stock": {
+      "image": "874fe56dc8845a16d8d9d694a9d8e743f6df168bb5d584de99c82c6c0e3da5b7",
+      "text": "d45b85dcaa23529f77f497d80ea016fc8259acbb1bc2d2a38c1f089af39d2075"
+    },
+    "fr-structured-prices": {
+      "image": "01e33c621cb02515f776af353c389d363ac94f72c5fa2453904712adf3a79063",
+      "text": "58770a4d7f98a8432c6971eab5c83d92fb163218a05a15987b431944b36b39a6"
+    },
+    "it-classic-letter": {
+      "image": "26dd3b3c3936f0f86402f2ade5f21929c111dc228d9e3b00185ffe07f05bb1b4",
+      "text": "551a60908c8f0f42f0100edff69742710a3c1eadcb08d8996f84518dd3538732"
+    },
+    "it-classic-notice": {
+      "image": "b4c3b10d36c92e0e679716ddeb1dabcbfa40d7fb70af012cb0841cfd28ccb360",
+      "text": "7ef821b20494afeb641a7e7422cd3d52c02108e1c6bebff6bc7782d307cf0e32"
+    },
+    "it-classic-memo": {
+      "image": "9d33edf78f80256d501bd1cadc524fdc6db153f8edfb65a61172c8f2fcf0a208",
+      "text": "4f14b45d28ba9e39b1a3bb28d71c51e4cef9a0add1b8b6389a2464837b0faaa3"
+    },
+    "it-classic-book": {
+      "image": "d09678ef66e56f6cb88c092a21898cb10c996729b8177ac2a4c36e2840f05d91",
+      "text": "54b7a2a56c86209f0ce69554d280b03019da8d463f2681ab5a8eebdcb46abf39"
+    },
+    "it-classic-note": {
+      "image": "0332dfe0b13ae789068962cba2a42cc6020c2496360ca2311c38e803adff75cb",
+      "text": "8137ce6d00182a78fb8f95ac28f025870553b03e22080f46292755ed73c80950"
+    },
+    "it-punctuation-quotes": {
+      "image": "f2945a089d3fd919b0837f5310e32ee1603bf370a8d844e1bd6a9c2a4afcf544",
+      "text": "e0e9fc2926b875704560aa863abc72f3162bcb380189b9d139971ecd19753509"
+    },
+    "it-punctuation-double": {
+      "image": "8d66ed78d4d6eba00ed3586e0541a61365fa85e1cf1c26bb0a23065758f248ef",
+      "text": "2d4ad820d72bf854fac309df4f2dd8bf3cd8ca85c4751aa6993a99b2f27c7f0c"
+    },
+    "it-punctuation-tight": {
+      "image": "e3e35403e1dac652e164cef6d2ee4be49085f67ac149844c7837801f18442a0b",
+      "text": "ff61752918d25a7a423c29f687a345f94ce6329d88deada059a051e5ef045a74"
+    },
+    "it-punctuation-wide": {
+      "image": "d9c62cc8e0e81f495ebde91d6be6b73457902794ba45b368ae34554e57dbf6e2",
+      "text": "4dbb7db9ca5571416edd28088fd54715b2f187e213a1a5c3055e88ccab00114f"
+    },
+    "it-punctuation-marks": {
+      "image": "b890c8312190c8f4dce5ba8289cbbc9e1fcf5cff451ebddaedf809e9595fe909",
+      "text": "56bcb5590f1041fd741d75c70ca955c09bdae27d925c8f04b66b700d94fd6e7a"
+    },
+    "it-design-concert": {
+      "image": "ed9f84500e97fd2a289938cca2de470f67a57e03e1c141f1740c2ac2ee68ffea",
+      "text": "cac0a0df81554c8e5061bf3dfe3841464d4b6c1427f7f363993a200ab84b7d29"
+    },
+    "it-design-travel": {
+      "image": "0fac120b086d6bb68ca2c5398af0e882e50f3fc3467981297f6c3986e3694ff6",
+      "text": "d8fb0b2670d9bf22f2b3d89c570dae3b51b0a32690b2e13f59a4529126ec611f"
+    },
+    "it-design-menu": {
+      "image": "dd30208d19e04d26ae13e9eb3da80bb3f903a44dffeca7be446c18f9c700c2b3",
+      "text": "e21afc9caac6ee4ac37bc4c236a2a6e97430557eb7ccbbcba541c18b92c392e2"
+    },
+    "it-design-cover": {
+      "image": "66cd470720b112e6303cf69dc7b074f1095ae2b376e2bc4ce4ab1200788875b9",
+      "text": "43dd97bd5dcb34313aa93963a2af094c233c78bf8250868b22e1fde91831dd65"
+    },
+    "it-design-workshop": {
+      "image": "73597cbb8cb3af8136d405b3981362f8de7b9eb0033822a4fd80327765977ac6",
+      "text": "72817ea229bdfac743b02e1561193157d6bee6e13f2b343baa150d753624e408"
+    },
+    "it-difficult-blur": {
+      "image": "3c77f281ce1df9235daf7454055821c536b2ebfb77077ea9f9a52f81f032d79f",
+      "text": "5d0a0d890596b6b241aeef65a5004dceded89fd796b645cc65bb8748bb59cda5"
+    },
+    "it-difficult-perspective": {
+      "image": "1c87a3472b67f6f5fe482b298c6f5a319e4b20687d9526ad7e78b4ad4f57ff3b",
+      "text": "90aa342048732dcc12e8ed561eb5c7c4147647dce4090c279babb25d92e1290a"
+    },
+    "it-difficult-contrast": {
+      "image": "883239eac572f0276c1008c23e637c14bbfb64660889967b71cfdcd21071b613",
+      "text": "be52af140d8a335361b5bc361350125ba81479d21ee01e6b31274d46a3a4872e"
+    },
+    "it-difficult-compression": {
+      "image": "35687794f038111d219804bf1d4a44cce4a194aacdf92b0c69fabae06d0c9a7e",
+      "text": "81211c2eed2e1431eed3a6499d92206fa571358c3bd297736f0a90dd244be46d"
+    },
+    "it-difficult-rotation": {
+      "image": "69e64dbc3c246fa4ca867d76437f0f6c43ea9b470c19d7c9b480e341935eb1cd",
+      "text": "8e688e5b8973113fb2dbf5fd733a75958ec3c9eef1c8851fcf20419280a57aef"
+    },
+    "it-structured-invoice": {
+      "image": "8a0e85ee3e4e0349da75583d3501cc40d8cd522ed3aeef32ef82712dbec28799",
+      "text": "eb9336149673ca5112fb518469a77ff684b6e0ad7ba4cb0bcc8b238885dfd538"
+    },
+    "it-structured-schedule": {
+      "image": "4c78ef77a71e03a08e12d2683d23deb8a784453e76b00f54247534bc6c1b8c1f",
+      "text": "cc33c14de51db839cb0f5c7b167efef6a15e7bb99c07b9d9deb9465dbfa67293"
+    },
+    "it-structured-contacts": {
+      "image": "c0e8e652751124e23651f116b6ec7dd30bc32dd11e4b07be3c6abcd8d686d8a5",
+      "text": "a3e1eaed60dbf5b7817d43fa22a97c77cc460a71da3c813f8b6f6c7a49818df2"
+    },
+    "it-structured-stock": {
+      "image": "8d274d2d9a21c98a033e1e0444211c7ab92a54675a818ad117f30d799000666e",
+      "text": "47f1bc3f3e81e433a51431ae812d1694e3b52f133548ddd4ec742e5980981e61"
+    },
+    "it-structured-prices": {
+      "image": "5bae3c7aa4f862bdaa44318530a80ef0cba162751aa1e023371748b48367a43d",
+      "text": "d40390e7f5b45e6ce077afc8151892c5d45d8d25416aba639c05b3adc9b95cf8"
+    },
+    "ja-classic-letter": {
+      "image": "ca8e807b5e6ed5e9731661f14727aa861045723bfc2a42bde4580dff6a610fc6",
+      "text": "9c6a4220f78900bf1a93655e4d22ee72715b01cd93cc80f6cab55afe65c7344a"
+    },
+    "ja-classic-notice": {
+      "image": "cef199eb0d85b5d0ed0ad9bbb065a28d6f658ffcbd05c99d398de650b71bb02f",
+      "text": "4aff41439aa377e8650d9be20ef1bdd5bd2c65fc2a011d78306b1aa8573d7c5a"
+    },
+    "ja-classic-memo": {
+      "image": "9d7116131469675162954c3f95ae0b2db4cb778abec3d1a26788e97ee4b6b72a",
+      "text": "4971a7ae685fe264cf62973f98a7ee2e25ea8e876e3a6ac3c50685cf4f583667"
+    },
+    "ja-classic-book": {
+      "image": "b17fb83df7b5fd275556d7b5f80a0d5340c92fa2d2cfed87bc02d7c83fc7d57e",
+      "text": "c36295ab84751f575f291cbffc21ae77671778bc915522660539589f1a91ceb9"
+    },
+    "ja-classic-note": {
+      "image": "811f75230d5b7fa75554c7bc27755602c3d4f4d8e73668a88af4bcbf8b68de39",
+      "text": "6f43654f04db365dbf20e674c3c6d51dedea31666403eebb430a33a4e0ef463e"
+    },
+    "ja-punctuation-quotes": {
+      "image": "ad3e63e40617cd3e06f009a4fc8e3ecef0bc4c7d120e7ca94415f2eb1fb93741",
+      "text": "1236acc23a1b777294cc1c94b78fb61cfa50f9dbaddd608c2eb020ff8e20e6e9"
+    },
+    "ja-punctuation-double": {
+      "image": "6f13fff1f882c275aa94b8684e457344ecb02c1866e53d393e856fad539ef8d5",
+      "text": "b9eab10b73f8e8e3f6d6f0bf3dbe3cf96a1b24cedebd85dfcac0d56279922e48"
+    },
+    "ja-punctuation-tight": {
+      "image": "33fd6440416108abd695de93f45758be6ebf4b0f47ee5f0243a59b03384de9d3",
+      "text": "9d9769bbf1f3c78d13055705f9dcdb97c25c339c3f82cbbe8d6daaf4b41c0030"
+    },
+    "ja-punctuation-wide": {
+      "image": "929f77ae92d3cfd1ea10d9843bc8a0f7a8aec207b33721b4795d48484e8ca8cc",
+      "text": "ec45fa5217d4f5f97e979fb837f1dfb2c642deacc3b4666f319db1a0b979d86a"
+    },
+    "ja-punctuation-marks": {
+      "image": "d03df3049a26e5470a046dd3033964830f25002f984aa13608e766dd9be0d375",
+      "text": "b55594d31e5ba950170909e4dcfe152c6a4ae896ef7cde36e6f28cda801eca5e"
+    },
+    "ja-design-concert": {
+      "image": "b230f61c51ec078b832634bcd05526aff8f3e748d3080c33891925da621f27d4",
+      "text": "ddda25a299dd7d7412d0a7ee8c4d7e34909f6e77a5e3eba580aec14cb6438899"
+    },
+    "ja-design-travel": {
+      "image": "636d5a04ac712d826efa2a4f9ab028378260dcf6a24536b90582edabe5758732",
+      "text": "081adf1ff126bf6d48bb1774439fe90cc8dcfac7dd8a2c856b5e91957e0ac7cc"
+    },
+    "ja-design-menu": {
+      "image": "4f5ad3532313cc95196df27df3e312e0a561c0dd649c4ddbef310374ce230ea2",
+      "text": "71cbdbddc9669d106483e25e0345b06ff2a1c36d7516e090f620fb5aded3bd88"
+    },
+    "ja-design-cover": {
+      "image": "08ab15484cb43d1483937265d8df9d91c5d663f18cbdc50ce4e70c2c2e7295b0",
+      "text": "b7114dfb1daf670a24614affbe619b6fc533022148092e3c1ee1aad203bc25e2"
+    },
+    "ja-design-workshop": {
+      "image": "7be6f0ea134b47d92ddca82e8203b5151b5f034ccc1958f15b59cc5e6cc25938",
+      "text": "0549eb3fa3659d3daf19ac7b1bae7dec936031aa9628352fd0684ce8951724ba"
+    },
+    "ja-difficult-blur": {
+      "image": "2bafc0129be58f8d734174532a79efdeefa4bf98c0e553be535a6645687d7e89",
+      "text": "d85ef2383baf9684c0eab38e215135a99ad033d81dcc78afdd0f59c51ef7b536"
+    },
+    "ja-difficult-perspective": {
+      "image": "8b68adc65394d7c72128eda3376e66041dc513d1a8e2f5519c6fa051d73fe34b",
+      "text": "8576d9720a7046e89f1cf0bbc5674914f3113d78472665283d88f94bd2c73be1"
+    },
+    "ja-difficult-contrast": {
+      "image": "589cc211609f46f1e74a87034af1cd17eb2f885c6c54d63955dbb2d279319606",
+      "text": "f4b686cd843d43daf8b6b0313325f558673b2a0ffb544b34c658f444726062e8"
+    },
+    "ja-difficult-compression": {
+      "image": "c87455452570cf52a307000d47acd9c259ce7187f65c75adac52cdde4b993e7b",
+      "text": "bea349046c38d7d6b75f37ca1ba31be5577661dd12f2690a6ad061954577f6c4"
+    },
+    "ja-difficult-rotation": {
+      "image": "3ecad294ce5723996375486ead224010930f60452491ae6bd098f24b6542fe20",
+      "text": "25e76178a2e6089d1e807ca487d42ec0c51e52013ecd67084889d4a2bbd53b14"
+    },
+    "ja-structured-invoice": {
+      "image": "ffef023aa4ddbaf54209d785f27a905bd35e59355ad8a1d112a1e1620e72e330",
+      "text": "61d632ca86b6dc33cf96da4f9cc09d7022d072ab55f54125a147a4cfbc8d3b9c"
+    },
+    "ja-structured-schedule": {
+      "image": "f32db6cfda67101f65d6ef1bd5806751aac516823ab28d57dd2021b739fd5e39",
+      "text": "d2b9a7560dcf966d409e75c7202ab584bcd577196880dc5a26a25615c1e582bb"
+    },
+    "ja-structured-contacts": {
+      "image": "50d544418b1feed0c48982867c1e671b48a092dbb55311085c39c6583690f350",
+      "text": "1eb4568097a1fe6cd464f22bd5d78b8d17f435a7c0ac9de4ea0cefb492ac2893"
+    },
+    "ja-structured-stock": {
+      "image": "60040a9bccd8a09a938b0ee7975f574f91e9c0b652b5a56013f59c2299e52ff5",
+      "text": "2684f56a2b166bc00d9275b39e16e31f571804121d66e6c72b8694052e771ca3"
+    },
+    "ja-structured-prices": {
+      "image": "11c3a6420ec47c6f628dec1b02c17c1bb91cdad7ab96b57b7292ea528f7e9fde",
+      "text": "38d2e6e6e6c6008edd56c73bc19423cf0f675c694096fac4b28b4645b2e5c80d"
+    },
+    "pt-classic-letter": {
+      "image": "bb257fbbf48298cef903277bde9514a957b756db3911e98a3875f9d2da5aeb58",
+      "text": "02a70b8eb15945919741407e062ab059dd1be4a8f8646465c2603733fa39c759"
+    },
+    "pt-classic-notice": {
+      "image": "a6e33dbcdd38ca5e925a7f988cb432b9e59f42cc4dddb2fc3d2f9dbff079010c",
+      "text": "08f7a437635d7700e2cdd03c6864369412c4cd215b19a4481c1023b6188b7d3f"
+    },
+    "pt-classic-memo": {
+      "image": "40b60772f00fada29a4ea58376aad582dd05afae13d67a526ee8312160c612f9",
+      "text": "c05470c3b1f8c001eeb758281398052cff3b955557be1a7e6725231e30e21f55"
+    },
+    "pt-classic-book": {
+      "image": "7886aef37086d9a9c3c458ab045610c3ea0e1a83cc3e58d69a2a1c933752b7c6",
+      "text": "a9102fabf0a55f022b05be2273255962ebb271c87e9d830a508bf61398adaa35"
+    },
+    "pt-classic-note": {
+      "image": "253aec7433e09046fbe52a967e15552b0f1beada0c0a14b1d2b116b56b09042b",
+      "text": "36429dcd3414477b3ca30c55a9098dd0d3df2b1b72f0d7ffd681a1b2f9ef3540"
+    },
+    "pt-punctuation-quotes": {
+      "image": "95f950fa54e209e6c9ebdf5bea662c76facc030fa3787b331f8cf0c92d1c0e7f",
+      "text": "c4de1262e6670452ffe5f763447d8a0c5fa4f268936e4589a65d1794c3e6a6a4"
+    },
+    "pt-punctuation-double": {
+      "image": "96786f9dc5d111b018be7b6b21e7df32c0b039fb704a60da53663076e64a8f1a",
+      "text": "cf136463e8941adb99f35cb2766cc8441c3a5e510b939922a5b088898ae52996"
+    },
+    "pt-punctuation-tight": {
+      "image": "d58255dc1e2afccd1e6b02b08b2457a7df4ed32b99966a49b82135a854ed5b1b",
+      "text": "eb01edf53ba096dd80a2a50e15fbebc4cddc334abddde0adbfa0dc51fb0ebe57"
+    },
+    "pt-punctuation-wide": {
+      "image": "302e4b288277e70e493e56c0aa2ed371bd4ecadd7729b585b783d4618809027b",
+      "text": "0c4227d429f5fbb9314f93e10ebd5b0388d6073786107f9281bc03dcc2e85dc6"
+    },
+    "pt-punctuation-marks": {
+      "image": "f62b0dd11c9971b8535dd53889df43a5d769c25e44ea59096a5cb092bca31e55",
+      "text": "4c3b786a4bed82ebf8c321789f06c3e749bfe324a5ef17de765e6512b7244cd4"
+    },
+    "pt-design-concert": {
+      "image": "ac15e0f6beee958c52bea21b838ae609496af91dd1444d3d317e600a49fba15d",
+      "text": "3f2387b782058faf3e3a8f48b8d4a740d506ed2ff7399b908dbe8ff60ae6c5a4"
+    },
+    "pt-design-travel": {
+      "image": "825be869f826f25abef9326963dacb6be6913ab12b31c57c7b9e8da6ceec47c9",
+      "text": "6a78247d5122d5835d68d8b7929242d2b41db9e24b9e85097c5ebe9e9a5a10b3"
+    },
+    "pt-design-menu": {
+      "image": "6e971f4e2a47264e1e25fff7f7c4d5dfc3f6da4b6a5e42d5f0c60938bcf8e5f7",
+      "text": "297985385632071d623d708e4d126b93590490d0019cbd54cfbc59412f652998"
+    },
+    "pt-design-cover": {
+      "image": "e1e3768ef8b7a0dd3a63567c60245d25b03400121aab3a2837e0c942c545e9fa",
+      "text": "c69cc4063ae9f597df47d25b6d7836a90667cdd2f6dd2e9fad3a121b6114388e"
+    },
+    "pt-design-workshop": {
+      "image": "235ea15185d8dcce7ede8bbe086c16a45b4c33039935548df0461786ba5cb844",
+      "text": "3ce01e83df0ddaf0942ae037a4d71dd67746d9067395c6e7345ed338bcd57982"
+    },
+    "pt-difficult-blur": {
+      "image": "0cae6d970c74192148988a68fc91e2a98217a70a573725e627beadb89c0425f4",
+      "text": "1ab33b10951928f13f5392d9f4aa954227eab43790e12915bc4126a35bdd9ccf"
+    },
+    "pt-difficult-perspective": {
+      "image": "cfa1ef0ef35195593b9af11248afce8eaca6dc1bd8bd659bc6cd73318ba28c22",
+      "text": "4e8cb61ac500e7b1d77780d9efea04798d1da44c0a9c959753b3a90fec74ad5c"
+    },
+    "pt-difficult-contrast": {
+      "image": "f44cae321f298a78f529656131421bccd4db0283be62098a0eeb6144b3fab837",
+      "text": "3eaa5f9eae5b3b51101ccb7fd8d72dceecc37a0cd49c119558ccb759941d6658"
+    },
+    "pt-difficult-compression": {
+      "image": "164699b25f32428089294b155f9a23abec298908b83753074b7cd73c91056cb7",
+      "text": "382beff1c96c65944dac5c62e4a4ebbc3aa46cd80dd59a4bd27f040b9a320350"
+    },
+    "pt-difficult-rotation": {
+      "image": "cf440e3b918c0199413da018fce3bd11c9dc1db8fbaf8a8c17c9bdd798b87f8a",
+      "text": "b67d2e228664e12e35e17e3a24868c262657009ce5c623ea44d3e5e441780570"
+    },
+    "pt-structured-invoice": {
+      "image": "274086e670a56b66e610684e325f91c6a6cae85d9eea66193a2d38f1a5307a22",
+      "text": "71adcef9324bfe64dbc5cb16c5b200c5c8cdbd914ce7599d33a3277ec5bd1bca"
+    },
+    "pt-structured-schedule": {
+      "image": "dbe3a03bef2c6a827a67de5f7d9012a849da78d5c597c8a676637fea5e65470a",
+      "text": "2b45b0bd79c9e06f37b6d23e9d91fffea8cde50a70ec0da9a61174d2403e65e2"
+    },
+    "pt-structured-contacts": {
+      "image": "c295c3799cdf4f6534572c1f93d2e19f6eac1ce4a03bc41858755daa54594a3f",
+      "text": "98822d55b8a28f4a47971af0ea2fd659dfd3a1c64046cb8562a32237b46bbbcf"
+    },
+    "pt-structured-stock": {
+      "image": "2ba3d6a972f5c8456bd1bbae83e7d746b2b60b2abdc495758b3470336ebdb2b2",
+      "text": "595746f4ee3256b266334514bd2d62a89cf0c6db553e4c2e6e215f9cd4c26cbe"
+    },
+    "pt-structured-prices": {
+      "image": "74c75f11525e0cb9ff3c5774f9f48ec8d9c817e4ed9c6843c825494405bee37c",
+      "text": "f92d3ba12ea9f8e1125825284fa24b6374a047d7a4cc47ddff9cd91278eff0a4"
+    },
+    "ru-classic-letter": {
+      "image": "0d63868174c134770a057368145dbd5b170982a988b85c2b815f10438e3e2687",
+      "text": "5dd2f6021f589c77042ab94a2e77721dd580cc44ddd26952146b9da0187af098"
+    },
+    "ru-classic-notice": {
+      "image": "8e92f379d3e63021b63706fe6143069fd97f6ae4e025fcaf44bca1bd15c2a33d",
+      "text": "c3a48509fa4e4a4b78c9c6a161d6cb0ec3b9a4963e1eb8562f6b0f845fdc4dc9"
+    },
+    "ru-classic-memo": {
+      "image": "9061481f4fb889a5e4c8b865c7c2dfca4828a0f1cd4ed06f000f6f1a21c371c5",
+      "text": "09b99687800fef55a850859b7e57f2f7eb64fd2301bf8dd978edd0723b07c21b"
+    },
+    "ru-classic-book": {
+      "image": "d3f7e0afe9278b81c821c07a641210c1abf7ba41d68eb1c82d4b8a643d4096d4",
+      "text": "c0fb278de27b2c79090d6250fff2cd50e39b3f8e910d49ef8fa6c09703eaba01"
+    },
+    "ru-classic-note": {
+      "image": "359bb3f41cbb59dd6740552da91255b919dfd316b8213b40d589e6a06b8b2f18",
+      "text": "05c2aa3eb99735f5794168c770d914954996737795f340026a30eb24c8a48481"
+    },
+    "ru-punctuation-quotes": {
+      "image": "fd3a685f274566ddac4765f8f39b124215c47a065f4500f6a89555849b84ea87",
+      "text": "a684285c6296c3d4509a22c881eef77ddf1191171c8806be00bc0d720a21ea61"
+    },
+    "ru-punctuation-double": {
+      "image": "915e03a2331f41d7cd3ec43e6a24c30e2d7d5b99c3fa5e2fc6fd69a5ef9c9177",
+      "text": "c3c93aca1d0f9630744e60d20e2b6cceb3b10f004df4d560322f185836aeb510"
+    },
+    "ru-punctuation-tight": {
+      "image": "7fb0add03ebe38f2f5a1defb477a256399a5b59a9526550da29eaadcf4331c4e",
+      "text": "76651f91cc43437e30c38e2394f25c8f79e75c9ad71030cd4c6b3b171aa1a465"
+    },
+    "ru-punctuation-wide": {
+      "image": "61efcd5bf13fc3c2ed53b5c47a3b7e2154b22f014967c887fa191badac0459dd",
+      "text": "c0e06584b90c8024255627edd5397a61113e0dff4fb0968fa98cbd94c75e28bc"
+    },
+    "ru-punctuation-marks": {
+      "image": "c01c12fe1e8978f07605b128b940a9fe129852bafc9d0546ef2ca06680f72c4e",
+      "text": "f4c4bc1f602735c0ae1022edbb083930a6e4252d8ee28ab248758e09e253465c"
+    },
+    "ru-design-concert": {
+      "image": "7813fda7c788102ffbf35d8c94434d2fce9bcaf8eddf743a5ea4cecb307c4367",
+      "text": "adee936c1f768a0973c7e4681500cf65f92f4456aec9d356050a0194774b6f3f"
+    },
+    "ru-design-travel": {
+      "image": "243c2d01af32c215c0a4bfb56730161ac131112ac8c71d68b52896beb03fcd33",
+      "text": "9889417781c5dab9363ac1afebd0621e3563dd1e17787bd76a60abaade5ed12b"
+    },
+    "ru-design-menu": {
+      "image": "95f3ac48be425add21c800be7747489ebcc33befb54c63ea8b1b062b537e3ab2",
+      "text": "17e88e7742346a518f576653c9758ab13d15e67326ca673ceebbfff47327f3c1"
+    },
+    "ru-design-cover": {
+      "image": "9da627640ad015d8f6ab07ac0aae04b9dd6b0b0471a07ba867e338b3b84f869a",
+      "text": "421cf5f1676db456446ed9815f4d6731a4a0ee2d6cac6c7240be6fde87da43ab"
+    },
+    "ru-design-workshop": {
+      "image": "eedafd178a29ceba471dda2ee2ceb7d467752b9b2f4078856ed3b6837e2cd481",
+      "text": "ac1a806dc0e0ff46fd86ecd137e624fc6dad5cc91587309d1fbeb24825131a0f"
+    },
+    "ru-difficult-blur": {
+      "image": "a142a7e48df325267f65fad25213dcfa8e4e878f8e2455a5af2ea782646d7d3c",
+      "text": "f5c6f42540af2843f4db750ccb8068eb6bff17675aa0d6eafb78a969ae95b401"
+    },
+    "ru-difficult-perspective": {
+      "image": "139463f0096e871b9adaee8aa494540dc417c761ef68f17c9fba2e9ff9251761",
+      "text": "1d82beb1aadf82cf71cb4af5b3c3f19309a384e9b8d47e73972504aee307442c"
+    },
+    "ru-difficult-contrast": {
+      "image": "43a831ff6abf08996a6b50c56fcb9b686e533293c327bba47d5423ac31912f84",
+      "text": "e549687d633b50ecd5cd4f2e8eb91bf2d1692457d8ce61d796efe3814a695d4a"
+    },
+    "ru-difficult-compression": {
+      "image": "aa3319dd7661282d2d30bbf9ee3f8d792f16a2838d935ae435bdf08ec23c6cf8",
+      "text": "91315f4631bfb0376c5ed2e35f572d08f6d9e411af6802d20a9c3ec143efb0dd"
+    },
+    "ru-difficult-rotation": {
+      "image": "4ffa37750ea6b327c2096d0924a8f7730ae9c524c9bd94878fd568920b10e03d",
+      "text": "005f32d4fab30cc7c93adcad5e0f3e8fa8b82963494cefb0d1b95365d1f2f114"
+    },
+    "ru-structured-invoice": {
+      "image": "e488c5c85c26b43b82c7d53ead4af7542f809344c32b97fdc87c4e5ddaf8d9c1",
+      "text": "baa156676691752d6bc07a7c47e127218f073d358f04353280384b058599629a"
+    },
+    "ru-structured-schedule": {
+      "image": "3f0056d4cb309734efee3cc1063a32343fd5b7fdb05bef0b4f168e47b83762a8",
+      "text": "77389d91ce687cdb9078c960c7637d606f5017f05b1881cdd1eaf5e170f30dd7"
+    },
+    "ru-structured-contacts": {
+      "image": "4599c7078b1e7c3280d89c66e34f63bedb5d86b2594b8e03066cdada6c63e0f3",
+      "text": "bd9dbe18dc51d2cd2784ee5dfb499f06f9980bad86143f198a8b3edace82120a"
+    },
+    "ru-structured-stock": {
+      "image": "35869239ac9b0f60e17cae31784c0c2b59c0ca34aab5b6dac854cf2ec3f7a0db",
+      "text": "42045cf66980ea9b11a117091bb49ccbed851257501c83b403fe88d6a2fd8559"
+    },
+    "ru-structured-prices": {
+      "image": "fbb7361b7174c1202435f8fe81d131701d4db3956f2df7fe98c989e4904d57dd",
+      "text": "5881b4d5dcd2b6a10ee6339544273de97a1b08301502a137199b98ba631a0c91"
+    },
+    "zh-CN-classic-letter": {
+      "image": "8cd9d74deabffc20a20388ac4b74de23b8762e48b86b134af7dca9c1a3d17d69",
+      "text": "a434005eecd01087831ff99fcbb3eb923b8d4e224bce1ab2769e897ea2633bc8"
+    },
+    "zh-CN-classic-notice": {
+      "image": "11d176498fc34792691ecb1a10ef56a77e960f70bf7ba5461183993bd04e2d56",
+      "text": "127464d3a458490ed4fc0f14d66e38fbc91431c664a7f98d1b76c120d5886393"
+    },
+    "zh-CN-classic-memo": {
+      "image": "3403be09e3fb5ba468def587893a2ee373600e692ae5e2872ff9f9758d954e46",
+      "text": "9c14d65b0ca31383ce854687d38e7a7df4da2a284c858ae973b3c290513a6ed1"
+    },
+    "zh-CN-classic-book": {
+      "image": "481734757191e6102d25b172df08d388b85a000fec5f66788270845de7befeb8",
+      "text": "a214e4a643d94f1e50f15a03ac525e1848ead928758a08d18f621875162fbab4"
+    },
+    "zh-CN-classic-note": {
+      "image": "be2cd94d497aa8496d17d13a51895071774620393e671b50b1d9633956760fc6",
+      "text": "f08d440b499b39619bf4fd47dd093cc8af6c9a95a6456a8ceeae36f38d24b853"
+    },
+    "zh-CN-punctuation-quotes": {
+      "image": "e76aebf2f79814067f1fa5a7cab2f3cad960837df663eaa6729067e688e0902b",
+      "text": "114de91cb19181130849ff39b5f75fec2908df98f8a191211deace6deae8b556"
+    },
+    "zh-CN-punctuation-double": {
+      "image": "68caa42508a5d2558f87147f6e0e8b55b750a9de2c128b2e1510e2952fce48f7",
+      "text": "a4148516630771c54b044217f4d485a7a28fbb46157ef64907012b4fa207baf3"
+    },
+    "zh-CN-punctuation-tight": {
+      "image": "f20fec002a2e6c74e6054823ad1c6f7aa3ffa8e73b87b3762e4bfb8fc60b7561",
+      "text": "b2151488595a442218493d88edc4efa1b0376f737ef151b938451bc03c71bc26"
+    },
+    "zh-CN-punctuation-wide": {
+      "image": "1b856cf684e252beb5f6229b0b524dfb3b53996ea58ff671edf9b761843d3d4a",
+      "text": "4a7d3ecd7e213dd4186f71c844f2da18c01255ca520199009e532e02a5b137a3"
+    },
+    "zh-CN-punctuation-marks": {
+      "image": "374fdd41b9465b814c837b4467bc93943d0ea7d52455c4e2e221ac7f203ba017",
+      "text": "95580420bc3aa684ae364b1e48be1b0d2b2a039bce8190de6e972c4fff44452f"
+    },
+    "zh-CN-design-concert": {
+      "image": "59027ee0e59839df13ea74927549081ba26b5345f7169b310085683ba7dabc55",
+      "text": "431095050d7f2a95581800b29fa18ac5f53e3ec9f97b9053b89d1b745d5a0a25"
+    },
+    "zh-CN-design-travel": {
+      "image": "18d7f0b1ebc44a5e56b21ad876a61fb33ae5d919699106dc33d22bf11779c249",
+      "text": "17fe94892b09036ebea739995a2355a6865e407cb468b4686d66f661f2b1aa28"
+    },
+    "zh-CN-design-menu": {
+      "image": "cd32486ae83b67939562143a97d0485b7be5157677192d610442380d6b0c025e",
+      "text": "767c85a2c3b40a19fb4b6d5270952321716c64819e726bb5a0788ce92701ccf9"
+    },
+    "zh-CN-design-cover": {
+      "image": "84de0addcaaf6b52ce9c75ae653e298b7307dfc3989a8fe0edfbfd6ca77eee65",
+      "text": "4e3ccd11318c9f0283953616956d1367c11f9335a662b08908828fa01a4b04d6"
+    },
+    "zh-CN-design-workshop": {
+      "image": "26b56800e263f220caf70ef4ca9c0f02d96ce7d285b26ddb77487b512d2b2266",
+      "text": "23dd4cf8eb84675b26ed16c3acaef586522965a2eb319d83944b3c9b6457f2a3"
+    },
+    "zh-CN-difficult-blur": {
+      "image": "1557fef13e06a5d73ec762ec200d65c6ec0aecf9bc19af442f13496e32a0bcbc",
+      "text": "a2738558e07e3c94c25d74d9722382bf74469d30656b802199303d273cf4c961"
+    },
+    "zh-CN-difficult-perspective": {
+      "image": "c764c1d6be5e276686bd39a0c054506c6d082ddfe84ffecf65f5666fc58356f2",
+      "text": "f81ee0a2f3d6af4c0403b0bb151e75eb54845ca3c39cfb09db432adb4d2226d6"
+    },
+    "zh-CN-difficult-contrast": {
+      "image": "d5c842d1888f9757fb939d0d959b308e4ba01d47e90e338001291a0194a71d1d",
+      "text": "4d767d2f2fc03e3e9d4103be2cfb0a79343f0b25b8f64f2a93c8f5aabe3e8ad9"
+    },
+    "zh-CN-difficult-compression": {
+      "image": "ee9b395a0352126604990dc800c901518c1318da19a4883ed772e8239a5ddc2d",
+      "text": "870abf6ba531f4ef44ce0d1b581197ad8524ff313420550ed904dc2b5894965c"
+    },
+    "zh-CN-difficult-rotation": {
+      "image": "89a29f0f5b4ba440b89acac4442b37e66f4f80912afb36282f8c3e94a741f04b",
+      "text": "eb0ab6562afcadd83fd231ca06f5fc32bc4f787fb547f682fa8131c147ae8778"
+    },
+    "zh-CN-structured-invoice": {
+      "image": "7021fdb65c2a757d594e8e99b19c8d55ad2f1d16192bc97d693e3c51cf084ea3",
+      "text": "4729700783d91416f26cd02777af1d059e069165aaadd99e9520aa969981785b"
+    },
+    "zh-CN-structured-schedule": {
+      "image": "f9fc363577e24166b6d49083af9e03306be47161369f50056c40854c06a8c187",
+      "text": "29200c53fce30ba1a5e7516b960901fe44712a5bcb5bc162765207adbe8478ff"
+    },
+    "zh-CN-structured-contacts": {
+      "image": "a204c2e8adc88a5b129bb4413680eb99053fb14a5eda8a6725286b840f3b4953",
+      "text": "2057562eb14d4fa420039ebedd06365d17624267e3f0dc51948296913887eb1c"
+    },
+    "zh-CN-structured-stock": {
+      "image": "256a109a0135feb36f26b6e474c157b2905cd34d553feb5b4b60875174bd3775",
+      "text": "e28ba905e33521076aaf39401f651723b6741144eb586c870a5312e2915771b1"
+    },
+    "zh-CN-structured-prices": {
+      "image": "65a563030cfb286b79723477275df5c1356134fc5632e50d01b179eaa90d7647",
+      "text": "3ddcdc5f3a8224e31d44aaf5b6af1a9b0924d298684111c606bfc6e7c8cd8182"
+    }
+  }
+}

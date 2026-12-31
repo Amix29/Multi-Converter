@@ -5,13 +5,15 @@ import path from "node:path";
 import process from "node:process";
 import { readRequiredFfmpegVersion } from "./lib/ffmpeg-version.mjs";
 import { extractOcrRuntimeArchive } from "./lib/ocr-runtime-archive.mjs";
+import { checkEmbeddedProfile, releaseProfile, verifyOcrTree } from "./lib/ocr-ensemble-package.mjs";
+import { selectRelease } from "./lib/ocr-release-archive.mjs";
 import { validateMacosDeploymentTargets } from "./lib/macos-deployment-target.mjs";
+import { releaseNames } from "./lib/release-names.mjs";
 
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
 const version = args.version ?? readPackageVersion();
 const dmgPath = args.dmg ? path.resolve(args.dmg) : fail("Missing --dmg <path>.");
-const expectedDmgName = `Multi-Converter_${version}_macos-aarch64.dmg`;
 const expectedSidecarVersion = readRequiredFfmpegVersion(root);
 
 if (process.platform !== "darwin" || process.arch !== "arm64") {
@@ -20,7 +22,10 @@ if (process.platform !== "darwin" || process.arch !== "arm64") {
 if (!version.match(/^\d+\.\d+\.\d+$/)) {
   fail(`Invalid version "${version}". Expected X.Y.Z.`);
 }
-if (path.basename(dmgPath) !== expectedDmgName) {
+const expectedDmgName = releaseNames(version).macos;
+// package-ci also verifies its private, versioned candidate before lifecycle tests.
+const versionedName = `Multi-Converter_${version}_macos-aarch64.dmg`;
+if (![expectedDmgName, versionedName].includes(path.basename(dmgPath))) {
   fail(`Unexpected DMG name. Expected ${expectedDmgName}, got ${path.basename(dmgPath)}.`);
 }
 assertFile(dmgPath, "macOS DMG");
@@ -36,6 +41,7 @@ try {
   const attachJson = plistToJson(attachPlistPath);
   mountPoint = mountPointFromAttach(attachJson);
   if (!mountPoint) fail("Unable to locate mounted DMG volume.");
+  run("python3", ["scripts/macos-dmg.py", "verify", mountPoint], "Invalid Finder installer layout.");
 
   const appPath = findAppBundle(mountPoint);
   if (!appPath) fail("Mounted DMG does not contain a .app bundle.");
@@ -62,7 +68,7 @@ try {
   const ffmpeg = verifySidecar(appPath, "ffmpeg");
   const ffprobe = verifySidecar(appPath, "ffprobe");
   verifyBundledEngines(appPath);
-  await verifyOcrResources(appPath);
+  await verifyOcrResources(appPath, appExecutable);
 
   run("codesign", ["--verify", "--deep", "--strict", appPath], "App code signature verification failed.");
   verifySidecarVersion(ffmpeg, "ffmpeg");
@@ -75,9 +81,17 @@ try {
   fs.rmSync(attachPlistPath, { force: true });
 }
 
-async function verifyOcrResources(appPath) {
-  const lock = readJson(path.join(root, "src-tauri", "ocr-runtime-lock.json"), "Unable to read OCR runtime lock");
+async function verifyOcrResources(appPath, appExecutable) {
+  selectRelease("macos-aarch64");
+  const release = releaseProfile("macos-aarch64");
   const ocrRoot = path.join(appPath, "Contents", "Resources", "ocr");
+  const worker = verifyOcrTree(ocrRoot, release);
+  if (release) {
+    checkEmbeddedProfile(fs.readFileSync(appExecutable), release);
+    verifyArm64Binary(worker, "OCR worker");
+    return;
+  }
+  const lock = readJson(path.join(root, "src-tauri", "ocr-runtime-lock.json"), "Unable to read OCR runtime lock");
   const runtimeRoot = path.join(ocrRoot, "runtime");
   const expected = ["macos-aarch64.zip"];
   const archives = fs.readdirSync(runtimeRoot, { withFileTypes: true })

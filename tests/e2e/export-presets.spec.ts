@@ -19,7 +19,7 @@ test("audio settings save, reload, rename and apply across the selected files", 
   const presets = audio.getByRole("combobox", { name: "Préréglages" });
   await presets.press("ArrowDown");
   await audio.getByRole("group", { name: "Préréglages intégrés" }).getByRole("option", { name: "Montage · WAV" }).click();
-  await choose(audio, "Profondeur", "32-bit float");
+  await choose(audio, "Profondeur", "32 bits flottants");
   await audio.getByRole("button", { name: "Enregistrer le préréglage" }).click();
   const name = audio.getByRole("textbox", { name: "Nom du préréglage" });
   await name.fill("Studio 32");
@@ -46,7 +46,7 @@ test("audio settings save, reload, rename and apply across the selected files", 
   await page.keyboard.press("Escape");
   await audio.getByRole("button", { name: "Appliquer" }).click();
   await expect(audio).toHaveCount(0);
-  for (const row of await rows.all()) await expect(row.getByText("WAV · 48 kHz · 32 bits", { exact: true })).toBeVisible();
+  for (const row of await rows.all()) await expect(row.getByText("WAV · 48 kHz · 32 bits flottants", { exact: true })).toBeVisible();
 });
 
 test("an incompatible file prevents applying the audio settings to the entire batch", async ({ page }) => {

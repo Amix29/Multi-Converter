@@ -1,0 +1,42 @@
+{
+  "document": [
+    "La crue a emporté la passerelle.",
+    "Le gué reste fermé jusqu’à jeudi.",
+    "À vélo, passez par le quai d’en face."
+  ],
+  "quotes": [
+    "« Où est passée la clef du grenier ? »",
+    "« Regarde sous l’horloge, près du vase ! »"
+  ],
+  "mixed": [
+    "Une étiquette manque au colis QN-047.",
+    "Sa référence complète figure au dos."
+  ],
+  "receipt": [
+    "Œufs frais",
+    "3,80 €",
+    "Pâte brisée",
+    "2,95 €",
+    "Crème épaisse",
+    "1,60 €"
+  ],
+  "poster": [
+    "L’ÎLE AUX PHARES",
+    "Onze gravures à l’eau-forte",
+    "Entrée libre dès le 8 août"
+  ],
+  "dense": [
+    "À l’étage, la lumière filtre à peine.",
+    "Des érables frôlent les fenêtres.",
+    "On entend le grincement d’une chaîne,",
+    "puis l’écho d’une cloche au loin."
+  ],
+  "message": [
+    "Rangée 8  Siège 17",
+    "J'ai laissé ton billet à l’accueil."
+  ],
+  "transit": [
+    "Départ du bac à 07:45.",
+    "Traversée de l’estuaire en douze minutes."
+  ]
+}

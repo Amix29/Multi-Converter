@@ -80,6 +80,33 @@ async function testOfflineFallbackKeepsOriginalNotes() {
   assert.equal(await translateReleaseNotesForLanguage(source, "de"), source);
 }
 
+async function testNewLocales() {
+  for (const [language, alias, localized] of [
+    ["ar", "العربية", "تحسينات"],
+    ["ru", "русский", "Улучшения"],
+    ["zh-CN", "zh-Hans", "改进"],
+    ["ja", "日本語", "改善点"],
+  ] as const) {
+    const source = "Updated conversion engines.";
+    const english = `<!-- mc-release-notes:en -->${source}<!-- /mc-release-notes -->`;
+    let requests = 0;
+    setMockFetch(async (_url, init) => {
+      requests++;
+      assert.ok(init.body instanceof URLSearchParams);
+      assert.equal(init.body.get("tl"), language);
+      assert.equal(init.body.get("q"), source);
+      return jsonResponse([[[localized]]]);
+    });
+    const body = `${english}\n<!-- mc-release-notes:${alias} -->${localized}<!-- /mc-release-notes -->`;
+    assert.equal(await translateReleaseNotesForLanguage(body, language), localized);
+    assert.equal(requests, 0);
+    assert.equal(await translateReleaseNotesForLanguage(english, language), localized);
+    assert.equal(requests, 1);
+    setMockFetch(async () => jsonResponse({}, 503));
+    assert.equal(await translateReleaseNotesForLanguage(english, language), source);
+  }
+}
+
 async function testEnglishBlockIsFallbackSourceForTranslation() {
   setMockFetch(async (_url, init) => {
     assert.ok(init.body instanceof URLSearchParams);
@@ -156,6 +183,7 @@ try {
   await testLocalizedBlocksWinWithoutNetwork();
   await testOnlineTranslationUsesPostEndpoint();
   await testOfflineFallbackKeepsOriginalNotes();
+  await testNewLocales();
   await testEnglishBlockIsFallbackSourceForTranslation();
   await testLongNotesAreChunkedDeterministically();
   await testMarkdownReleaseNotesArePreserved();

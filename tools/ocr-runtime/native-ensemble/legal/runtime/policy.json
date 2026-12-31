@@ -1,0 +1,617 @@
+{
+  "distribution": "upstream-only",
+  "components": {
+    "onnxruntime": {
+      "name": "ONNX Runtime 1.26.0",
+      "license": "MIT + bundled notices",
+      "source": "https://github.com/microsoft/onnxruntime/tree/v1.26.0",
+      "notices": [
+        "onnxruntime/LICENSE",
+        "onnxruntime/ThirdPartyNotices.txt"
+      ]
+    },
+    "archive": {
+      "name": "libarchive",
+      "license": "BSD-2-Clause + exceptions",
+      "source": "https://github.com/libarchive/libarchive",
+      "notices": [
+        "libarchive/COPYING"
+      ]
+    },
+    "charset": {
+      "name": "libcharset (GNU libiconv)",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://www.gnu.org/software/libiconv/",
+      "notices": [
+        "libiconv/COPYING.LIB"
+      ]
+    },
+    "deflate": {
+      "name": "libdeflate",
+      "license": "MIT",
+      "source": "https://github.com/ebiggers/libdeflate",
+      "notices": [
+        "libdeflate/COPYING"
+      ]
+    },
+    "gif": {
+      "name": "giflib",
+      "license": "MIT + third-party notice",
+      "source": "https://sourceforge.net/projects/giflib/",
+      "notices": [
+        "giflib/COPYING",
+        "giflib/getopt_LICENSE.txt"
+      ]
+    },
+    "iconv": {
+      "name": "GNU libiconv",
+      "license": "LGPL-2.1-or-later",
+      "source": "https://www.gnu.org/software/libiconv/",
+      "notices": [
+        "libiconv/COPYING.LIB"
+      ]
+    },
+    "icu": {
+      "name": "ICU 78",
+      "license": "Unicode-3.0 + bundled notices",
+      "source": "https://github.com/unicode-org/icu",
+      "notices": [
+        "icu/LICENSE"
+      ]
+    },
+    "jpeg": {
+      "name": "libjpeg-turbo",
+      "license": "IJG + BSD-3-Clause",
+      "source": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+      "notices": [
+        "libjpeg-turbo/LICENSE.md",
+        "libjpeg-turbo/README.ijg"
+      ]
+    },
+    "leptonica": {
+      "name": "Leptonica 1.87.0",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/DanBloomberg/leptonica/tree/1.87.0",
+      "notices": [
+        "leptonica/leptonica-license.txt"
+      ]
+    },
+    "lerc": {
+      "name": "LERC",
+      "license": "Apache-2.0",
+      "source": "https://github.com/Esri/lerc",
+      "notices": [
+        "lerc/LICENSE"
+      ]
+    },
+    "bz2": {
+      "name": "bzip2 1.0.8",
+      "license": "bzip2-1.0.6",
+      "source": "https://sourceware.org/bzip2/",
+      "notices": [
+        "bzip2/LICENSE"
+      ]
+    },
+    "crypto": {
+      "name": "OpenSSL 3",
+      "license": "Apache-2.0",
+      "source": "https://github.com/openssl/openssl",
+      "notices": [
+        "openssl/LICENSE.txt"
+      ]
+    },
+    "curl": {
+      "name": "libcurl",
+      "license": "curl",
+      "source": "https://github.com/curl/curl",
+      "notices": [
+        "libcurl/COPYING"
+      ]
+    },
+    "lzma": {
+      "name": "liblzma",
+      "license": "0BSD",
+      "source": "https://github.com/tukaani-project/xz",
+      "notices": [
+        "liblzma/COPYING",
+        "liblzma/COPYING.0BSD"
+      ]
+    },
+    "png": {
+      "name": "libpng",
+      "license": "libpng",
+      "source": "https://github.com/pnggroup/libpng",
+      "notices": [
+        "libpng/LICENSE"
+      ]
+    },
+    "webp": {
+      "name": "WebP, WebPMux and SharpYUV",
+      "license": "BSD-3-Clause + patent grant",
+      "source": "https://chromium.googlesource.com/webm/libwebp/",
+      "notices": [
+        "libwebp-base/COPYING",
+        "libwebp-base/PATENTS"
+      ]
+    },
+    "ssh2": {
+      "name": "libssh2 1.11.1",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/libssh2/libssh2/tree/libssh2-1.11.1",
+      "notices": [
+        "libssh2/COPYING"
+      ]
+    },
+    "xml2": {
+      "name": "libxml2",
+      "license": "MIT + exceptions",
+      "source": "https://gitlab.gnome.org/GNOME/libxml2",
+      "notices": [
+        "libxml2/Copyright",
+        "libxml2-16/Copyright"
+      ]
+    },
+    "lz4": {
+      "name": "LZ4",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/lz4/lz4",
+      "notices": [
+        "lz4-c/lib/LICENSE"
+      ]
+    },
+    "msvcp140": {
+      "name": "Microsoft Visual C++ Runtime",
+      "license": "Microsoft Software License Terms",
+      "source": "https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170",
+      "notices": [
+        "vc14_runtime/TERMS.txt"
+      ]
+    },
+    "openjp2": {
+      "name": "OpenJPEG 2.5.4",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/uclouvain/openjpeg/tree/v2.5.4",
+      "notices": [
+        "openjpeg/LICENSE"
+      ]
+    },
+    "psl": {
+      "name": "libpsl + Public Suffix List",
+      "license": "MIT + MPL-2.0",
+      "source": "https://github.com/rockdaboot/libpsl/tree/0.23.1",
+      "notices": [
+        "libpsl/LICENSE",
+        "publicsuffix/LICENSE",
+        "publicsuffix/public_suffix_list.dat"
+      ]
+    },
+    "tesseract": {
+      "name": "Tesseract 5.5.4",
+      "license": "Apache-2.0",
+      "source": "https://github.com/tesseract-ocr/tesseract/tree/5.5.4",
+      "notices": [
+        "tesseract/tesseract/LICENSE"
+      ]
+    },
+    "tiff": {
+      "name": "libtiff",
+      "license": "libtiff",
+      "source": "https://gitlab.com/libtiff/libtiff",
+      "notices": [
+        "libtiff/LICENSE.md"
+      ]
+    },
+    "zlib": {
+      "name": "zlib 1.3.2",
+      "license": "Zlib",
+      "source": "https://github.com/madler/zlib/tree/v1.3.2",
+      "notices": [
+        "libzlib/LICENSE"
+      ]
+    },
+    "zstd": {
+      "name": "Zstandard 1.5.7",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/facebook/zstd/tree/v1.5.7",
+      "notices": [
+        "zstd/LICENSE"
+      ]
+    },
+    "jbig": {
+      "name": "JBIG-KIT 2.1",
+      "license": "GPL (see source distribution)",
+      "source": "https://www.cl.cam.ac.uk/~mgk25/jbigkit/",
+      "notices": [
+        "jbigkit/COPYING"
+      ]
+    }
+  },
+  "targets": {
+    "windows-x64": {
+      "files": {
+        "onnxruntime.dll": "onnxruntime",
+        "tess/archive-782c335418d810cd250b6e68f091f78c.dll": "archive",
+        "tess/charset-4983c202d0424ad6e271741fb9453b7a.dll": "charset",
+        "tess/deflate-6e3ddf8a9c567e31580aa381f058987c.dll": "deflate",
+        "tess/gif-7-7c52dccd314fed907cdbb7b0e7f8ab61.dll": "gif",
+        "tess/iconv-c2d775a215adb752cf5ad8784a130aa6.dll": "iconv",
+        "tess/icudt78-18dd8e1881c5d378de868f8f2c2309d9.dll": "icu",
+        "tess/icuuc78-2213e2e9892056109adf9f0c530d8036.dll": "icu",
+        "tess/jpeg8-0a5c1178b599856420b9afe3d9eb53e4.dll": "jpeg",
+        "tess/leptonica-1.87.0-b3175453698a8126c7d1916fbde69ada.dll": "leptonica",
+        "tess/Lerc-6327da11690eb9d3a15269759221b0b7.dll": "lerc",
+        "tess/libbz2-7f3ddbb88b670d79ada028480067ccdf.dll": "bz2",
+        "tess/libcrypto-3-x64-7ff26fb03c914b87e22f55c6abed6eda.dll": "crypto",
+        "tess/libcurl-e0fdbb063f598a8667e1c1cab385f36f.dll": "curl",
+        "tess/liblzma-8439ed3564a8dbbf6355e29c92e88fdf.dll": "lzma",
+        "tess/libpng16-0bb95036074bc1e2acf41fe8590e18d3.dll": "png",
+        "tess/libsharpyuv-09e089c9ad5da983f04e98ccc8f41de1.dll": "webp",
+        "tess/libssh2-8cd554a07fc36f18dfba4f0a358e9a54.dll": "ssh2",
+        "tess/libwebp-d3840055b4660e579d94d60722c712b7.dll": "webp",
+        "tess/libwebpmux-e5dee9448ea8f8f080bb950f4004014d.dll": "webp",
+        "tess/libxml2-65bbbd4e4c08dcb99590375fdca3ba17.dll": "xml2",
+        "tess/lz4-fa9b72d31492ee37c803a04100c79408.dll": "lz4",
+        "tess/msvcp140-7c26614e1d733892c2deac7e245ce115.dll": "msvcp140",
+        "tess/openjp2-5d11a0abfa2b679c22f0d91df66bd2ab.dll": "openjp2",
+        "tess/psl-5-425501677e4dfd6bb21ed49337032ba8.dll": "psl",
+        "tess/tesseract55-a353c6df28c139558755a8cce82db953.dll": "tesseract",
+        "tess/tiff-a5f715a8d24c753abfed1b4282447ee3.dll": "tiff",
+        "tess/zlib-f4f26ea6300c8449daad4650915e01ac.dll": "zlib",
+        "tess/zstd-fcc1dc71b7df5489e37a78abab9c31d7.dll": "zstd"
+      },
+      "notices": {
+        "onnxruntime/LICENSE": {
+          "wheel": "onnxruntime",
+          "member": "onnxruntime/LICENSE",
+          "sha256": "c250d6278f0b47a6439fb7592b08b58a55eb9f535aa49a1db63211c3f982b674",
+          "bytes": 1094
+        },
+        "onnxruntime/ThirdPartyNotices.txt": {
+          "wheel": "onnxruntime",
+          "member": "onnxruntime/ThirdPartyNotices.txt",
+          "sha256": "fb0af774b4d7cffc5b9d046f2aaeade2f37df2f80abf8033c95dfffcc77a8866",
+          "bytes": 331175
+        },
+        "libarchive/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libarchive/COPYING",
+          "sha256": "30e556b3959e3985d66efefec5eaac51d4995053caa1d3cffe6eb916f146f229",
+          "bytes": 3089
+        },
+        "libiconv/COPYING.LIB": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libiconv/COPYING.LIB",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95",
+          "bytes": 26419
+        },
+        "libdeflate/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libdeflate/COPYING",
+          "sha256": "4ad69099cb4374836fd27583d9991e2838cd86b6e4666ab26b2d32582c91e73a",
+          "bytes": 1078
+        },
+        "giflib/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/giflib/COPYING",
+          "sha256": "ed5d90cb4a041bddad679470a071302ab05ae5d0ec2cf8f9c97ad7b2708751e6",
+          "bytes": 1039
+        },
+        "giflib/getopt_LICENSE.txt": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/giflib/getopt_LICENSE.txt",
+          "sha256": "fe73146296e90e2079d2cba94192ffe44887d92821bd2e59267503720cfee68f",
+          "bytes": 2940
+        },
+        "icu/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/icu/LICENSE",
+          "sha256": "e55522d81edc687a341a4411e0776e54ca654e90147f354a90458aaced4116af",
+          "bytes": 27718
+        },
+        "libjpeg-turbo/LICENSE.md": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libjpeg-turbo/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579",
+          "bytes": 6077
+        },
+        "libjpeg-turbo/README.ijg": {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/README.ijg",
+          "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+          "bytes": 12799
+        },
+        "leptonica/leptonica-license.txt": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/leptonica/leptonica-license.txt",
+          "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
+          "bytes": 1521
+        },
+        "lerc/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/lerc/LICENSE",
+          "sha256": "77a8b761727c75e2167b15bfdf61b2c0bcf8792271228bebe80779106ad00671",
+          "bytes": 9198
+        },
+        "bzip2/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/bzip2/LICENSE",
+          "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3",
+          "bytes": 1896
+        },
+        "openssl/LICENSE.txt": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/openssl/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+          "bytes": 10175
+        },
+        "libcurl/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libcurl/COPYING",
+          "sha256": "82f2f4427d6545ee5aaac4f0b80428da6cc8ba41c2cf5da3a03680ec327b9681",
+          "bytes": 1088
+        },
+        "liblzma/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/liblzma/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8",
+          "bytes": 3119
+        },
+        "liblzma/COPYING.0BSD": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/liblzma/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1",
+          "bytes": 607
+        },
+        "libpng/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libpng/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+          "bytes": 5345
+        },
+        "libwebp-base/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libwebp-base/COPYING",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "bytes": 1496
+        },
+        "libwebp-base/PATENTS": {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS",
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "bytes": 1436
+        },
+        "libssh2/COPYING": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libssh2/COPYING",
+          "sha256": "f7f9633cf9ff2f1333f3d7ce46973a8716a4d2a2815ad56f30d437d5fea7bafe",
+          "bytes": 1959
+        },
+        "libxml2/Copyright": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libxml2/Copyright",
+          "sha256": "5d4873884a890122a4b9b20ad56ac6f7da1d796a5bfcf04a427970ac96217626",
+          "bytes": 1314
+        },
+        "libxml2-16/Copyright": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libxml2-16/Copyright",
+          "sha256": "5d4873884a890122a4b9b20ad56ac6f7da1d796a5bfcf04a427970ac96217626",
+          "bytes": 1314
+        },
+        "lz4-c/lib/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/lz4-c/lib/LICENSE",
+          "sha256": "8b58c446121a109ccf32edc094bba3010a3d85e4ee3702950db55e4d3e87736c",
+          "bytes": 1311
+        },
+        "vc14_runtime/TERMS.txt": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/vc14_runtime/LICENSE.TXT",
+          "sha256": "cf89b37107c22cf8ce21043da1da143087b86ce7fd4556f91c25bc429533807e",
+          "bytes": 7590,
+          "referenceOnly": true
+        },
+        "openjpeg/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/openjpeg/LICENSE",
+          "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+          "bytes": 2112
+        },
+        "libpsl/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libpsl/LICENSE",
+          "sha256": "e7c9f0d8498d28a360a7e8293ea70fd7bd952955b636938322c13d60a03b5a45",
+          "bytes": 1126
+        },
+        "publicsuffix/LICENSE": {
+          "url": "https://raw.githubusercontent.com/publicsuffix/list/e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20/LICENSE",
+          "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+          "bytes": 16727
+        },
+        "publicsuffix/public_suffix_list.dat": {
+          "url": "https://raw.githubusercontent.com/publicsuffix/list/e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20/public_suffix_list.dat",
+          "sha256": "fe6adc7fb8014f57d28d69b18d0aa3e581efb432544922e12131a5d4a87bd954",
+          "bytes": 332766
+        },
+        "tesseract/tesseract/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/tesseract/tesseract/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        "libtiff/LICENSE.md": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libtiff/LICENSE.md",
+          "sha256": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade",
+          "bytes": 2416
+        },
+        "libzlib/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/libzlib/LICENSE",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+          "bytes": 1002
+        },
+        "zstd/LICENSE": {
+          "wheel": "tesserocr",
+          "member": "tesserocr-2.13.0.dist-info/licenses/.wheel-licenses/zstd/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+          "bytes": 1549
+        }
+      }
+    },
+    "linux-x64": {
+      "files": {
+        "libonnxruntime.so.1.26.0": "onnxruntime",
+        "tess/libjbig-2504a0c3.so.2.1": "jbig",
+        "tess/libjpeg-e87d2658.so.62.2.0": "jpeg",
+        "tess/libleptonica-bc35498f.so.6.0.0": "leptonica",
+        "tess/libpng16-ebd1fa42.so.16.34.0": "png",
+        "tess/libtesseract-9721d5b3.so.5.5.4": "tesseract",
+        "tess/libtiff-76fbcf36.so.5.3.0": "tiff",
+        "tess/libwebp-78a6964e.so.7.0.2": "webp",
+        "tess/libwebpmux-489e612a.so.3.0.2": "webp"
+      },
+      "notices": {
+        "onnxruntime/LICENSE": {
+          "wheel": "onnxruntime",
+          "member": "onnxruntime/LICENSE",
+          "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+          "bytes": 1073
+        },
+        "onnxruntime/ThirdPartyNotices.txt": {
+          "wheel": "onnxruntime",
+          "member": "onnxruntime/ThirdPartyNotices.txt",
+          "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+          "bytes": 325054
+        },
+        "jbigkit/COPYING": {
+          "url": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/GPL-2.0-or-later.txt",
+          "sha256": "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3",
+          "bytes": 17337
+        },
+        "libjpeg-turbo/LICENSE.md": {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/1.5.3/LICENSE.md",
+          "sha256": "5c08657eda60b7946a913ee22ac73603335a468a6aa95204506a1586a8d677ee",
+          "bytes": 5343
+        },
+        "libjpeg-turbo/README.ijg": {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/1.5.3/README.ijg",
+          "sha256": "53a3e3c299e08856964f4c5986e242c3695837b73c64625092f70c774e8af5d2",
+          "bytes": 13668
+        },
+        "leptonica/leptonica-license.txt": {
+          "url": "https://raw.githubusercontent.com/DanBloomberg/leptonica/1.87.0/leptonica-license.txt",
+          "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
+          "bytes": 1521
+        },
+        "libpng/LICENSE": {
+          "url": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.34/LICENSE",
+          "sha256": "a247c24f82bacf0403fe2f3d5550493a91cdb575fe7036b764bda8cacf3efd9c",
+          "bytes": 4995
+        },
+        "tesseract/tesseract/LICENSE": {
+          "url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.4/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        "libtiff/LICENSE.md": {
+          "url": "https://raw.githubusercontent.com/libsdl-org/libtiff/v4.0.9/COPYRIGHT",
+          "sha256": "fbd6fed7938541d2c809c0826225fc85e551fdbfa8732b10f0c87e0847acafd7",
+          "bytes": 1146
+        },
+        "libwebp-base/COPYING": {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.0.0/COPYING",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "bytes": 1496
+        },
+        "libwebp-base/PATENTS": {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS",
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "bytes": 1436
+        }
+      }
+    },
+    "macos-aarch64": {
+      "files": {
+        "libonnxruntime.1.26.0.dylib": "onnxruntime",
+        "tess/libwebp.7.2.0.dylib": "webp",
+        "tess/libpng16.16.dylib": "png",
+        "tess/libtesseract.5.5.4.dylib": "tesseract",
+        "tess/libleptonica.6.0.0.dylib": "leptonica",
+        "tess/liblzma.5.dylib": "lzma",
+        "tess/libjpeg.8.3.2.dylib": "jpeg",
+        "tess/libwebpmux.3.1.2.dylib": "webp",
+        "tess/libtiff.6.dylib": "tiff",
+        "tess/libzstd.1.5.7.dylib": "zstd",
+        "tess/libsharpyuv.0.1.2.dylib": "webp"
+      },
+      "notices": {
+        "onnxruntime/LICENSE": {
+          "wheel": "onnxruntime",
+          "member": "onnxruntime/LICENSE",
+          "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+          "bytes": 1073
+        },
+        "onnxruntime/ThirdPartyNotices.txt": {
+          "wheel": "onnxruntime",
+          "member": "onnxruntime/ThirdPartyNotices.txt",
+          "sha256": "0e07b95f3a8d6230037707c5c4a2b554d12c4cb67369669ac255635528ffcee2",
+          "bytes": 325054
+        },
+        "libwebp-base/COPYING": {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/COPYING",
+          "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "bytes": 1496
+        },
+        "libwebp-base/PATENTS": {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/PATENTS",
+          "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "bytes": 1436
+        },
+        "libpng/LICENSE": {
+          "url": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.59/LICENSE",
+          "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+          "bytes": 5345
+        },
+        "tesseract/tesseract/LICENSE": {
+          "url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.4/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358
+        },
+        "leptonica/leptonica-license.txt": {
+          "url": "https://raw.githubusercontent.com/DanBloomberg/leptonica/1.87.0/leptonica-license.txt",
+          "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
+          "bytes": 1521
+        },
+        "liblzma/COPYING": {
+          "url": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.4/COPYING",
+          "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8",
+          "bytes": 3119
+        },
+        "liblzma/COPYING.0BSD": {
+          "url": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.4/COPYING.0BSD",
+          "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1",
+          "bytes": 607
+        },
+        "libjpeg-turbo/LICENSE.md": {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/LICENSE.md",
+          "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579",
+          "bytes": 6077
+        },
+        "libjpeg-turbo/README.ijg": {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.1/README.ijg",
+          "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+          "bytes": 12799
+        },
+        "libtiff/LICENSE.md": {
+          "url": "https://raw.githubusercontent.com/libsdl-org/libtiff/v4.7.2/LICENSE.md",
+          "sha256": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade",
+          "bytes": 2416
+        },
+        "zstd/LICENSE": {
+          "url": "https://raw.githubusercontent.com/facebook/zstd/v1.5.7/LICENSE",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+          "bytes": 1549
+        }
+      }
+    }
+  }
+}

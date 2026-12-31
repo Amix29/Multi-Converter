@@ -6,7 +6,7 @@ import path from "node:path";
 
 const root = process.cwd();
 const version = "9.8.7";
-const expectedName = `Multi-Converter_${version}_macos-aarch64.dmg`;
+const expectedName = "Multi-Converter_macos-aarch64.dmg";
 const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "mc-macos-dmg-artifact-"));
 
 try {
@@ -14,16 +14,20 @@ try {
   const outDir = path.join(fixtureRoot, "out");
   fs.mkdirSync(bundleDir, { recursive: true });
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(bundleDir, "Multi-Converter_9.8.7_universal.dmg"), "fake dmg\n");
+  const input = path.join(bundleDir, `Multi-Converter_${version}_aarch64.dmg`);
+  fs.writeFileSync(input, "fake dmg\n");
   fs.writeFileSync(path.join(outDir, "stale.txt"), "stale\n");
 
   runScript(["--version", version, "--bundle-dir", bundleDir, "--out-dir", outDir]);
-  assert.ok(fs.existsSync(path.join(outDir, expectedName)), "prepared DMG must use the release asset name");
+  assert.deepEqual(fs.readdirSync(outDir), [expectedName]);
+  assert.deepEqual(fs.readFileSync(path.join(outDir, expectedName)), fs.readFileSync(input));
   assert.ok(!fs.existsSync(path.join(outDir, "stale.txt")), "output directory must be cleaned before copying");
 
   const directOutDir = path.join(fixtureRoot, "direct-out");
-  runScript(["--version", version, "--dmg", path.join(bundleDir, "Multi-Converter_9.8.7_universal.dmg"), "--out-dir", directOutDir]);
-  assert.ok(fs.existsSync(path.join(directOutDir, expectedName)), "direct --dmg input must be copied with the release asset name");
+  runScript(["--version", version, "--dmg", input, "--out-dir", directOutDir]);
+  assert.deepEqual(fs.readdirSync(directOutDir), [expectedName]);
+  runScriptFails(["--version", "9.8.8", "--dmg", input, "--out-dir", directOutDir], "Source DMG version 9.8.7 does not match 9.8.8.");
+  assert.deepEqual(fs.readFileSync(path.join(directOutDir, expectedName)), fs.readFileSync(input));
 
   fs.writeFileSync(path.join(bundleDir, "extra.dmg"), "extra\n");
   runScriptFails(["--version", version, "--bundle-dir", bundleDir, "--out-dir", path.join(fixtureRoot, "multi-out")], "Expected exactly one macOS DMG");

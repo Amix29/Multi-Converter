@@ -25,19 +25,51 @@ for (const file of fs.readdirSync(path.join(root, ".github/workflows")).filter(n
 }
 const native = read("native-format-tests.yml");
 const build = read("build.yml");
+assert.match(fs.readFileSync("scripts/test-windows-ci-gate.mjs", "utf8"), /\["npm", \["run", "test:ocr:typography"\]\]/);
+assert.match(native, /^ +run: npm run test:ocr:typography\s*$/m);
+assert.ok(native.includes("test-results/ocr-typography/${{ inputs.platform }}.json"));
+assert.ok(build.includes("test-results/ocr-typography/windows-x64.json"));
+for (const [workflow, platform, previous] of [
+  [build, "windows-x64", "windows_ci"],
+  [native, "${{ inputs.platform }}", "ocr_images"],
+]) {
+  const step = workflow.split("      - name: Check large mixed PDFs through Tauri")[1]?.split("\n      - ")[0];
+  assert.ok(step?.includes("!cancelled()") && step.includes("steps." + previous + ".outcome == 'failure'"),
+    platform + " must still check PDF output after an OCR image failure");
+  assert.match(step, /^ +run: npm run test:ocr:large-pdf\s*$/m);
+  assert.ok(workflow.includes("test-results/ocr-large-pdf/" + platform + ".json"));
+}
 assert.match(native, /"macos-aarch64":"macos-15"/);
 assert.doesNotMatch(native, /macos-15-intel/);
 assert.match(native, /package:\s+needs: stage[\s\S]+node scripts\/package-ci\/build-unix\.mjs/);
 assert.match(native, /installed:\s+needs: package[\s\S]+node scripts\/package-ci\/unix\.mjs/);
 assert.match(build, /installed-windows:[\s\S]+scripts\/package-ci\/windows\.ps1/);
+const installed = build.split("\n  installed-windows:")[1].split("\n  macos-code-check:")[0];
+const lifecycle = "tools/ocr-runtime/native-worker/test-lifecycle.py";
+assert.match(installed, /node scripts\/prepare-ocr-release\.mjs --profile/);
+assert.match(installed, /node scripts\/lib\/ocr-ensemble-package\.mjs --installed-windows \$install "\$dir\/payload\.json"/);
+assert.match(installed, /if \(!\$ensemble\) \{\s+python [^\n]+--worker "\$install\/ocr\/native-v1\/runtime\/windows-x64\/ocr-worker\.exe" --models "\$install\/ocr\/native-v1\/models"/);
+assert.equal(installed.split("python " + lifecycle).length, 3);
+assert.match(installed, /app-clean\.json[\s\S]*?if \(\$ensemble\) \{[^}]*ocr-ensemble\/windows-x64[\s\S]*?--ensemble --worker \$worker --models "\$install\/ocr\/ensemble\/models"/);
+assert.match(installed, /Switch-TestByte "\$current\/NOTICES\.txt"\s+\} else \{[^}]*serde_json-1\.0\.154[^}]*serde_json-1\.0\.157/);
+assert.match(installed, /if \(!\$ensemble -and \(Test-Path -LiteralPath \$obsolete\)\)/);
+assert.match(installed, /if \(\$ensemble\) \{ Join-Path \$cache 'onnxruntime\.dll' \}\s*else \{ Join-Path \$install 'ocr\/native-v1\/runtime\/windows-x64\/onnxruntime\.dll' \}/);
+assert.match(installed, /Switch-TestByte \$active[\s\S]*?app-tamper\.json[\s\S]*?Get-FileHash -LiteralPath \$active[^\n]*-ne \$expected/);
+const installedPhases = fs.readFileSync("scripts/package-ci/windows.ps1", "utf8");
+assert.match(installedPhases, /ocr\/ensemble\/models\/detector\.onnx/);
+assert.match(installedPhases, /Invoke-InstalledPhase retry \$archive[\s\S]+\$overlay[\s\S]+Invoke-InstalledPhase damaged \$archive[\s\S]+Get-FileHash -LiteralPath \$overlay/);
+const workerCheck = fs.readFileSync(lifecycle, "utf8");
+assert.match(workerCheck, /runtime_pins\).*29/);
+assert.match(workerCheck, /check_modules\(process, indic=True\)/);
+assert.match(workerCheck, /file == expected\[name\]/);
 assert.doesNotMatch(native, /secrets\.TAURI_SIGNING_PRIVATE_KEY/);
 for (const name of ["release.yml", "linux-appimage.yml", "macos-dmg.yml"]) {
   assert.doesNotMatch(read(name), /package-webview-tests|test-only-|ci-updater/, name);
 }
 
 const sample = total => ({ reader: 50, media: 50, documents: 200, diagnostics: 300, total });
-checkHealthBudget([sample(900), sample(13000), sample(15000)], "win32");
-assert.throws(() => checkHealthBudget([sample(900), sample(1000), sample(15001)], "win32"), /15000 ms/);
+checkHealthBudget([sample(900), sample(4999), sample(5000)], "win32");
+assert.throws(() => checkHealthBudget([sample(5001), sample(900), sample(1000)], "win32"), /5001 ms exceeds 5000 ms/);
 for (const [platform, limit] of [["linux", 5000], ["darwin", 5000]]) {
   const values = [sample(limit), sample(limit + 1), sample(900)];
   checkHealthBudget(values, platform);
@@ -123,24 +155,28 @@ assert.doesNotMatch(engines, /macos-universal|macos-x86_64|macos-15-intel/);
 assert.doesNotMatch(engines, /gh release (create|upload)/);
 
 for (const [label, workflow] of [["macOS conversions", conversions], ["macOS DMG", dmg], ["Linux AppImage", appimage]]) {
-  assert.match(workflow, /ocr_staging_run_id:/, `${label}: OCR staging input absent`);
-  assert.match(workflow, /MC_OCR_RUNTIME_STAGING_RUN_ID/, `${label}: persistent test variable absent`);
-  assert.match(workflow, /OCR Runtime Staging\|success\|\$GITHUB_SHA/, `${label}: exact workflow/commit validation absent`);
-  assert.match(workflow, /stage:ocr-runtime-artifacts/, `${label}: secure OCR staging absent`);
+  assert.match(workflow, /npm run prepare:ocr:release -- --tests/, `${label}: published OCR release absent`);
+  assert.doesNotMatch(workflow, /ocr_staging_run_id|stage:ocr-runtime-artifacts/, `${label}: retired OCR staging`);
+  assert.match(workflow, /npm run test:ocr:ensemble:repair/, `${label}: OCR repair test absent`);
   assert.match(workflow, /test:ocr:runtime/, `${label}: packaged runtime smoke absent`);
   assert.match(workflow, /test:ocr:corpus/, `${label}: corpus OCR absent`);
+  assert.match(workflow, /npm run test:ocr:typography/, `${label}: strict OCR typography gate missing`);
+  const platform = workflow === appimage ? "linux-x64" : "macos-aarch64";
+  const evidence = workflow.split("npm run test:ocr:typography")[1].trim().split(/\n +\- (?:name|uses):/)[0];
+  assert.match(evidence, /if: always\(\)/, label + ": retain failed OCR results too");
+  assert.ok(evidence.includes("path: test-results/ocr-typography/" + platform + ".json"), label + ": missing OCR report");
   assert.match(workflow, /lfs: false/, `${label}: Git LFS must remain disabled`);
 }
 
 assert.match(dmg, /test:macos:native/);
 assert.match(dmg, /macos-native-proof-apple-silicon/);
 assert.doesNotMatch(dmg, /macos-native-proof-intel|verify-intel:/);
-assert.doesNotMatch(dmg, /mc-macos-release-artifacts\/Multi-Converter_macos-aarch64\.dmg/);
+assert.match(dmg, /dmg_name=Multi-Converter_macos-aarch64\.dmg/);
 assert.match(appimage, /xvfb-run -a npm run test:linux:native/);
 assert.match(appimage, /linux-native-proof/);
-assert.doesNotMatch(appimage, /mc-linux-release-artifacts\/Multi-Converter_linux-x64\.AppImage/);
+assert.match(appimage, /appimage_name=Multi-Converter_linux-x64\.AppImage/);
 
-console.log("Phase 8 workflow contracts passed: native OCR staging, Apple Silicon DMG and Linux AppImage evidence are wired without public aliases.");
+console.log("Phase 8 workflow contracts passed: native OCR staging, Apple Silicon DMG and Linux AppImage evidence use one installer per platform.");
 
 function read(name) {
   return fs.readFileSync(path.join(root, ".github", "workflows", name), "utf8");

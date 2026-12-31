@@ -13,11 +13,11 @@ export function checkHealthBudget(samples, platform) {
     assert(sample.total > 0);
     return sample.total;
   }).sort((a, b) => a - b);
+  const limit = 5000;
   if (platform === "win32") {
-    assert(totals[2] <= 15000, "Engine check " + totals[2] + " ms exceeds 15000 ms");
+    assert(totals[2] <= limit, "Engine check " + totals[2] + " ms exceeds " + limit + " ms");
     return;
   }
-  const limit = 5000;
   assert(totals[1] <= limit, "Engine check median " + totals[1] + " ms exceeds " + limit + " ms");
   assert(totals[2] <= limit * 3, "Engine verification stalled for " + totals[2] + " ms");
 }

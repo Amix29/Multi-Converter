@@ -214,7 +214,7 @@ export interface DependencyCheck {
 export interface OcrRuntimeInfoV1 {
   schemaVersion: 1;
   available: boolean;
-  model: "PP-OCRv6_medium";
+  model: "PP-OCRv6_medium" | "Multi-Converter OCR";
   runtime: "official" | "native";
   runtimeVersion: string;
   provider: "cpu" | "directml" | "coreml" | "openvino";

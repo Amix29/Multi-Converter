@@ -66,7 +66,7 @@
 | 🆓 **Free and open source** | Use **Multi-Converter** freely and browse its source code. |
 | 🔒 **Local and private** | Your files stay on your computer throughout the conversion. |
 | 🔄 **Multi-format** | Documents, images, audio and video — all handled in a single app. |
-| 🔎 **Local OCR** | V1.0.7 will extract text from PDFs and images with PP-OCRv6_medium. |
+| 🔎 **Local OCR** | V1.0.7 will extract text from PDFs and images with a local multilingual OCR engine. |
 | ⚡ **Ready after install** | Conversions run locally with the engines bundled for each release platform. |
 
 ---
@@ -124,7 +124,7 @@ Linux automatic updates are enabled for builds that include the Tauri updater-si
   <img src="docs/screenshots/03-output.png" alt="Conversion complete" width="32%">
 </p>
 
-The current public release is **V1.0.6** for Windows x64, universal macOS and Linux x64. **V1.0.7 is in development** and focuses on local PP-OCRv6_medium OCR for conversion and image-text extraction.
+The current public release is **V1.0.6** for Windows x64, universal macOS and Linux x64. **V1.0.7 is in development** and focuses on local multilingual OCR for conversion and image-text extraction.
 
 ---
 
@@ -134,7 +134,7 @@ V1.0.7 focuses on conversion and local OCR. Document and PDF editors were remove
 
 | Workstream | Goal | Current status |
 | --- | --- | --- |
-| 🔎 OCR | Convert scanned/image PDFs to text formats and copy text from images with `PP-OCRv6_medium` | Implemented in development; packaged and multiplatform validation remains open |
+| 🔎 OCR | Convert scanned/image PDFs to text formats and copy text from images with the local multilingual engine | Implemented in development; packaged and multiplatform validation remains open |
 | Interface | Consistent light/dark identity, accessible selectors and motion | Implemented locally; native visual and installed-package acceptance remains open |
 
 Repository and application metadata target `1.0.7`; this is an unpublished development version.
@@ -150,7 +150,7 @@ The complete scope and release gates are defined in [`docs/V1_0_7_PLAN.md`](docs
 
 ## Local OCR (V1.0.7 development)
 
-The V1.0.7 development tree integrates the local `PP-OCRv6_medium` model to:
+The V1.0.7 development tree integrates a [local multilingual OCR engine](tools/ocr-runtime/native-ensemble/README.md) to:
 
 - convert scanned or image-only PDFs to TXT, Markdown and HTML;
 - extract text from PNG, JPEG, WebP, TIFF and BMP images;
@@ -274,7 +274,7 @@ This section is for anyone who wants to run the project locally, fix a bug, sugg
 | SVG | `resvg` | `0.47.0` |
 | OCR | `ONNX Runtime` | `1.26.0` |
 
-- **OCR** — [PP-OCRv6_medium](src-tauri/ocr-runtime-lock.json) runs locally. The ONNX Runtime version applies to the [Windows worker](tools/ocr-runtime/native-worker/README.md).
+- **OCR** — The [Rust multilingual engine](tools/ocr-runtime/native-ensemble/README.md) runs locally on every platform. The app fetches the official ONNX Runtime and Tesseract libraries once, then works offline.
 - **Media** — FFmpeg and ffprobe versions apply to [Windows](tools/engine-packages.config.json) and [macOS](tools/engine-packages.macos.config.json). [Linux](docs/RELEASE_CHECKLIST_LINUX.md) stages them separately.
 - **Other engines** — [LibreOffice, Pandoc and libvips](docs/THIRD_PARTY_ENGINES.md) builds depend on the platform.
 
@@ -326,7 +326,7 @@ Open the address printed by Vite. Browser mode simulates file access and convers
 
 Stop Vite with `Ctrl+C` before starting Tauri. A fresh clone needs the platform-specific FFmpeg and ffprobe binaries, engine inputs and OCR resources. See the [native testing guide](docs/TESTING.md) and the [Windows](docs/RELEASE_CHECKLIST_WINDOWS.md), [macOS](docs/RELEASE_CHECKLIST_MACOS.md) or [Linux](docs/RELEASE_CHECKLIST_LINUX.md) checklist for staging.
 
-**Windows x64** — Follow the [Windows build workflow](.github/workflows/build.yml) to stage the native OCR worker and models. Verify them with `npm run prepare:windows-native-ocr -- --check`.
+**Windows x64** — Follow the [Windows build workflow](.github/workflows/build.yml) to stage the native OCR worker and models. Prepare and verify them with `npm run prepare:ocr:release -- --tests`.
 
 For a fresh Windows checkout, run these commands from PowerShell. The first downloads the upstream PDFium library and just the pinned renderer from the project's repair archive. It verifies both files before packaging.
 

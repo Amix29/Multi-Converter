@@ -231,11 +231,11 @@ assert.match(linuxCiGate, /test:linux-engine-release-assets/, "Linux CI gate mus
 assert.doesNotMatch(linuxCiGate, /test:linux:host/, "Linux CI gate must not claim real sidecar validation");
 
 assert.match(releaseAssetValidator, /linux-x86_64/, "Release asset validation must include the Linux updater platform key");
-assert.match(releaseAssetValidator, /Multi-Converter_\$\{version\}_linux-x64\.AppImage/, "Release validation must require the versioned Linux AppImage");
+assert.match(releaseAssetValidator, /releaseNames\(version\)/, "Release validation must use the public installer names for this tag");
 assert.match(releaseAssetValidator, /not an x86_64 ELF executable/, "Release asset validation must reject non-x86_64 Linux AppImages");
 assert.match(releaseAssetPreparer, /--linux-appimage/, "Release asset preparation must accept a verified Linux AppImage");
-assert.match(releaseAssetPreparer, /Multi-Converter_linux-x64\.AppImage/, "Release asset preparation must create the stable Linux download alias");
-assert.match(releaseAssetPreparer, /assertSourceVersion\(linuxAppImageSource, "Linux AppImage", \{ required: true \}\)/, "Release asset preparation must reject stale or unversioned Linux AppImage sources");
+assert.match(releaseAssetPreparer, /releaseNames\(version\)/, "Release preparation must use the public installer names for this tag");
+assert.match(releaseAssetPreparer, /assertSourceVersion\(linuxAppImageSource, "Linux AppImage", \{ required: true \}\)/, "Noncanonical Linux inputs must still contain the release version");
 assert.match(releaseAssetPreparer, /Linux AppImage source is not an x86_64 ELF executable/, "Release asset preparation must reject non-x86_64 Linux AppImage sources before copying");
 assert.match(releaseAssetPreparer, /from "\.\/lib\/elf\.mjs"/, "Release asset preparation must use the shared ELF parser for Linux AppImages");
 const linuxReleaseArtifactPreparer = fs.readFileSync(path.join(root, "scripts", "prepare-linux-release-artifacts.mjs"), "utf8");

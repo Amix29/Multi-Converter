@@ -5,7 +5,7 @@ import path from "node:path";
 import { createReleaseAssetTestTools } from "./lib/release-asset-test-tools.mjs";
 
 const root = process.cwd();
-const version = "9.8.7";
+const version = "1.0.7";
 const tag = `v${version}`;
 const versionedInstaller = `Multi-Converter_${version}_x64-setup.exe`;
 const stableInstaller = "Multi-Converter_windows-x64_setup.exe";
@@ -30,7 +30,7 @@ const windowsNotes = [
   "",
   "## Download And Installation",
   "",
-  `- Windows uses ${versionedInstaller}.`,
+  `- Windows uses ${stableInstaller}.`,
   "",
   "## Validation",
   "",
@@ -47,8 +47,8 @@ const notes = [
   "",
   "## Download And Installation",
   "",
-  `- Windows uses ${versionedInstaller}.`,
-  `- macOS uses Multi-Converter_${version}_macos-aarch64.dmg. This macOS build is not Apple-signed and not notarized. After the first launch warning, open System Settings > Privacy & Security, choose Open Anyway, then confirm Open. macOS automatic updates are enabled.`,
+  `- Windows uses ${stableInstaller}.`,
+  `- macOS uses ${stableMacosDmg}. This macOS build is not Apple-signed and not notarized. After the first launch warning, open System Settings > Privacy & Security, choose Open Anyway, then confirm Open. macOS automatic updates are enabled.`,
   "",
   "## Validation",
   "",
@@ -65,30 +65,13 @@ const linuxNotes = [
   "",
   "## Download And Installation",
   "",
-  `- Linux x64 uses ${linuxAppImage}. Linux automatic updates are enabled.`,
+  `- Linux x64 uses ${stableLinuxAppImage}. Linux automatic updates are enabled.`,
   "",
   "## Validation",
   "",
   "- Release asset validation, updater metadata validation, naming checks and Linux AppImage verification passed on Linux in this test fixture.",
 ].join("\n");
-const windowsLinuxNotes = [
-  `# Multi-Converter v${version}`,
-  "",
-  "A focused validation release for Windows and Linux installer asset tests.",
-  "",
-  "## Highlights",
-  "",
-  "- Validates the Windows installer and Linux x64 AppImage release asset contracts.",
-  "",
-  "## Download And Installation",
-  "",
-  `- Windows uses ${versionedInstaller}.`,
-  `- Linux x64 uses ${linuxAppImage}. Linux automatic updates are enabled.`,
-  "",
-  "## Validation",
-  "",
-  "- Release asset validation, updater metadata validation, naming checks and Linux AppImage verification passed on Linux in this test fixture.",
-].join("\n");
+const windowsLinuxNotes = linuxNotes.replace("- Linux x64 uses", `- Windows uses ${stableInstaller}.\n- Linux x64 uses`);
 const desktopNotes = [
   `# Multi-Converter v${version}`,
   "",
@@ -100,32 +83,15 @@ const desktopNotes = [
   "",
   "## Download And Installation",
   "",
-  `- Windows uses ${versionedInstaller}.`,
-  `- macOS uses ${macosDmg}. This macOS build is not Apple-signed and not notarized. After the first launch warning, open System Settings > Privacy & Security, choose Open Anyway, then confirm Open. macOS automatic updates are enabled.`,
-  `- Linux x64 uses ${linuxAppImage}. Linux automatic updates are enabled.`,
+  `- Windows uses ${stableInstaller}.`,
+  `- macOS uses ${stableMacosDmg}. This macOS build is not Apple-signed and not notarized. After the first launch warning, open System Settings > Privacy & Security, choose Open Anyway, then confirm Open. macOS automatic updates are enabled.`,
+  `- Linux x64 uses ${stableLinuxAppImage}. Linux automatic updates are enabled.`,
   "",
   "## Validation",
   "",
   "- Release asset validation, updater metadata validation, naming checks, macOS DMG verification passed on Apple Silicon, and Linux AppImage verification passed on Linux in this test fixture.",
 ].join("\n");
-const notesWithoutMacosWarning = [
-  `# Multi-Converter v${version}`,
-  "",
-  "A focused validation release for installer asset tests.",
-  "",
-  "## Highlights",
-  "",
-  "- Validates the release asset contract for automated checks.",
-  "",
-  "## Download And Installation",
-  "",
-  `- Windows uses ${versionedInstaller}.`,
-  `- macOS uses Multi-Converter_${version}_macos-aarch64.dmg.`,
-  "",
-  "## Validation",
-  "",
-  "- Release asset validation, updater metadata validation and naming checks passed in this test fixture.",
-].join("\n");
+const notesWithoutMacosWarning = notes.replace(/^- macOS uses .*$/m, `- macOS uses ${stableMacosDmg}.`);
 const notesWithoutSystemSettings = notes.replace(
   "After the first launch warning, open System Settings > Privacy & Security, choose Open Anyway, then confirm Open.",
   "After the first launch warning, open Privacy & Security, choose Open Anyway.",
@@ -139,24 +105,10 @@ const notesWithPendingMacosDmgVerification = notes.replace(
   "macOS DMG verification pending",
 );
 const notesWithoutMacosDmgArchitectures = notes.replace(" on Apple Silicon", "");
-const notesWithUnsupportedMacosConversionClaim = [
-  `# Multi-Converter v${version}`,
-  "",
-  "A focused validation release for installer asset tests.",
-  "",
-  "## Highlights",
-  "",
+const notesWithUnsupportedMacosConversionClaim = notes.replace(
+  "- Validates the release asset contract for automated checks.",
   "- All macOS conversions pass.",
-  "",
-  "## Download And Installation",
-  "",
-  `- Windows uses ${versionedInstaller}.`,
-  `- macOS uses Multi-Converter_${version}_macos-aarch64.dmg. This macOS build is not Apple-signed and not notarized. After the first launch warning, open System Settings > Privacy & Security, choose Open Anyway, then confirm Open. macOS automatic updates are enabled.`,
-  "",
-  "## Validation",
-  "",
-  "- Release asset validation, updater metadata validation, naming checks and macOS DMG verification passed on Apple Silicon in this test fixture.",
-].join("\n");
+);
 const notesWithUnsupportedMacosConversionArchitectureClaim = notesWithUnsupportedMacosConversionClaim.replace(
   "- Release asset validation, updater metadata validation, naming checks and macOS DMG verification passed on Apple Silicon in this test fixture.",
   "- Release asset validation, updater metadata validation, naming checks, macOS Conversion Matrix and macOS DMG verification passed in this test fixture.",
@@ -203,7 +155,7 @@ const linuxUnsupportedConversionClaimDir = fs.mkdtempSync(path.join(os.tmpdir(),
 const linuxPendingAppImageVerificationDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-pending-appimage-verification-"));
 const linuxDraftWarningDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-draft-warning-"));
 const linuxNonElfDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-non-elf-"));
-const linuxStableAliasMismatchDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-alias-mismatch-"));
+const linuxDuplicateDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-duplicate-"));
 const linuxChecksumMismatchDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-checksum-mismatch-"));
 const linuxLatestSignatureMismatchDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-linux-signature-mismatch-"));
 const preparedBundleDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-prepare-bundle-"));
@@ -215,6 +167,7 @@ const preparedUnversionedLinuxDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-as
 const preparedNonElfLinuxDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-prepare-non-elf-linux-"));
 const signingDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-signing-"));
 
+const historicalDir = fs.mkdtempSync(path.join(os.tmpdir(), "mc-assets-historical-"));
 const {
   buildUpdaterSignatureVerifier,
   fakeX86_64Elf,
@@ -235,7 +188,6 @@ const {
 } = createReleaseAssetTestTools({
   linuxAppImage,
   linuxAppImageSignature,
-  macosDmg,
   macosUpdaterArchive,
   macosUpdaterSignature,
   root,
@@ -255,11 +207,42 @@ try {
     assert.match(agentsGuide, /--platform all[^\n]+Windows \+ macOS|Windows \+ macOS[^\n]+--platform all/s, "AGENTS.md must document the Windows + macOS release asset mode");
     assert.match(agentsGuide, /--platform windows-linux/, "AGENTS.md must document the Windows + Linux release asset mode");
     assert.match(agentsGuide, /--platform desktop/, "AGENTS.md must document the Windows + macOS + Linux release asset mode");
-    assert.match(agentsGuide, /exactly these thirteen application assets/, "AGENTS.md must list the complete desktop release asset count");
+    assert.match(agentsGuide, /exactly these ten application assets/, "AGENTS.md must list the complete desktop release asset count");
   }
 
   signing.updaterSignatureVerifierPath = buildUpdaterSignatureVerifier(signingDir);
   signing.updaterPublicKeyPath = generateUpdaterSigningKey(signingDir);
+  // A local historical rehearsal must still validate the previous dual-name contract.
+  const prior = "1.0.6";
+  const oldInstaller = `Multi-Converter_${prior}_x64-setup.exe`;
+  const priorTools = createReleaseAssetTestTools({
+    version: prior, versionedInstaller: oldInstaller, signing, signingDir, root,
+    stableMacosDmg: "Multi-Converter_macos-universal.dmg", stableLinuxAppImage,
+    macosUpdaterArchive: `Multi-Converter_${prior}_macos-universal.app.tar.gz`,
+  });
+  priorTools.writeBundleFixture(preparedBundleDir);
+  priorTools.runPrepare(preparedBundleDir, historicalDir,
+    windowsNotes.replace(tag, "v" + prior).replace(stableInstaller, oldInstaller));
+  priorTools.runValidator(historicalDir, "windows");
+  assert.equal(fs.readdirSync(historicalDir).length, 5);
+  fs.writeFileSync(path.join(historicalDir, stableInstaller), "corrupted legacy alias");
+  priorTools.runValidatorFails(historicalDir, "windows", "Legacy alias");
+  const oldDmg = `Multi-Converter_${prior}_macos-universal.dmg`;
+  const oldLinux = `Multi-Converter_${prior}_linux-x64.AppImage`;
+  const dmgPath = path.join(preparedDmgDir, oldDmg);
+  const oldUpdaterPath = path.join(preparedDmgDir, `Multi-Converter_${prior}_macos-universal.app.tar.gz`);
+  const oldLinuxPath = path.join(preparedDmgDir, oldLinux);
+  fs.writeFileSync(dmgPath, "old macOS DMG fixture");
+  fs.writeFileSync(oldUpdaterPath, "old universal updater fixture");
+  fs.writeFileSync(oldLinuxPath, fakeX86_64Elf("old Linux fixture"));
+  signUpdaterFixture(oldUpdaterPath, oldUpdaterPath + ".sig");
+  signUpdaterFixture(oldLinuxPath, oldLinuxPath + ".sig");
+  const priorNotes = desktopNotes.replace(tag, "v" + prior).replace(stableInstaller, oldInstaller)
+    .replace(stableMacosDmg, oldDmg).replace(stableLinuxAppImage, oldLinux).replace("Apple Silicon", "Apple Silicon and Intel");
+  priorTools.runPrepare(preparedBundleDir, historicalDir, priorNotes, dmgPath,
+    oldUpdaterPath, oldUpdaterPath + ".sig", oldLinuxPath, oldLinuxPath + ".sig");
+  priorTools.runValidator(historicalDir, "desktop");
+  assert.equal(fs.readdirSync(historicalDir).length, 13);
   writeWindowsAssets(windowsDir);
   runValidator(windowsDir, "windows");
 
@@ -317,6 +300,11 @@ try {
   writeLinuxAssets(desktopDir);
   writeWindowsAssets(desktopDir, desktopNotes, { includeMacosUpdater: true, includeLinuxUpdater: true });
   runValidator(desktopDir, "desktop");
+  assert.deepEqual(fs.readdirSync(desktopDir).sort(), [
+    stableInstaller, stableMacosDmg, stableLinuxAppImage, "latest.json",
+    `${versionedInstaller}.sig`, `${versionedInstaller}.sha256`,
+    macosUpdaterArchive, macosUpdaterSignature, linuxAppImageSignature, `${linuxAppImage}.sha256`,
+  ].sort());
 
   writeLinuxAssets(windowsLinuxDir);
   writeWindowsAssets(windowsLinuxDir, windowsLinuxNotes, { includeLinuxUpdater: true });
@@ -380,18 +368,17 @@ try {
 
   writeLinuxAssets(linuxNonElfDir);
   writeLinuxLatest(linuxNonElfDir, linuxNotes);
-  fs.writeFileSync(path.join(linuxNonElfDir, linuxAppImage), "not an elf appimage\n");
   fs.writeFileSync(path.join(linuxNonElfDir, stableLinuxAppImage), "not an elf appimage\n");
   runValidatorFails(linuxNonElfDir, "linux", "not an x86_64 ELF executable");
 
-  writeLinuxAssets(linuxStableAliasMismatchDir);
-  writeLinuxLatest(linuxStableAliasMismatchDir, linuxNotes);
-  fs.writeFileSync(path.join(linuxStableAliasMismatchDir, stableLinuxAppImage), fakeX86_64Elf("different linux appimage alias\n"));
-  runValidatorFails(linuxStableAliasMismatchDir, "linux", "Stable Linux AppImage alias hash does not match");
+  writeLinuxAssets(linuxDuplicateDir);
+  writeLinuxLatest(linuxDuplicateDir, linuxNotes);
+  fs.copyFileSync(path.join(linuxDuplicateDir, stableLinuxAppImage), path.join(linuxDuplicateDir, linuxAppImage));
+  runValidatorFails(linuxDuplicateDir, "linux", "Release asset set");
 
   writeLinuxAssets(linuxChecksumMismatchDir);
   writeLinuxLatest(linuxChecksumMismatchDir, linuxNotes);
-  fs.writeFileSync(path.join(linuxChecksumMismatchDir, `${linuxAppImage}.sha256`), `${"0".repeat(64)}  ${linuxAppImage}`);
+  fs.writeFileSync(path.join(linuxChecksumMismatchDir, `${linuxAppImage}.sha256`), `${"0".repeat(64)}  ${stableLinuxAppImage}`);
   runValidatorFails(linuxChecksumMismatchDir, "linux", "Linux checksum file must be");
 
   writeLinuxAssets(linuxLatestSignatureMismatchDir);
@@ -413,6 +400,33 @@ try {
   );
   assert.ok(!fs.existsSync(path.join(preparedOutputDir, "stale.log")), "prepare-release-assets must clean stale files from the output directory");
   runValidator(preparedOutputDir, "all");
+  runPrepare(preparedBundleDir, preparedOutputDir, desktopNotes, path.join(desktopDir, stableMacosDmg),
+    path.join(desktopDir, macosUpdaterArchive), path.join(desktopDir, macosUpdaterSignature),
+    path.join(desktopDir, stableLinuxAppImage), path.join(desktopDir, linuxAppImageSignature));
+  runValidator(preparedOutputDir, "desktop");
+  for (const [source, target] of [[versionedInstaller, stableInstaller], [linuxAppImage, stableLinuxAppImage]]) {
+    const checksum = fs.readFileSync(path.join(preparedOutputDir, source + ".sha256"), "utf8");
+    assert.equal(checksum, sha256(fs.readFileSync(path.join(preparedOutputDir, target))) + "  " + target);
+  }
+  const metadataPath = path.join(preparedOutputDir, "latest.json");
+  const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8"));
+  for (const [platform, expected, rejected] of [
+    ["windows-x86_64", stableInstaller, versionedInstaller],
+    ["windows-x86_64-nsis", stableInstaller, versionedInstaller],
+    ["linux-x86_64", stableLinuxAppImage, linuxAppImage],
+  ]) {
+    const changed = structuredClone(metadata);
+    const entry = changed.platforms[platform];
+    assert.equal(entry.url, `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${expected}`);
+    entry.url = entry.url.replace(expected, rejected);
+    fs.writeFileSync(metadataPath, JSON.stringify(changed));
+    runValidatorFails(preparedOutputDir, "desktop", `${platform} URL`);
+  }
+  fs.writeFileSync(metadataPath, JSON.stringify(metadata));
+  fs.copyFileSync(path.join(desktopDir, stableMacosDmg), path.join(desktopDir, macosDmg));
+  runValidatorFails(desktopDir, "desktop", "Release asset set");
+  fs.copyFileSync(path.join(windowsDir, stableInstaller), path.join(windowsDir, versionedInstaller));
+  runValidatorFails(windowsDir, "windows", "Release asset set");
 
   runPrepareFails(
     preparedBundleDir,
@@ -449,7 +463,7 @@ try {
     null,
     null,
     null,
-    "filename must include version 9.8.7",
+    `Linux AppImage updater signature filename must include version ${version}`,
     unversionedLinuxAppImagePath,
     `${unversionedLinuxAppImagePath}.sig`,
   );
@@ -470,6 +484,7 @@ try {
   );
 } finally {
   for (const dir of [
+    historicalDir,
     windowsDir,
     allDir,
     desktopDir,
@@ -489,7 +504,7 @@ try {
     linuxPendingAppImageVerificationDir,
     linuxDraftWarningDir,
     linuxNonElfDir,
-    linuxStableAliasMismatchDir,
+    linuxDuplicateDir,
     linuxChecksumMismatchDir,
     linuxLatestSignatureMismatchDir,
     preparedBundleDir,

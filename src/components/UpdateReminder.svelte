@@ -5,23 +5,9 @@
 
   import {
     type AppUpdateInfo,
-    type UpdateDownloadSize,
     type UpdateStatus,
   } from "../lib/updateService";
 
-  function updateDownloadSizeLabel(size: UpdateDownloadSize) {
-    const downloaded = formatMegabytes(size.downloaded);
-    return size.total
-      ? `${downloaded} / ${formatMegabytes(size.total)}`
-      : downloaded;
-  }
-  function formatMegabytes(bytes: number) {
-    const value = bytes / (1024 * 1024);
-    return `${Math.max(0, Math.round(value))} Mo`;
-  }
-  function updateDetailsTrigger() {
-    return document.querySelector<HTMLElement>("[data-update-details-trigger]");
-  }
   let props: {
     isVisible: boolean;
     language: LanguageCode;

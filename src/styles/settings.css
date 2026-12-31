@@ -60,8 +60,10 @@
   overflow: auto;
   overscroll-behavior: contain;
   align-content: start;
-  margin: -5px -15px -5px -5px;
-  padding: 5px 15px 5px 5px;
+  margin: -5px;
+  margin-inline-end: -15px;
+  padding: 5px;
+  padding-inline-end: 15px;
   scroll-padding: 7px;
   grid-template-columns: minmax(0, 1fr) minmax(320px, 0.92fr);
   gap: 18px;
@@ -70,10 +72,12 @@
 }
 
 .settings-column {
+  min-width: 0;
   gap: 18px;
 }
 
 .settings-side {
+  min-width: 0;
   gap: 18px;
   align-content: start;
 }
@@ -89,14 +93,21 @@
 }
 
 .language-choice {
-  min-height: 44px;
-  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
   border: 1px solid var(--vlm-border-strong);
   border-radius: var(--vlm-radius-md);
   background: var(--vlm-surface);
   color: var(--vlm-text);
   font-weight: 760;
-  text-align: left;
+  text-align: start;
   transition: border-color var(--vlm-motion-fast) var(--vlm-ease-standard), box-shadow var(--vlm-motion-fast) var(--vlm-ease-standard), background var(--vlm-motion-fast) var(--vlm-ease-standard), transform var(--vlm-motion-fast) var(--vlm-ease-standard);
 }
 
@@ -105,10 +116,25 @@
   border-color: var(--vlm-accent-border);
 }
 
+.language-choice small {
+  color: var(--vlm-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.language-choice:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
 .language-choice.is-selected {
   border-color: var(--vlm-accent);
   background: var(--vlm-accent-soft);
   box-shadow: inset 3px 0 0 var(--vlm-accent);
+}
+
+[dir="rtl"] .language-choice.is-selected {
+  box-shadow: inset -3px 0 0 var(--vlm-accent);
 }
 
 .setting-toggle,
@@ -157,7 +183,7 @@
 .switch-control span::after {
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 20px;
   height: 20px;
   border-radius: var(--vlm-radius-pill);
@@ -174,6 +200,10 @@
 .switch-control input:checked + span::after {
   transform: translateX(20px);
   background: var(--vlm-success-text);
+}
+
+[dir="rtl"] .switch-control input:checked + span::after {
+  transform: translateX(-20px);
 }
 
 .update-settings-heading {

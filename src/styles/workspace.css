@@ -51,7 +51,7 @@ body,
   align-items: center;
   gap: 20px;
   padding: 24px;
-  text-align: left;
+  text-align: start;
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);

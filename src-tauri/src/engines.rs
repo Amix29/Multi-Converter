@@ -59,56 +59,44 @@ pub(crate) async fn repair_resources(
     install_visual_cpp: Option<bool>,
     scope: Option<crate::engines::RepairScope>,
 ) -> Result<RepairReport, String> {
-    #[cfg(any(windows, debug_assertions))]
-    let _ = &app;
-    #[cfg(windows)]
-    return tauri::async_runtime::spawn_blocking(move || {
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
         if install_visual_cpp == Some(true) {
             visual_cpp::install_if_missing()?;
         }
-        #[cfg(not(debug_assertions))]
+        #[cfg(not(windows))]
+        let _ = install_visual_cpp;
+        #[cfg(all(windows, not(debug_assertions)))]
         let report = integrity::repair(scope)?;
+        #[cfg(all(unix, not(debug_assertions)))]
+        let report = integrity::portable::repair(&app, scope)?;
         #[cfg(debug_assertions)]
-        let report = {
-            let _ = scope;
-            RepairReport::default()
-        };
-        Ok(RepairReport {
+        let report = RepairReport::default();
+        #[cfg(windows)]
+        let report = RepairReport {
             needs_visual_cpp: !visual_cpp::ready(),
             ..report
-        })
+        };
+        Ok(integrity::ensemble::update(&app, scope, report))
     })
     .await
-    .map_err(|e| e.to_string())?;
-    #[cfg(not(windows))]
-    {
-        let _ = (install_visual_cpp, scope);
-        #[cfg(debug_assertions)]
-        return Ok(RepairReport::default());
-        #[cfg(not(debug_assertions))]
-        tauri::async_runtime::spawn_blocking(move || integrity::portable::repair(&app, scope))
-            .await
-            .map_err(|e| e.to_string())?
-    }
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub(crate) async fn damaged_resources(app: AppHandle) -> Result<Vec<String>, String> {
-    #[cfg(all(unix, not(debug_assertions)))]
-    {
-        tauri::async_runtime::spawn_blocking(move || {
-            missing_launchers(None, |id| resolve_tool(Some(&app), id).is_some())
-        })
-        .await
-        .map_err(|e| e.to_string())
-    }
-    #[cfg(any(windows, debug_assertions))]
-    {
-        let _ = app;
-        tauri::async_runtime::spawn_blocking(integrity::damaged)
-            .await
-            .map_err(|e| e.to_string())?
-    }
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(all(unix, not(debug_assertions)))]
+        let mut damaged = missing_launchers(None, |id| resolve_tool(Some(&app), id).is_some());
+        #[cfg(any(windows, debug_assertions))]
+        let mut damaged = integrity::damaged()?;
+        if integrity::ensemble::active() && !integrity::ensemble::available(&app) {
+            damaged.push("ocr".into());
+        }
+        Ok(damaged)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 mod platform;
 mod policy;

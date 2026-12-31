@@ -3,13 +3,13 @@
 use super::RepairReport;
 #[cfg(all(windows, any(test, not(debug_assertions))))]
 mod download;
-#[cfg(any(test, not(debug_assertions)))]
+pub(crate) mod ensemble;
+#[cfg_attr(all(debug_assertions, not(test)), allow(dead_code))]
 mod files;
-#[cfg(any(test, not(debug_assertions)))]
 mod http;
 #[cfg(any(test, all(unix, not(debug_assertions))))]
 pub(crate) mod portable;
-#[cfg(all(windows, any(test, not(debug_assertions))))]
+#[cfg(windows)]
 #[path = "../../../tools/windows-footprint/storage.rs"]
 mod storage;
 #[cfg(any(test, not(debug_assertions)))]
@@ -76,7 +76,7 @@ pub(super) fn repair(scope: Option<crate::engines::RepairScope>) -> Result<Repai
 }
 #[cfg(all(windows, not(debug_assertions)))]
 pub(super) fn damaged() -> Result<Vec<String>, String> {
-    inspect(&root()?, INVENTORY)
+    inspect(&root()?, INVENTORY, ensemble::active())
 }
 #[cfg(debug_assertions)]
 pub(super) fn damaged() -> Result<Vec<String>, String> {
@@ -84,10 +84,13 @@ pub(super) fn damaged() -> Result<Vec<String>, String> {
 }
 
 #[cfg(any(test, all(windows, not(debug_assertions))))]
-fn inspect(root: &std::path::Path, manifest: &str) -> Result<Vec<String>, String> {
+fn inspect(root: &std::path::Path, manifest: &str, native: bool) -> Result<Vec<String>, String> {
     let mut failed = std::collections::BTreeSet::new();
     for row in manifest.lines() {
         let item = entry(row).map_err(|e| e.to_string())?;
+        if item.id == "ocr" && native {
+            continue;
+        }
         if !failed.contains(item.id) && !healthy(root, &item) {
             failed.insert(item.id.to_string());
         }
@@ -124,13 +127,13 @@ mod tests {
         );
         std::fs::write(&dll, b"abd").unwrap();
         assert_eq!(
-            super::inspect(root, &rows).unwrap(),
+            super::inspect(root, &rows, false).unwrap(),
             ["ffmpeg", "ocr", "pdfium"]
         );
         std::fs::write(&dll, b"abc").unwrap();
         std::fs::write(root.join("ffmpeg.exe"), b"abc").unwrap();
         std::fs::create_dir(root.join("ocr")).unwrap();
         std::fs::write(root.join("ocr/model"), b"abc").unwrap();
-        assert!(super::inspect(root, &rows).unwrap().is_empty());
+        assert!(super::inspect(root, &rows, false).unwrap().is_empty());
     }
 }

@@ -30,10 +30,10 @@
     (channels) => onChange({ ...audio, channels }))}
   {#if audioLossy}
     {@render numberChoice(t(language, "video.bitrate"), audio.bitrate, [64, 96, 128, 160, 192, 256, 320],
-      (value) => `${value} kb/s`, (bitrate) => onChange({ ...audio, bitrate }))}
+      (value) => `${value} ${t(language, "video.kbps")}`, (bitrate) => onChange({ ...audio, bitrate }))}
   {:else}
     {@render numberChoice(t(language, "preset.depth"), audio.bits, target === "wav" ? [16, 24, 32] : [16, 24],
-      (value) => value === 32 ? "32-bit float" : `${value} bits`, (bits) => onChange({ ...audio, bits }))}
+      (value) => value === 32 ? t(language, "preset.float32") : t(language, "preset.bits", { value }), (bits) => onChange({ ...audio, bits }))}
   {/if}
   <ChoiceSelect label={t(language, "preset.loudness")} value={audio.loudness?.toString() ?? ""}
     options={[{ value: "", label: source }, ...[-23, -18, -16, -14].map((value) => ({ value: String(value), label: `${value} LUFS` }))]}
@@ -51,7 +51,7 @@
       value={image.quality} onValue={(value) => onChange({ ...image, quality: value ?? 0 })} />
   {:else}
     {@render numberChoice(t(language, "preset.depth"), image.depth, [0, 8, 16],
-      (value) => value ? `${value} bits` : source, (depth) => onChange({ ...image, depth }))}
+      (value) => value ? t(language, "preset.bits", { value }) : source, (depth) => onChange({ ...image, depth }))}
   {/if}
   <ChoiceSelect label={t(language, "preset.color")} value={image.color}
     options={[{ value: "preserve", label: t(language, "preset.icc") }, { value: "srgb", label: "sRGB" }]}

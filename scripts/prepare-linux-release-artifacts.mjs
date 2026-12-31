@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { readElfHeader } from "./lib/elf.mjs";
+import { releaseNames } from "./lib/release-names.mjs";
 
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
@@ -29,24 +30,22 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 const versionedAppImage = `Multi-Converter_${version}_linux-x64.AppImage`;
-const stableAppImage = "Multi-Converter_linux-x64.AppImage";
+const { linux: appImage, legacy } = releaseNames(version);
+const installers = legacy ? [appImage, "Multi-Converter_linux-x64.AppImage"] : [appImage];
 const signature = `${versionedAppImage}.sig`;
 const checksum = `${versionedAppImage}.sha256`;
 
-copyFile(sourceAppImage, path.join(outDir, versionedAppImage));
-copyFile(sourceAppImage, path.join(outDir, stableAppImage));
+for (const name of installers) copyFile(sourceAppImage, path.join(outDir, name));
 copyFile(sourceSignature, path.join(outDir, signature));
-fs.writeFileSync(path.join(outDir, checksum), `${sha256File(sourceAppImage)}  ${versionedAppImage}`, "ascii");
+fs.writeFileSync(path.join(outDir, checksum), `${sha256File(sourceAppImage)}  ${appImage}`, "ascii");
 
-for (const name of [versionedAppImage, stableAppImage, signature, checksum]) {
+const artifacts = [...installers, signature, checksum];
+for (const name of artifacts) {
   assertFile(path.join(outDir, name), name);
 }
 
 console.log(`Linux release artifacts prepared: ${outDir}`);
-console.log(`- ${versionedAppImage}`);
-console.log(`- ${stableAppImage}`);
-console.log(`- ${signature}`);
-console.log(`- ${checksum}`);
+for (const name of artifacts) console.log(`- ${name}`);
 
 function defaultAppImageRoots() {
   return bundleDir ? [bundleDir] : defaultBundleRoots().map((candidate) => path.join(candidate, "appimage"));

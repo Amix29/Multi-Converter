@@ -221,7 +221,7 @@ export function createPreviewApi(): MultiConverterApi {
       return {
         schemaVersion: 1,
         available: true,
-        model: "PP-OCRv6_medium",
+        model: "Multi-Converter OCR",
         runtime: "official",
         runtimeVersion: "preview-fixture",
         provider: "cpu",

@@ -1,0 +1,34 @@
+{
+  "libjbig-2504a0c3.so.2.1": {
+    "bytes": 2100025,
+    "sha256": "dc5b2c9abed0e2e4cfc12a90a7f12a4dffa09cf8c2e707dcf4b1431f3a04c4c2"
+  },
+  "libjpeg-e87d2658.so.62.2.0": {
+    "bytes": 2102857,
+    "sha256": "b2105c7528877da01b8b1021b8235fe959b32d5d2332d9e5622c30d360be6c1b"
+  },
+  "libleptonica-bc35498f.so.6.0.0": {
+    "bytes": 3182369,
+    "sha256": "d35c9ca82cb74b60189eeb6b9134cea012a8b1059fac475239ab98703cb90d99"
+  },
+  "libpng16-ebd1fa42.so.16.34.0": {
+    "bytes": 2106593,
+    "sha256": "4373d8ae2a306f40a8aeac7e0a277dfc5c80212f70e3163d2d34ece42c55c59b"
+  },
+  "libtesseract-9721d5b3.so.5.5.4": {
+    "bytes": 5727297,
+    "sha256": "f12894f66045e58d6119b99a6b9aed927867f9b339eca5ca0f8d3c1b409ffa77"
+  },
+  "libtiff-76fbcf36.so.5.3.0": {
+    "bytes": 6299185,
+    "sha256": "4257914331ca33a0b708599958634d218fd2e462b2c23a53ffb5abbe15a28785"
+  },
+  "libwebp-78a6964e.so.7.0.2": {
+    "bytes": 2101801,
+    "sha256": "5ac03c8038913ac9880cb74ad0acd5a64c03e5fb870c58420df734504b8fe7e6"
+  },
+  "libwebpmux-489e612a.so.3.0.2": {
+    "bytes": 6294513,
+    "sha256": "8ceeaf50a5d0e80f3eb88e6408b80370a8a772df3eb8ca4a295708d287b58169"
+  }
+}

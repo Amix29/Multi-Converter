@@ -18,16 +18,6 @@
   } from "../lib/updateService";
   import ReleaseNotesMarkdown from "./ReleaseNotesMarkdown.svelte";
   import UpdateProgress from "./UpdateProgress.svelte";
-  function updateDownloadSizeLabel(size: UpdateDownloadSize) {
-    const downloaded = formatMegabytes(size.downloaded);
-    return size.total
-      ? `${downloaded} / ${formatMegabytes(size.total)}`
-      : downloaded;
-  }
-  function formatMegabytes(bytes: number) {
-    const value = bytes / (1024 * 1024);
-    return `${Math.max(0, Math.round(value))} Mo`;
-  }
   function updateDetailsTrigger() {
     return document.querySelector<HTMLElement>("[data-update-details-trigger]");
   }

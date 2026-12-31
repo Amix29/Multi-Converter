@@ -1,35 +1,13 @@
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { once } from "node:events";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import readline from "node:readline";
 import { nativeSidecarName } from "./lib/host-sidecar.mjs";
-import { extractOcrRuntimeArchive, hostOcrPlatform, ocrRuntimeArchivePath, ocrRuntimeLibraryEnvironment } from "./lib/ocr-runtime-archive.mjs";
+import { openOcrTestWorker } from "./lib/ocr-test-worker.mjs";
 
 const root = process.cwd();
-const platform = hostOcrPlatform();
-const runtimeArchive = ocrRuntimeArchivePath(root, platform);
-let preparedRoot = null;
-if (platform === "windows-x64") {
-  for (const profile of ["native-system", "v3"]) {
-    const candidate = path.join(root, `src-tauri/bundled-engine-profiles/windows-x64/${profile}/ocr`);
-    if ((await fs.stat(path.join(candidate, "runtime/windows-x64/ocr-worker.exe")).catch(() => null))?.isFile()) { preparedRoot = candidate; break; }
-  }
-}
-const preparedExecutable = preparedRoot && path.join(preparedRoot, "runtime/windows-x64/ocr-worker.exe");
-const directExecutable = process.env.MULTI_CONVERTER_OCR_CORPUS_EXECUTABLE
-  ? path.resolve(process.env.MULTI_CONVERTER_OCR_CORPUS_EXECUTABLE)
-  : preparedExecutable && (await fs.stat(preparedExecutable).catch(() => null))?.isFile() ? preparedExecutable : null;
-const models = process.env.MULTI_CONVERTER_OCR_CORPUS_MODELS
-  ? path.resolve(process.env.MULTI_CONVERTER_OCR_CORPUS_MODELS)
-  : preparedRoot ? path.join(preparedRoot, "models") : path.join(root, "src-tauri", "ocr-resources", "models");
-const workerPrefix = JSON.parse(process.env.MULTI_CONVERTER_OCR_CORPUS_PREFIX ?? "[]");
-if (!Array.isArray(workerPrefix) || workerPrefix.length > 8 || workerPrefix.some(value => typeof value !== "string" || value.length > 4096)) {
-  throw new Error("Invalid explicit OCR corpus executable prefix");
-}
 const manifestPath = path.join(root, "tests", "fixtures", "ocr", "corpus-manifest.json");
 const requestedIds = new Set((process.env.MULTI_CONVERTER_OCR_CORPUS_CASES ?? "").split(",").map((value) => value.trim()).filter(Boolean));
 const partial = requestedIds.size > 0;
@@ -37,9 +15,6 @@ const reportPath = process.env.MULTI_CONVERTER_OCR_CORPUS_REPORT
   ? path.resolve(process.env.MULTI_CONVERTER_OCR_CORPUS_REPORT)
   : path.join(root, "test-results", "phase-6", partial ? "ocr-corpus-partial.json" : "ocr-corpus.json");
 
-if (directExecutable) await assertFile(directExecutable, "exécutable OCR direct");
-else await assertFile(runtimeArchive, "archive du runtime OCR préparé");
-await assertDirectory(models, "modèles OCR préparés");
 const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
 await validateManifest(manifest);
 const selectedCases = partial ? manifest.cases.filter(({ id }) => requestedIds.has(id)) : manifest.cases;
@@ -48,11 +23,9 @@ const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "multi-converter-ocr-c
 let worker;
 let runFailed = false;
 try {
-  const extractionStarted = performance.now();
-  const executable = directExecutable
-    ?? await extractOcrRuntimeArchive(runtimeArchive, path.join(temporary, "runtime"), platform);
-  const extractionMs = Math.round(performance.now() - extractionStarted);
-  worker = await startWorker(executable, models);
+  const session = await openOcrTestWorker(temporary);
+  worker = session.worker;
+  const { platform, runtimeArchive, directExecutable, models, workerPrefix, extractionMs } = session;
   const results = [];
   const failures = [];
   const recognitionCache = new Map();
@@ -89,7 +62,9 @@ try {
   const memorySamples = results.map(({ workerWorkingSetBytes }) => workerWorkingSetBytes)
     .filter((value) => Number.isFinite(value) && value > 0);
   const distinctInputFiles = new Set(selectedCases.map(({ sha256 }) => sha256)).size;
+  const network = await worker.network.stop();
   const report = {
+    network,
     schemaVersion: 1,
     partial,
     distinctInputFiles,
@@ -113,6 +88,7 @@ try {
   };
   await fs.mkdir(path.dirname(reportPath), { recursive: true });
   await fs.writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+  if (network.error) failures.push(network.error);
   if (worker.network.connections.length) {
     failures.push(`le worker OCR a créé ${worker.network.connections.length} connexion(s) distante(s)`);
   }
@@ -120,7 +96,7 @@ try {
   console.log(
     `OCR ${partial ? "corpus probe" : "corpus"} passed: ${results.length} cases on ${distinctInputFiles} distinct input files, ${worker.recognitionRequests} worker requests, clean mean ${formatAccuracy(report.cleanMean)}, difficult mean ${formatAccuracy(report.difficultMean)}, median ${report.medianRecognitionMs} ms, peak ${formatBytes(report.peakWorkerWorkingSetBytes)} (${platform}, CPU).`,
   );
-  console.log(`OCR worker network observation: ${worker.network.samples} samples, 0 remote connections.`);
+  console.log("OCR worker network observation", network);
 } catch (error) {
   runFailed = true;
   throw error;
@@ -225,106 +201,6 @@ function scoredResult(fixture, rawActual, elapsedMs, workerWorkingSetBytes) {
   const expected = normalize(fixture.expected);
   const accuracy = expected ? 1 - levenshtein(actual, expected) / Math.max(1, Array.from(expected).length) : Number(actual === "");
   return { id: fixture.id, kind: fixture.kind, accuracy, elapsedMs, workerWorkingSetBytes, actual };
-}
-
-async function startWorker(workerPath, modelsPath) {
-  const started = performance.now();
-  const child = spawn(workerPath, [...workerPrefix, "--serve", "--models", modelsPath, "--provider", "cpu"], {
-    windowsHide: true,
-    stdio: ["pipe", "pipe", "pipe"],
-    env: { ...process.env, ...ocrRuntimeLibraryEnvironment(workerPath), HF_HUB_OFFLINE: "1", PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: "true", NO_PROXY: "*" },
-  });
-  const network = monitorNetwork(child.pid);
-  let stderr = "";
-  child.stderr.on("data", (chunk) => { stderr = `${stderr}${chunk}`.slice(-8_000); });
-  const lines = readline.createInterface({ input: child.stdout })[Symbol.asyncIterator]();
-  let ready;
-  try { ready = await nextMessage(lines, process.platform === "darwin" ? 90_000 : 30_000); }
-  catch (error) {
-    network.stop(); child.kill();
-    throw new Error(`${error.message}; worker exit=${child.exitCode}; stderr=${stderr}`);
-  }
-  if (ready.type !== "ready") throw new Error(`Message initial OCR inattendu: ${JSON.stringify(ready)}`);
-  return {
-    pid: child.pid,
-    initializationMs: Math.round(performance.now() - started),
-    network,
-    recognitionRequests: 0,
-    async recognize(jobId, input, output) {
-      this.recognitionRequests += 1;
-      child.stdin.write(`${JSON.stringify({ schemaVersion: 1, jobId, input, output })}\n`);
-      let message;
-      try {
-        message = await nextMessage(lines, 180_000);
-      } catch (error) {
-        throw new Error(`${jobId}: ${error.message}; worker exit=${child.exitCode}; stderr=${stderr}`);
-      }
-      if (message.type === "failed") throw new Error(`${jobId}: ${message.message}`);
-      if (message.type !== "completed" || message.jobId !== jobId) throw new Error(`${jobId}: réponse OCR inattendue ${JSON.stringify(message)}`);
-      const payload = JSON.parse(await fs.readFile(output, "utf8"));
-      if (payload?.schemaVersion !== 1 || payload.jobId !== jobId || typeof payload.text !== "string" ||
-          payload.pages?.length !== 1 || !Array.isArray(payload.pages[0]?.blocks)) {
-        throw new Error(`${jobId}: résultat OCR incomplet ou associé à une autre requête`);
-      }
-      return payload;
-    },
-    async close(force = false) {
-      network.stop();
-      if (child.exitCode !== null) return;
-      if (force) child.kill();
-      child.stdin.end();
-      const exited = once(child, "exit");
-      const grace = setTimeout(() => child.kill(), 5_000);
-      let code;
-      try { [code] = await exited; } finally { clearTimeout(grace); }
-      if (code !== 0 && !force) throw new Error(`Le runtime OCR s’est arrêté (${code}): ${stderr}`);
-    },
-  };
-}
-
-function monitorNetwork(pid) {
-  const state = { samples: 0, connections: [], stopped: false };
-  const sample = () => {
-    if (state.stopped) return;
-    if (process.platform !== "win32" && process.env.MC_OCR_OBSERVE_NETWORK !== "1") return;
-    const command = process.platform === "win32" ? "netstat" : "lsof";
-    const args = process.platform === "win32"
-      ? ["-ano", "-p", "tcp"] : ["-nP", "-a", "-p", String(pid), "-iTCP", "-iUDP"];
-    const probe = spawn(command, args, { windowsHide: true });
-    let stdout = "";
-    probe.stdout.on("data", (chunk) => { stdout += chunk; });
-    probe.on("close", () => {
-      state.samples += 1;
-      if (process.platform !== "win32") {
-        for (const line of stdout.split(/\r?\n/).slice(1).filter(Boolean)) state.connections.push({ sample: state.samples, foreign: line.trim() });
-        return;
-      }
-      for (const line of stdout.split(/\r?\n/)) {
-        const fields = line.trim().split(/\s+/);
-        if (fields.at(-1) !== String(pid) || fields[3] !== "ESTABLISHED") continue;
-        const foreign = fields[2] ?? "";
-        if (!/^(127\.0\.0\.1|\[?::1\]?):/.test(foreign)) state.connections.push({ sample: state.samples, foreign });
-      }
-    });
-  };
-  sample();
-  const timer = setInterval(sample, 1_000);
-  timer.unref?.();
-  state.stop = () => { state.stopped = true; clearInterval(timer); };
-  return state;
-}
-
-async function nextMessage(lines, timeoutMs) {
-  let timer;
-  const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`Aucun message OCR reçu en ${timeoutMs} ms.`)), timeoutMs);
-    timer.unref?.();
-  });
-  let result;
-  try { result = await Promise.race([lines.next(), timeout]); }
-  finally { clearTimeout(timer); }
-  if (result.done) throw new Error("Le flux du runtime OCR s’est fermé prématurément.");
-  return JSON.parse(result.value);
 }
 
 async function pdfiumExecutable() {
@@ -444,9 +320,4 @@ async function sha256(filePath) {
 async function assertFile(filePath, label) {
   const stat = await fs.stat(filePath).catch(() => null);
   if (!stat?.isFile()) throw new Error(`${label} absent: ${filePath}`);
-}
-
-async function assertDirectory(filePath, label) {
-  const stat = await fs.stat(filePath).catch(() => null);
-  if (!stat?.isDirectory()) throw new Error(`${label} absent: ${filePath}`);
 }

@@ -1,0 +1,42 @@
+{
+  "libtiff.6.dylib": {
+    "sha256": "f42e2da308bc2d3f5e7e35413af3857b5089179b67d599d5d13440bf23de1b1e",
+    "bytes": 545920
+  },
+  "libjpeg.8.3.2.dylib": {
+    "bytes": 474896,
+    "sha256": "a4dad656bacb8fb33c870baa163bc568657bf613c58ce488c7c80fcdb385370f"
+  },
+  "libpng16.16.dylib": {
+    "bytes": 209392,
+    "sha256": "f9a3b7c094544f8cfd0f56888a11ebce55ddcb8bdb5f23aa1698d0565e0b293d"
+  },
+  "libsharpyuv.0.1.2.dylib": {
+    "sha256": "c6724856d8be40d648f44fd775bda30fb96b7a450ff50bf53d6d9aac22ae3c13",
+    "bytes": 69856
+  },
+  "libwebp.7.2.0.dylib": {
+    "sha256": "4b4d24fa70cfb0ce8cf79dc625d4bdd58bfa7677b41af1bc5ddc6d9f705553e0",
+    "bytes": 354208
+  },
+  "libzstd.1.5.7.dylib": {
+    "bytes": 653328,
+    "sha256": "372c5e7a09bb584520c9fa806e76b29e366840ffce3952b1fc6f9eb7da184661"
+  },
+  "liblzma.5.dylib": {
+    "sha256": "8c5dac85b256b79ea012286cd12a3fdf42aacc3f0bb5a76a45ef12abc9124887",
+    "bytes": 185520
+  },
+  "libtesseract.5.5.4.dylib": {
+    "bytes": 3185168,
+    "sha256": "8f698a52c5470218c08ea712fb644918c6748298837b68d42c54fb59f91e4fc6"
+  },
+  "libwebpmux.3.1.2.dylib": {
+    "sha256": "99a1a6f59c16d2cb9ac001ccf517cc2b1dddfe625223ac1849809e255631a86e",
+    "bytes": 73488
+  },
+  "libleptonica.6.0.0.dylib": {
+    "bytes": 2530336,
+    "sha256": "8f42f035ed5f4717a407304c8ee8b5fe8bc172de72286893f7233c7f90645b8a"
+  }
+}

@@ -112,6 +112,7 @@ impl OutputDev for Glyphs {
             return Ok(());
         }
         self.blocks.push(OcrTextBlockV1 {
+            native_pdf: true,
             text: text.into(),
             confidence: 1.0,
             bounding_box: bounds,

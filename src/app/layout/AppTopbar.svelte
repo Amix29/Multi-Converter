@@ -3,7 +3,7 @@
 
   import { untrack } from "svelte";
 
-  import brandLogoUrl from "../../assets/multi-converter-icon-brand-orange.svg";
+  import BrandLogo from "../components/BrandLogo.svelte";
   import { t, type LanguageCode } from "../../i18n";
   import FeedbackButton from "../feedback/FeedbackButton.svelte";
   import type { Step } from "../types";
@@ -62,7 +62,7 @@
   <div class="brand">
     <div class="brand-title-row">
       <div class="brand-mark" aria-hidden="true">
-        <img src={brandLogoUrl} alt="" />
+        <BrandLogo />
       </div>
       <h1>Multi-Converter</h1>
     </div>

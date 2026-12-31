@@ -13,6 +13,8 @@ export function assertWindowsCiContracts({ packageJson, buildWorkflow, windowsBu
     "tools/pdfium-render-wrapper/Cargo.lock",
     "tools/updater-signature-verifier/Cargo.lock",
     "tools/ocr-runtime/native-worker/Cargo.lock",
+    "tools/ocr-runtime/native-ensemble/Cargo.lock",
+    "tools/ocr-runtime/pdf-bench/Cargo.lock",
     "docs/audits/2026-11-01/tailwind4-ubuntu/reproduce/tauri/Cargo.lock",
   ]) assert.ok(rustAudit.includes(lock), `Rust audit must cover ${lock}`);
   assert.doesNotMatch(rustAudit, /--ignore|--no-fetch/, "Rust audit must not suppress advisories or stale the database");

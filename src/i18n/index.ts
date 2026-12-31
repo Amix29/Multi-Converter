@@ -1,20 +1,32 @@
+import ar from "./ar.json";
 import de from "./de.json";
 import en from "./en.json";
 import es from "./es.json";
 import fr from "./fr.json";
 import it from "./it.json";
+import ja from "./ja.json";
 import pt from "./pt.json";
+import ru from "./ru.json";
+import zhCN from "./zh-CN.json";
 
-export type LanguageCode = "fr" | "en" | "es" | "de" | "pt" | "it";
 export type TranslationKey = keyof typeof fr;
 type TranslationParams = Record<string, string | number>;
 type TranslationDictionary = Record<TranslationKey, string>;
 
+export const dictionaries = {
+  fr, en, es, de, pt, it, ar, ru, "zh-CN": zhCN, ja,
+} satisfies Record<string, TranslationDictionary>;
+export type LanguageCode = keyof typeof dictionaries;
 export const defaultLanguage: LanguageCode = "fr";
+export const languageOptions = Object.keys(dictionaries) as LanguageCode[];
 
-export const languageOptions: LanguageCode[] = ["fr", "en", "es", "de", "pt", "it"];
+export function isLanguage(value: unknown): value is LanguageCode {
+  return typeof value === "string" && Object.hasOwn(dictionaries, value);
+}
 
-export const dictionaries: Record<LanguageCode, TranslationDictionary> = { fr, en, es, de, pt, it };
+export function languageDirection(language: LanguageCode) {
+  return language === "ar" ? "rtl" : "ltr";
+}
 
 export function t(language: LanguageCode, key: TranslationKey, params: TranslationParams = {}) {
   const value = dictionaries[language][key] ?? dictionaries.fr[key] ?? key;
@@ -81,7 +93,7 @@ const phaseKeyByValue: Record<string, TranslationKey> = {
 };
 
 export function languageLabel(language: LanguageCode, option: LanguageCode) {
-  return t(language, `language.${option}` as TranslationKey);
+  return t(language, `language.${option}`);
 }
 
 export function translateCategory(language: LanguageCode, categoryIdOrLabel?: string | null) {
@@ -154,13 +166,6 @@ export function translateBackendMessage(language: LanguageCode, message: string)
   if (failedTool) return t(language, "error.toolFailed", { tool: failedTool[1] });
 
   return translatePhase(language, value);
-}
-
-function readStoredLanguage(): LanguageCode {
-  const value = localStorage.getItem("multi-converter-language");
-  const language = languageOptions.includes(value as LanguageCode) ? (value as LanguageCode) : defaultLanguage;
-  document.documentElement.lang = language;
-  return language;
 }
 
 function normalizeText(value?: string | null) {

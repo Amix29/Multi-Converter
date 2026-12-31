@@ -1,0 +1,42 @@
+{
+  "document": [
+    "The bell tower is under repair.",
+    "Please use the café entrance.",
+    "There’s a ramp just past the steps."
+  ],
+  "quotes": [
+    "“Can you hear the owls?” she whispered.",
+    "“I can't hear a thing… Wait!”"
+  ],
+  "mixed": [
+    "Check valve RX-10B before filling.",
+    "The gauge should read 0.8 bar."
+  ],
+  "receipt": [
+    "Rye loaf",
+    "£3.45",
+    "Clotted cream",
+    "£2.60",
+    "Plum jam",
+    "£4.10"
+  ],
+  "poster": [
+    "DUSK IN BLUE",
+    "A midnight jazz session on the pier",
+    "Doors open at 9 p.m. sharp."
+  ],
+  "dense": [
+    "Salt dries white on the empty nets.",
+    "A gull lands on the café’s striped roof.",
+    "Down by the wharf, two brothers lift",
+    "a heavy crate into a wooden boat."
+  ],
+  "message": [
+    "Locker 14  Level 2",
+    "I’ve put the spare key in the side pocket."
+  ],
+  "transit": [
+    "The 16:08 train will skip Oak Hill.",
+    "Change at Mill Lane for the shuttle."
+  ]
+}

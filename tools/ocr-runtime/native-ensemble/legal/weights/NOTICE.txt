@@ -1,0 +1,57 @@
+Multi-Converter OCR model notices
+
+Keep this notice, manifest.json, fonts.lock.json and all five accompanying
+license and attribution texts with every distribution of the model set.
+manifest.json identifies each upstream file, revision and modification.
+No third party endorses Multi-Converter.
+
+PaddlePaddle / PaddleOCR
+https://github.com/PaddlePaddle/PaddleOCR
+Apache License 2.0, see APACHE-2.0.txt.
+
+Multi-Converter modified detector.onnx, small.onnx, latin.onnx,
+arabic.onnx, devanagari.onnx, korean.onnx and th.onnx. The conversion
+stores selected FP32 weights in FP16 and adds casts back to FP32.
+The files themselves identify this change. The associated six inference
+YAML files are unmodified copies with shorter names.
+
+Pleias OCR
+Copyright (c) 2026 Pleias
+https://huggingface.co/PleIAs/Pleias-OCR
+See PLEIAS-MIT.txt for the copyright, permission and warranty terms.
+
+Multi-Converter converted selected FP32 weights in base.onnx, world.onnx
+and rtl.onnx to FP16 storage and added casts back to FP32. The two
+route models and families.json vocabulary are unmodified copies.
+
+PG-OCR / Pretty Good OCR
+Copyright 2026 loay (PG-OCR / Pretty Good OCR)
+https://huggingface.co/loay/pg-ocr-multilingual-v1
+The published INT8 model and vocabulary are renamed as pg.onnx and
+pg.json. PG-OCR-LICENSE.txt reproduces the upstream license in full.
+
+Waraqa
+Copyright 2026 iEasyBooks / Waraqa Contributors
+https://huggingface.co/ieasybooks-org/waraqa
+The published INT8 Arabic model is renamed as waraqa.onnx. See
+APACHE-2.0.txt and the original WARAQA-NOTICE.txt including Ketab
+attribution. Other models listed there are upstream credits.
+
+Tesseract OCR language and script data
+https://github.com/tesseract-ocr/tessdata_best
+https://github.com/tesseract-ocr/tessdata_fast
+Apache License 2.0, see APACHE-2.0.txt. The Gujarati and Punjabi data
+files are unchanged. Some names identify their upstream model sets.
+
+Multi-Converter punctuation classifier (marks.onnx)
+Copyright Multi-Converter contributors
+GNU Affero General Public License, version 3 or later, see AGPL-3.0.txt.
+This classifier comes with no warranty. The corresponding source includes
+tools/ocr-runtime/native-ensemble/legal/weights/train_marks.py and
+fonts.lock.json in the source distribution matching this release.
+The project repository is https://github.com/Amix29/Multi-Converter.
+
+Training used isolated glyph renderings from SIL Open Font License 1.1
+fonts distributed by https://github.com/google/fonts. fonts.lock.json
+records each family, source file and OFL text by digest. The classifier
+contains neither font files nor a rendered font collection.

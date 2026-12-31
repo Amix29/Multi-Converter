@@ -130,7 +130,7 @@
   min-width: 2ch;
   font-family: var(--vlm-font-mono);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 .job-list {
@@ -247,7 +247,7 @@
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   font-weight: 760;
-  text-align: right;
+  text-align: end;
 }
 
 .progress-track {
@@ -320,13 +320,13 @@
 .result-menu-trigger {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
 .progress-hero:has(.result-menu-trigger) .screen-copy {
-  padding-right: 44px;
+  padding-inline-end: 44px;
 }
 .result-tools-menu {
   z-index: 100;

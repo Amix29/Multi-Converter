@@ -1,8 +1,10 @@
-export const disallowedReleaseNoteLanguages = Object.freeze(["fr", "es", "de", "pt", "it"]);
+import { releaseNames } from "./release-names.mjs";
+
+export const disallowedReleaseNoteLanguages = Object.freeze(["fr", "es", "de", "pt", "it", "ar", "ru", "zh", "ja"]);
 export const requiredReleaseNoteSections = Object.freeze(["Highlights", "Download And Installation", "Validation"]);
 
 export function expectedMacosDmgName(version) {
-  return `Multi-Converter_${version}_${macosArtifactPlatform(version)}.dmg`;
+  return releaseNames(version).macos;
 }
 
 export function stableMacosDmgName(version = "1.0.7") {
@@ -10,13 +12,12 @@ export function stableMacosDmgName(version = "1.0.7") {
 }
 
 function macosArtifactPlatform(version) {
-  const [major, minor, patch] = String(version).split(".").map(Number);
   // Keep historical published-release notes valid; new releases are Apple Silicon only.
-  return major === 1 && minor === 0 && patch <= 6 ? "macos-universal" : "macos-aarch64";
+  return releaseNames(version).legacy ? "macos-universal" : "macos-aarch64";
 }
 
 export function expectedLinuxAppImageName(version) {
-  return `Multi-Converter_${version}_linux-x64.AppImage`;
+  return releaseNames(version).linux;
 }
 
 export function stableLinuxAppImageName() {
@@ -77,11 +78,13 @@ export function validateReleaseNotes({ body, version, includeMacos = false, incl
   const trimmedBody = rawBody.trim();
   const notesBody = effectiveReleaseNotesBody(trimmedBody);
   const title = `# Multi-Converter v${version}`;
-  const macosDmgName = expectedMacosDmgName(version);
-  const linuxAppImageName = expectedLinuxAppImageName(version);
-
   if (!/^\d+\.\d+\.\d+$/.test(String(version ?? ""))) {
     errors.push(`Invalid version "${version}". Expected X.Y.Z.`);
+    return { ok: false, errors, notesBody };
+  }
+  const { legacy, macos: macosDmgName, linux: linuxAppImageName } = releaseNames(version);
+  if (!legacy && /Multi-Converter_\d+\.\d+\.\d+_(?:x64-setup\.exe|macos-(?:universal|aarch64)\.dmg|linux-x64\.AppImage)\b(?!\.(?:sig|sha256)\b)/i.test(notesBody)) {
+    errors.push("Name only the unversioned public installers in release notes.");
   }
   if (!trimmedBody) {
     errors.push("Missing GitHub release notes. Create or edit the release notes directly on GitHub in English, then rerun this workflow.");

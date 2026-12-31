@@ -159,7 +159,7 @@
     min-height: 152px;
     padding: 16px;
     border-radius: var(--vlm-radius-xl);
-    text-align: left;
+    text-align: start;
   }
 
   .sketch-orbit {
@@ -250,7 +250,7 @@
   }
 
   .floating-corner {
-    right: 14px;
+    inset-inline-end: 14px;
     bottom: 14px;
     width: calc(100vw - 28px);
   }

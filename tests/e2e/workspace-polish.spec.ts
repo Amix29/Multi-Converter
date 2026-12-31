@@ -1,5 +1,26 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test("the app header and drop area use the platform artwork in both themes", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Convertir / }).click();
+  const marks = page.locator(".brand-mark img, .sketch-orbit img");
+  await expect(marks).toHaveCount(2);
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+    for (const mark of await marks.all()) {
+      await mark.evaluate((img: HTMLImageElement) => img.decode());
+      if (process.platform === "darwin") {
+        await expect(mark).toHaveJSProperty("naturalWidth", 512);
+        await expect(mark).toHaveCSS("content", "normal");
+        await expect(mark).toHaveAttribute("src", (await page.locator('link[rel="icon"]').getAttribute("href"))!);
+      } else {
+        await expect(mark).toHaveClass("standard-mark");
+        if (theme === "dark") await expect(mark).toHaveCSS("content", /url\(/);
+      }
+    }
+  }
+});
+
 async function open(page: Page, query = "mockMediaFiles=1") {
   await page.goto(`/?${query}`);
   await page.getByRole("button", { name: /^Convertir / }).click();
@@ -25,11 +46,11 @@ test("video settings, size and actions fit their own virtual row at every breakp
   }
 });
 
-test("video controls fit in dark mode across the six languages", async ({ page }) => {
+test("video controls fit in dark mode across all ten languages", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.goto("/?mockMediaFiles=1");
-  for (const language of ["de", "en", "es", "fr", "it", "pt"]) {
+  for (const language of ["de", "en", "es", "fr", "it", "pt", "ar", "ru", "zh-CN", "ja"]) {
     await page.evaluate(lang => localStorage.setItem("multi-converter-language", lang), language);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", language);
@@ -41,7 +62,8 @@ test("video controls fit in dark mode across the six languages", async ({ page }
       const controls = page.locator(".workspace-heading,.workspace-batch-heading,.workspace-file,.choice-select,.workspace-file-settings");
       await expect.poll(() => controls.evaluateAll(elements =>
         elements.filter(el => el.scrollWidth > el.clientWidth + 2 ||
-          el.scrollHeight > el.clientHeight + 3 || el.getBoundingClientRect().right > innerWidth + 1)
+          el.scrollHeight > el.clientHeight + 3 || el.getBoundingClientRect().left < -1 ||
+          el.getBoundingClientRect().right > innerWidth + 1)
           .map(el => el.className),
       ), { message: language + " / " + width }).toEqual([]);
     }

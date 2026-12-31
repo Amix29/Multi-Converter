@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import shutil
 import struct
 import subprocess
 import threading
@@ -15,6 +16,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--worker',type=Path,required=True)
 parser.add_argument('--models',type=Path,required=True)
 parser.add_argument('--report',type=Path,required=True)
+parser.add_argument('--ensemble', action='store_true', help='Require the active Windows ensemble and its pinned Tesseract libraries')
 args=parser.parse_args()
 worker=args.worker.resolve()
 models=args.models.resolve()
@@ -29,6 +31,50 @@ original=digest(image)
 environment={**os.environ,'MC_NATIVE_ORT_DLL':'must-not-be-used','MC_NATIVE_TRACE':''}
 loaded_modules=[]
 
+runtime_pins = {}
+if args.ensemble:
+    assert worker.name == 'mc-ocr-ensemble.exe'
+    assert not args.worker.parent.is_junction() and not args.worker.is_symlink()
+    runtime_pins = json.loads((Path(__file__).resolve().parents[1] /
+        'native-ensemble/legal/runtime/ranges.json').read_bytes())['windows-x64']
+    assert len(runtime_pins) == 29 and 'onnxruntime.dll' in runtime_pins
+    for name, pin in runtime_pins.items():
+        file = worker.parent / name
+        assert file.resolve() == file and file.is_file(), name
+        assert file.stat().st_size == pin['bytes'] and digest(file) == pin['sha256'], name
+
+def check_modules(process, indic=False):
+    script=("[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); "
+        f"@(Get-Process -Id {process.pid}).Modules | "
+        "Select-Object ModuleName,FileName | ConvertTo-Json -Compress")
+    query=subprocess.run(['powershell.exe','-NoProfile','-Command',script],capture_output=True,
+        text=True,encoding='utf-8',check=True,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
+    modules=json.loads(query.stdout)
+    if isinstance(modules,dict):modules=[modules]
+    system = (Path(os.environ['SystemRoot']) / 'System32').resolve()
+    expected = {dll: system / dll for dll in ('msvcp140.dll', 'msvcp140_1.dll',
+                                          'vcruntime140.dll', 'vcruntime140_1.dll')}
+    expected['onnxruntime.dll'] = worker.parent / 'onnxruntime.dll'
+    if args.ensemble:
+        expected[worker.name] = worker
+        if indic:
+            expected.update({Path(name).name.lower(): worker.parent / name for name in runtime_pins})
+    seen = set()
+    for item in modules:
+        name = item['ModuleName'].lower()
+        file = Path(item['FileName']).resolve()
+        if name in expected:
+            assert name not in seen and file == expected[name], name
+            seen.add(name)
+        else:
+            assert not name.startswith(('msvcp140','vcruntime140','onnxruntime')), name
+            if args.ensemble:
+                assert file.is_relative_to(system), name
+    assert seen == set(expected), set(expected) - seen
+    loaded_modules.append([{'ModuleName': name, 'FileName': 'System32/' + name if file.parent == system
+                            else file.relative_to(worker.parent).as_posix()}
+                           for name, file in sorted(expected.items())])
+
 def start(executable=worker):
     process=subprocess.Popen([str(executable),'--serve','--models',str(models),'--provider','cpu'],
         stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',
@@ -40,22 +86,7 @@ def start(executable=worker):
     threading.Thread(target=read,daemon=True).start()
     try:
         assert messages.get(timeout=30)=={'type':'ready','schemaVersion':1}
-        script=("[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); "
-            f"@(Get-Process -Id {process.pid}).Modules | "
-            "Where-Object { $_.ModuleName -match '^(msvcp140|vcruntime140|onnxruntime)' } | "
-            "Select-Object ModuleName,FileName | ConvertTo-Json -Compress")
-        query=subprocess.run(['powershell.exe','-NoProfile','-Command',script],capture_output=True,
-            text=True,encoding='utf-8',check=True,creationflags=subprocess.CREATE_NO_WINDOW)
-        modules=json.loads(query.stdout)
-        if isinstance(modules,dict):modules=[modules]
-        system = (Path(os.environ['SystemRoot']) / 'System32').resolve()
-        expected = {dll: system for dll in ('msvcp140.dll', 'msvcp140_1.dll',
-                                            'vcruntime140.dll', 'vcruntime140_1.dll')}
-        expected['onnxruntime.dll'] = executable.parent
-        actual = {item['ModuleName'].lower(): Path(item['FileName']).resolve().parent
-                  for item in modules}
-        assert len(modules) == len(expected) and actual == expected, actual
-        loaded_modules.append(modules)
+        check_modules(process)
     except BaseException:
         if process.poll()is None:process.terminate();process.wait(timeout=10)
         raise
@@ -109,6 +140,16 @@ try:
     before=digest(target)
     send(process,'existing',image,target)
     assert messages.get(timeout=10)['type']=='failed' and digest(target)==before
+    if args.ensemble:
+        # Tesseract is loaded lazily. Force an Indic recognition and verify
+        # its entire DLL closure inside the running process, not only on disk.
+        indic = Path('tests/fixtures/ocr/world/images/world-gu-document.png').resolve()
+        result_path = (output / 'indic.json').resolve()
+        send(process, 'indic', indic, result_path)
+        reply = messages.get(timeout=180)
+        assert reply['type'] == 'completed' and reply['jobId'] == 'indic'
+        assert any('\u0a80' <= c <= '\u0aff' for c in json.loads(result_path.read_bytes())['text'])
+        check_modules(process, indic=True)
     try:
         process.stdin.write('x'*262144+'\n');process.stdin.flush()
     except BrokenPipeError:pass
@@ -118,7 +159,8 @@ finally:
     if process.poll() is None:process.terminate();process.wait(timeout=10)
 
 isolated=output/'without-runtime';isolated.mkdir()
-os.link(worker,isolated/'ocr-worker.exe')
+# LOCALAPPDATA and the CI checkout can reside on different drives.
+shutil.copyfile(worker,isolated/'ocr-worker.exe')
 probe=subprocess.run([str((isolated/'ocr-worker.exe').resolve()),'--serve','--models',str(models),'--provider','cpu'],
     input='',capture_output=True,text=True,encoding='utf-8',env=environment,timeout=30,creationflags=subprocess.CREATE_NO_WINDOW)
 assert probe.returncode!=0 and '"type":"ready"' not in probe.stdout

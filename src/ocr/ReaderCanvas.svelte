@@ -218,7 +218,7 @@
       onwheel={wheel}
     >
       {#if mode === "text"}<article class="reader-text">
-          <pre>{current.text}</pre>
+          <pre dir="auto">{current.text}</pre>
           {#if current.warnings.length}<ul class="reader-warnings">
               {#each current.warnings as warning}<li>
                   {warning.message}

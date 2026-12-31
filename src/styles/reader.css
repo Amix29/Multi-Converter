@@ -114,7 +114,7 @@
 }
 .reader-pages {
   overflow: auto;
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   background: var(--surface);
   padding: 14px;
   display: flex;
@@ -188,7 +188,7 @@
   white-space: nowrap;
 }
 .reader-toolbar > label:first-child {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 .reader-toolbar button {
   display: grid;
@@ -253,6 +253,8 @@
   will-change: transform;
 }
 .reader-text-overlay {
+  /* The OCR bounding boxes use a physical left origin in every UI locale. */
+  direction: ltr;
   fill: transparent;
   cursor: text;
   user-select: text;
@@ -271,6 +273,7 @@
   border-radius: 12px;
 }
 .reader-text pre {
+  unicode-bidi: plaintext;
   margin: 0;
   font: inherit;
   line-height: 1.8;
@@ -311,7 +314,7 @@
 .reader-geometry-note {
   position: absolute;
   bottom: 12px;
-  left: 16px;
+  inset-inline-start: 16px;
   color: var(--muted);
   font-size: 12px;
   pointer-events: none;

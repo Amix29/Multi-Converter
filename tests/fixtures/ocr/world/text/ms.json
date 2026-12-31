@@ -1,0 +1,42 @@
+{
+  "document": [
+    "Kaunter pinjaman dibuka semula hari ini.",
+    "Sila bawa kad ahli yang masih sah.",
+    "Buku rujukan hanya untuk bacaan di sini."
+  ],
+  "quotes": [
+    "“Sudah siap?” tanya penjaga kedai.",
+    "“Tunggu sebentar!” jawab tukang jahit."
+  ],
+  "mixed": [
+    "Semak nombor tempahan MY-67 pada resit.",
+    "Ambil bungkusan di kaunter BT-45."
+  ],
+  "receipt": [
+    "Roti bakar",
+    "RM3.20",
+    "Teh tarik",
+    "RM2.40",
+    "Nasi lemak",
+    "RM5.80"
+  ],
+  "poster": [
+    "Pesta Wau",
+    "Pertunjukan wau di tepi pantai",
+    "Bengkel percuma untuk kanak-kanak"
+  ],
+  "dense": [
+    "Sebelum fajar, nelayan turun ke laut.",
+    "Angin bertiup perlahan dari arah bukit.",
+    "Di jeti, beberapa orang sedang menunggu",
+    "sambil menyusun bakul di atas lantai."
+  ],
+  "message": [
+    "Ada  2  tiket lagi untuk petang ini.",
+    "Boleh saya simpan satu untuk awak?"
+  ],
+  "transit": [
+    "Feri terakhir bertolak pada pukul 19:10.",
+    "Sila beratur di pintu masuk utama."
+  ]
+}

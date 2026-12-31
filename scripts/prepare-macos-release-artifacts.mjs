@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { releaseNames } from "./lib/release-names.mjs";
 
 const root = process.cwd();
 const args = parseArgs(process.argv.slice(2));
@@ -30,25 +31,22 @@ assertSourceVersion(sourceUpdaterSig, "source macOS updater signature");
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-const versionedDmg = `Multi-Converter_${version}_macos-aarch64.dmg`;
-const stableDmg = "Multi-Converter_macos-aarch64.dmg";
-const updaterArchive = `Multi-Converter_${version}_macos-aarch64.app.tar.gz`;
+const { macos: dmg, legacy } = releaseNames(version);
+const installers = legacy ? [dmg, "Multi-Converter_macos-universal.dmg"] : [dmg];
+const updaterArchive = `Multi-Converter_${version}_macos-${legacy ? "universal" : "aarch64"}.app.tar.gz`;
 const updaterSignature = `${updaterArchive}.sig`;
 
-copyFile(sourceDmg, path.join(outDir, versionedDmg));
-copyFile(sourceDmg, path.join(outDir, stableDmg));
+for (const name of installers) copyFile(sourceDmg, path.join(outDir, name));
 copyFile(sourceUpdater, path.join(outDir, updaterArchive));
 copyFile(sourceUpdaterSig, path.join(outDir, updaterSignature));
 
-for (const name of [versionedDmg, stableDmg, updaterArchive, updaterSignature]) {
+const artifacts = [...installers, updaterArchive, updaterSignature];
+for (const name of artifacts) {
   assertFile(path.join(outDir, name), name);
 }
 
 console.log(`macOS release artifacts prepared: ${outDir}`);
-console.log(`- ${versionedDmg}`);
-console.log(`- ${stableDmg}`);
-console.log(`- ${updaterArchive}`);
-console.log(`- ${updaterSignature}`);
+for (const name of artifacts) console.log(`- ${name}`);
 
 function defaultDmgRoots() {
   return bundleDir ? [bundleDir] : defaultBundleRoots().map((candidate) => path.join(candidate, "dmg"));

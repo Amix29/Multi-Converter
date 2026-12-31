@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { isX86_64Elf } from "./lib/elf.mjs";
+import { releaseNames } from "./lib/release-names.mjs";
 import { validateReleaseNotes } from "./lib/release-notes-validation.mjs";
 
 const args = parseArgs(process.argv.slice(2));
@@ -20,7 +21,9 @@ if (!version.match(/^\d+\.\d+\.\d+$/)) fail(`Invalid version "${version}". Expec
 if (tag !== `v${version}`) fail(`Tag "${tag}" does not match version "${version}". Expected v${version}.`);
 
 const versionedInstaller = `Multi-Converter_${version}_x64-setup.exe`;
-const stableInstaller = "Multi-Converter_windows-x64_setup.exe";
+const names = releaseNames(version);
+const macosUpdaterArchiveName = `Multi-Converter_${version}_macos-${names.legacy ? "universal" : "aarch64"}.app.tar.gz`;
+const linuxAppImageName = `Multi-Converter_${version}_linux-x64.AppImage`;
 const installerPath = path.join(bundleDir, versionedInstaller);
 const signaturePath = path.join(bundleDir, `${versionedInstaller}.sig`);
 
@@ -32,9 +35,10 @@ if (!notesValidation.ok) fail(notesValidation.errors.join("\n"));
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
-copyFile(installerPath, path.join(outDir, versionedInstaller));
+// The signed inputs and the public signature/checksum filenames retain their version.
+copyFile(installerPath, path.join(outDir, names.windows));
 copyFile(signaturePath, path.join(outDir, `${versionedInstaller}.sig`));
-copyFile(installerPath, path.join(outDir, stableInstaller));
+if (names.legacy) copyFile(installerPath, path.join(outDir, "Multi-Converter_windows-x64_setup.exe"));
 
 if (args.macosDmg) {
   if (!args.macosUpdaterArchive || !args.macosUpdaterSignature) {
@@ -43,9 +47,6 @@ if (args.macosDmg) {
   const macosDmgSource = path.resolve(args.macosDmg);
   const macosUpdaterArchiveSource = path.resolve(args.macosUpdaterArchive);
   const macosUpdaterSignatureSource = path.resolve(args.macosUpdaterSignature);
-  const macosDmgName = `Multi-Converter_${version}_macos-aarch64.dmg`;
-  const stableMacosDmgName = "Multi-Converter_macos-aarch64.dmg";
-  const macosUpdaterArchiveName = `Multi-Converter_${version}_macos-aarch64.app.tar.gz`;
   const macosUpdaterSignatureName = `${macosUpdaterArchiveName}.sig`;
   if (!fs.existsSync(macosDmgSource)) fail(`Missing macOS DMG: ${macosDmgSource}`);
   if (!fs.existsSync(macosUpdaterArchiveSource)) fail(`Missing macOS updater archive: ${macosUpdaterArchiveSource}`);
@@ -53,8 +54,8 @@ if (args.macosDmg) {
   assertSourceVersion(macosDmgSource, "macOS DMG");
   assertSourceVersion(macosUpdaterArchiveSource, "macOS updater archive");
   assertSourceVersion(macosUpdaterSignatureSource, "macOS updater signature");
-  copyFile(macosDmgSource, path.join(outDir, macosDmgName));
-  copyFile(macosDmgSource, path.join(outDir, stableMacosDmgName));
+  copyFile(macosDmgSource, path.join(outDir, names.macos));
+  if (names.legacy) copyFile(macosDmgSource, path.join(outDir, "Multi-Converter_macos-universal.dmg"));
   copyFile(macosUpdaterArchiveSource, path.join(outDir, macosUpdaterArchiveName));
   copyFile(macosUpdaterSignatureSource, path.join(outDir, macosUpdaterSignatureName));
 }
@@ -65,34 +66,32 @@ if (args.linuxAppImage) {
   }
   const linuxAppImageSource = path.resolve(args.linuxAppImage);
   const linuxAppImageSignatureSource = path.resolve(args.linuxAppImageSignature);
-  const linuxAppImageName = `Multi-Converter_${version}_linux-x64.AppImage`;
-  const stableLinuxAppImageName = "Multi-Converter_linux-x64.AppImage";
   const linuxAppImageSignatureName = `${linuxAppImageName}.sig`;
   if (!fs.existsSync(linuxAppImageSource)) fail(`Missing Linux AppImage: ${linuxAppImageSource}`);
   if (!fs.existsSync(linuxAppImageSignatureSource)) fail(`Missing Linux AppImage updater signature: ${linuxAppImageSignatureSource}`);
-  assertSourceVersion(linuxAppImageSource, "Linux AppImage", { required: true });
+  if (names.legacy || path.basename(linuxAppImageSource) !== names.linux) {
+    assertSourceVersion(linuxAppImageSource, "Linux AppImage", { required: true });
+  }
   assertSourceVersion(linuxAppImageSignatureSource, "Linux AppImage updater signature", { required: true });
   if (!isX86_64Elf(linuxAppImageSource)) fail(`Linux AppImage source is not an x86_64 ELF executable: ${linuxAppImageSource}`);
-  copyFile(linuxAppImageSource, path.join(outDir, linuxAppImageName));
-  copyFile(linuxAppImageSource, path.join(outDir, stableLinuxAppImageName));
+  copyFile(linuxAppImageSource, path.join(outDir, names.linux));
+  if (names.legacy) copyFile(linuxAppImageSource, path.join(outDir, "Multi-Converter_linux-x64.AppImage"));
   copyFile(linuxAppImageSignatureSource, path.join(outDir, linuxAppImageSignatureName));
   const linuxHash = sha256File(linuxAppImageSource);
-  fs.writeFileSync(path.join(outDir, `${linuxAppImageName}.sha256`), `${linuxHash}  ${linuxAppImageName}`, "ascii");
+  fs.writeFileSync(path.join(outDir, `${linuxAppImageName}.sha256`), `${linuxHash}  ${names.linux}`, "ascii");
 }
 
 const hash = sha256File(installerPath);
-fs.writeFileSync(path.join(outDir, `${versionedInstaller}.sha256`), `${hash}  ${versionedInstaller}`, "ascii");
+fs.writeFileSync(path.join(outDir, `${versionedInstaller}.sha256`), `${hash}  ${names.windows}`, "ascii");
 
 const signature = fs.readFileSync(signaturePath, "utf8").trim();
-const downloadUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${versionedInstaller}`;
-const macosUpdaterArchiveName = `Multi-Converter_${version}_macos-aarch64.app.tar.gz`;
+const downloadUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${names.windows}`;
 const macosUpdaterSignaturePath = path.join(outDir, `${macosUpdaterArchiveName}.sig`);
 const macosUpdaterSignature = args.macosDmg ? fs.readFileSync(macosUpdaterSignaturePath, "utf8").trim() : null;
 const macosUpdaterUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${macosUpdaterArchiveName}`;
-const linuxAppImageName = `Multi-Converter_${version}_linux-x64.AppImage`;
 const linuxAppImageSignaturePath = path.join(outDir, `${linuxAppImageName}.sig`);
 const linuxAppImageSignature = includeLinux ? fs.readFileSync(linuxAppImageSignaturePath, "utf8").trim() : null;
-const linuxAppImageUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${linuxAppImageName}`;
+const linuxAppImageUrl = `https://github.com/Amix29/Multi-Converter/releases/download/${tag}/${names.linux}`;
 const latest = {
   version,
   notes,
@@ -107,6 +106,7 @@ const latest = {
       url: downloadUrl,
     },
     ...(args.macosDmg ? {
+      ...(names.legacy ? { "darwin-x86_64": { signature: macosUpdaterSignature, url: macosUpdaterUrl } } : {}),
       "darwin-aarch64": {
         signature: macosUpdaterSignature,
         url: macosUpdaterUrl,
@@ -124,16 +124,14 @@ const latest = {
 fs.writeFileSync(path.join(outDir, "latest.json"), `${JSON.stringify(latest, null, 2)}\n`, "utf8");
 
 console.log(`Release assets prepared for Multi-Converter v${version}: ${outDir}`);
-console.log(`SHA256 ${versionedInstaller}: ${hash}`);
+console.log(`SHA256 ${names.windows}: ${hash}`);
 if (args.macosDmg) {
-  console.log(`macOS DMG copied as Multi-Converter_${version}_macos-aarch64.dmg`);
-  console.log("macOS stable DMG alias copied as Multi-Converter_macos-aarch64.dmg");
-  console.log(`macOS updater archive copied as Multi-Converter_${version}_macos-aarch64.app.tar.gz`);
-  console.log(`macOS updater signature copied as Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig`);
+  console.log(`macOS DMG copied as ${names.macos}`);
+  console.log(`macOS updater archive copied as ${macosUpdaterArchiveName}`);
+  console.log(`macOS updater signature copied as ${macosUpdaterArchiveName}.sig`);
 }
 if (includeLinux) {
-  console.log(`Linux AppImage copied as Multi-Converter_${version}_linux-x64.AppImage`);
-  console.log("Linux stable AppImage alias copied as Multi-Converter_linux-x64.AppImage");
+  console.log(`Linux AppImage copied as ${names.linux}`);
   console.log(`Linux updater signature copied as Multi-Converter_${version}_linux-x64.AppImage.sig`);
 }
 

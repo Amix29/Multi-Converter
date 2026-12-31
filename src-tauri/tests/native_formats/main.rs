@@ -29,16 +29,21 @@ fn convert(app: &tauri::AppHandle, request: &Value) -> Result<Value, String> {
 fn dispatch(app: &tauri::AppHandle, request: Value) -> Result<Value, String> {
     match request["op"].as_str() {
         Some("catalog") => Ok(json!(desktop::formats())),
-        Some("tools") => {
+        Some(op @ ("tools" | "pdfTools")) => {
             let mut paths = serde_json::Map::new();
-            for id in [
-                "ffmpeg",
-                "ffprobe",
-                "libreoffice",
-                "pandoc",
-                "pdfium",
-                "libvips",
-            ] {
+            let engines: &[&str] = if op == "pdfTools" {
+                &["ffmpeg", "pdfium"]
+            } else {
+                &[
+                    "ffmpeg",
+                    "ffprobe",
+                    "libreoffice",
+                    "pandoc",
+                    "pdfium",
+                    "libvips",
+                ]
+            };
+            for &id in engines {
                 let path = desktop::resolve_tool(Some(app), id)
                     .ok_or_else(|| format!("Missing native engine: {id}"))?;
                 paths.insert(id.to_string(), json!(path));

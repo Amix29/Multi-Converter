@@ -23,8 +23,13 @@
   let failed = $state(false);
   const diagnostics = $derived(props.initial);
   const unavailable = (id: string) => diagnostics?.damagedResources?.includes(id) ?? false;
+  const engineName = (id: string, label = id) => {
+    if (id === "rust-image") return t(props.language, "diagnostics.imageEngine");
+    if (id === "rust-text") return t(props.language, "diagnostics.textEngine");
+    return label;
+  };
   const repaired = $derived(diagnostics?.repairedResources?.map((id) =>
-    id === "ocr" ? "OCR" : diagnostics?.checks.find((check) => check.id === id)?.label ?? id).join(", "));
+    id === "ocr" ? "OCR" : engineName(id, diagnostics?.checks.find((check) => check.id === id)?.label)).join(", "));
   $effect(() => {
     if (!diagnostics) return;
     let active = true;
@@ -57,7 +62,7 @@
   {#if !busy}<p>{t(props.language, diagnostics?.selectiveRepair ? "diagnostics.auto" : "diagnostics.help")}</p>{/if}
   <dl>
     {#each diagnostics?.checks as check (check.id)}<div>
-        <dt>{check.label}</dt>
+        <dt>{engineName(check.id, check.label)}</dt>
         <dd>
           {t(
             props.language,

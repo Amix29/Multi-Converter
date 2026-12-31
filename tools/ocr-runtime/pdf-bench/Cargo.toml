@@ -1,0 +1,30 @@
+[package]
+name = "mc-ocr-pdf-bench"
+edition = "2024"
+version = "0.1.0"
+license = "AGPL-3.0-or-later"
+publish = false
+[workspace]
+
+[[bin]]
+name = "mc-ocr-pdf-bench"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+unicode-bidi = "=0.3.18"
+unicode-normalization = "=0.1.25"
+serde = {version = "1", features = ["derive"]}
+serde_json = "1"
+tempfile = "3"
+lopdf = {version = "=0.42.0", default-features = false}
+kamadak-exif = "=0.6.1"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+html-escape = "0.2"
+flate2 = "1.1"
+uuid = {version = "1",features=["v4"]}
+
+[profile.dev]
+opt-level = 1
+debug = false

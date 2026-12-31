@@ -1,5 +1,7 @@
+mod ensemble_manifest;
 mod installed_manifest;
 fn main() {
+    ensemble_manifest::generate();
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
         && std::env::var("PROFILE").as_deref() == Ok("release")
     {

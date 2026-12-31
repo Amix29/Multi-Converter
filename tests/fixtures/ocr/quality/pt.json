@@ -1,0 +1,37 @@
+{
+  "classic": [
+    ["Amanhã começa a feira do livro.", "A entrada é gratuita até às dez."],
+    ["João apanhou maçãs no pomar.", "A avó fez uma tarte de maçã."],
+    ["A estação fica junto à praça.", "O próximo comboio já chegou."],
+    ["Inês ouviu música à janela.", "Um músico tocava violão na rua."],
+    ["A exposição reúne peças de lã.", "Há padrões em três cores."]
+  ],
+  "punctuation": [
+    ["«Está a chover», disse o Luís.", "Ficámos a ler junto à lareira."],
+    ["Fatura  3012  0075", "Serviço de impressão a cores"],
+    ["De mão em mão, o pão chegou.", "Era hora de pôr a mesa."],
+    ["À beira do mar há um farol.", "A luz vê-se de longe."],
+    ["Já viste a estrela-d'alva?", "Que manhã tão bonita!"]
+  ],
+  "design": [
+    ["Som da rua", "Concerto no jardim", "Sábado, 14 de junho às 19 h"],
+    ["Ilha das Flores", "Três dias à vela", "Partida no cais sul"],
+    ["À mesa com a avó", "Ementa de verão", "Peixe grelhado com limão"],
+    ["O fio da memória", "Histórias do bairro", "Edição de capa dura"],
+    ["Mãos no barro", "Oficina de cerâmica", "Inscrições abertas até março"]
+  ],
+  "difficult": [
+    ["O portão fecha às sete horas.", "A saída fica à esquerda."],
+    ["O autocarro mudou de percurso.", "Consulte o mapa da estação."],
+    ["Preencha a ficha de inscrição.", "Junte uma cópia do cartão."],
+    ["A entrega está prevista para hoje.", "Confirme a receção da encomenda."],
+    ["A reunião mudou de sala.", "O início está marcado para as nove."]
+  ],
+  "structured": [
+    ["Fatura 0452", "Cadernos", "14,20 €", "Canetas", "6,35 €", "Total", "20,55 €"],
+    ["Programa da manhã", "Receção", "09:15", "Apresentação", "10:00", "Pausa para café", "11:30"],
+    ["Ficha de contacto", "Nome", "Lia Brisa", "Rua", "Lua Verde, 5", "Localidade", "Vila Nuvem"],
+    ["Material de pintura", "Pincéis", "16", "Telas", "8", "Lápis de carvão", "27"],
+    ["Ementa do dia", "Sopa de legumes", "3,50 €", "Arroz de polvo", "12,90 €", "Pudim de ovos", "4,25 €"]
+  ]
+}

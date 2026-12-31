@@ -156,7 +156,7 @@ const expectedSignatures = new Map([
   ["cancel_conversion", "fn cancel_conversion(job_id:String,ocr_state:tauri::State<'_,ocr::OcrState>)->CommandResult<bool>"],
   ["estimate_output_size", "async fn estimate_output_size(app:AppHandle,request:SizeRequest)->CommandResult<SizeEstimate>"],
   ["preview_source_image", "async fn preview_source_image(app:AppHandle,path:String)->CommandResult<ImagePreview>"],
-  ["get_ocr_runtime_info", "fn get_ocr_runtime_info(app:AppHandle)->Result<OcrRuntimeInfoV1,String>"],
+  ["get_ocr_runtime_info", "async fn get_ocr_runtime_info(app:AppHandle)->Result<OcrRuntimeInfoV1,String>"],
   ["recognize_image", "async fn recognize_image(app:AppHandle,state:State<'_,OcrState>,path:String,job_id:String)->Result<OcrDocumentResultV1,String>"],
   ["preview_ocr_page", "async fn preview_ocr_page(app:AppHandle,path:String,page:u32,thumbnail:Option<bool>,selection:Option<String>)->Result<PagePreview,String>"],
   ["cancel_ocr", "fn cancel_ocr(state:State<'_,OcrState>,job_id:String)->bool"],

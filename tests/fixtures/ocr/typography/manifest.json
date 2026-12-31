@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "provenance": "Synthetic text rendered by Multi-Converter maintainers in Chromium on Windows",
+  "license": "CC0-1.0",
+  "cases": [
+    {
+      "id": "fr-message",
+      "lines": [
+        "Bonjour, Émilie !",
+        "Le café est prêt : à bientôt."
+      ],
+      "sha256": "6bc193f3d466095345ef6de37d4e03d38a7b1cf01a8b3cfaad6bf42c1cbccc2e"
+    },
+    {
+      "id": "en-message",
+      "lines": [
+        "Hello, Alex!",
+        "It's ready. Can we go?"
+      ],
+      "sha256": "b0dfed5a7d1f7fcea9e903f6f3fa1c9bd7d64bc933a6199660a02cf94129bc34"
+    },
+    {
+      "id": "es-message",
+      "lines": [
+        "Buenos días, María.",
+        "¿Dónde está el café?"
+      ],
+      "sha256": "840d2b53b8cff5f9dafc66823dfa183b2bd780e8c3802432d5852d7e6abf474e"
+    },
+    {
+      "id": "de-message",
+      "lines": [
+        "Guten Tag, Jürgen!",
+        "Das Büro öffnet um 9 Uhr."
+      ],
+      "sha256": "f08718cfdd899c61f801f0b49913662706f1dd0a3539d2e5f541fa3081e9237f"
+    },
+    {
+      "id": "it-message",
+      "lines": [
+        "Ciao, Giulia!",
+        "Il caffè è pronto. Andiamo?"
+      ],
+      "sha256": "8972e64ce709832dc2a416d83873bff8eef9bd1a57cf9d60e3bfa6e49c2b70d0"
+    },
+    {
+      "id": "pt-message",
+      "lines": [
+        "Olá, João!",
+        "O café está pronto. Vamos?"
+      ],
+      "sha256": "28b1c4d4209e4795ad257bc9b67105c75060b72d204a3d45be135fcd6cc93e71"
+    },
+    {
+      "id": "ja-message",
+      "lines": [
+        "こんにちは、世界。",
+        "今日は晴れです。"
+      ],
+      "sha256": "fe03bdc499a8223a6ea18681790da7cac8cd12382107891d4dbefb76429e36ed"
+    },
+    {
+      "id": "fr-details",
+      "lines": [
+        "Réunion à 14 h 30 : salle 3.",
+        "Paul, avez-vous reçu le dossier ?"
+      ],
+      "sha256": "3d3f27360e73b710d52c6dfdc6075841212b13beb712ed2e51d9ced39d301415"
+    },
+    {
+      "id": "en-details",
+      "lines": [
+        "Order 27: 3 items, $12.50.",
+        "Check-in starts at 9:30."
+      ],
+      "sha256": "436213d0e54b8d87c77f941aed783fe2e0507da3138de7dd9c4c8005d5a00ef9"
+    },
+    {
+      "id": "es-details",
+      "lines": [
+        "Atención: el total es 12,50 euros.",
+        "Mañana, a las ocho."
+      ],
+      "sha256": "11c253e994a07f902b7ef216dfa318bc15d2ab55041c86a989e61898216001ff"
+    },
+    {
+      "id": "de-details",
+      "lines": [
+        "Preis: 12,50 Euro.",
+        "Hauptstraße 4, Köln."
+      ],
+      "sha256": "2e05a421d6ad5de5cea3c991d887bd13d67f42ab9790d3ef0a91a8deb4032cce"
+    },
+    {
+      "id": "it-details",
+      "lines": [
+        "Totale: 12,50 euro.",
+        "L'ordine è già pronto."
+      ],
+      "sha256": "9ac78e81dd3f7dc33c4024be8235a977d37afa409f9a4345feb3598ee48f84b3"
+    },
+    {
+      "id": "pt-details",
+      "lines": [
+        "Preço: 12,50 euros.",
+        "Amanhã, às oito."
+      ],
+      "sha256": "1490d15770488007cb2e45f3fc797bdebc4c69d908e12203795554b655eb66b0"
+    },
+    {
+      "id": "ja-details",
+      "lines": [
+        "今日は、雨です。",
+        "明日は晴れますか？"
+      ],
+      "sha256": "523b8c8ae083833849b850a80f4141194910f3a0de25862f9208eaa7f878107f"
+    },
+    {
+      "id": "es-inverted-exclamation",
+      "lines": [
+        "¡Hola, María!",
+        "¿Dónde está el café?"
+      ],
+      "sha256": "87016ad082132346b38dbaace4a3452750afe3f6d20e65cdf1e0c051b8057a67"
+    },
+    {
+      "id": "ar-message",
+      "lines": [
+        "مرحبًا، يا ليلى!",
+        "هل وصل القطار إلى المحطة؟"
+      ],
+      "sha256": "60a2098a2a573f8f27ab1ca721ac0fd9803a8929bc4592adc5803f7f9628852b"
+    },
+    {
+      "id": "ar-details",
+      "lines": [
+        "الموعد: غدًا في الساعة ٩:٣٠.",
+        "الطابق الثاني، القاعة ١٢."
+      ],
+      "sha256": "5889b5a93cbe04c19623196a4dd4d09e5389d3757df47c6e6717c5419ea409bb"
+    },
+    {
+      "id": "ru-message",
+      "lines": [
+        "Привет, Алёна!",
+        "Пойдём в музей завтра?"
+      ],
+      "sha256": "991bd1b5e96513f44c6473a90fefda08219b1a9e5b451d09b62879f4d63053ba"
+    },
+    {
+      "id": "ru-details",
+      "lines": [
+        "Билет № 27, ряд 8.",
+        "Начало в 19:30 — зал «Мир»."
+      ],
+      "sha256": "f6e1a8f6450f4e72a70e00ec85d8e3ad36bb465c2f9d89f44efe8fb7e029d380"
+    },
+    {
+      "id": "zh-CN-message",
+      "lines": [
+        "你好，小林！",
+        "明天一起去图书馆吗？"
+      ],
+      "sha256": "4ffd09b687eb31df3ad0c95a6af6448cbf2aac12c2bf57b2ae92249fe7c39f98"
+    },
+    {
+      "id": "zh-CN-details",
+      "lines": [
+        "开馆时间：上午九点。",
+        "请在 2 号窗口取票。"
+      ],
+      "sha256": "0eb2614e336790ea43ca2df3c7179aa6d534418d5032e06a03b0d47d45b71785"
+    }
+  ]
+}

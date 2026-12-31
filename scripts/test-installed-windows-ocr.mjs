@@ -8,10 +8,19 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { checkIcons } from "./lib/installed-icons.mjs";
 import { checkCompression, checkVideoProfile, selectObjective } from "./lib/installed-workspace-checks.mjs";
+import { checkEmbeddedProfile, releaseProfile, verifyOcrTree } from "./lib/ocr-ensemble-package.mjs";
 
 // Exercise the packaged WebView, Rust verifier and worker through the OCR dialog.
 const [executable, report, expectedError] = process.argv.slice(2);
 assert(process.platform === "win32" && executable && report, "Usage: <installed.exe> <report.json> [expected error]");
+const release = releaseProfile("windows-x64");
+if (release) {
+  checkEmbeddedProfile(await readFile(executable), release);
+  // The upgrade scenario intentionally leaves unrelated user-owned files in ocr/.
+  if (path.basename(report) === "app-clean.json") {
+    verifyOcrTree(path.join(path.dirname(executable), "ocr"), release);
+  }
+}
 const corpus = JSON.parse(await readFile("tests/fixtures/ocr/corpus-manifest.json", "utf8"));
 const cases = corpus.cases.filter(item => item.input.endsWith("/clean-fr.png"));
 assert(cases.length >= 3);
@@ -44,8 +53,15 @@ try {
   }
   assert(page, "Installed application WebView not found");
   await page.waitForFunction(() => typeof window.__TAURI_INTERNALS__?.invoke === "function");
-  const info = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("get_ocr_runtime_info"));
-  assert(info.available && info.runtime === "native" && info.provider === "cpu");
+  const runtimeInfo = async () => {
+    const info = await page.evaluate(() => window.__TAURI_INTERNALS__.invoke("get_ocr_runtime_info"));
+    assert(info.available && info.runtime === "native" && info.provider === "cpu");
+    if (release) assert.equal(info.model, "Multi-Converter OCR");
+    return info;
+  };
+  // At first launch the ensemble may still be fetching native libraries. Querying
+  // availability now can block behind that operation and mask slow file imports.
+  const initialInfo = release ? null : await runtimeInfo();
   const drop = paths => page.evaluate(paths => window.__TAURI_INTERNALS__.invoke("plugin:event|emit", {
     event: "tauri://drag-drop", payload: { paths },
   }), paths);
@@ -74,6 +90,7 @@ try {
   const modes = dialog.locator(".reader-modes");
   const result = dialog.locator(".reader-text pre");
   await modes.or(error).waitFor({ timeout: 180_000 });
+  const info = initialInfo ?? await runtimeInfo();
   let folderImport, compression, videoProfile, icons;
   if (expectedError) {
     await error.locator("summary").click();
@@ -97,6 +114,7 @@ try {
     videoProfile = await checkVideoProfile(page, executable, path.resolve("tests/fixtures/formats/sample.mp4"), capture, profile);
   }
   await writeFile(report, JSON.stringify({ runtime: info.runtime, provider: info.provider,
+    ensembleSha256: release?.sha256,
     firstImportMs, fixture: cases[0].input, verifiedLines: expectedError ? 0 : cases.length,
     folderImport, compression, videoProfile, icons, expectedError: expectedError ?? null }, null, 2));
 } finally {

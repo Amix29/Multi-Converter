@@ -27,7 +27,7 @@ const lines = corpus.cases.filter(c => c.input.endsWith("/clean-fr.png"));
 assert(lines.length >= 3);
 const id = "com.multiconverter.desktop";
 const runtime = path.join(mac ? path.join(os.homedir(), "Library/Application Support") :
-  process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local/share"), id, "ocr-runtime");
+  process.env.XDG_DATA_HOME || path.join(os.homedir(), ".local/share"), id, "ocr-ensemble", mac ? "macos-aarch64" : "linux-x64");
 const executable = () => mac ? path.join(installed, "Contents/MacOS", execFileSync("plutil",
   ["-extract", "CFBundleExecutable", "raw", "-o", "-", path.join(installed, "Contents/Info.plist")],
   { encoding: "utf8" }).trim()) : installed;
@@ -67,7 +67,9 @@ function exercise(phase) {
     PATH: "/usr/bin:/bin:/usr/sbin:/sbin", APPIMAGE_EXTRACT_AND_RUN: "1",
     WEBKIT_DISABLE_DMABUF_RENDERER: "1", LIBGL_ALWAYS_SOFTWARE: "1" };
   for (const key of Object.keys(env)) if (/^(?:TAURI_|MULTI_CONVERTER_|GH_TOKEN|CARGO_|RUST|FFMPEG)/.test(key)) delete env[key];
-  for (const proxy of ["http_proxy", "https_proxy", "all_proxy"]) env[proxy] = env[proxy.toUpperCase()] = "http://127.0.0.1:1";
+  // The first launch fetches the native libraries from their publisher. Every
+  // later phase must repair the reader from the installed package, offline.
+  if (phase !== "clean") for (const proxy of ["http_proxy", "https_proxy", "all_proxy"]) env[proxy] = env[proxy.toUpperCase()] = "http://127.0.0.1:1";
   console.log("Testing package", phase);
   const result = spawnSync(executable(), [], { env, cwd: base, encoding: "utf8",
     timeout: 420000, killSignal: "SIGKILL", maxBuffer: 8 * 1024 * 1024 });
@@ -123,11 +125,9 @@ execFileSync(python, ["scripts/import-perf/benchmark.py", executable(), mac ? "m
   env: { ...process.env, WEBKIT_DISABLE_DMABUF_RENDERER: "1", LIBGL_ALWAYS_SOFTWARE: "1",
     APPIMAGE_EXTRACT_AND_RUN: "1", LANG: "en_US.UTF-8" },
 });
-const workers = readdirSync(runtime, { recursive: true }).filter(name => path.basename(name) === "ocr-worker");
-assert.equal(workers.length, 1);
-const worker = path.join(runtime, workers[0]);
+const worker = path.join(runtime, "mc-ocr-ensemble");
 const workerHash = digest(worker);
-const marker = path.join(path.dirname(worker), "runtime-manifest.json");
+const marker = path.join(runtime, readdirSync(runtime).find(name => name.startsWith("libonnxruntime")));
 const unchanged = statSync(marker).mtimeMs;
 chmodSync(worker, 0o644);
 exercise("permission");

@@ -1,12 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
+import { execFileSync } from "node:child_process";
 import { randomUUID, createHash } from "node:crypto";
 import { inspectFilterableZip, readZipEntry } from "./lib/filtered-zip.mjs";
 import { retainLibreOfficeFile } from "./lib/libreoffice-profile.mjs";
 import { fileHash, stageEntry, treeManifest } from "./lib/direct-engine-resources.mjs";
 import { readOfficeProfile, filterRegistryBytes } from "./lib/windows-engine-profile.mjs";
-import { stageSystemOcr, verifyNativeOcr } from "./lib/native-ocr-profile.mjs";
+import { selectRelease } from "./lib/ocr-release-archive.mjs";
 
 const root = process.cwd();
 const sourceRoot = path.join(root, "src-tauri");
@@ -28,9 +29,12 @@ if (officeArg >= 0) {
   process.exit(0);
 }
 
-// The NSIS resource map ships v3/libreoffice and native-system/ocr.
-if (!checkOnly) await stageSystemOcr();
-const native = await verifyNativeOcr();
+// Exactly one OCR profile, alongside the same verified Office resources.
+const candidate = process.env.MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE !== undefined;
+selectRelease("windows-x64");
+execFileSync(process.execPath, checkOnly || candidate
+  ? ["scripts/stage-ocr-ensemble.mjs", "--verify-release"]
+  : ["scripts/prepare-ocr-release.mjs"], { stdio: "inherit" });
 if (await exists(current)) {
   await verifyOffice(current);
   console.log("Verified the Windows LibreOffice profile");
@@ -45,8 +49,6 @@ if (await exists(current)) {
   await fs.rename(staging, current);
   console.log("Prepared and verified Windows direct resources without full temporary engine copies");
 }
-
-console.log(`Native offline OCR verified: ${native.artifact.fileCount} runtime files, ${native.modelArtifact.fileCount} model files`);
 
 async function stageOffice(destination) {
   const source = path.join(sourceRoot, "bundled-engine-archives/windows-x64/libreoffice.zip");

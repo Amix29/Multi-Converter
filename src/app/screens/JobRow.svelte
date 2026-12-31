@@ -2,7 +2,7 @@
   import { Button } from "../../components/ui/button/index.js";
 
   import { styleString } from "../../lib/styleString";
-  import { t, translateBackendMessage, type LanguageCode } from "../../i18n";
+  import { languageDirection, t, translateBackendMessage, type LanguageCode } from "../../i18n";
   import { clamp, displayFileName, formatBytes } from "../conversion/model";
 
   import { resultWarningText } from "../conversion/resultWarnings";
@@ -25,6 +25,7 @@
   let percentage = $derived(
     props.file.status === "done" ? 100 : Math.floor(fileProgress),
   );
+  const arrow = $derived(languageDirection(props.language) === "rtl" ? "←" : "→");
 </script>
 
 <article
@@ -37,9 +38,9 @@
   })}
 >
   <div class="job-main">
-    <strong title={props.file.name}>{displayFileName(props.file)}</strong>
+    <strong dir="auto" title={props.file.name}>{displayFileName(props.file)}</strong>
     <span
-      >{props.file.operation === "compress" ? "" : "→ "}{(
+      >{props.file.operation === "compress" ? "" : arrow + " "}{(
         props.file.convertedFormat ||
         props.file.selectedFormat ||
         ""
@@ -50,7 +51,7 @@
       {props.file.result.engine}
       {props.file.result.inputBytes !== undefined &&
       props.file.result.outputBytes !== undefined
-        ? ` · ${formatBytes(props.file.result.inputBytes, props.language)} → ${formatBytes(props.file.result.outputBytes, props.language)}`
+        ? ` · ${formatBytes(props.file.result.inputBytes, props.language)} ${arrow} ${formatBytes(props.file.result.outputBytes, props.language)}`
         : ""}
       {props.file.result.durationMs !== undefined
         ? ` · ${(props.file.result.durationMs / 1000).toLocaleString(props.language, { maximumFractionDigits: 1 })} s`

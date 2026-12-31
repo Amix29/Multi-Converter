@@ -192,7 +192,9 @@ pub(crate) fn repair(
         }),
         ..Default::default()
     };
-    if scope.is_none_or(|value| value == crate::engines::RepairScope::Reader) {
+    if !super::ensemble::active()
+        && scope.is_none_or(|value| value == crate::engines::RepairScope::Reader)
+    {
         let root = app
             .path()
             .resource_dir()

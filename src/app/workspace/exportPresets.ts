@@ -55,12 +55,14 @@ export function exportSummary(settings: ExportSettings, target: string, language
     ? `${settings.minConfidence} %` : null].filter(Boolean).join(" · ");
   if (settings.kind === "audio") {
     return [target.toUpperCase(), settings.sampleRate ? `${settings.sampleRate / 1000} kHz` : null,
-      settings.bits ? `${settings.bits} bits` : `${settings.bitrate} kb/s`,
+      settings.bits === 32 ? t(language, "preset.float32") : settings.bits
+        ? t(language, "preset.bits", { value: settings.bits }) : `${settings.bitrate} ${t(language, "video.kbps")}`,
       settings.channels === 1 ? t(language, "preset.mono") : settings.channels === 2 ? t(language, "preset.stereo") : null,
       settings.loudness === null ? null : `${settings.loudness} LUFS`].filter(Boolean).join(" · ");
   }
   return [target.toUpperCase(), settings.maxWidth || settings.maxHeight ? `${settings.maxWidth || "—"} × ${settings.maxHeight || "—"} px` : null,
-    settings.depth ? `${settings.depth} bits` : null, settings.color === "srgb" ? "sRGB" : null].filter(Boolean).join(" · ");
+    settings.depth ? t(language, "preset.bits", { value: settings.depth }) : null,
+    settings.color === "srgb" ? "sRGB" : null].filter(Boolean).join(" · ");
 }
 
 function isPreset(raw: unknown): raw is ExportPreset {

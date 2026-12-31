@@ -1,0 +1,4 @@
+*.txt text eol=lf
+*.py text eol=lf
+# The reviewed digest covers these exact bytes.
+fonts.lock.json -text whitespace=cr-at-eol

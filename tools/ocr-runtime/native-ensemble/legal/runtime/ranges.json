@@ -1,0 +1,449 @@
+{
+  "windows-x64": {
+    "onnxruntime.dll": {
+      "url": "https://files.pythonhosted.org/packages/44/fc/026d0a7162b9c2153dac292baea9e027c42304dc1d9dc6f8ff5b4cfbaedd/onnxruntime-1.26.0-cp312-cp312-win_amd64.whl",
+      "offset": 45852,
+      "compressed": 5896380,
+      "method": 8,
+      "sha256": "efa14dc0f3e8d6e4fc7ce0b9b5aa70d6e27deec908af05c1fa9a37270f57460b",
+      "bytes": 16783672,
+      "compressedSha256": "1d76e13a7b4aed2c20c3e45d1a4a7a330d2c1239072155d6dbee5dc151301f7d"
+    },
+    "tess/archive-782c335418d810cd250b6e68f091f78c.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 172697,
+      "compressed": 389323,
+      "method": 8,
+      "sha256": "1e8da35478ae8c2f90ec0c679e0884aeabe222af4cc2367fc935caba59be0e01",
+      "bytes": 797184,
+      "compressedSha256": "72ba50a829e8fd37a66f7aa38b91ca23d6e9c812ffe44695c1d91bfe6520f7b7"
+    },
+    "tess/charset-4983c202d0424ad6e271741fb9453b7a.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 562109,
+      "compressed": 5749,
+      "method": 8,
+      "sha256": "4983c202d0424ad6e271741fb9453b7a833bb1697854bc37046db39618234f14",
+      "bytes": 12800,
+      "compressedSha256": "554f51b86ef226ee797a3f1ea65e9c4d932ec9d5b71e75530ed36153a514d2b4"
+    },
+    "tess/deflate-6e3ddf8a9c567e31580aa381f058987c.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 567947,
+      "compressed": 92648,
+      "method": 8,
+      "sha256": "6e3ddf8a9c567e31580aa381f058987c70848d2aead885e6d93edcf577aa68d4",
+      "bytes": 177664,
+      "compressedSha256": "32d7362256ccd5961cab873dee0373e3c691f8a90461bf146652befda650748b"
+    },
+    "tess/gif-7-7c52dccd314fed907cdbb7b0e7f8ab61.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 660682,
+      "compressed": 24612,
+      "method": 8,
+      "sha256": "7c52dccd314fed907cdbb7b0e7f8ab611c5feb973b1bc8f706ef682dd0810908",
+      "bytes": 48128,
+      "compressedSha256": "3dabd6b139659dd84a0a29622c401bb5e4e4ab4e2ab8c104688bc08f9b2c986d"
+    },
+    "tess/iconv-c2d775a215adb752cf5ad8784a130aa6.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 685381,
+      "compressed": 736588,
+      "method": 8,
+      "sha256": "2005b066f9281f1be2914faf44fac2d1c96ed6946cc4a42f3bcca00b23c5be06",
+      "bytes": 1086464,
+      "compressedSha256": "c15874e7a4476634be2177054e1b3945f9aa261aa19a4a9f2dfd29a5462320e8"
+    },
+    "tess/icudt78-18dd8e1881c5d378de868f8f2c2309d9.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 1422058,
+      "compressed": 12798716,
+      "method": 8,
+      "sha256": "18dd8e1881c5d378de868f8f2c2309d95d3f6757ef40868b76657e7a1f061a51",
+      "bytes": 33110528,
+      "compressedSha256": "3a655cde08e8919df597bf57ffa479d1fc4692f74d113449a3b545764d14bef3"
+    },
+    "tess/icuuc78-2213e2e9892056109adf9f0c530d8036.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 14220863,
+      "compressed": 912988,
+      "method": 8,
+      "sha256": "0b20f29eaeab8f736b7c954399560fc4c21696ccc33455860003dba84cb11c51",
+      "bytes": 2728448,
+      "compressedSha256": "b6249c9033853057a601da8e45064adfcc937cfdced29ed519c715c7991d5df8"
+    },
+    "tess/jpeg8-0a5c1178b599856420b9afe3d9eb53e4.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 15133938,
+      "compressed": 189436,
+      "method": 8,
+      "sha256": "0a5c1178b599856420b9afe3d9eb53e43ba83031123f3b72700d925023a752d5",
+      "bytes": 695808,
+      "compressedSha256": "8e325f4bbb9819515f9526fa67766963c68c84b17d0f4f7d4f598e2107888838"
+    },
+    "tess/leptonica-1.87.0-b3175453698a8126c7d1916fbde69ada.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 15323472,
+      "compressed": 1331103,
+      "method": 8,
+      "sha256": "572686152a905b887b48584fe7056f747f9ec7801392c04da412bbc11f9b241c",
+      "bytes": 2715648,
+      "compressedSha256": "cdb997f888a21b392625d6b0c711d12af89ea023d0677278245fafd018d1f6eb"
+    },
+    "tess/Lerc-6327da11690eb9d3a15269759221b0b7.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 16654661,
+      "compressed": 182199,
+      "method": 8,
+      "sha256": "ec58419b0969396ac398836e14d9fc78440b640befac9d1480afa077f6d7ba74",
+      "bytes": 542720,
+      "compressedSha256": "bc2702596ea84c4be0eaaad8f0697cf0b8773dd276b21866ccfceccfe7d88c7e"
+    },
+    "tess/libbz2-7f3ddbb88b670d79ada028480067ccdf.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 16836948,
+      "compressed": 35483,
+      "method": 8,
+      "sha256": "7f3ddbb88b670d79ada028480067ccdf240601319128e40eec8dce1daf4a9238",
+      "bytes": 77824,
+      "compressedSha256": "6071d73eed8449d651ea08f6371da5840ca5a980418343341003f8c0e1e72b54"
+    },
+    "tess/libcrypto-3-x64-7ff26fb03c914b87e22f55c6abed6eda.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 16872528,
+      "compressed": 2249549,
+      "method": 8,
+      "sha256": "7ff26fb03c914b87e22f55c6abed6eda0bfbfc628f9c1f1fde67993ddf1f8d47",
+      "bytes": 7203840,
+      "compressedSha256": "ed87b31aab6b9eb288fb4591f3c5bf082633b735f71c5654027d22f73c77f567"
+    },
+    "tess/libcurl-e0fdbb063f598a8667e1c1cab385f36f.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 19122166,
+      "compressed": 402740,
+      "method": 8,
+      "sha256": "7e8b18666e5ffe67b1434b293ffb096658e92e66526e310b6e54b2ed77323750",
+      "bytes": 808448,
+      "compressedSha256": "ebe60a9758e0d66b75a0294bcacf7600f1ef12b4d8656ae6133b7de6ea66bd49"
+    },
+    "tess/liblzma-8439ed3564a8dbbf6355e29c92e88fdf.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 19524995,
+      "compressed": 99247,
+      "method": 8,
+      "sha256": "8439ed3564a8dbbf6355e29c92e88fdf1f6dee096504149fc051104155c868a9",
+      "bytes": 188416,
+      "compressedSha256": "1ffa737ee769bec94fa5067f1ef1fc264eedf22d0e2fcc22d3b9b1d3bdeefd85"
+    },
+    "tess/libpng16-0bb95036074bc1e2acf41fe8590e18d3.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 19624332,
+      "compressed": 103172,
+      "method": 8,
+      "sha256": "8c9e2d87978385030f310c48b81f5cd46608172263f570e06c1dca8b44e8b43c",
+      "bytes": 198656,
+      "compressedSha256": "c7b512df04811d787a1ad619cd7515fb16e13322cce54cf34d675fe6ffa19cec"
+    },
+    "tess/libsharpyuv-09e089c9ad5da983f04e98ccc8f41de1.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 19727597,
+      "compressed": 13424,
+      "method": 8,
+      "sha256": "09e089c9ad5da983f04e98ccc8f41de1750b0a351370a4d42b9080c3e68eac50",
+      "bytes": 25600,
+      "compressedSha256": "6ccae4773948a3da02bf9e9baa1bebdd2c6a64ec854d1951e34084c7ccae0b5e"
+    },
+    "tess/libssh2-8cd554a07fc36f18dfba4f0a358e9a54.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 19741110,
+      "compressed": 122983,
+      "method": 8,
+      "sha256": "c7bba7a075c796ae0f91dd8be8d180e8e1746a30194c304cf3216f1e87b3163d",
+      "bytes": 260608,
+      "compressedSha256": "ff368ab7fac60ba130b22203c3055aee11d437a84b2f9ce1cc779b6382d5ba19"
+    },
+    "tess/libwebp-d3840055b4660e579d94d60722c712b7.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 19864182,
+      "compressed": 192607,
+      "method": 8,
+      "sha256": "c8e3097cc849cc7f65139c309c783986c274fcce6b390f9ec7d00e0a3dadaf06",
+      "bytes": 382976,
+      "compressedSha256": "19a9915c40ea6992d9661fdd26b61e66ac24f0d40454ed4d40b1aa5d9132e0a7"
+    },
+    "tess/libwebpmux-e5dee9448ea8f8f080bb950f4004014d.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 20056881,
+      "compressed": 22309,
+      "method": 8,
+      "sha256": "a3900210c40c3b3fc486639e5cf001ccac0dceb678e2b81fae788786329362fd",
+      "bytes": 43008,
+      "compressedSha256": "cff27ed355e03f87ac97d49cb7dd1bf055142a963b670d21f69137caa2c357e7"
+    },
+    "tess/libxml2-65bbbd4e4c08dcb99590375fdca3ba17.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 20079279,
+      "compressed": 575110,
+      "method": 8,
+      "sha256": "5dbb17f9ecbe45523f3686df4d82c4fd4ab775ec16b04dd2387fd010eb47a776",
+      "bytes": 1221632,
+      "compressedSha256": "dd28c6ae2319d9d7cb5cc3ffae835cb57d60c7289017f6d0a512cc109ec8e6ad"
+    },
+    "tess/lz4-fa9b72d31492ee37c803a04100c79408.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 20654474,
+      "compressed": 62629,
+      "method": 8,
+      "sha256": "fa9b72d31492ee37c803a04100c7940895f3a39c5540492c003827349731b2cc",
+      "bytes": 139264,
+      "compressedSha256": "61e28a9cdfcac703959250ad719809ae98c1e3c01ef4a420c101a53370e470c4"
+    },
+    "tess/msvcp140-7c26614e1d733892c2deac7e245ce115.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 20717193,
+      "compressed": 202959,
+      "method": 8,
+      "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca",
+      "bytes": 643512,
+      "compressedSha256": "b16f02e9d1e7822ea7db8c1e946d7cc8bed911ec347a20dac62dfbe824b7af22"
+    },
+    "tess/openjp2-5d11a0abfa2b679c22f0d91df66bd2ab.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 20920241,
+      "compressed": 157781,
+      "method": 8,
+      "sha256": "5d11a0abfa2b679c22f0d91df66bd2abc83acb6988b050ad9e75ea0b0025e2b0",
+      "bytes": 360448,
+      "compressedSha256": "68d890a4b5717724795b15291e80cae17bfac32102d52fc978816260b8065666"
+    },
+    "tess/psl-5-425501677e4dfd6bb21ed49337032ba8.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 21078109,
+      "compressed": 60048,
+      "method": 8,
+      "sha256": "9cbcf0dedd7b37cf2ba79e1522782eb2a5697cae8307a0cc7a0c6a83c9bcd11f",
+      "bytes": 77312,
+      "compressedSha256": "6ce02f948615bb96a5a3442943cd7b5fd0cfcfb6ac32a5314f9f2052118e38ba"
+    },
+    "tess/tesseract55-a353c6df28c139558755a8cce82db953.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 21138250,
+      "compressed": 1362108,
+      "method": 8,
+      "sha256": "a55863277f34a0e062b438b1db10b6a9148e3ee9ccabdb8ca55be2210c9a2f73",
+      "bytes": 2923008,
+      "compressedSha256": "0bd0f467365401b6a452026ef7bcee2be4a3ba1e17fc0a1580e817c16a034aff"
+    },
+    "tess/tiff-a5f715a8d24c753abfed1b4282447ee3.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 22500444,
+      "compressed": 188481,
+      "method": 8,
+      "sha256": "e997e652bd0e714823b5d4868b5508e86191b9ece1a63fbb681b6c0eacbe4bea",
+      "bytes": 504320,
+      "compressedSha256": "cef4373eb643a028bb5f8a2173d48afc0c17b872d7d409a36aca1be34d798e25"
+    },
+    "tess/zlib-f4f26ea6300c8449daad4650915e01ac.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 22689011,
+      "compressed": 51363,
+      "method": 8,
+      "sha256": "f4f26ea6300c8449daad4650915e01ac80aafc6ca8b73a50be450f1fb66cdd63",
+      "bytes": 90624,
+      "compressedSha256": "d19875df53015b02ad93bc6117e0c72310ef97a46aab13267d8d473e2ec980de"
+    },
+    "tess/zstd-fcc1dc71b7df5489e37a78abab9c31d7.dll": {
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "offset": 22740460,
+      "compressed": 256787,
+      "method": 8,
+      "sha256": "fcc1dc71b7df5489e37a78abab9c31d763570d55e93c67f388058c41c0d7b8df",
+      "bytes": 657408,
+      "compressedSha256": "f1d363c46d0f5d3e5a43fb5c3452a4cf534fdf147d3bc99faa9d305b314df112"
+    }
+  },
+  "linux-x64": {
+    "libonnxruntime.so.1.26.0": {
+      "url": "https://files.pythonhosted.org/packages/b6/3f/8de630f595daf6ce884d4dd95afd2a60e70ec6572e52bfee3aa2229befab/onnxruntime-1.26.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 45283,
+      "compressed": 8370327,
+      "method": 8,
+      "sha256": "50775d390eb55e7abd9f6d734da103a04f0e5342ef0a76b1c6ec795544439295",
+      "bytes": 23031768,
+      "compressedSha256": "f98c2420e3ab488c1a4911389921ad36258970b33f43847ac0baa2d5dadd6125"
+    },
+    "tess/libjbig-2504a0c3.so.2.1": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 1343994,
+      "compressed": 26394,
+      "method": 8,
+      "sha256": "dc5b2c9abed0e2e4cfc12a90a7f12a4dffa09cf8c2e707dcf4b1431f3a04c4c2",
+      "bytes": 2100025,
+      "compressedSha256": "37a999d8f762300d38c33bc9f38782116e74da021185298e449b3628c5d96a61"
+    },
+    "tess/libjpeg-e87d2658.so.62.2.0": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 1370459,
+      "compressed": 133098,
+      "method": 8,
+      "sha256": "b2105c7528877da01b8b1021b8235fe959b32d5d2332d9e5622c30d360be6c1b",
+      "bytes": 2102857,
+      "compressedSha256": "90fe0df2d447543e5abe46ab811c45d316eb0db25058c29e65f2b89f173fb377"
+    },
+    "tess/libleptonica-bc35498f.so.6.0.0": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 1503632,
+      "compressed": 1326640,
+      "method": 8,
+      "sha256": "d35c9ca82cb74b60189eeb6b9134cea012a8b1059fac475239ab98703cb90d99",
+      "bytes": 3182369,
+      "compressedSha256": "0b8913130dc350f732ac1e6e82dfdd8be93bc8befcdd6815359f432aa81ba029"
+    },
+    "tess/libpng16-ebd1fa42.so.16.34.0": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 2830345,
+      "compressed": 116382,
+      "method": 8,
+      "sha256": "4373d8ae2a306f40a8aeac7e0a277dfc5c80212f70e3163d2d34ece42c55c59b",
+      "bytes": 2106593,
+      "compressedSha256": "f2efec15111a4d37250837515cd6154380ffa56531850884032d7ccf694493f6"
+    },
+    "tess/libtesseract-9721d5b3.so.5.5.4": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 2946802,
+      "compressed": 2227730,
+      "method": 8,
+      "sha256": "f12894f66045e58d6119b99a6b9aed927867f9b339eca5ca0f8d3c1b409ffa77",
+      "bytes": 5727297,
+      "compressedSha256": "737ed74e997e8320523f548d334a2dfefc151e294530074e1ca2165f08c012a5"
+    },
+    "tess/libtiff-76fbcf36.so.5.3.0": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 5174602,
+      "compressed": 193024,
+      "method": 8,
+      "sha256": "4257914331ca33a0b708599958634d218fd2e462b2c23a53ffb5abbe15a28785",
+      "bytes": 6299185,
+      "compressedSha256": "25376991960c04d2fccd6b639aba6a0821bae47b82cc9f192b0ec68dbd2cb137"
+    },
+    "tess/libwebp-78a6964e.so.7.0.2": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 5367696,
+      "compressed": 233495,
+      "method": 8,
+      "sha256": "5ac03c8038913ac9880cb74ad0acd5a64c03e5fb870c58420df734504b8fe7e6",
+      "bytes": 2101801,
+      "compressedSha256": "0070ddd2a97863a73f705ccc24830a4b060ceb25a58c8425fed50aabf74b4ec1"
+    },
+    "tess/libwebpmux-489e612a.so.3.0.2": {
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "offset": 5601264,
+      "compressed": 30068,
+      "method": 8,
+      "sha256": "8ceeaf50a5d0e80f3eb88e6408b80370a8a772df3eb8ca4a295708d287b58169",
+      "bytes": 6294513,
+      "compressedSha256": "aab68efe6fdd8e5968a165bcf4bcb4329c9abdb9266643564eb176e17191d0e6"
+    }
+  },
+  "macos-aarch64": {
+    "libonnxruntime.1.26.0.dylib": {
+      "url": "https://files.pythonhosted.org/packages/d4/81/29a9eb470994a75eb7b3ccf32be314d7c66675a00ac7b50294816cc2db27/onnxruntime-1.26.0-cp311-cp311-macosx_14_0_arm64.whl",
+      "offset": 178608,
+      "compressed": 7746898,
+      "method": 8,
+      "sha256": "9cbb14fc45cee0124aee3d94591b7ac618ee7c83752787eff1ebf3edbdf5a102",
+      "bytes": 28800472,
+      "compressedSha256": "1d2b6b7282b7b7b88395e6a415e9fe9142897452d712a1c2c6f12bc60763c3ea"
+    },
+    "tess/libwebp.7.2.0.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 203447,
+      "compressed": 156248,
+      "method": 8,
+      "sha256": "4b4d24fa70cfb0ce8cf79dc625d4bdd58bfa7677b41af1bc5ddc6d9f705553e0",
+      "bytes": 354208,
+      "compressedSha256": "82dd124ca7fc0e88802686cab753ad9982eb324278516aa742ce92adf96061c0"
+    },
+    "tess/libpng16.16.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 359760,
+      "compressed": 87393,
+      "method": 8,
+      "sha256": "f9a3b7c094544f8cfd0f56888a11ebce55ddcb8bdb5f23aa1698d0565e0b293d",
+      "bytes": 209392,
+      "compressedSha256": "963b94aae701839d5c58cd7610f771af2abb45649b8993eaa2afe5edd7532a1a"
+    },
+    "tess/libtesseract.5.5.4.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 447225,
+      "compressed": 1380162,
+      "method": 8,
+      "sha256": "8f698a52c5470218c08ea712fb644918c6748298837b68d42c54fb59f91e4fc6",
+      "bytes": 3185168,
+      "compressedSha256": "a7ee42c6856c0cd487445723f26b44650498cf63d069f961c367214f5f7eedbd"
+    },
+    "tess/libleptonica.6.0.0.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 1827459,
+      "compressed": 1112837,
+      "method": 8,
+      "sha256": "8f42f035ed5f4717a407304c8ee8b5fe8bc172de72286893f7233c7f90645b8a",
+      "bytes": 2530336,
+      "compressedSha256": "433eb6dabfc7b90dde01659f4fac48ee2c85fa2fdcd94657c29d2049a86252e7"
+    },
+    "tess/liblzma.5.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 2940359,
+      "compressed": 77745,
+      "method": 8,
+      "sha256": "8c5dac85b256b79ea012286cd12a3fdf42aacc3f0bb5a76a45ef12abc9124887",
+      "bytes": 185520,
+      "compressedSha256": "402597ad09f8a6a89df061e055f725464ce3e8ec9e534d3628472330ee152247"
+    },
+    "tess/libjpeg.8.3.2.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 3018171,
+      "compressed": 157713,
+      "method": 8,
+      "sha256": "a4dad656bacb8fb33c870baa163bc568657bf613c58ce488c7c80fcdb385370f",
+      "bytes": 474896,
+      "compressedSha256": "e73c01651c147bd091471ba92e63e60736e4db1f4469818d940572393440edda"
+    },
+    "tess/libwebpmux.3.1.2.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 3175954,
+      "compressed": 15872,
+      "method": 8,
+      "sha256": "99a1a6f59c16d2cb9ac001ccf517cc2b1dddfe625223ac1849809e255631a86e",
+      "bytes": 73488,
+      "compressedSha256": "b66c76df72c21e8ca26ebdc6e86263aa9802147bde1fabe7c865b9a991d2762d"
+    },
+    "tess/libtiff.6.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 3191889,
+      "compressed": 175383,
+      "method": 8,
+      "sha256": "f42e2da308bc2d3f5e7e35413af3857b5089179b67d599d5d13440bf23de1b1e",
+      "bytes": 545920,
+      "compressedSha256": "50ca7027beabea6dddbd193d23301ea2d957f760841026f13f9941981847fb60"
+    },
+    "tess/libzstd.1.5.7.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 3367339,
+      "compressed": 250568,
+      "method": 8,
+      "sha256": "372c5e7a09bb584520c9fa806e76b29e366840ffce3952b1fc6f9eb7da184661",
+      "bytes": 653328,
+      "compressedSha256": "03ef14384efa2306bd7f874fc0e45c09d5600597017b8490b1ac7cc1c8df3f41"
+    },
+    "tess/libsharpyuv.0.1.2.dylib": {
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "offset": 3617978,
+      "compressed": 8175,
+      "method": 8,
+      "sha256": "c6724856d8be40d648f44fd775bda30fb96b7a450ff50bf53d6d9aac22ae3c13",
+      "bytes": 69856,
+      "compressedSha256": "42eaa1adfcbd871ad2f5c9f82b60497ede364ab24f80ca66e4ac2a9720de520a"
+    }
+  }
+}

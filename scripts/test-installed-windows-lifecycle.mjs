@@ -11,6 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { measureEngineChecks } from "../src-tauri/tests/package/health.js";
 import { checkIconMatrix } from "./lib/installed-icons.mjs";
+import { checkEmbeddedProfile, releaseProfile, verifyOcrTree } from "./lib/ocr-ensemble-package.mjs";
 
 const [executable, folder, phase, supplement] = process.argv.slice(2);
 assert(process.platform === "win32" && executable && folder);
@@ -28,6 +29,16 @@ assert(
   ].includes(phase),
 );
 const profile = path.resolve(folder, "profile");
+const release = phase === "before" ? null : releaseProfile("windows-x64");
+const cache = release && path.join(process.env.LOCALAPPDATA,
+  "com.multiconverter.desktop", "ocr-ensemble", "windows-x64");
+const detector = release?.profile.files["models/detector.onnx"];
+if (release) {
+  checkEmbeddedProfile(await readFile(executable), release);
+  if (phase === "clean" || phase === "after") {
+    verifyOcrTree(path.join(path.dirname(executable), "ocr"), release);
+  }
+}
 await mkdir(profile, { recursive: true });
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
@@ -62,10 +73,11 @@ await new Promise((resolve) => listener.close(resolve));
 let mirror;
 if (supplement) {
   assert(["damaged", "retry"].includes(phase));
-  const asset =
-    "/repair-windows-" +
-    (await digest(supplement)).slice(0, 24) +
-    "/windows-x64.zip";
+  const zipSha = await digest(supplement);
+  const asset = release
+    ? "/repair-ocr-" + zipSha + "/ensemble.zip"
+    : "/repair-windows-" + zipSha.slice(0, 24) + "/windows-x64.zip";
+  if (release) assert.equal(detector.url, "https://github.com/Amix29/Multi-Converter/releases/download" + asset);
   const { size } = await stat(supplement);
   result.profileRequests = [];
   mirror = createHttpServer((req, res) => {
@@ -179,11 +191,8 @@ try {
         .click();
       const panel = page.locator(".engine-diagnostics");
       await panel.getByRole("alert").first().waitFor();
-      const root = path.dirname(executable);
-      const model = path.join(
-        root,
-        "ocr/native-v1/models/text-detection/inference.onnx",
-      );
+      const root = cache || path.dirname(executable);
+      const model = path.join(root, release ? "models/detector.onnx" : "ocr/native-v1/models/text-detection/inference.onnx");
       assert.deepEqual(await invoke("damaged_resources"), ["ocr"]);
       await assert.rejects(stat(model), { code: "ENOENT" });
       assert(
@@ -280,11 +289,31 @@ try {
       result.needsVisualCpp = idle.needsVisualCpp;
       assert.equal(idle.needsVisualCpp, false);
       assert.equal(idle.downloadedBytes, 0);
-      const runtime = path.join(path.dirname(executable), "ocr/native-v1/runtime/windows-x64");
+      const runtime = release ? path.join(path.dirname(executable), "ocr/ensemble")
+        : path.join(path.dirname(executable), "ocr/native-v1/runtime/windows-x64");
       assert.deepEqual((await readdir(runtime)).filter(name => /^(?:msvcp|vcruntime)/i.test(name)), []);
       result.noBundledCrt = true;
     }
     result.damaged = await invoke("damaged_resources");
+    if (release) {
+      const info = await invoke("get_ocr_runtime_info");
+      assert.equal(info.available, true, "Installed ensemble unavailable");
+      assert.equal(info.runtime, "native");
+      const overlay = phase === "damaged" || phase === "retry";
+      if (overlay) {
+        const request = { start: detector.offset, end: detector.offset + detector.compressed - 1 };
+        assert.deepEqual(result.profileRequests, phase === "retry" ? [request, request] : [request]);
+        const missing = path.join(path.dirname(executable), "ocr/ensemble/models/detector.onnx");
+        await assert.rejects(stat(missing), { code: "ENOENT" });
+        assert(!(await readdir(cache)).some(name => name.startsWith(".mc-repair-")));
+      }
+      for (const [name, pin] of Object.entries(release.profile.files)) {
+        const base = !overlay && name.startsWith("models/")
+          ? path.join(path.dirname(executable), "ocr/ensemble") : cache;
+        assert.equal(await digest(path.join(base, name)), pin.sha256, "Installed OCR mismatch: " + name);
+      }
+      result.ensemble = { sha256: release.sha256, overlay, verified: Object.keys(release.profile.files).length };
+    }
     console.log("Inventory", result.damaged);
     const checks = (await invoke("bootstrap_dependencies")).checks;
     result.engines = checks.map(({ id, available, path: location }) => {

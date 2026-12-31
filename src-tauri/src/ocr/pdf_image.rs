@@ -9,8 +9,15 @@ pub(super) struct CroppedPage {
 }
 
 pub(super) fn crop_light_page_border(source: &Path, output: &Path) -> Result<CroppedPage, String> {
-    let image = image::open(source).map_err(|error| format!("OCR_IMAGE_CORRUPT:{error}"))?;
-    let rgb = image.to_rgb8();
+    let image = super::validation::decode_rendered_page(source)?;
+    let pixels;
+    let rgb = match image.as_rgb8() {
+        Some(rgb) => rgb,
+        None => {
+            pixels = image.to_rgb8();
+            &pixels
+        }
+    };
     let (width, height) = rgb.dimensions();
     let mut bounds: Option<(u32, u32, u32, u32)> = None;
     for (x, y, pixel) in rgb.enumerate_pixels() {
@@ -56,6 +63,7 @@ pub(super) fn crop_light_page_border(source: &Path, output: &Path) -> Result<Cro
         .crop_imm(left, top, crop_width, crop_height)
         .save_with_format(output, image::ImageFormat::Png)
         .map_err(|error| format!("OCR_IMAGE_NORMALIZE:{error}"))?;
+    super::validation::validate_size(output)?;
     Ok(CroppedPage {
         path: output.to_path_buf(),
         x: left,
@@ -75,11 +83,22 @@ pub(super) fn restore_selection_page(
 ) -> Result<(), String> {
     let preview = output.with_extension("preview.png");
     if page.coordinate_space.is_none() || !preview.is_file() {
-        return Ok(());
+        let dims = image::image_dimensions(rendered).map_err(|e| e.to_string())?;
+        return restore_crop_geometry(page, crop, dims);
     }
+    let size = image::image_dimensions(rendered).map_err(|e| e.to_string())?;
     let corrected = image::open(&preview).map_err(|e| e.to_string())?;
     if corrected.width() != page.width || corrected.height() != page.height {
         return Err("OCR_RESULT_GEOMETRY:Invalid PDF selection dimensions".into());
+    }
+    // A one-to-one preview already fills the frame. Keep rectified pixels
+    // as supplied by the worker, without resampling or encoding them again.
+    if crop.x == 0
+        && crop.y == 0
+        && size == (crop.width, crop.height)
+        && size == (page.width, page.height)
+    {
+        return Ok(());
     }
     let mut full = image::open(rendered).map_err(|e| e.to_string())?;
     let corrected = corrected.resize_exact(
@@ -88,6 +107,20 @@ pub(super) fn restore_selection_page(
         image::imageops::FilterType::Lanczos3,
     );
     image::imageops::overlay(&mut full, &corrected, i64::from(crop.x), i64::from(crop.y));
+    restore_crop_geometry(page, crop, (full.width(), full.height()))?;
+    full.save(&preview).map_err(|e| e.to_string())
+}
+
+// Workers without a preview return boxes in cropped image coordinates too.
+// For a mixed page the unmasked PDF is always the selection preview.
+pub(super) fn restore_crop_geometry(
+    page: &mut super::contracts::OcrPageResultV1,
+    crop: &CroppedPage,
+    full_size: (u32, u32),
+) -> Result<(), String> {
+    if page.width == 0 || page.height == 0 {
+        return Err("OCR_RESULT_GEOMETRY:Empty OCR coordinate space".into());
+    }
     let sx = f64::from(crop.width) / f64::from(page.width);
     let sy = f64::from(crop.height) / f64::from(page.height);
     for block in &mut page.blocks {
@@ -97,14 +130,79 @@ pub(super) fn restore_selection_page(
         b.width *= sx;
         b.height *= sy;
     }
-    page.width = full.width();
-    page.height = full.height();
-    full.save(&preview).map_err(|e| e.to_string())
+    (page.width, page.height) = full_size;
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn full_size_preview_keeps_rectification_and_rejects_bad_geometry() {
+        let temp = tempfile::tempdir().unwrap();
+        let rendered = temp.path().join("page.png");
+        let output = temp.path().join("result.json");
+        let preview = output.with_extension("preview.png");
+        image::RgbImage::new(90, 50).save(&rendered).unwrap();
+        let crop = crop_light_page_border(&rendered, &temp.path().join("crop.png")).unwrap();
+        assert_eq!(crop.path, rendered);
+        image::RgbImage::from_pixel(90, 50, image::Rgb([27, 38, 42]))
+            .save(&preview)
+            .unwrap();
+        let before = std::fs::read(&preview).unwrap();
+        let mut page: super::super::contracts::OcrPageResultV1 =
+            serde_json::from_value(serde_json::json!({
+                "pageNumber":1,"source":"ocr","width":90,"height":50,"text":"","warnings":[],
+                "coordinateSpace":"rectified","blocks":[]
+            }))
+            .unwrap();
+        restore_selection_page(&mut page, &output, &rendered, &crop).unwrap();
+        assert_eq!(std::fs::read(&preview).unwrap(), before);
+        page.width = 89;
+        assert!(restore_selection_page(&mut page, &output, &rendered, &crop).is_err());
+    }
+
+    #[test]
+    fn private_raster_must_be_a_decodable_png() {
+        let temp = tempfile::tempdir().unwrap();
+        let page = temp.path().join("page.png");
+        let crop = temp.path().join("crop.png");
+        let mut png = Vec::new();
+        image::RgbImage::new(64, 64)
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        std::fs::write(&page, &png[..png.len() / 2]).unwrap();
+        assert!(crop_light_page_border(&page, &crop).is_err());
+        assert!(!crop.exists());
+    }
+    #[test]
+    fn mixed_page_without_preview_restores_origin_before_native_line_sorting() {
+        let crop = CroppedPage {
+            path: "crop.png".into(),
+            x: 25,
+            y: 80,
+            width: 300,
+            height: 100,
+        };
+        let mut page: super::super::contracts::OcrPageResultV1 =
+            serde_json::from_value(serde_json::json!({
+                "pageNumber":1,"source":"ocr","width":150,"height":50,"text":"Scan","warnings":[],
+                "blocks":[{"text":"Scan","confidence":1,
+                    "boundingBox":{"x":5,"y":4,"width":60,"height":10}}]
+            }))
+            .unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let original = dir.path().join("page.png");
+        image::RgbImage::new(600, 800).save(&original).unwrap();
+        restore_selection_page(&mut page, &dir.path().join("output.json"), &original, &crop)
+            .unwrap();
+        let b = &page.blocks[0].bounding_box;
+        assert_eq!((b.x, b.y, b.width, b.height), (35., 88., 120., 20.));
+        assert_eq!((page.width, page.height), (600, 800));
+        page.width = 0;
+        assert!(restore_crop_geometry(&mut page, &crop, (600, 800)).is_err());
+    }
 
     #[test]
     fn light_pdf_margins_are_cropped_without_rescaling_content() {

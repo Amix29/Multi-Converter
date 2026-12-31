@@ -17,7 +17,7 @@ Require evidence from the runtime that owns the behavior being changed.
 - Changes under `site/` or to its Pages workflow require `npm run site:check`.
 - Windows, macOS and Linux claims require validation on the named target operating system.
 - Compile-only sidecars, static packaging contracts and Vite previews must be labelled as limited evidence.
-- Keep OCR unavailable until real packaged `PP-OCRv6_medium` fixtures, cancellation, cleanup and offline behavior pass.
+- Keep OCR unavailable until real packaged OCR ensemble fixtures, cancellation, cleanup and offline behavior pass.
 
 ## Main gates
 

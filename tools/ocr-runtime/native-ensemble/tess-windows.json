@@ -1,0 +1,114 @@
+{
+  "archive-782c335418d810cd250b6e68f091f78c.dll": {
+    "bytes": 797184,
+    "sha256": "1e8da35478ae8c2f90ec0c679e0884aeabe222af4cc2367fc935caba59be0e01"
+  },
+  "charset-4983c202d0424ad6e271741fb9453b7a.dll": {
+    "bytes": 12800,
+    "sha256": "4983c202d0424ad6e271741fb9453b7a833bb1697854bc37046db39618234f14"
+  },
+  "deflate-6e3ddf8a9c567e31580aa381f058987c.dll": {
+    "bytes": 177664,
+    "sha256": "6e3ddf8a9c567e31580aa381f058987c70848d2aead885e6d93edcf577aa68d4"
+  },
+  "gif-7-7c52dccd314fed907cdbb7b0e7f8ab61.dll": {
+    "bytes": 48128,
+    "sha256": "7c52dccd314fed907cdbb7b0e7f8ab611c5feb973b1bc8f706ef682dd0810908"
+  },
+  "iconv-c2d775a215adb752cf5ad8784a130aa6.dll": {
+    "bytes": 1086464,
+    "sha256": "2005b066f9281f1be2914faf44fac2d1c96ed6946cc4a42f3bcca00b23c5be06"
+  },
+  "icudt78-18dd8e1881c5d378de868f8f2c2309d9.dll": {
+    "bytes": 33110528,
+    "sha256": "18dd8e1881c5d378de868f8f2c2309d95d3f6757ef40868b76657e7a1f061a51"
+  },
+  "icuuc78-2213e2e9892056109adf9f0c530d8036.dll": {
+    "bytes": 2728448,
+    "sha256": "0b20f29eaeab8f736b7c954399560fc4c21696ccc33455860003dba84cb11c51"
+  },
+  "jpeg8-0a5c1178b599856420b9afe3d9eb53e4.dll": {
+    "bytes": 695808,
+    "sha256": "0a5c1178b599856420b9afe3d9eb53e43ba83031123f3b72700d925023a752d5"
+  },
+  "leptonica-1.87.0-b3175453698a8126c7d1916fbde69ada.dll": {
+    "bytes": 2715648,
+    "sha256": "572686152a905b887b48584fe7056f747f9ec7801392c04da412bbc11f9b241c"
+  },
+  "Lerc-6327da11690eb9d3a15269759221b0b7.dll": {
+    "bytes": 542720,
+    "sha256": "ec58419b0969396ac398836e14d9fc78440b640befac9d1480afa077f6d7ba74"
+  },
+  "libbz2-7f3ddbb88b670d79ada028480067ccdf.dll": {
+    "bytes": 77824,
+    "sha256": "7f3ddbb88b670d79ada028480067ccdf240601319128e40eec8dce1daf4a9238"
+  },
+  "libcrypto-3-x64-7ff26fb03c914b87e22f55c6abed6eda.dll": {
+    "bytes": 7203840,
+    "sha256": "7ff26fb03c914b87e22f55c6abed6eda0bfbfc628f9c1f1fde67993ddf1f8d47"
+  },
+  "libcurl-e0fdbb063f598a8667e1c1cab385f36f.dll": {
+    "bytes": 808448,
+    "sha256": "7e8b18666e5ffe67b1434b293ffb096658e92e66526e310b6e54b2ed77323750"
+  },
+  "liblzma-8439ed3564a8dbbf6355e29c92e88fdf.dll": {
+    "bytes": 188416,
+    "sha256": "8439ed3564a8dbbf6355e29c92e88fdf1f6dee096504149fc051104155c868a9"
+  },
+  "libpng16-0bb95036074bc1e2acf41fe8590e18d3.dll": {
+    "bytes": 198656,
+    "sha256": "8c9e2d87978385030f310c48b81f5cd46608172263f570e06c1dca8b44e8b43c"
+  },
+  "libsharpyuv-09e089c9ad5da983f04e98ccc8f41de1.dll": {
+    "bytes": 25600,
+    "sha256": "09e089c9ad5da983f04e98ccc8f41de1750b0a351370a4d42b9080c3e68eac50"
+  },
+  "libssh2-8cd554a07fc36f18dfba4f0a358e9a54.dll": {
+    "bytes": 260608,
+    "sha256": "c7bba7a075c796ae0f91dd8be8d180e8e1746a30194c304cf3216f1e87b3163d"
+  },
+  "libwebp-d3840055b4660e579d94d60722c712b7.dll": {
+    "bytes": 382976,
+    "sha256": "c8e3097cc849cc7f65139c309c783986c274fcce6b390f9ec7d00e0a3dadaf06"
+  },
+  "libwebpmux-e5dee9448ea8f8f080bb950f4004014d.dll": {
+    "bytes": 43008,
+    "sha256": "a3900210c40c3b3fc486639e5cf001ccac0dceb678e2b81fae788786329362fd"
+  },
+  "libxml2-65bbbd4e4c08dcb99590375fdca3ba17.dll": {
+    "bytes": 1221632,
+    "sha256": "5dbb17f9ecbe45523f3686df4d82c4fd4ab775ec16b04dd2387fd010eb47a776"
+  },
+  "lz4-fa9b72d31492ee37c803a04100c79408.dll": {
+    "bytes": 139264,
+    "sha256": "fa9b72d31492ee37c803a04100c7940895f3a39c5540492c003827349731b2cc"
+  },
+  "msvcp140-7c26614e1d733892c2deac7e245ce115.dll": {
+    "bytes": 643512,
+    "sha256": "7c26614e1d733892c2deac7e245ce115504b1d80592dd0a01b08e3e5a55f89ca"
+  },
+  "openjp2-5d11a0abfa2b679c22f0d91df66bd2ab.dll": {
+    "bytes": 360448,
+    "sha256": "5d11a0abfa2b679c22f0d91df66bd2abc83acb6988b050ad9e75ea0b0025e2b0"
+  },
+  "psl-5-425501677e4dfd6bb21ed49337032ba8.dll": {
+    "bytes": 77312,
+    "sha256": "9cbcf0dedd7b37cf2ba79e1522782eb2a5697cae8307a0cc7a0c6a83c9bcd11f"
+  },
+  "tesseract55-a353c6df28c139558755a8cce82db953.dll": {
+    "bytes": 2923008,
+    "sha256": "a55863277f34a0e062b438b1db10b6a9148e3ee9ccabdb8ca55be2210c9a2f73"
+  },
+  "tiff-a5f715a8d24c753abfed1b4282447ee3.dll": {
+    "bytes": 504320,
+    "sha256": "e997e652bd0e714823b5d4868b5508e86191b9ece1a63fbb681b6c0eacbe4bea"
+  },
+  "zlib-f4f26ea6300c8449daad4650915e01ac.dll": {
+    "bytes": 90624,
+    "sha256": "f4f26ea6300c8449daad4650915e01ac80aafc6ca8b73a50be450f1fb66cdd63"
+  },
+  "zstd-fcc1dc71b7df5489e37a78abab9c31d7.dll": {
+    "bytes": 657408,
+    "sha256": "fcc1dc71b7df5489e37a78abab9c31d763570d55e93c67f388058c41c0d7b8df"
+  }
+}

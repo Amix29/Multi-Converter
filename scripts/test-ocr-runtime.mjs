@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { stagedTestReader } from "./lib/ocr-ensemble-profile.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -16,9 +17,10 @@ if (platform === "windows-x64") {
     if ((await fs.stat(path.join(candidate, "runtime/windows-x64/ocr-worker.exe")).catch(() => null))?.isFile()) { directRoot = candidate; break; }
   }
 }
-const directWorker = directRoot && path.join(directRoot, "runtime/windows-x64/ocr-worker.exe");
+const staged = stagedTestReader();
+const directWorker = staged?.exe ?? (directRoot && path.join(directRoot, "runtime/windows-x64/ocr-worker.exe"));
 const useDirect = directWorker && (await fs.stat(directWorker).catch(() => null))?.isFile();
-const models = useDirect ? path.join(directRoot, "models") : path.join(root, "src-tauri", "ocr-resources", "models");
+const models = staged?.models ?? (useDirect ? path.join(directRoot, "models") : path.join(root, "src-tauri", "ocr-resources", "models"));
 if (!useDirect) await assertFile(runtimeArchive, "archive du runtime OCR préparé");
 await assertDirectory(models, "modèles OCR préparés");
 
@@ -28,7 +30,7 @@ const output = path.join(temporary, "result.json");
 const expected = "Multi-Converter OCR local 2026 - façade déjà été";
 try {
   const executable = useDirect ? directWorker : await extractOcrRuntimeArchive(runtimeArchive, path.join(temporary, "runtime"), platform);
-  if (["linux", "darwin"].includes(process.platform)) {
+  if (!staged && ["linux", "darwin"].includes(process.platform)) {
     await assertDirectory(
       path.join(path.dirname(executable), "_internal", "paddle", "libs"),
       "répertoire des bibliothèques Paddle",
@@ -45,7 +47,7 @@ try {
   if (accuracy < 0.98) {
     throw new Error(`Précision OCR propre insuffisante: ${(accuracy * 100).toFixed(2)} %, résultat « ${actual} »`);
   }
-  console.log(`OCR packaged runtime passed: ${(accuracy * 100).toFixed(2)} % character accuracy in ${elapsed} ms (${platform}, CPU).`);
+  console.log(`OCR ${staged ? "staged ensemble" : "packaged runtime"} passed: ${(accuracy * 100).toFixed(2)} % character accuracy in ${elapsed} ms (${platform}, CPU).`);
 } finally {
   await fs.rm(temporary, { recursive: true, force: true });
 }
@@ -65,7 +67,7 @@ async function renderFixture(target, text) {
 function recognize(workerPath, modelsPath, inputPath, outputPath) {
   return new Promise((resolve, reject) => {
     const libraryEnvironment = ocrRuntimeLibraryEnvironment(workerPath);
-    const child = spawn(workerPath, ["--serve", "--models", modelsPath, "--provider", "cpu"], {
+    const child = spawn(workerPath, [...(staged?.prefix ?? []), "--serve", "--models", modelsPath, "--provider", "cpu"], {
       windowsHide: true,
       stdio: ["pipe", "pipe", "pipe"],
       env: {
@@ -74,6 +76,7 @@ function recognize(workerPath, modelsPath, inputPath, outputPath) {
         PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: "true",
         NO_PROXY: "*",
         ...libraryEnvironment,
+        ...(staged?{OMP_THREAD_LIMIT:"1",OMP_NUM_THREADS:"1"}:{}),
       },
     });
     let stdout = "";

@@ -34,19 +34,45 @@ Move-Item -LiteralPath "$install/ocr/models/legacy.yml" -Destination "$env:RUNNE
 Invoke-InstalledPhase offline
 $backup = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/repair-fixtures"
 $probe = @('ffprobe.exe','engines/libreoffice/compatible/program/soffice.exe','engines/libvips/compatible/bin/vips.exe','engines/pandoc/compatible/bin/pandoc.exe')
-$other = @('ffmpeg.exe','engines/pdfium/compatible/bin/pdfium.dll','ocr/native-v1/models/text-detection/inference.onnx')
+$ensemble = Test-Path Env:MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE
+$model = 'ocr/native-v1/models/text-detection/inference.onnx'
+if ($ensemble) {
+    $descriptor = '.local-only/ocr-ensemble/windows-x64/release.json'
+    $expectedProfile = $env:MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE
+    if ($expectedProfile -cnotmatch '^[a-f0-9]{64}$' -or
+        (Get-FileHash -LiteralPath $descriptor).Hash -ne $expectedProfile -or
+        $payload.ocr.sha256 -ne $expectedProfile) { throw 'Wrong OCR release descriptor' }
+    $model = 'ocr/ensemble/models/detector.onnx'
+    $overlay = Join-Path $env:LOCALAPPDATA 'com.multiconverter.desktop/ocr-ensemble/windows-x64/models/detector.onnx'
+    if (Test-Path -LiteralPath $overlay) { throw 'Expected a clean OCR model cache before the repair test' }
+}
+$other = @('ffmpeg.exe','engines/pdfium/compatible/bin/pdfium.dll',$model)
 $hashes = @{}
 foreach ($name in $probe + $other) { $hashes[$name] = (Get-FileHash -LiteralPath "$install/$name").Hash }
 foreach ($name in $probe) { Move-Item -LiteralPath "$install/$name" -Destination $backup.FullName }
 Invoke-InstalledPhase blocked
 Invoke-InstalledPhase engines
-$archive = "$env:RUNNER_TEMP/windows-x64.zip"
-Invoke-WebRequest -Uri 'https://github.com/Amix29/Multi-Converter/releases/download/repair-windows-e39d82837da010a79ff4dc55/windows-x64.zip' -OutFile $archive
-if ((Get-FileHash $archive).Hash -ne 'e39d82837da010a79ff4dc55c337e3546b58047647faf77bd02ab1851b9fe72b') { throw 'Invalid OCR archive' }
+if ($ensemble) {
+    $archive = Join-Path $env:RUNNER_TEMP 'ensemble.zip'
+    $uri = (Get-Content -Raw -LiteralPath $descriptor | ConvertFrom-Json).files.'models/detector.onnx'.url
+    if ($uri -cnotmatch '^https://github\.com/Amix29/Multi-Converter/releases/download/repair-ocr-([a-f0-9]{64})/ensemble\.zip$') {
+        throw 'Invalid ensemble repair URL'
+    }
+    $expectedArchive = $Matches[1]
+} else {
+    $archive = "$env:RUNNER_TEMP/windows-x64.zip"
+    $uri = 'https://github.com/Amix29/Multi-Converter/releases/download/repair-windows-e39d82837da010a79ff4dc55/windows-x64.zip'
+    $expectedArchive = 'e39d82837da010a79ff4dc55c337e3546b58047647faf77bd02ab1851b9fe72b'
+}
+Invoke-WebRequest -Uri $uri -OutFile $archive
+if ((Get-FileHash -LiteralPath $archive).Hash -ne $expectedArchive) { throw 'Invalid OCR archive' }
 Move-Item -LiteralPath "$install/$($other[2])" -Destination $backup.FullName
 Invoke-InstalledPhase retry $archive
 foreach ($name in $other) {
-    $stream = [IO.File]::Open("$install/$name", 'Open','ReadWrite','None')
+    # The ensemble leaves the packaged model absent and repairs a writable copy.
+    $file = if ($ensemble -and $name -eq $model) { $overlay } else { Join-Path $install $name }
+    if ((Get-FileHash -LiteralPath $file).Hash -ne $hashes[$name]) { throw "Incorrect pre-damage bytes for $name" }
+    $stream = [IO.File]::Open($file, 'Open','ReadWrite','None')
     try {
         $stream.Position = $stream.Length - 1
         $old = $stream.ReadByte()
@@ -55,6 +81,11 @@ foreach ($name in $other) {
     } finally { $stream.Dispose() }
 }
 Invoke-InstalledPhase damaged $archive
+if ($ensemble) {
+    if ((Get-FileHash -LiteralPath $overlay).Hash -ne $hashes[$model]) { throw 'Incorrect repaired OCR overlay' }
+    # Restore the original installer inventory before comparing it with the upgrade.
+    Move-Item -LiteralPath (Join-Path $backup.FullName 'detector.onnx') -Destination (Join-Path $install $model)
+}
 foreach ($name in $probe + $other) {
     if ((Get-FileHash -LiteralPath "$install/$name").Hash -ne $hashes[$name]) { throw "Incorrect repair $name" }
 }

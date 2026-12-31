@@ -8,6 +8,26 @@ const root = process.cwd();
 const packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const tauriConfig = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.conf.json"), "utf8"));
 const macosConfig = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.macos.conf.json"), "utf8"));
+const layout = macosConfig.bundle.macOS.dmg;
+assert.deepEqual(layout.windowSize, { width: 780, height: 400 });
+assert.deepEqual(layout.appPosition, { x: 185, y: 193 });
+assert.deepEqual(layout.applicationFolderPosition, { x: 595, y: 193 });
+const icns = fs.readFileSync(path.join(root, "src-tauri/icons/icon.icns"));
+assert.equal(icns.toString("ascii", 0, 4), "icns");
+assert.equal(icns.readUInt32BE(4), icns.length);
+const slots = new Map();
+for (let offset = 8; offset < icns.length;) {
+  const length = icns.readUInt32BE(offset + 4);
+  assert(length >= 8 && offset + length <= icns.length);
+  slots.set(icns.toString("ascii", offset, offset + 4), icns.subarray(offset + 8, offset + length));
+  offset += length;
+}
+for (const slot of ["ic04", "ic05", "ic07", "ic08", "ic09", "ic10", "ic11", "ic12", "ic13", "ic14"]) {
+  assert(slots.has(slot), "Missing macOS icon representation " + slot);
+}
+assert.deepEqual(macosConfig.bundle.icon, ["icons/icon.icns", "icons/macos.png"]);
+assert.ok(slots.get("ic09").equals(fs.readFileSync(path.join(root, "src-tauri/icons/macos.png"))),
+  "The macOS interface and Tauri must use the 512px image from the Dock icon");
 const macosEngineConfig = JSON.parse(fs.readFileSync(path.join(root, "tools", "engine-packages.macos.config.json"), "utf8"));
 const enginesManifest = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "engines-manifest.json"), "utf8"));
 const tauriSchema = fs.readFileSync(path.join(root, "node_modules", "@tauri-apps", "cli", "config.schema.json"), "utf8");

@@ -1,0 +1,44 @@
+{
+  "windows-x64": {
+    "onnxruntime": {
+      "version": "1.26.0",
+      "url": "https://files.pythonhosted.org/packages/44/fc/026d0a7162b9c2153dac292baea9e027c42304dc1d9dc6f8ff5b4cfbaedd/onnxruntime-1.26.0-cp312-cp312-win_amd64.whl",
+      "sha256": "a26374dc7fbcaae593601086b242120e13f2310558df0991da6dd8b8fac00414",
+      "bytes": 13026427
+    },
+    "tesserocr": {
+      "version": "2.13.0",
+      "url": "https://files.pythonhosted.org/packages/29/85/a830f1af6c24f8bf11d6ef6c650a8b4bd4536af2a93f1f082489189dd1b7/tesserocr-2.13.0-cp312-cp312-win_amd64.whl",
+      "sha256": "2659f0ebd5b203e976a738140e1f9ccb25bb22cb672aa6a6efb809ae348551fd",
+      "bytes": 23168383
+    }
+  },
+  "linux-x64": {
+    "onnxruntime": {
+      "version": "1.26.0",
+      "url": "https://files.pythonhosted.org/packages/b6/3f/8de630f595daf6ce884d4dd95afd2a60e70ec6572e52bfee3aa2229befab/onnxruntime-1.26.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "11a8df4dcfe9ad5ff0bd71a7571dbed019fabc7594676c89fe8b86ea029c246f",
+      "bytes": 18176043
+    },
+    "tesserocr": {
+      "version": "2.13.0",
+      "url": "https://files.pythonhosted.org/packages/94/d3/fa8b03b1d6dcefe164924f149e1e1260479c2b374123506e615b7ca9cfcf/tesserocr-2.13.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "f56150f5a9eded87a942a13eea358a4339690e968959c40e67b5c40c5a487323",
+      "bytes": 5640673
+    }
+  },
+  "macos-aarch64": {
+    "onnxruntime": {
+      "version": "1.26.0",
+      "url": "https://files.pythonhosted.org/packages/d4/81/29a9eb470994a75eb7b3ccf32be314d7c66675a00ac7b50294816cc2db27/onnxruntime-1.26.0-cp311-cp311-macosx_14_0_arm64.whl",
+      "sha256": "ee1109ef4ef27cad90e823399e61e03b3c6c7bfe0fb820b4baf3678c15be8b3c",
+      "bytes": 18005108
+    },
+    "tesserocr": {
+      "version": "2.13.0",
+      "url": "https://files.pythonhosted.org/packages/b7/cf/c616fcf0f6fe55204f1c84c2965b06f5d1bb0a948066495dfa0186b9eaf5/tesserocr-2.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+      "sha256": "5797688461510cf3546ffa08cfc61eebf8370f6b9b1c2b2aa8d57f58a0a1bf55",
+      "bytes": 3634504
+    }
+  }
+}

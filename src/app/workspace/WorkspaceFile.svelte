@@ -134,7 +134,7 @@
           ><Icon size={direct ? 38 : 24} strokeWidth={1.5} /></span
         >{/if}
       <div>
-        <strong title={file.name}>{file.name}</strong><small
+        <strong dir="auto" title={file.name}>{file.name}</strong><small
           ><b>{file.extension.replace(/^\./, "").toUpperCase()}</b> · {formatBytes(
             file.size,
             language,

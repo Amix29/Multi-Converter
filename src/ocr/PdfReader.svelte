@@ -209,7 +209,7 @@
       {#each result.pages as item}
         <div class="pdf-page-slot" data-page={item.pageNumber}>
           {#if mode === "text"}<article class="reader-text">
-              <pre>{item.text}</pre>
+              <pre dir="auto">{item.text}</pre>
               {#if !item.text}<p>{t(language, "ocr.empty")}</p>{/if}
             </article>
           {:else if viewport}<DocumentPage

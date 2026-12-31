@@ -53,13 +53,17 @@ export function createTauriApi(): MultiConverterApi {
   async function startCheck(installVisualCpp: boolean): Promise<Report> {
     reader = invoke<Report>("repair_resources", { installVisualCpp, scope: "reader" });
     // Set both barriers synchronously. A drop can arrive before the first IPC returns.
-    media = reader.then(first => first.selectiveRepair
-      ? invoke<Report>("repair_resources", { scope: "media" })
-      : first);
-    const [first, second] = await Promise.all([reader, media]);
+    media = invoke<Report>("repair_resources", { scope: "media" });
+    const documents = invoke<Report>("repair_resources", { scope: "documents" });
+    // Network recovery of OCR must not hold an independent media import.
+    // Wait for every repair to settle before clearing the shared barriers.
+    const settled = await Promise.allSettled([reader, media, documents]);
+    const reports = settled.map(result => {
+      if (result.status === "rejected") throw result.reason;
+      return result.value;
+    });
+    const first = reports[0];
     if (!first.selectiveRepair) return first;
-    const documents = await invoke<Report>("repair_resources", { scope: "documents" });
-    const reports = [first, second, documents];
     return {
       ...first,
       damagedResources: reports.flatMap(report => report.damagedResources ?? []).sort(),

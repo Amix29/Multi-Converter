@@ -62,7 +62,7 @@
 
 .floating-corner {
   position: fixed;
-  right: 24px;
+  inset-inline-end: 24px;
   bottom: 22px;
   z-index: 29;
   display: flex;
@@ -220,7 +220,7 @@
   display: grid;
   gap: 6px;
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 
 .release-note-content li input[type="checkbox"] {
@@ -234,7 +234,7 @@
 .release-note-content blockquote {
   margin: 0;
   padding: 10px 12px;
-  border-left: 3px solid var(--vlm-accent);
+  border-inline-start: 3px solid var(--vlm-accent);
   border-radius: 0 var(--vlm-radius-sm) var(--vlm-radius-sm) 0;
   background: var(--vlm-surface-raised);
 }

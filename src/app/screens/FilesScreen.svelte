@@ -2,7 +2,7 @@
   import { Button } from "../../components/ui/button/index.js";
   import { type Snippet } from "svelte";
   import { styleString } from "../../lib/styleString";
-  import brandLogoUrl from "../../assets/multi-converter-icon-brand-orange.svg";
+  import BrandLogo from "../components/BrandLogo.svelte";
   import { t, type LanguageCode } from "../../i18n";
   import {
     fileSummary,
@@ -86,7 +86,7 @@
       ondrop={props.onDrop}
     >
       <div class="sketch-orbit" aria-hidden="true">
-        <img src={brandLogoUrl} alt="" />
+        <BrandLogo />
       </div>
       <div>
         <strong

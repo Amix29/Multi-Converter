@@ -1,24 +1,29 @@
 import {
-  dictionaries,
   defaultLanguage,
-  languageOptions,
+  isLanguage,
+  languageDirection,
   type LanguageCode,
 } from "./index";
+
+function applyLanguage(language: LanguageCode) {
+  document.documentElement.lang = language;
+  document.documentElement.dir = languageDirection(language);
+}
+
 export function createI18n() {
   let initial: LanguageCode = defaultLanguage;
   try {
     const saved = localStorage.getItem("multi-converter-language");
-    if (languageOptions.includes(saved as LanguageCode))
-      initial = saved as LanguageCode;
+    if (isLanguage(saved)) initial = saved;
   } catch {
     /* Optional storage. */
   }
   let language = $state(initial);
-  document.documentElement.lang = initial;
+  applyLanguage(initial);
   function setLanguage(value: LanguageCode) {
-    if (!dictionaries[value]) return;
+    if (!isLanguage(value)) return;
     language = value;
-    document.documentElement.lang = value;
+    applyLanguage(value);
     try {
       localStorage.setItem("multi-converter-language", value);
     } catch {

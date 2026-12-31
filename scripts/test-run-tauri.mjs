@@ -33,14 +33,16 @@ try {
     assert.equal(resources["bundled-engine-profiles/windows-x64/native-system/ocr/"], null);
     assert.equal(resources["bundled-engine-profiles/windows-x64/v3/ocr/"], undefined);
     assert.equal(resources["bundled-engine-profiles/windows-x64/v3/libreoffice/"], null);
-    assert.deepEqual(Object.values(resources).filter(Boolean).sort(), ["engines/libreoffice/compatible/", "ocr/native-v1/"]);
-    for (const key of Object.keys(resources).filter(key => resources[key])) {
+    assert.deepEqual(Object.values(resources).filter(Boolean).sort(), ["engines/libreoffice/compatible/", "ocr/ensemble/"]);
+    for (const key of Object.keys(resources).filter(key => resources[key] && !key.endsWith("/ensemble/"))) {
       assert.match(key, /^\.mc-[pn]-\d+[/\\]/, "NSIS resource keys must start at a short junction inside src-tauri");
     }
   } else {
     assert.equal(invocation.args[0], "build");
-    assert.deepEqual(invocation.config, { bundle: { createUpdaterArtifacts: false } });
+    assert.equal(invocation.config.bundle.createUpdaterArtifacts, false);
+    assert.deepEqual(Object.values(invocation.config.bundle.resources).filter(Boolean), ["ocr/ensemble/"]);
   }
+  assert.match(invocation.ocrRelease, /^[a-f0-9]{64}$/, "every release build must select the committed OCR release");
   const preserved = fs.readdirSync(path.dirname(unsignedBundleRoot)).find(name => name.startsWith("bundle-preserved-"));
   assert.ok(preserved, "Previous installer must be preserved by move");
   assert.equal(fs.readFileSync(path.join(path.dirname(unsignedBundleRoot), preserved, "nsis/old-installer.exe"), "utf8"), "stale\n");
@@ -93,7 +95,7 @@ try {
   assert.ok(!fs.existsSync(macosBundleRoot), "macOS builds must also clean stale bundle artifacts before invoking Tauri");
 
   invocation = readInvocation(fakeLog);
-  assert.deepEqual(invocation.args, [
+  assert.deepEqual(invocation.args.slice(0, -1), [
     "build",
     "--target",
     "aarch64-apple-darwin",
@@ -101,12 +103,52 @@ try {
     "dmg",
     "--config",
     "src-tauri/tauri.macos.conf.json",
+    "--config",
   ]);
-  assert.equal(
-    invocation.args.filter((arg) => arg === "--config").length,
-    1,
-    "builds with an explicit config must not receive a second unsigned-build config",
-  );
+  assert.deepEqual(invocation.configs.at(-1).bundle.resources, {
+    "ocr-resources/": null,
+    "bundled-engine-profiles/macos-aarch64/ensemble/": "ocr/ensemble/",
+  }, "the OCR release must be merged after the platform configuration");
+
+  // Debug builds keep the development reader, even with an exported pin.
+  result = runTauri(["build", "--debug"], fakeBin, fakeLog, unsignedTargetDir, { MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE: "a".repeat(64) });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  invocation = readInvocation(fakeLog);
+  assert.equal(invocation.ocrRelease, null);
+  assert.deepEqual(invocation.config, { bundle: { createUpdaterArtifacts: false } });
+
+  // The pinned OCR build accepts the platform and CI configurations only, and
+  // its resource map is always the last one merged.
+  const pinned = { MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE: "a".repeat(64) };
+  const pinnedTarget = path.join(fixtureRoot, "pinned-target");
+  const prebuild = path.join(fixtureRoot, "prebuild.json");
+  fs.writeFileSync(prebuild, JSON.stringify({ build: { beforeBuildCommand: "npm run build:frontend" } }));
+  const platformConfig = { darwin: "src-tauri/tauri.macos.conf.json", linux: "src-tauri/tauri.linux.conf.json" }[process.platform];
+  const allowed = [...(platformConfig ? ["--config", platformConfig] : []), "--config", prebuild];
+  result = runTauri(["build", "--ci", ...allowed], fakeBin, fakeLog, pinnedTarget, pinned);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  invocation = readInvocation(fakeLog);
+  assert.deepEqual(invocation.args.slice(0, 2 + allowed.length), ["build", "--ci", ...allowed]);
+  const merged = invocation.configs.at(-1).bundle;
+  assert.equal(merged.createUpdaterArtifacts, false);
+  assert.deepEqual(Object.values(merged.resources).filter(Boolean), ["ocr/ensemble/"]);
+  assert.ok(Object.values(merged.resources).includes(null), "the previous OCR resources must be removed");
+  const resourceOverride = path.join(fixtureRoot, "override.json");
+  for (const config of [{ bundle: { resources: {} } }, { build: { beforeBuildCommand: "", features: [] } }]) {
+    fs.writeFileSync(resourceOverride, JSON.stringify(config));
+    for (const args of [["build", "--config", resourceOverride], ["build", `--config=${resourceOverride}`],
+      ["build", ...allowed, "-c", resourceOverride]]) {
+      refusePinned(args);
+    }
+  }
+  for (const args of [["bundle", "--bundles", "nsis"], ["build", "--config", path.join(fixtureRoot, "missing.json")]]) refusePinned(args);
+
+  function refusePinned(args) {
+    const refused = runTauri(args, fakeBin, fakeLog, pinnedTarget, pinned);
+    assert.notEqual(refused.status, 0, args.join(" "));
+    assert.match(refused.stderr, /validated resource map/);
+    assert.ok(!fs.existsSync(fakeLog), "a refused OCR release must not invoke Tauri");
+  }
 } finally {
   fs.rmSync(fixtureRoot, { recursive: true, force: true });
 }
@@ -123,6 +165,7 @@ function runTauri(args, fakeBin, fakeLog, targetDir, extraEnv = {}) {
       PATH: `${fakeBin}${path.delimiter}${process.env.PATH ?? ""}`,
       CARGO_TARGET_DIR: targetDir,
       FAKE_TAURI_LOG: fakeLog,
+      MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE: undefined,
       TAURI_SIGNING_PRIVATE_KEY: "",
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "",
       ...extraEnv,
@@ -146,16 +189,17 @@ function writeFakeTauri(fakeBin, fakeLog) {
     [
       'import fs from "node:fs";',
       'const args = process.argv.slice(2);',
-      'const index = args.indexOf("--config");',
-      'const config = index >= 0 ? JSON.parse(fs.readFileSync(args[index + 1], "utf8")) : null;',
+      'const configs = args.flatMap((arg, i) => arg === "--config" ? [JSON.parse(fs.readFileSync(args[i + 1], "utf8"))] : []);',
+      'const config = configs[0] ?? null;',
       'const historyPath = process.env.FAKE_TAURI_LOG + ".history";',
       'const history = fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, "utf8")) : [];',
       'history.push({ args, config });',
       'fs.writeFileSync(historyPath, JSON.stringify(history));',
       'if (process.env.FAKE_TAURI_FAIL_BUILD === "1" && args[0] === "build") process.exit(17);',
       "fs.writeFileSync(process.env.FAKE_TAURI_LOG, JSON.stringify({",
-      "  args, config,",
+      "  args, config, configs,",
       "  cargoTargetDir: process.env.CARGO_TARGET_DIR,",
+      "  ocrRelease: process.env.MULTI_CONVERTER_OCR_ENSEMBLE_RELEASE ?? null,",
       "}, null, 2));",
     ].join("\n"),
   );

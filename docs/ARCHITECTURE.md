@@ -237,7 +237,7 @@ progress and cancellation. Runtime extraction and manifest/model verification
 emit determinate preparation progress; worker startup and recognition remain
 indeterminate because the official engine exposes no reliable fractional
 value. A persistent JSON-lines sidecar loads the locked local
-`PP-OCRv6_medium` pipeline on demand; only one OCR job can be active.
+multilingual pipeline on demand; only one OCR job can be active.
 
 The cancellation flag is shared across archive extraction, manifest traversal,
 hashing, PDF preparation and worker supervision. UI attempts are sequenced so

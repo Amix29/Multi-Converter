@@ -43,9 +43,10 @@ const commands = [
   ["npm", ["run", "clippy:pdfium-wrapper"]],
   ["npm", ["run", "test:ocr:runtime"]],
   ["npm", ["run", "test:ocr:corpus"]],
+  ["npm", ["run", "test:ocr:typography"]],
   ["npm", ["run", "build"]],
   ...(process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_JOB === "quality-gate"
-    ? [["python", ["scripts/stage-windows-repair-profile.py"]], ["npm", ["run", "prepare:windows-native-ocr", "--", "--check"]]]
+    ? [["node", ["scripts/prepare-windows-resources.mjs", "--check"]]]
     : []),
   ["npm", ["run", "tauri:build"]],
 ];

@@ -116,7 +116,7 @@ jobs:
         run: |
           version="${{ steps.version.outputs.version }}"
           tag="${{ steps.version.outputs.tag }}"
-          macos_dmg_name="Multi-Converter_${version}_macos-aarch64.dmg"
+          macos_dmg_name="Multi-Converter_macos-aarch64.dmg"
           macos_updater_name="Multi-Converter_${version}_macos-aarch64.app.tar.gz"
           macos_updater_sig_name="${macos_updater_name}.sig"
           macos_dmg_dir="$RUNNER_TEMP/mc-release-macos-dmg"
@@ -131,6 +131,11 @@ jobs:
           echo "MACOS_DMG_PATH=$macos_dmg_dir/$macos_dmg_name" >> "$GITHUB_ENV"
           echo "MACOS_UPDATER_PATH=$macos_dmg_dir/$macos_updater_name" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.10"
+      - name: Install pinned Finder layout tools
+        run: 'python3 -m pip install --only-binary=:all: --require-hashes -r scripts/macos-dmg-requirements.txt'
       - name: Verify macOS DMG on macOS
         shell: bash
         run: npm run verify:macos-dmg -- --version "${{ steps.version.outputs.version }}" --dmg "$MACOS_DMG_PATH"
@@ -180,8 +185,8 @@ jobs:
         run: |
           version="${{ steps.version.outputs.version }}"
           tag="${{ steps.version.outputs.tag }}"
-          linux_appimage_name="Multi-Converter_${version}_linux-x64.AppImage"
-          linux_appimage_sig_name="${linux_appimage_name}.sig"
+          linux_appimage_name="Multi-Converter_linux-x64.AppImage"
+          linux_appimage_sig_name="Multi-Converter_${version}_linux-x64.AppImage.sig"
           linux_dir="$RUNNER_TEMP/mc-release-linux-appimage"
           rm -rf "$linux_dir"
           mkdir -p "$linux_dir"
@@ -303,6 +308,10 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value $delimiter
 
       - run: npm run prepare:bundled-engines
+      - name: Prepare the OCR release and its test reader
+        run: npm run prepare:ocr:release -- --tests
+      - run: npm run test:ocr:ensemble
+      - run: npm run test:ocr:ensemble:repair
       - run: npm run check
       - run: npm run fmt:rust:check
       - run: npm run clippy:rust
@@ -332,7 +341,7 @@ jobs:
           $platform = "windows"
 
           if ($includeMacos) {
-            $macosDmgName = "Multi-Converter_${version}_macos-aarch64.dmg"
+            $macosDmgName = "Multi-Converter_macos-aarch64.dmg"
             $macosUpdaterName = "Multi-Converter_${version}_macos-aarch64.app.tar.gz"
             $macosUpdaterSigName = "$macosUpdaterName.sig"
             $macosDmgDir = Join-Path $env:RUNNER_TEMP "mc-release-macos-dmg"
@@ -376,8 +385,8 @@ jobs:
           }
 
           if ($includeLinux) {
-            $linuxAppImageName = "Multi-Converter_${version}_linux-x64.AppImage"
-            $linuxAppImageSigName = "$linuxAppImageName.sig"
+            $linuxAppImageName = "Multi-Converter_linux-x64.AppImage"
+            $linuxAppImageSigName = "Multi-Converter_${version}_linux-x64.AppImage.sig"
             $linuxDir = Join-Path $env:RUNNER_TEMP "mc-release-linux-appimage"
             Remove-Item -LiteralPath $linuxDir -Recurse -Force -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Path $linuxDir | Out-Null
@@ -448,31 +457,11 @@ jobs:
           $tag = "${{ steps.version.outputs.tag }}"
           $assetDir = "${{ steps.assets.outputs.dir }}"
           $platform = "${{ steps.assets.outputs.platform }}"
-          $installerName = "Multi-Converter_${version}_x64-setup.exe"
-          $expectedAssets = @(
-            "latest.json",
-            $installerName,
-            "$installerName.sig",
-            "$installerName.sha256",
-            "Multi-Converter_windows-x64_setup.exe"
-          )
-          if ($platform -eq "all") {
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig"
-          }
-          if ($platform -eq "windows-linux" -or $platform -eq "desktop") {
-            $expectedAssets += "Multi-Converter_${version}_linux-x64.AppImage"
-            $expectedAssets += "Multi-Converter_${version}_linux-x64.AppImage.sig"
-            $expectedAssets += "Multi-Converter_${version}_linux-x64.AppImage.sha256"
-            $expectedAssets += "Multi-Converter_linux-x64.AppImage"
-          }
-          if ($platform -eq "desktop") {
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig"
+          $expectedAssets = @(node scripts/lib/release-names.mjs $version $platform)
+          if ($LASTEXITCODE -ne 0 -or !$expectedAssets.Count) { throw "Invalid publication manifest." }
+          $staged = @(Get-ChildItem -LiteralPath $assetDir -File | Select-Object -ExpandProperty Name)
+          if (Compare-Object -CaseSensitive -ReferenceObject $expectedAssets -DifferenceObject $staged) {
+            throw "Release folder differs from the publication manifest."
           }
 
           gh release edit $tag --repo $env:GITHUB_REPOSITORY --title "Multi-Converter $tag" --latest
@@ -486,6 +475,7 @@ jobs:
 
           foreach ($asset in $expectedAssets) {
             gh release upload $tag (Join-Path $assetDir $asset) --repo $env:GITHUB_REPOSITORY --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Verify published release asset list
@@ -496,33 +486,9 @@ jobs:
           $version = "${{ steps.version.outputs.version }}"
           $tag = "${{ steps.version.outputs.tag }}"
           $platform = "${{ steps.assets.outputs.platform }}"
-          $expectedAssets = @(
-            "latest.json",
-            "Multi-Converter_${version}_x64-setup.exe",
-            "Multi-Converter_${version}_x64-setup.exe.sig",
-            "Multi-Converter_${version}_x64-setup.exe.sha256",
-            "Multi-Converter_windows-x64_setup.exe"
-          )
-          if ($platform -eq "all") {
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig"
-          }
-          if ($platform -eq "windows-linux" -or $platform -eq "desktop") {
-            $expectedAssets += "Multi-Converter_${version}_linux-x64.AppImage"
-            $expectedAssets += "Multi-Converter_${version}_linux-x64.AppImage.sig"
-            $expectedAssets += "Multi-Converter_${version}_linux-x64.AppImage.sha256"
-            $expectedAssets += "Multi-Converter_linux-x64.AppImage"
-          }
-          if ($platform -eq "desktop") {
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_macos-aarch64.dmg"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz"
-            $expectedAssets += "Multi-Converter_${version}_macos-aarch64.app.tar.gz.sig"
-          }
-          $expectedAssets = $expectedAssets | Sort-Object
+          $expectedAssets = @(node scripts/lib/release-names.mjs $version $platform)
+          if ($LASTEXITCODE -ne 0 -or !$expectedAssets.Count) { throw "Invalid publication manifest." }
           $actualAssets = @(gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets --jq ".assets[].name" | Sort-Object)
-          if (Compare-Object -ReferenceObject $expectedAssets -DifferenceObject $actualAssets) {
+          if (Compare-Object -CaseSensitive -ReferenceObject $expectedAssets -DifferenceObject $actualAssets) {
             throw "Published release assets do not exactly match the required asset list."
           }

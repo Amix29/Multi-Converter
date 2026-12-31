@@ -8,9 +8,7 @@
     "createUpdaterArtifacts": true,
     "icon": [
       "icons/icon.icns",
-      "icons/icon.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png"
+      "icons/macos.png"
     ],
     "externalBin": [
       "binaries/ffmpeg",
@@ -25,15 +23,15 @@
       "signingIdentity": "-",
       "dmg": {
         "appPosition": {
-          "x": 180,
-          "y": 170
+          "x": 185,
+          "y": 193
         },
         "applicationFolderPosition": {
-          "x": 480,
-          "y": 170
+          "x": 595,
+          "y": 193
         },
         "windowSize": {
-          "width": 660,
+          "width": 780,
           "height": 400
         }
       }
