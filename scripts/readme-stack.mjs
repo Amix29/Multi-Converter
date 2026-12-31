@@ -73,13 +73,11 @@ export function updateStack(source, read = local) {
   assert.equal(versions.size, 0, "Missing rows: " + [...versions.keys()].join(", "));
   const edition = cargo.match(/^edition = "(\d+)"/m)?.[1];
   const minimum = cargo.match(/^rust-version = "([\d.]+)"/m)?.[1];
-  const model = json("src-tauri/ocr-runtime-lock.json").model;
-  assert(edition && minimum && typeof model === "string" && /^[\w.-]+$/.test(model));
+  assert(edition && minimum, "Missing Rust edition or minimum version");
   const rust = /\d+ edition · Rust \x60[\d.]+\+\x60/;
-  const ocr = /\[[\w.-]+\](?=\(src-tauri\/ocr-runtime-lock\.json\))/;
-  assert(rust.test(rows) && ocr.test(rows), "Missing Rust or OCR reference");
-  return source.slice(0,a) + rows.replace(rust, edition + " edition · Rust \x60" + minimum + "+\x60")
-    .replace(ocr, "[" + model + "]") + source.slice(b);
+  const ocr = "(tools/ocr-runtime/native-ensemble/README.md)";
+  assert(rust.test(rows) && rows.includes(ocr), "Missing Rust or OCR reference");
+  return source.slice(0,a) + rows.replace(rust, edition + " edition · Rust \x60" + minimum + "+\x60") + source.slice(b);
 }
 
 export function sync(path, check, read = local) {

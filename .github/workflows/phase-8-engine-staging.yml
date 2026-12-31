@@ -69,7 +69,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          asset=Multi-Converter_1.0.6_linux-x64.AppImage
+          asset=Multi-Converter_linux-x64.AppImage
           gh release download v1.0.6 --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$RUNNER_TEMP"
           (cd "$RUNNER_TEMP" && echo "aa743940ed29e7426877f82b54e951681697906a5c1750dca8aee5b973093fce  $asset" | sha256sum -c - && chmod +x "$asset" && "./$asset" --appimage-extract > /dev/null)
           appdir="$RUNNER_TEMP/squashfs-root"

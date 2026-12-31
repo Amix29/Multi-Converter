@@ -21,7 +21,7 @@ const installed = path.join(base, mac ? "Multi-Converter.app" : "Multi-Converter
 const prefix = path.join(stage, "Multi-Converter_" + version);
 const packageFile = prefix + (mac ? "_macos-aarch64.dmg" : "_linux-x64.AppImage");
 const payload = mac ? prefix + "_macos-aarch64.app.tar.gz" : packageFile;
-const previous = path.join(temp, mac ? "Multi-Converter_1.0.6_macos-universal.dmg" : "Multi-Converter_1.0.6_linux-x64.AppImage");
+const previous = path.join(temp, mac ? "Multi-Converter_1.0.6_macos-universal.dmg" : "Multi-Converter_linux-x64.AppImage");
 const corpus = JSON.parse(readFileSync("tests/fixtures/ocr/corpus-manifest.json"));
 const lines = corpus.cases.filter(c => c.input.endsWith("/clean-fr.png"));
 assert(lines.length >= 3);
