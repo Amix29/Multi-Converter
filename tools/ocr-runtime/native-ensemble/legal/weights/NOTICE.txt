@@ -28,12 +28,16 @@ PG-OCR / Pretty Good OCR
 Copyright 2026 loay (PG-OCR / Pretty Good OCR)
 https://huggingface.co/loay/pg-ocr-multilingual-v1
 The published INT8 model and vocabulary are renamed as pg.onnx and
-pg.json. PG-OCR-LICENSE.txt reproduces the upstream license in full.
+pg.json. Multi-Converter modified the model: floating-point products
+using the same INT8 weights replace its integer matrix products. The
+vocabulary is unmodified. PG-OCR-LICENSE.txt reproduces the upstream license in full.
 
 Waraqa
 Copyright 2026 iEasyBooks / Waraqa Contributors
 https://huggingface.co/ieasybooks-org/waraqa
-The published INT8 Arabic model is renamed as waraqa.onnx. See
+The published INT8 Arabic model is renamed as waraqa.onnx.
+Multi-Converter modified it: floating-point products using the same
+INT8 weights replace its integer matrix products. See
 APACHE-2.0.txt and the original WARAQA-NOTICE.txt including Ketab
 attribution. Other models listed there are upstream credits.
 

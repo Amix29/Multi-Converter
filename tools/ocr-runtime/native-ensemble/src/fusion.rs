@@ -8,6 +8,7 @@ use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 use unicode_script::{Script, UnicodeScript};
 
 mod accents;
+mod bengali;
 mod cjk_marks;
 mod currency;
 mod east;
@@ -105,6 +106,8 @@ pub fn fuse(lines: &[Line], rows: &[Row]) -> Vec<Reading> {
         if let Some(line) = lines.get(i) {
             if local == Gujarati {
                 gujarati::revise(&line.crop, &mut r.text);
+            } else if local == Bengali {
+                bengali::revise(&line.crop, &mut r.text);
             } else if local == Arabic {
                 rtl::resolve_dot(&line.crop, &mut r, row);
                 if let Some(g) = rtl::spacing(&line.crop, &r, row) {

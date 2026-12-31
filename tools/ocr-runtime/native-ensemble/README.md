@@ -47,6 +47,13 @@ to absolute paths.
 cargo test --locked --release --manifest-path tools/ocr-runtime/native-ensemble/Cargo.toml -- --include-ignored
 ```
 
+For a published worker, set `RUSTFLAGS` with `--remap-path-prefix` for the
+Cargo home and the checkout, so that the binary contains no build path.
+[build.rs](build.rs) gives the Linux worker an `$ORIGIN` run path. Without it,
+AppImage packaging rewrites the file and the installed copy no longer matches
+its checksum. Pass a new Linux worker through `linuxdeploy` and compare it
+with the original before publishing it.
+
 ## Measure the real worker
 
 Point `MULTI_CONVERTER_OCR_CORPUS_EXECUTABLE` at the local
@@ -111,8 +118,10 @@ The detector first checks whether simple high-contrast ink bands can propose
 text rows. Only selected, high-confidence reads can take this shortcut.
 Ambiguous pages return to the neural detector. The router uses all lines on
 the page even when encoding them in batches. Specialist recognizers load
-only for the scripts and uncertainties that require them. INT8 readers
-process one line at a time to keep their activation ranges independent.
+only for the scripts and uncertainties that require them. PG-OCR and Waraqa
+keep INT8 weights but compute with float activations, because rounded
+activations gave different readings on different processors. They
+process one line at a time.
 Small punctuation, clipped vowel signs and suspected orientation errors
 can require extra reads.
 

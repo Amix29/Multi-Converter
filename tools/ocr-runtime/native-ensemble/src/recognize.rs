@@ -55,8 +55,8 @@ impl Kind {
     }
 
     fn capacity(self, stride: usize, classes: usize) -> usize {
-        // Quantized CPU kernels may derive their activation range from the
-        // full input tensor. Keep the two INT8 readers independent per line.
+        // These two readers compute each line alone, so that a reading never
+        // depends on its neighbours.
         let steps = match self {
             Self::Pg | Self::Waraqa => return 1,
             Self::Paddle => stride.div_ceil(8),

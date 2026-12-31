@@ -11,13 +11,13 @@ const root = path.resolve(import.meta.dirname, "..");
 const engine = path.join(root, "tools/ocr-runtime/native-ensemble");
 const legal = path.join(engine, "legal/weights");
 const locks = {
-  "manifest.json": "69b397747c11ba8a4d38de68664e335b14912c01de4c5c53fdcafdba7068dbbe",
+  "manifest.json": "b5b5e9c4130626ee6a07afeb77e5758eb13c0a440b0e2b29437f8dcb348868d9",
   "fonts.lock.json": "2f1a90af4f79a3ef1fd7baad6410d943efa9b515373d2495ce6a421d366a9464",
-  "NOTICE.txt": "2800952eaee200000619dc6dbe177866fc7218680797f8b782df438e9bd1a4d0",
+  "NOTICE.txt": "b5f2450c088f4a237508763a417ab6b992bc8623dfcbf37cd9e77b816b90192d",
 };
 const sourceRecipes = {
   "train_marks.py": "9202b309fd95a02900612fef0eb1be55716fac5b94dbab6930146de7abe93dc5",
-  "rebuild.py": "f619c04787cac6343708cd1eb237cb3fbe7859c3eebe0eca39ca54dd8b5124d9",
+  "rebuild.py": "8d4df3292565811b72b6741332540b81660cb9bf7e1cebbb5e8ee25d8b2afebe",
 };
 const terms = {
   "Apache-2.0": "APACHE-2.0.txt",
@@ -76,10 +76,10 @@ function checkInventory(manifest, runtime, fonts) {
     assert.match(origin.base, sourceUrl, "Unpinned origin " + file);
     assert.match(origin.evidence.sha256, digest);
     assert.match(pin.path, /^(?:[\w-]+\/)*[\w.-]+$/);
-    if (pin.preparation === "fp16-storage") {
+    if (pin.preparation === "fp16-storage" || pin.preparation === "float-products") {
       checkPin(pin.original);
       assert.notEqual(pin.original.sha256, pin.sha256);
-      assert.equal(pin.modifiedNotice, origin.license === "Apache-2.0", "Modified file notice " + file);
+      assert.equal(pin.modifiedNotice, origin.license !== "MIT", "Modified file notice " + file);
     } else {
       assert.equal(pin.preparation, "verbatim", "Unknown transformation " + file);
     }
@@ -116,7 +116,8 @@ function checkModelDir(dir, manifest) {
   for (const [file, pin] of Object.entries(manifest.resources)) {
     const data = checked(dir, file, pin.sha256, pin.bytes);
     if (pin.modifiedNotice) {
-      assert(data.includes("Multi-Converter modified this PaddleOCR model"), "Missing in-model notice " + file);
+      const author = { pg: "PG-OCR", waraqa: "Waraqa" }[pin.source] ?? "PaddleOCR";
+      assert(data.includes("Multi-Converter modified this " + author + " model"), "Missing in-model notice " + file);
     }
   }
 }
@@ -132,6 +133,7 @@ function negativeChecks(manifest, runtime, fonts) {
     [m => m.sources.waraqa.terms.pop(), /Missing Waraqa/],
     [m => delete m.notices["PLEIAS-MIT.txt"], /Missing notice/],
     [m => m.resources["small.onnx"].modifiedNotice = false, /Modified file notice/],
+    [m => m.resources["pg.onnx"].modifiedNotice = false, /Modified file notice/],
     [(m, f) => f.families[0].files.shift(), /Missing family license/],
   ];
   for (const [change, expected] of cases) {

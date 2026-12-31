@@ -338,11 +338,16 @@
       "modifiedNotice": true
     },
     "pg.onnx": {
-      "bytes": 53966218,
-      "sha256": "f2492cd9f8e5d1c7c7de9320d4379fe860150404fc993947cbee381b25a81450",
+      "bytes": 53925749,
+      "sha256": "390c19bda8be033a965078dd8e94c3c4adf8497ce9a81b9f5f46b8c46dd7c589",
       "source": "pg",
       "path": "model_int8.onnx",
-      "preparation": "verbatim"
+      "preparation": "float-products",
+      "original": {
+        "bytes": 53966218,
+        "sha256": "f2492cd9f8e5d1c7c7de9320d4379fe860150404fc993947cbee381b25a81450"
+      },
+      "modifiedNotice": true
     },
     "pg.json": {
       "bytes": 21029,
@@ -373,11 +378,16 @@
       "preparation": "verbatim"
     },
     "waraqa.onnx": {
-      "bytes": 14430201,
-      "sha256": "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6",
+      "bytes": 14416698,
+      "sha256": "0069272fbe90eba172c63883a9b48571ef0399055c5f1a7babffe78b8d14e3d9",
       "source": "waraqa",
       "path": "models/v1-int8.onnx",
-      "preparation": "verbatim"
+      "preparation": "float-products",
+      "original": {
+        "bytes": 14430201,
+        "sha256": "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6"
+      },
+      "modifiedNotice": true
     },
     "marks.onnx": {
       "bytes": 297961,

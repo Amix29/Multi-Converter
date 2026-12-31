@@ -18,6 +18,85 @@ NOTICE = (
     "See legal/weights/NOTICE.txt and manifest.json for provenance."
 )
 
+FLOAT_AUTHORS = {"pg": "PG-OCR", "waraqa": "Waraqa"}
+FLOAT_NOTICE = (
+    "Multi-Converter modified this {} model for distribution. "
+    "Integer matrix products are replaced by floating-point products "
+    "using the same INT8 weights. Original model under Apache-2.0. "
+    "See legal/weights/NOTICE.txt and manifest.json for provenance."
+)
+
+
+def float_products(raw, author):
+    """Keep the INT8 weights and stop rounding activations to 8 bits.
+
+    That rounding differs between processor families and could change a letter.
+    """
+    model = onnx.load_model_from_string(raw)
+    graph = model.graph
+    weights = {t.name: t for t in graph.initializer}
+    producer = {name: node for node in graph.node for name in node.output}
+    users = {}
+    for node in graph.node:
+        for name in node.input:
+            users.setdefault(name, []).append(node)
+
+    def only(items, kind):
+        (node,) = items
+        if node.op_type != kind:
+            raise ValueError("Unexpected quantization pattern: " + node.op_type)
+        return node
+
+    nodes, replaced = [], {}
+    for node in graph.node:
+        if node.op_type != "MatMulInteger":
+            continue
+        activation, weight, zero, weight_zero = node.input
+        quantize = only([producer[activation]], "DynamicQuantizeLinear")
+        cast = only(users[node.output[0]], "Cast")
+        product = only(users[cast.output[0]], "Mul")
+        (scale,) = [name for name in product.input if name != cast.output[0]]
+        scale = only([producer[scale]], "Mul")
+        (weight_scale,) = [x for x in scale.input if x != quantize.output[1]]
+        if (
+            quantize.output[2] != zero
+            or weight not in weights
+            or weight_scale not in weights
+            or onnx.numpy_helper.to_array(weights[weight_zero]).any()
+        ):
+            raise ValueError("Unexpected quantization inputs: " + node.name)
+        key = product.output[0]
+        replaced[key] = [
+            onnx.helper.make_node(
+                "Cast", [weight], [key + "_weight"], to=onnx.TensorProto.FLOAT
+            ),
+            onnx.helper.make_node(
+                "Mul", [key + "_weight", weight_scale], [key + "_scaled"]
+            ),
+            onnx.helper.make_node(
+                "MatMul", [quantize.input[0], key + "_scaled"], [key]
+            ),
+        ]
+    if not replaced:
+        raise ValueError("No integer matrix product")
+    for node in graph.node:
+        nodes.extend(replaced.get(node.output[0], [node]))
+    needed, kept = {output.name for output in graph.output}, []
+    for node in reversed(nodes):
+        if needed.intersection(node.output):
+            kept.append(node)
+            needed.update(node.input)
+    initializers = [t for t in graph.initializer if t.name in needed]
+    graph.ClearField("node")
+    graph.node.extend(reversed(kept))
+    graph.ClearField("initializer")
+    graph.initializer.extend(initializers)
+    if model.doc_string:
+        raise ValueError("Existing upstream model notice")
+    model.doc_string = FLOAT_NOTICE.format(author)
+    onnx.checker.check_model(model)
+    return model.SerializeToString()
+
 
 def prepare(raw, embed_notice):
     model = onnx.load_model_from_string(raw)
@@ -139,6 +218,8 @@ def main():
             )
             if operation == "fp16-storage":
                 data = prepare(data, pin["modifiedNotice"])
+            elif operation == "float-products":
+                data = float_products(data, FLOAT_AUTHORS[pin["source"]])
             elif operation != "verbatim":
                 raise ValueError(operation)
         verify(data, pin, name)

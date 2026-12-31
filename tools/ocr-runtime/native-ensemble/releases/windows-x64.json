@@ -3,17 +3,17 @@
  "target": "windows-x64",
  "files": {
   "mc-ocr-ensemble.exe": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
    "offset": 49,
-   "compressed": 1844005,
+   "compressed": 1847579,
    "method": 8,
-   "sha256": "76991e18fedf8b708ae3bfbec907d1457f2ef1980ae1dd516a0e265eee6bcc96",
-   "bytes": 4353024,
-   "compressedSha256": "d08d3701fc1af79b2bd147dece7b044db08f07af777ef8a18b64212c62553978"
+   "sha256": "c03b0d3c223cb4e64a9cec2299793a6c344fcdc8b432493df96730259cde9af2",
+   "bytes": 4357632,
+   "compressedSha256": "772e202c39580219285a87b903aa61f9361aef7a253526de0eb52d4f9fef52e6"
   },
   "models/small.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 1844101,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 1847675,
    "compressed": 9279038,
    "method": 8,
    "sha256": "faf8be1bd0ed9203e7febeb250dfc92353932bf0703e89070a834f5725f3bb4c",
@@ -21,8 +21,8 @@
    "compressedSha256": "01061fe70885032f2c666e206ff0b12f35dac1ab5a27af8f86337f3afe83b18d"
   },
   "models/latin.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 11123186,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 11126760,
    "compressed": 3685920,
    "method": 8,
    "sha256": "4182332f18f7a9350f3306196d126a920dc1fb6a58b63f17db5feb198d30959f",
@@ -30,8 +30,8 @@
    "compressedSha256": "8b565fbe9e27871b638804cb050511fbc452dc5c868f4c8abe7c412bb765307e"
   },
   "models/arabic.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 14809154,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 14812728,
    "compressed": 3542817,
    "method": 8,
    "sha256": "70cdc494a5186d02699b6bc21d46c1880df2a0f6f51ce8809ad113faac399d17",
@@ -39,8 +39,8 @@
    "compressedSha256": "99c5eb190eb0b81c0e1b32d8ec030431f7790f3aca0863d878337e5fd40eb2ad"
   },
   "models/devanagari.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 18352023,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 18355597,
    "compressed": 3648501,
    "method": 8,
    "sha256": "e917c9afa26156609edcd6ccea0628921f15af9b3ac3cf9571841b475c49cc00",
@@ -48,8 +48,8 @@
    "compressedSha256": "2d991628c339f343e1fc8c559e7ce679df994689c0f4eb2ae78c31dcec56bb06"
   },
   "models/korean.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 22000572,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 22004146,
    "compressed": 4313506,
    "method": 8,
    "sha256": "17d48df71a9f4a2ddf636fbe90b9fc3a67d8647d050475dc3d8dcac432e77293",
@@ -57,8 +57,8 @@
    "compressedSha256": "64801aabe0be2c3e378afa2481d5040a923f3dd195e812dc9185bba174d9be5f"
   },
   "models/th.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 26314122,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 26317696,
    "compressed": 3650891,
    "method": 8,
    "sha256": "1e2aaf94a5d066519cba9fdf7919bbe532889d1c892777ca645791e85b289a05",
@@ -66,8 +66,8 @@
    "compressedSha256": "cff5f486f1dcda86c112e71b2a8ef8b482a73d28f52bc13db5eac79ffe437ee5"
   },
   "models/base.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 29965059,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 29968633,
    "compressed": 5065877,
    "method": 8,
    "sha256": "8a560fe2aa4b077a9f5a27097c96ea92424c46807efb7dbdaaa8236fd98aeccf",
@@ -75,8 +75,8 @@
    "compressedSha256": "0ce869522925f41efde4f302bfc9fbb293ceadbacc7beaa866641cf2e628f510"
   },
   "models/world.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 35030983,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 35034557,
    "compressed": 2695957,
    "method": 8,
    "sha256": "7ebd167ce87b24b6e35f1b9af0fe14ca51d32065a1dea6c5454b5db4dc9259cd",
@@ -84,8 +84,8 @@
    "compressedSha256": "ff58731ff789504b97cc8edac029d71194b8839b2623b3978a361ad240d9d016"
   },
   "models/rtl.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 37726985,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 37730559,
    "compressed": 2341647,
    "method": 8,
    "sha256": "41ba2b75c33cdb0be6e241895de46df1d2f1a572cca004d9c23a53d3043a8ccc",
@@ -93,8 +93,8 @@
    "compressedSha256": "1e8482b71a9b727b08c3367090d332bdacbafca41ac4ce21f7523144806cd3af"
   },
   "models/arabic.yml": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40068679,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40072253,
    "compressed": 2142,
    "method": 8,
    "sha256": "21368419e6c016c31db55d316d59e11c128e1913e6e6fe10287084710043d3a6",
@@ -102,8 +102,8 @@
    "compressedSha256": "f5bba569f64564a87b1247c6a3c3e172895aba85120190334bd5dcf3f39a83ea"
   },
   "models/devanagari.yml": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40070872,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40074446,
    "compressed": 1752,
    "method": 8,
    "sha256": "9bd172dd26440c8ce94d1cde5d5baea6aefdc7cf3c5c8492e0beedef656d4e54",
@@ -111,8 +111,8 @@
    "compressedSha256": "66d2b6bb78cba93f4fff7e53d4a9286bd2af77fac7e2d270c58dc400cfac2a47"
   },
   "models/korean.yml": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40072671,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40076245,
    "compressed": 25206,
    "method": 8,
    "sha256": "f757fa1c40e99edcf27e9cce879b93eb2a51fa46f5ef39095689b8c37dd75998",
@@ -120,8 +120,8 @@
    "compressedSha256": "5314fbe27453fef0ca48117da9fd6d7956b06af0113b579936538cae332496bd"
   },
   "models/th.yml": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40097920,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40101494,
    "compressed": 1648,
    "method": 8,
    "sha256": "f6ba7fefc38ca1ff398ddafa75d67d16e0b3757c4e6c833adffee98a981766c9",
@@ -129,8 +129,8 @@
    "compressedSha256": "04b6c56159fa20166f90c59e42a61bdbb04c6fa22e973aa844450376935daeac"
   },
   "models/small.yml": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40099614,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40103188,
    "compressed": 46654,
    "method": 8,
    "sha256": "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1",
@@ -138,8 +138,8 @@
    "compressedSha256": "dec21f93a7b063465d01c149f5eb726af8930772f18f33a0f1caea376ea1b0db"
   },
   "models/latin.yml": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40146314,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40149888,
    "compressed": 2215,
    "method": 8,
    "sha256": "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84",
@@ -147,8 +147,8 @@
    "compressedSha256": "a9ff2977bc73bcc2510d17c14936ed751e973867d90eaccb7608cecbb7e1f99b"
   },
   "models/detector.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 40148579,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 40152153,
    "compressed": 14488761,
    "method": 8,
    "sha256": "3deefa69fb6673133a5e937472ab73ce0f9d3996e824fc3c0b5de3a81d9a76ea",
@@ -156,17 +156,17 @@
    "compressedSha256": "e723898b07b28a1a505f7db4c8beaade0d4847dac087e958dce69826383278a4"
   },
   "models/pg.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 54637384,
-   "compressed": 44540759,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 54640958,
+   "compressed": 44535000,
    "method": 8,
-   "sha256": "f2492cd9f8e5d1c7c7de9320d4379fe860150404fc993947cbee381b25a81450",
-   "bytes": 53966218,
-   "compressedSha256": "ec1124a649bc7d8d3a944230f71d7cf014286a01777b7c98d088daf2fa40183f"
+   "sha256": "390c19bda8be033a965078dd8e94c3c4adf8497ce9a81b9f5f46b8c46dd7c589",
+   "bytes": 53925749,
+   "compressedSha256": "501f51eccd38098bf5a16570ffdb2e52aac28d116b2932f9b69d809894833715"
   },
   "models/pg.json": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 99178187,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 99176002,
    "compressed": 5015,
    "method": 8,
    "sha256": "eb3da96199b2ae157c33cbef52c1d17d22bfd5617e5b3f32184f76debca2f593",
@@ -174,8 +174,8 @@
    "compressedSha256": "2f6ef296fa70234d83406ed6ed3c37c4a9409ab992e157aa36af1a3691e43c9e"
   },
   "models/families.json": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 99183252,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 99181067,
    "compressed": 54051,
    "method": 8,
    "sha256": "1b827be666595c2f5e573a30416eeaa1facf54aea063f7fc53ce829c3334fe18",
@@ -183,8 +183,8 @@
    "compressedSha256": "bc96dd4bca560a452d3568bbe9d5616f2bd05b01920f56c484c08fccb13af699"
   },
   "models/route-enc.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 99237354,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 99235169,
    "compressed": 730876,
    "method": 8,
    "sha256": "ec76a71c7b3ef27ced5155cfce0a948fc9b5d551d976d6e9014093f680d7f8b9",
@@ -192,8 +192,8 @@
    "compressedSha256": "56339e52a6b02322c29f5ee76821fe1b62020e8f3bd21e610797f61f54b1f8e8"
   },
   "models/route-page.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 99968282,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 99966097,
    "compressed": 998043,
    "method": 8,
    "sha256": "1ee4cccc9869b3e763e3a1166ac083baca4cf85a8fea132333a40ad2caf15300",
@@ -201,17 +201,17 @@
    "compressedSha256": "0061e18577e718cfb88a726eb075cfb9e4e3e4ee6876eeee7532b8a700c10642"
   },
   "models/waraqa.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 100966373,
-   "compressed": 9717625,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 100964188,
+   "compressed": 9715237,
    "method": 8,
-   "sha256": "37acb6288f5d557b0dbf16cbd864baa7aedd6cd10e630fbf8f4f2b5ce5b9f8a6",
-   "bytes": 14430201,
-   "compressedSha256": "fd34a7b3aaad595343aa94212cdf52b6fd9db4bc98241bc173f69a339403b7a9"
+   "sha256": "0069272fbe90eba172c63883a9b48571ef0399055c5f1a7babffe78b8d14e3d9",
+   "bytes": 14416698,
+   "compressedSha256": "b0070fab18c9c98652b74feb4cf7f73f9bcc09404a86545c6c2525256e6e9e5e"
   },
   "models/marks.onnx": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 110684045,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 110679472,
    "compressed": 276926,
    "method": 8,
    "sha256": "66a4796a0fb870a8f26ea23b0dc38171de3a04a8a462ac50a1910c2673c3e8a0",
@@ -219,8 +219,8 @@
    "compressedSha256": "cd765ddf1c3003e3b0c99ae9ab72af23b7db4e95ac5a0e0a5d288fc736a6d9c8"
   },
   "models/best-Gujarati.traineddata": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 110961033,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 110956460,
    "compressed": 4313452,
    "method": 8,
    "sha256": "82f06ffd7c0db4232e00af1b8c90b596c28b49a77453d9a54ce5b99a16b3e0a5",
@@ -228,8 +228,8 @@
    "compressedSha256": "7077b84a82bdebd6c0edf77beef06b5ac8addb5eea6cc116548e0861f13442a5"
   },
   "models/fast-Gujarati.traineddata": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 115274547,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 115269974,
    "compressed": 2320807,
    "method": 8,
    "sha256": "94643022c1dc06a6b1a96f7dbc3bcc77f455b38e6843cc115a4c9c460b0b32aa",
@@ -237,8 +237,8 @@
    "compressedSha256": "954a368895a73cd62f881c37394f36cebda4e122d9e5b8fdfa699653d3f70ce2"
   },
   "models/fast-guj.traineddata": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 117595411,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 117590838,
    "compressed": 739413,
    "method": 8,
    "sha256": "fa69658614b4946a9afae8853d67e0689838803dfa3d12c2e35ec53ee6f8df34",
@@ -246,8 +246,8 @@
    "compressedSha256": "353082cfeb76735a2c78741bda3177c7e652392c3cc59859faf08a588dd5ede8"
   },
   "models/fast-pan.traineddata": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 118334881,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 118330308,
    "compressed": 336119,
    "method": 8,
    "sha256": "1ec0907fc3534065ea9ae190c6bb7ec9e5c74fd9d2fa996aaec7407f11ad8131",
@@ -255,8 +255,8 @@
    "compressedSha256": "3d83dce1a11c5489cd954a5c7363a73bb3ceeb000c3d66cfbbced68c4daaae1b"
   },
   "models/pan.traineddata": {
-   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-3abf9462fe9391794002e5a3957820b9ac0b44994858aa40513a098d5b3cc34b/ensemble.zip",
-   "offset": 118671052,
+   "url": "https://github.com/Amix29/Multi-Converter/releases/download/repair-ocr-cf7003277e5b79b29f694edb5a25bbe54d2f592b111c67b7fb88415c1bae794a/ensemble.zip",
+   "offset": 118666479,
    "compressed": 11261351,
    "method": 8,
    "sha256": "6971b1f5c4094da3d73cd13bc79429de912a31919330324556a26e3b4802b905",
