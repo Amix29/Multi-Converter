@@ -115,7 +115,17 @@ try {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   invocation = readInvocation(fakeLog);
   assert.equal(invocation.ocrRelease, null);
-  assert.deepEqual(invocation.config, { bundle: { createUpdaterArtifacts: false } });
+  // A Windows checkout may lack the historical OCR folder: only its entry goes.
+  const historicalOcr = "bundled-engine-profiles/windows-x64/native-system/ocr/";
+  const withoutFolder = process.platform === "win32" && !fs.existsSync(path.join("src-tauri", historicalOcr))
+    ? [{ bundle: { resources: { [historicalOcr]: null } } }] : [];
+  assert.deepEqual(invocation.configs, [...withoutFolder, { bundle: { createUpdaterArtifacts: false } }]);
+
+  result = runTauri(["dev", "--", "--app-argument"], fakeBin, fakeLog, unsignedTargetDir);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  invocation = readInvocation(fakeLog);
+  assert.deepEqual(invocation.configs, withoutFolder);
+  assert.deepEqual(invocation.args.slice(-2), ["--", "--app-argument"], "app arguments must stay last");
 
   // The pinned OCR build accepts the platform and CI configurations only, and
   // its resource map is always the last one merged.
