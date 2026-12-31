@@ -134,7 +134,7 @@ assert.match(pythonAudit, /linux-x64/);
 
 assert.match(engines, /^name: Phase 8 Engine Staging$/m);
 for (const workflow of [native, engines]) {
-  assert.match(workflow, /asset=Multi-Converter_1\.0\.6_linux-x64\.AppImage/);
+  assert.match(workflow, /asset=Multi-Converter_linux-x64\.AppImage/);
   assert.match(workflow, /aa743940ed29e7426877f82b54e951681697906a5c1750dca8aee5b973093fce .*sha256sum -c - && .*--appimage-extract/);
 }
 assert.match(engines, /npm run package:linux-engines/);

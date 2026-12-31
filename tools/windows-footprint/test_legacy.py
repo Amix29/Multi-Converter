@@ -1,5 +1,6 @@
 """Windows integration check for the installer's exact-byte legacy cleanup."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -28,10 +29,15 @@ class LegacyCleanup(unittest.TestCase):
         rust = prefix / "licenses/rust"
         active = rust / "serde_json-1.0.157"
         retired = rust / "serde_json-1.0.154"
-        # Both published workers shipped byte-identical notices. Exercise the
-        # same bytes as the installer, without fetching or shipping old code.
-        staged = Path("src-tauri/bundled-engine-profiles/windows-x64/native-system/ocr")
-        source = staged / active.relative_to("ocr/native-v1")
+        # Every serde_json release ships these same notices. Read them from the
+        # locked crate, so a clean checkout needs no staged OCR files. The helper
+        # retires a file only when its bytes match the pinned digests.
+        metadata = json.loads(subprocess.run(
+            ["cargo", "metadata", "--locked", "--format-version", "1", "--manifest-path",
+             "tools/ocr-runtime/native-ensemble/Cargo.toml"],
+            check=True, stdout=subprocess.PIPE).stdout)
+        source = next(Path(package["manifest_path"]).parent
+                      for package in metadata["packages"] if package["name"] == "serde_json")
         notices = {name: (source / name).read_bytes() for name in ("LICENSE-APACHE", "LICENSE-MIT")}
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
