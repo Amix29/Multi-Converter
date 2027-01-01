@@ -17,18 +17,18 @@
 </p>
 
 <p align="center">
-  <strong>Multi-Converter</strong> is a <strong>free</strong> and <strong>open source</strong> tool to convert your files directly on your computer.<br>
+  <strong>Multi-Converter</strong> is a <strong>free</strong> and <strong>open source</strong> app to convert, compress and extract text from your files directly on your computer.<br>
   Documents, images, audio and video — no account, no cloud, no file upload to any server.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_windows-x64_setup.exe">
+  <a href="https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_x64-setup.exe">
     <img alt="Download for Windows" src="https://img.shields.io/badge/⬇️%20Download%20for%20Windows-.exe-2563eb?style=for-the-badge">
   </a>
-  <a href="https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_macos-universal.dmg">
+  <a href="https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_aarch64.dmg">
     <img alt="Download for macOS" src="https://img.shields.io/badge/⬇️%20Download%20for%20macOS-.dmg-111827?style=for-the-badge">
   </a>
-  <a href="https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_linux-x64.AppImage">
+  <a href="https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_x86_64.AppImage">
     <img alt="Download for Linux" src="https://img.shields.io/badge/⬇️%20Download%20for%20Linux-.AppImage-16a34a?style=for-the-badge">
   </a>
 </p>
@@ -42,8 +42,8 @@
 - [macOS Installation](#macos-installation)
 - [Linux Installation](#linux-installation)
 - [Overview](#overview)
-- [V1.0.7 In Development](#v107-in-development)
-- [Local OCR (V1.0.7 development)](#local-ocr-v107-development)
+- [What's New in V1.0.7](#whats-new-in-v107)
+- [Local OCR](#local-ocr)
 - [Supported Formats](#supported-formats)
 - [Privacy](#privacy)
 - [Bundled Conversion Engines](#bundled-conversion-engines)
@@ -66,8 +66,9 @@
 | 🆓 **Free and open source** | Use **Multi-Converter** freely and browse its source code. |
 | 🔒 **Local and private** | Your files stay on your computer throughout the conversion. |
 | 🔄 **Multi-format** | Documents, images, audio and video — all handled in a single app. |
-| 🔎 **Local OCR** | V1.0.7 will extract text from PDFs and images with a local multilingual OCR engine. |
-| ⚡ **Ready after install** | Conversions run locally with the engines bundled for each release platform. |
+| 🗜️ **Compression** | Make images, audio and video smaller while keeping their format. |
+| 🔎 **Local OCR** | Extract text from scanned PDFs and images with a multilingual engine that runs on your computer. |
+| ⚡ **Ready after install** | The conversion engines come with the app. Text recognition downloads two official libraries once, then works offline. |
 
 ---
 
@@ -75,21 +76,21 @@
 
 | System | Status | Download |
 | --- | --- | --- |
-| 🪟 Windows x64 | ✅ Available | [`.exe`](https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_windows-x64_setup.exe) |
-| 🍎 macOS Apple Silicon + Intel | ✅ Available | [`.dmg`](https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_macos-universal.dmg) |
-| 🐧 Linux x64 | ✅ Available | [`.AppImage`](https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_linux-x64.AppImage) |
+| 🪟 Windows x64 | ✅ Available | [`.exe`](https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_x64-setup.exe) |
+| 🍎 macOS 15 or newer, Apple Silicon | ✅ Available | [`.dmg`](https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_aarch64.dmg) |
+| 🐧 Linux x64 | ✅ Available | [`.AppImage`](https://github.com/Amix29/Multi-Converter/releases/latest/download/Multi-Converter_x86_64.AppImage) |
 
-The macOS direct download uses the stable latest asset `Multi-Converter_macos-universal.dmg`. Each release also keeps the versioned DMG asset `Multi-Converter_X.Y.Z_macos-universal.dmg` for traceability.
+On an Intel Mac, use [V1.0.6](https://github.com/Amix29/Multi-Converter/releases/tag/v1.0.6), the last version with Intel support.
 
-The Linux direct download uses the stable latest asset `Multi-Converter_linux-x64.AppImage`. Each release also keeps the versioned AppImage asset `Multi-Converter_X.Y.Z_linux-x64.AppImage` for traceability.
+The installed app tells you when an update is available and can install it for you. Each release also contains the signatures and metadata used to verify these updates. You do not need to download them.
 
 ---
 
 ## macOS Installation
 
-The macOS build is a universal DMG for both Apple Silicon and Intel Macs.
+The macOS app runs natively on Apple Silicon Macs with macOS 15 or newer.
 
-Download `Multi-Converter_macos-universal.dmg` for the latest macOS release. The same release also includes the versioned asset `Multi-Converter_X.Y.Z_macos-universal.dmg`.
+Download `Multi-Converter_aarch64.dmg`, open it and drag **Multi-Converter** to Applications.
 
 This macOS build is not Apple-signed and not notarized. On first launch, macOS may block it. To open it safely:
 
@@ -97,74 +98,63 @@ This macOS build is not Apple-signed and not notarized. On first launch, macOS m
 2. Go to `System Settings > Privacy & Security`.
 3. Choose `Open Anyway`, then confirm `Open`.
 
-This approval is normally needed only on the first launch for that downloaded app copy, or after installing a new version. macOS automatic updates are enabled for builds that include the Tauri updater-signed artifacts.
+This approval is normally needed only on the first launch for that downloaded app copy, or after installing a new version.
 
 ---
 
 ## Linux Installation
 
-Download `Multi-Converter_linux-x64.AppImage` for the latest Linux x64 release.
+Download `Multi-Converter_x86_64.AppImage`.
 
 Most Linux desktops need the AppImage to be marked executable once:
 
 ```bash
-chmod a+x Multi-Converter_linux-x64.AppImage
-./Multi-Converter_linux-x64.AppImage
+chmod a+x Multi-Converter_x86_64.AppImage
+./Multi-Converter_x86_64.AppImage
 ```
-
-Linux automatic updates are enabled for builds that include the Tauri updater-signed AppImage artifact.
 
 ---
 
 ## Overview
 
 <p align="center">
-  <img src="docs/screenshots/01-files.png" alt="Adding files" width="32%">
-  <img src="docs/screenshots/02-format.png" alt="Choosing a format" width="32%">
-  <img src="docs/screenshots/03-output.png" alt="Conversion complete" width="32%">
+  <img src="docs/screenshots/01-files.png" alt="Home screen with the Convert, Compress and Extract text actions" width="32%">
+  <img src="docs/screenshots/02-format.png" alt="Choosing an output format" width="32%">
+  <img src="docs/screenshots/03-output.png" alt="Converted files ready to open" width="32%">
 </p>
 
-The current public release is **V1.0.6** for Windows x64, universal macOS and Linux x64. **V1.0.7 is in development** and focuses on local multilingual OCR for conversion and image-text extraction.
+Add your files, choose what to do with them, then pick the output format and settings. **Multi-Converter** processes them on your computer and saves the results in `Downloads/Conversion` or in the folder you choose. Your original files stay unchanged.
 
 ---
 
-## V1.0.7 In Development
+## What's New in V1.0.7
 
-V1.0.7 focuses on conversion and local OCR. Document and PDF editors were removed on 2026-10-29.
-
-| Workstream | Goal | Current status |
-| --- | --- | --- |
-| 🔎 OCR | Convert scanned/image PDFs to text formats and copy text from images with the local multilingual engine | Implemented in development; packaged and multiplatform validation remains open |
-| Interface | Consistent light/dark identity, accessible selectors and motion | Implemented locally; native visual and installed-package acceptance remains open |
-
-Repository and application metadata target `1.0.7`; this is an unpublished development version.
-
-The development interface now offers **Settings → Appearance → System / Light /
-Dark**, custom quality/media selectors, short micro-interactions and a glass
-navigation panel that appears after scrolling. Primary colored buttons use
-warm-white labels. See the [theme CSS](src/styles/theme/tokens.css) and [UI checks](docs/TESTING.md).
-
-The complete scope and release gates are defined in [`docs/V1_0_7_PLAN.md`](docs/V1_0_7_PLAN.md). The full documentation map is available in [`docs/README.md`](docs/README.md).
+| Change | What you can do |
+| --- | --- |
+| 🔎 **Text recognition** | Turn scanned PDFs into TXT, Markdown, HTML or a searchable PDF. Copy the text found in an image. |
+| 🗜️ **Compression** | Reduce the size of images, audio and video without changing their format. A result larger than the original is never kept. |
+| 🎛️ **More settings** | Adjust quality, resolution and other export options. Start from a preset or choose the values yourself. |
+| 🌗 **Appearance** | Follow your system theme or choose light or dark in **Settings → Appearance**. |
+| 🛠️ **Automatic repair** | Missing or damaged app files are detected and restored when the app starts. |
+| 🍎 **Apple Silicon** | The macOS app is now built only for Apple Silicon. V1.0.6 remains available for Intel Macs. |
 
 ---
 
-## Local OCR (V1.0.7 development)
+## Local OCR
 
-The V1.0.7 development tree integrates a [local multilingual OCR engine](tools/ocr-runtime/native-ensemble/README.md) to:
+The [multilingual OCR engine](tools/ocr-runtime/native-ensemble/README.md) runs on your computer. Use it to:
 
-- convert scanned or image-only PDFs to TXT, Markdown and HTML;
+- convert scanned or image-only PDFs to TXT, Markdown, HTML or a searchable PDF;
 - extract text from PNG, JPEG, WebP, TIFF and BMP images;
-- let the user copy recognized image text to the clipboard.
+- copy the recognized text to the clipboard.
 
-OCR processing must remain offline. Source images, PDF pages and recognized text must not be uploaded. The model and inference runtime will be pinned, checksum-verified and packaged locally.
+PDFs that already contain selectable text keep that text. Recognition is used only where it is needed.
 
-This implemented development path does not close the native packaged-app and
-cross-platform release gates. Existing PDF conversions with an extractable
-text layer continue to use the local text path. The current local PDFium 0.4.0
-candidate is a maintainer-only development exception, not published release
-evidence.
+The language models come with the app. Two open source libraries, ONNX Runtime and Tesseract, are downloaded once from their official packages on PyPI. The app checks each file before using it. After that, text recognition works without an internet connection. Your images, PDF pages and recognized text are never uploaded.
 
-See [`docs/V1_0_7_OCR.md`](docs/V1_0_7_OCR.md) for the product behavior, local architecture, security rules and validation matrix.
+Recognition quality depends on the source. Blurred scans, handwriting and complex layouts can need corrections.
+
+The technical contract and test results are in [docs/V1_0_7_OCR.md](docs/V1_0_7_OCR.md). See the [documentation map](docs/README.md) for the other guides.
 
 ---
 
@@ -194,23 +184,23 @@ A still GIF offers image outputs. An animated GIF offers video outputs. PDF page
 
 ## Privacy
 
-Conversions run on **your machine**. An internet connection may be required to download the app or install an update, but **Multi-Converter** never sends your files to the cloud. The planned V1.0.7 OCR follows the same rule: PDF pages, images and recognized text stay local.
+Conversions, compression and text recognition run on **your machine**. **Multi-Converter** never sends your files or their contents to a server.
+
+An internet connection is needed only to download the app, install an update, fetch the text recognition libraries once, repair a damaged app file or translate release notes.
 
 ---
 
 ## Bundled Conversion Engines
 
-The Windows x64 installer and macOS universal DMG bundle third-party engines for **Office**, **PDF**, **Markdown/HTML/EPUB** and **advanced image** conversions, so users do not need a separate download after setup. Linux AppImage releases must pass the Linux engine checklist before claiming the same advanced document/PDF/image coverage.
+The Windows, macOS and Linux apps include the engines used for **Office**, **PDF**, **Markdown/HTML/EPUB**, **image**, **audio** and **video** files. You do not need to install them separately.
 
-*Full Windows x64 installation as declared in the manifest, sizes rounded. macOS bundle sizes may differ:*
-
-| Engine | Mainly used for | Download | Once installed | License |
-| --- | --- | ---: | ---: | --- |
-| PDFium | PDF to image rendering | 5.6 MB | 13.1 MB | BSD-3-Clause |
-| LibreOffice headless | Accurate Office and PDF conversions | 483.8 MB | 1.51 GB | MPL-2.0 |
-| Pandoc | Markdown, HTML, EPUB, DOCX | 40.7 MB | 231.1 MB | GPL-2.0-or-later |
-| libvips | Advanced images | 10.8 MB | 28.5 MB | LGPL-2.1-or-later |
-| **Total** | Bundled advanced engines | **540.9 MB** | **1.79 GB** | Multiple licenses |
+| Engine | Mainly used for | License |
+| --- | --- | --- |
+| FFmpeg and ffprobe | Audio, video and common image conversions | GPL (Windows build) |
+| PDFium | PDF pages, text and images | BSD-3-Clause |
+| LibreOffice headless | Office documents and PDF | MPL-2.0 |
+| Pandoc | Markdown, HTML, EPUB, DOCX | GPL-2.0-or-later |
+| libvips | Advanced images | LGPL-2.1-or-later |
 
 ---
 
@@ -223,10 +213,10 @@ The Windows x64 installer and macOS universal DMG bundle third-party engines for
 Key points:
 
 - **Multi-Converter** itself is licensed under **AGPL-3.0-or-later**.
-- The selected PaddleOCR project is licensed under **Apache-2.0**. Exact runtime, model and dependency notices will be added when the OCR engine is actually packaged.
+- The OCR models keep their own licenses. Their origins, modifications and notices are listed in the [model notice](tools/ocr-runtime/native-ensemble/legal/weights/NOTICE.txt) and included with the app. ONNX Runtime and Tesseract are downloaded from their official packages and are not redistributed here.
 - Third-party engines remain separate software with their own licenses.
-- The **Windows x64 V1** release bundles **FFmpeg** and **ffprobe** `8.1.1-essentials_build-www.gyan.dev`, built with `--enable-gpl`: the bundled executables are treated as third-party software covered by the GPL in this distribution.
-- The Windows x64 installer and macOS universal DMG bundle **PDFium**, **LibreOffice**, **Pandoc** and **libvips**, each under their own license. Linux advanced engine redistribution must be verified separately before public release notes claim full Linux document/PDF/image coverage.
+- The **Windows x64** app bundles **FFmpeg** and **ffprobe** `8.1.1-essentials_build-www.gyan.dev`, built with `--enable-gpl`: the bundled executables are treated as third-party software covered by the GPL in this distribution.
+- The Windows, macOS and Linux apps bundle **PDFium**, **LibreOffice**, **Pandoc** and **libvips**, each under its own license.
 
 See [NOTICE](NOTICE) and [docs/THIRD_PARTY_ENGINES.md](docs/THIRD_PARTY_ENGINES.md) for details.
 
@@ -456,7 +446,7 @@ Generated folders (`dist`, `node_modules`, build caches, local engine sources, e
 
 The Windows x64 base engines `ffmpeg` and `ffprobe` are bundled in `src-tauri/binaries`. Advanced engines are prepared into `src-tauri/bundled-engines` and bundled as Tauri resources. Both groups are validated before each build.
 
-From V1.0.7, macOS builds support Apple Silicon only; Windows x64 and Linux x64 remain supported. The V1.0.6 universal downloads above remain the published baseline until a new release is verified and published. Advanced macOS engines must not be advertised unless the release workflow stages reviewed `macos-aarch64` entries with verified archives, licenses, notices and checksums and the final DMG passes macOS validation.
+From V1.0.7, macOS builds support Apple Silicon only; Windows x64 and Linux x64 remain supported. V1.0.6 is the last version for Intel Macs. Advanced macOS engines must not be advertised unless the release workflow stages reviewed `macos-aarch64` entries with verified archives, licenses, notices and checksums and the final DMG passes macOS validation.
 
 After completing the [platform setup](#running-the-app), restore and validate the bundled engines:
 

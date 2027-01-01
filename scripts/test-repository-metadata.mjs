@@ -85,7 +85,7 @@ for (const keyword of [
 assert.match(readme, /\|\s*.*Windows x64\s*\|\s*.*Available\s*\|/, "README must show Windows x64 as available");
 assert.match(readme, /\|\s*.*macOS.*\|\s*.*Available\s*\|/, "README must show macOS as available");
 assert.match(readme, /\|\s*.*Linux x64\s*\|\s*.*Available\s*\|/, "README must show Linux x64 as available");
-assert.match(readme, /Multi-Converter_linux-x64\.AppImage/, "README must link the stable latest Linux AppImage");
+assert.match(readme, /Multi-Converter_x86_64\.AppImage/, "README must link the stable latest Linux AppImage");
 assert.match(readme, /npm run tauri:build:macos/, "README must document the macOS build command");
 assert.match(readme, /npm run tauri:build:linux/, "README must document the Linux build command");
 assert.match(readme, /refuses this command on Windows\/Linux/, "README must explain that macOS DMG builds are refused on non-macOS hosts");

@@ -62,15 +62,17 @@ and [model origins](OCR_ENSEMBLE_WEIGHTS.md).
 
 ## Retired V1.0.7 OCR development engine
 
-The Phase 3 worktree prepares `PP-OCRv6_medium` with PaddlePaddle 3.3.1,
+This section is a historical record. The runtime described here was used only
+during development and is not included in V1.0.7. The shipped engine is
+described in the previous section.
+
+The Phase 3 worktree prepared `PP-OCRv6_medium` with PaddlePaddle 3.3.1,
 PaddleOCR 3.7.0, PaddleX 3.7.0 and ONNX Runtime 1.26.0. Five official model
 archives, their origins and SHA-256 values are locked in
-`src-tauri/ocr-runtime-lock.json`. The Windows reference artifact is an
-official CPU sidecar; DirectML, CoreML, OpenVINO and the native ONNX candidate
-are not selected without parity evidence.
+`src-tauri/ocr-runtime-lock.json`. The Windows reference artifact was an
+official CPU sidecar.
 
-This engine remains an unreleased development resource and is not yet approved
-for public redistribution. `src-tauri/ocr-runtime-licenses.json` inventories
+This engine was never approved for public redistribution. `src-tauri/ocr-runtime-licenses.json` inventories
 71 logical Python distributions and 104 license files, including their hashes,
 and ties them to the locked runtime aggregate. All 71 distributions now have
 license coverage. `bce-python-sdk` 0.9.76 is covered by the canonical
@@ -99,6 +101,8 @@ local engineering receipts, not public redistribution approval or installed
 application acceptance. See `V1_0_7_AUDIT_FOLLOW_THROUGH.md` for current inference
 and package evidence.
 
+### Windows LibreOffice profile
+
 The Windows package derives a 328,694,744-byte headless distribution profile
 from the verified 483,796,141-byte LibreOffice release archive. The original
 download URL/hash remain in `engines-manifest.json`; the derived archive has
@@ -112,17 +116,13 @@ and native parity evidence.
 
 ## macOS engine status
 
-V1.0.6 is published as one universal DMG. Any V1.0.7 engine change, including OCR, must be rebuilt and revalidated for both Apple Silicon and Intel before a new universal DMG is published. Do not reuse Windows OCR binaries or claim macOS OCR from source inspection.
+V1.0.6 was published as one universal DMG and remains the last version for Intel Macs. From V1.0.7, macOS releases use one Apple Silicon DMG. Its app, sidecars and engines must contain native arm64 executables.
 
-For the universal DMG, release sidecars should include the `*-universal-apple-darwin` files required by Tauri's `externalBin` handling. The Apple Silicon and Intel inputs used to create those universal files must have matching license and notice coverage.
+The macOS packaging contract lives in `tools/engine-packages.macos.config.json`. Release sidecars use the `*-aarch64-apple-darwin` names required by Tauri's `externalBin` handling. Every binary needs matching license and notice coverage.
 
-The macOS packaging contract lives in `tools/engine-packages.macos.config.json`. It expects reviewed `macos-universal` sources under `engine-sources/macos-universal/`. PDFium, LibreOffice and Pandoc have upstream macOS archive candidates and can be staged on macOS with `npm run prepare:macos-upstream-engines`.
+macOS upstream engine downloads must be pinned before staging. Set `LIBREOFFICE_MACOS_AARCH64_DMG_SHA256` and `PANDOC_MACOS_AARCH64_ARCHIVE_SHA256` when running the macOS upstream engine preparation workflow or scripts. Windows upstream preparation has the same rule for `PANDOC_WINDOWS_X64_ARCHIVE_SHA256`, `PDFIUM_WINDOWS_X64_ARCHIVE_SHA256`, `LIBREOFFICE_WINDOWS_X64_MSI_SHA256`, `LESSMSI_WINDOWS_X64_ARCHIVE_SHA256` and `LIBVIPS_WINDOWS_X64_ARCHIVE_SHA256`.
 
-The original V1.0.5 `codex/test` automation staged the maintainer-provided FFmpeg/ffprobe inputs and Homebrew-derived portable libvips runtime archives later used by the desktop release work. This is historical provenance, not permission to reuse those steps unchanged for OCR. `npm run prepare:ffmpeg-engine:macos` accepts only explicit archives with SHA-256 checksums, either as one combined archive per architecture or as separate `ffmpeg` and `ffprobe` archives, then creates universal sidecars with `lipo`. `npm run prepare:libvips-engine:macos` accepts only two already-portable libvips runtime trees and rejects non-system absolute dynamic links such as Homebrew, MacPorts or Fink paths.
-
-macOS upstream engine downloads must be pinned before staging. Set `PDFIUM_MACOS_UNIVERSAL_ARCHIVE_SHA256`, `LIBREOFFICE_MACOS_AARCH64_DMG_SHA256`, `LIBREOFFICE_MACOS_X86_64_DMG_SHA256`, `PANDOC_MACOS_AARCH64_ARCHIVE_SHA256` and `PANDOC_MACOS_X86_64_ARCHIVE_SHA256` when running the macOS upstream engine preparation workflow or scripts. Windows upstream preparation has the same rule for `PANDOC_WINDOWS_X64_ARCHIVE_SHA256`, `PDFIUM_WINDOWS_X64_ARCHIVE_SHA256`, `LIBREOFFICE_WINDOWS_X64_MSI_SHA256`, `LESSMSI_WINDOWS_X64_ARCHIVE_SHA256` and `LIBVIPS_WINDOWS_X64_ARCHIVE_SHA256`.
-
-The normal committed embedded manifest remains conservative for public builds unless a release workflow stages the reviewed `macos-universal` entries. macOS release notes and user-facing docs must limit macOS conversion claims to the engines that are actually bundled and tested in the final DMG.
+The normal committed embedded manifest remains conservative for public builds unless a release workflow stages the reviewed `macos-aarch64` entries. macOS release notes and user-facing docs must limit macOS conversion claims to the engines that are actually bundled and tested in the final DMG.
 
 ## Windows PDFium provenance
 

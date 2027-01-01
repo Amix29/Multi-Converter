@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
   <title id="title">Multi-Converter</title>
-  <desc id="desc">Banniere Multi-Converter, conversion locale, privee et open source</desc>
+  <desc id="desc">Multi-Converter banner, local, private and open source file conversion</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#fffaf0"/>
@@ -22,7 +22,7 @@
   </g>
   <g transform="translate(370 92)">
     <text x="0" y="62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="62" font-weight="800" fill="#23201c">Multi-Converter</text>
-    <text x="0" y="112" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="26" font-weight="600" fill="#5a5248">Conversion locale, privee et open source</text>
+    <text x="0" y="112" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="26" font-weight="600" fill="#5a5248">Local, private and open source file conversion</text>
     <g transform="translate(0 154)">
       <rect x="0" y="0" width="176" height="40" rx="20" fill="#23201c"/>
       <text x="88" y="27" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#fffdf8">Documents</text>

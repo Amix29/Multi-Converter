@@ -38,23 +38,16 @@ and roxmltree 0.21.1 under MIT OR Apache-2.0. Exact dependency versions and
 checksums are pinned in the Cargo locks; upstream license texts remain in the
 corresponding dependency source distributions.
 
-The unreleased V1.0.7 development build includes a local official
-PP-OCRv6_medium runtime composed from PaddlePaddle 3.3.1, PaddleOCR 3.7.0 and
-PaddleX 3.7.0. Its Python distributions retain their own licenses. Exact
-versions, artifact hashes and license-file hashes are recorded in
-`tools/ocr-runtime/requirements-windows-x64.lock.txt` and
-`src-tauri/ocr-runtime-licenses.json`. Native Linux and Apple Silicon inventory
-receipts are in `docs/audits/2026-10-30/*-ocr-runtime-licenses.json`; each packaged
-runtime includes its matching inventory and license files. Platform inventories
-differ and must not be substituted for one another.
+The V1.0.7 OCR engine is a Rust worker with separately licensed recognition
+models. Their origins, modifications and notices are listed in
+tools/ocr-runtime/native-ensemble/legal/weights/NOTICE.txt and the files next
+to it. The app includes these model notices. ONNX Runtime and Tesseract
+libraries are not redistributed. The app downloads them from their official
+PyPI packages and checks each file before use. Their origins and licenses
+are recorded in tools/ocr-runtime/native-ensemble/legal/runtime/.
 
-`bce-python-sdk` 0.9.76 declares Apache License 2.0 but its exact wheel and
-source archive contain no license file. Multi-Converter packages the canonical
-Apache-2.0 text separately at
-`src-tauri/ocr-resources/licenses/bce-python-sdk-0.9.76.LICENSE.txt`; exact
-artifact, license-origin and SHA-256 values are recorded in
-`tools/ocr-runtime/supplemental-licenses.json`. This engineering record does
-not replace maintainer legal review before public redistribution.
+The earlier PaddlePaddle development runtime is not part of V1.0.7. Its
+license inventories remain in the source repository for reference.
 
 Frontend Svelte migration dependencies
 

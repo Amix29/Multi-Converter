@@ -244,7 +244,7 @@ assert.match(linuxReleaseArtifactPreparer, /not an x86_64 ELF executable/, "Linu
 assert.match(linuxReleaseArtifactPreparer, /from "\.\/lib\/elf\.mjs"/, "Linux release artifact preparation must use the shared ELF parser");
 assert.match(elfLibrary, /ELF_MACHINE_X86_64 = 0x3e/, "Shared ELF parser must identify x86_64 ELF binaries");
 assert.match(ffmpegVersionLibrary, /FFMPEG_REQUIRED_VERSION/, "Shared FFmpeg version helper must read the runtime version contract from Rust");
-assert.match(readme, /Multi-Converter_linux-x64\.AppImage/, "README must link to the stable latest Linux AppImage");
+assert.match(readme, /Multi-Converter_x86_64\.AppImage/, "README must link to the stable latest Linux AppImage");
 
 const linuxBundle = JSON.parse(fs.readFileSync(path.join(root, "src-tauri", "tauri.linux.conf.json"), "utf8")).bundle;
 assert.deepEqual(linuxBundle.icon, ["icons/icon.png"], "One large Linux icon keeps the AppImage .DirIcon independent of directory order");
