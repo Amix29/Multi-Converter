@@ -9,6 +9,8 @@ tools/windows-footprint/repair-index.tsv text eol=lf
 *.mjs text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+# Workflow contract tests and embedded Bash steps expect LF on Windows checkouts.
+.github/workflows/*.yml text eol=lf
 src/styles/theme/** text eol=lf
 src-tauri/ocr-resources/licenses/*.txt text eol=lf
 tools/ocr-runtime/*.lock.txt text eol=lf
