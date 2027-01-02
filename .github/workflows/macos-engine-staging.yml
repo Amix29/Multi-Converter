@@ -135,6 +135,8 @@ jobs:
         run: npm run prepare:ffmpeg-engine:macos
 
       - name: Prepare upstream advanced engines
+        env:
+          GH_TOKEN: ${{ github.token }} # Avoids the anonymous GitHub API limit.
         run: npm run prepare:macos-upstream-engines
 
       - name: Validate libvips input source
