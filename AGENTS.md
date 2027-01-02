@@ -299,7 +299,7 @@ English release notes here.
 Every release note must include these main sections, in this order. These required sections must always appear before conditional sections:
 
 1. Title: `# Multi-Converter vX.Y.Z`, matching the exact version being published.
-2. Opening sentence: one short, friendly sentence explaining the release in plain language.
+2. Opening summary, **mandatory in every release**: one single friendly sentence, directly under the title, that starts with `Multi-Converter vX.Y.Z` and sums up the main changes in plain language. Example: `Multi-Converter v1.0.6 makes importing files easier and improves complex document conversions across Windows, macOS and Linux. ✨` Any warning or other text comes after it. `npm run validate:release-notes` rejects notes without this sentence.
 3. `## Highlights`: the most important user-visible changes, sorted by impact, even if the release is mostly fixes.
 4. `## Download And Installation`: supported platform, installer asset and any updater/signing note users must know.
 5. `## Validation`: concise proof that the release was checked, including tests and build status.

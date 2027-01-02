@@ -22,7 +22,7 @@ const signing = { updaterPublicKeyPath: "", updaterSignatureVerifierPath: "" };
 const windowsNotes = [
   `# Multi-Converter v${version}`,
   "",
-  "A focused validation release for installer asset tests.",
+  `Multi-Converter v${version} is a focused validation release for installer asset tests.`,
   "",
   "## Highlights",
   "",
@@ -39,7 +39,7 @@ const windowsNotes = [
 const notes = [
   `# Multi-Converter v${version}`,
   "",
-  "A focused validation release for installer asset tests.",
+  `Multi-Converter v${version} is a focused validation release for installer asset tests.`,
   "",
   "## Highlights",
   "",
@@ -57,7 +57,7 @@ const notes = [
 const linuxNotes = [
   `# Multi-Converter v${version}`,
   "",
-  "A focused validation release for Linux installer asset tests.",
+  `Multi-Converter v${version} is a focused validation release for Linux installer asset tests.`,
   "",
   "## Highlights",
   "",
@@ -75,7 +75,7 @@ const windowsLinuxNotes = linuxNotes.replace("- Linux x64 uses", `- Windows uses
 const desktopNotes = [
   `# Multi-Converter v${version}`,
   "",
-  "A focused validation release for desktop installer asset tests.",
+  `Multi-Converter v${version} is a focused validation release for desktop installer asset tests.`,
   "",
   "## Highlights",
   "",

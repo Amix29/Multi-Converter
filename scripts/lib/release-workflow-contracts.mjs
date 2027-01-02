@@ -114,12 +114,17 @@ export function assertReleaseWorkflow(releaseWorkflow) {
         "latest.json",
       ]);
     }
+    const title = "# Multi-Converter v" + v + "\n\n";
+    const summary = "Multi-Converter v" + v + " makes file conversion easier on every platform. ✨";
     for (const ext of ["x64-setup.exe", "aarch64.dmg", "x86_64.AppImage"]) {
-      const body = "# Multi-Converter v" + v + "\n## Highlights\n## Download And Installation\n" + windows + "\n## Validation\n" + prefix + ext;
+      const body = title + summary + "\n\n## Highlights\n## Download And Installation\n" + windows + "\n## Validation\n" + prefix + ext;
       assert.equal(validateReleaseNotes({ version: v, body }).ok, false);
     }
-    const body = "# Multi-Converter v" + v + "\n## Highlights\n## Download And Installation\n" + windows + "\n## Validation\n" + prefix + "x64-setup.exe.sha256";
+    const body = title + summary + "\n\n## Highlights\n## Download And Installation\n" + windows + "\n## Validation\n" + prefix + "x64-setup.exe.sha256";
     assert.equal(validateReleaseNotes({ version: v, body }).ok, true);
+    for (const invalid of ["", "This update makes file conversion easier.", "> Warning first.", summary.replace(" ✨", " It adds more."), summary.replace(v, "9.9.9")]) {
+      assert.equal(validateReleaseNotes({ version: v, body: body.replace(summary, invalid) }).ok, false, "release notes need the one-sentence summary: " + invalid);
+    }
   }
   assert.match(releaseNotesValidationLibrary, /this workflow run was not started with include_macos=true/, "release workflow validator must reject accidental macOS notes in Windows-only runs");
 }

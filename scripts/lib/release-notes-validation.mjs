@@ -26,6 +26,16 @@ export function visibleTextOutsideEnglishMarker(body) {
   return outside;
 }
 
+/** The first paragraph under the title must be one sentence such as "Multi-Converter v1.0.7 adds…". */
+export function hasOpeningSummary(body, version) {
+  const [title, summary = ""] = String(body ?? "").trim().split(/\r?\n\s*\r?\n/);
+  const prefix = `Multi-Converter v${version} `;
+  if (title.includes("\n") || summary.includes("\n") || !summary.startsWith(prefix)) return false;
+  const sentence = summary.slice(prefix.length);
+  return /^[^\s].{15,}[.!](?:\s*\p{Extended_Pictographic}\uFE0F?)*$/u.test(sentence)
+    && !/[.!?]\s+\p{Lu}/u.test(sentence);
+}
+
 export function effectiveReleaseNotesBody(body) {
   const rawBody = String(body ?? "").trim();
   return releaseNotesBlock(rawBody, "en") ?? rawBody;
@@ -101,6 +111,9 @@ export function validateReleaseNotes({ body, version, includeMacos = false, incl
 
   if (!notesBody.startsWith(title)) {
     errors.push(`GitHub release notes must start with '${title}'.`);
+  }
+  if (!legacy && !hasOpeningSummary(notesBody, version)) {
+    errors.push(`GitHub release notes must open with a one-sentence summary that starts with 'Multi-Converter v${version}'.`);
   }
   for (const section of requiredReleaseNoteSections) {
     if (!notesBody.includes(`## ${section}`)) {
