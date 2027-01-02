@@ -11,10 +11,10 @@ import {
 } from "./lib/download-integrity.mjs";
 
 const root = process.cwd();
-const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3";
+const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3.2";
 const fileName = `LibreOffice_${version}_Win_x86-64.msi`;
 const downloadUrl = process.env.LIBREOFFICE_MSI_URL
-  ?? `https://download.documentfoundation.org/libreoffice/stable/${version}/win/x86_64/${fileName}`;
+  ?? `https://downloadarchive.documentfoundation.org/libreoffice/old/${version}/win/x86_64/${fileName}`;
 const downloadsDir = path.join(root, "engine-sources", ".downloads");
 const sourceDir = path.join(root, "engine-sources", "windows-x64", "libreoffice");
 const msiPath = path.join(downloadsDir, fileName);

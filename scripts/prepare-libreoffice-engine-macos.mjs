@@ -11,7 +11,7 @@ import {
 } from "./lib/download-integrity.mjs";
 
 const root = process.cwd();
-const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3";
+const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3.2";
 const downloadsDir = path.join(root, "engine-sources", ".downloads");
 const sourceDir = path.join(root, "engine-sources", "macos-aarch64", "libreoffice");
 const workDir = path.join(os.tmpdir(), "mc-libreoffice-macos");
@@ -21,7 +21,7 @@ const inputs = [
     arch: "aarch64",
     fileName: `LibreOffice_${version}_MacOS_aarch64.dmg`,
     url: process.env.LIBREOFFICE_MAC_AARCH64_DMG_URL
-      ?? `https://download.documentfoundation.org/libreoffice/stable/${version}/mac/aarch64/LibreOffice_${version}_MacOS_aarch64.dmg`,
+      ?? `https://downloadarchive.documentfoundation.org/libreoffice/old/${version}/mac/aarch64/LibreOffice_${version}_MacOS_aarch64.dmg`,
     shaEnv: "LIBREOFFICE_MACOS_AARCH64_DMG_SHA256",
   },
 ];

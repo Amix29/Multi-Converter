@@ -10,7 +10,7 @@ import {
 } from "./lib/download-integrity.mjs";
 
 const root = process.cwd();
-const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3";
+const version = process.env.LIBREOFFICE_VERSION ?? "26.2.3.2";
 const downloadsDir = path.join(root, "engine-sources", ".downloads");
 const extractsDir = path.join(root, "engine-sources", ".extracts");
 const sourceDir = path.join(root, "engine-sources", "linux-x64", "libreoffice");
@@ -18,7 +18,7 @@ const workDir = path.join(os.tmpdir(), "mc-libreoffice-linux");
 const userAgent = { "User-Agent": "Multi-Converter-Packager" };
 const archiveName = `LibreOffice_${version}_Linux_x86-64_deb.tar.gz`;
 const archiveUrl = process.env.LIBREOFFICE_LINUX_X64_DEB_ARCHIVE_URL
-  ?? `https://download.documentfoundation.org/libreoffice/stable/${version}/deb/x86_64/${archiveName}`;
+  ?? `https://downloadarchive.documentfoundation.org/libreoffice/old/${version}/deb/x86_64/${archiveName}`;
 
 if (process.platform !== "linux" || process.arch !== "x64") {
   throw new Error(`Linux LibreOffice engine preparation must run on Linux x64, current host is ${process.platform}/${process.arch}.`);
