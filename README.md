@@ -150,7 +150,7 @@ The [multilingual OCR engine](tools/ocr-runtime/native-ensemble/README.md) runs 
 
 PDFs that already contain selectable text keep that text. Recognition is used only where it is needed.
 
-The language models come with the app. Two open source libraries, ONNX Runtime and Tesseract, are downloaded once from their official packages on PyPI. The app checks each file before using it. After that, text recognition works without an internet connection. Your images, PDF pages and recognized text are never uploaded.
+The language models come with the app. Two open source libraries, ONNX Runtime and Tesseract, are downloaded once from their official packages on PyPI. The app checks each file before using it. After that, text recognition works without an internet connection. On Windows, it also needs Microsoft Visual C++ x64. If it is missing, the app can download the installer from Microsoft and open it for you. Your images, PDF pages and recognized text are never uploaded.
 
 Recognition quality depends on the source. Blurred scans, handwriting and complex layouts can need corrections.
 
@@ -186,7 +186,7 @@ A still GIF offers image outputs. An animated GIF offers video outputs. PDF page
 
 Conversions, compression and text recognition run on **your machine**. **Multi-Converter** never sends your files or their contents to a server.
 
-An internet connection is needed only to download the app, install an update, fetch the text recognition libraries once, repair a damaged app file or translate release notes.
+An internet connection is needed only to download the app, install an update, fetch the text recognition components once, repair a damaged app file or translate release notes.
 
 ---
 
@@ -196,7 +196,7 @@ The Windows, macOS and Linux apps include the engines used for **Office**, **PDF
 
 | Engine | Mainly used for | License |
 | --- | --- | --- |
-| FFmpeg and ffprobe | Audio, video and common image conversions | GPL (Windows build) |
+| FFmpeg and ffprobe | Audio, video and common image conversions | GPL on Windows. On macOS and Linux, see the [engine notices](docs/THIRD_PARTY_ENGINES.md) |
 | PDFium | PDF pages, text and images | BSD-3-Clause |
 | LibreOffice headless | Office documents and PDF | MPL-2.0 |
 | Pandoc | Markdown, HTML, EPUB, DOCX | GPL-2.0-or-later |
@@ -299,7 +299,7 @@ Start with the [recognized extensions](src-tauri/src/registry/catalog.rs) and [c
 - Linux x64 with WebKitGTK 4.1 development packages is required for Linux AppImage packaging and host validation.
 - Node.js `>=24 <25` and npm `>=11 <12`.
 - Rust and Cargo.
-- The [Tauri prerequisites for Windows](https://v2.tauri.app/start/prerequisites/).
+- The [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ### Project Setup
 
@@ -349,8 +349,7 @@ npm --prefix site ci
 npm run site:dev
 ```
 
-Open [the local site](http://127.0.0.1:3000/Multi-Converter/) and stop the server with Ctrl+C. Use `npm run site:build` for a static export or `npm run site:check` for
-typechecking, the production export and the SEO audit.
+Open [the local site](http://127.0.0.1:3000/Multi-Converter/) and stop the server with Ctrl+C. Use `npm run site:build` for a static export or `npm run site:check` for typechecking, the production export and the SEO audit.
 
 ### Useful Commands
 
