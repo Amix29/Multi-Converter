@@ -177,7 +177,6 @@ jobs:
               exit 1
             fi
           done
-          fi
           for tag in "$SIDECAR_RELEASE_TAG" "$ENGINE_RELEASE_TAG"; do
             if [[ -n "$tag" && ( ! "$tag" =~ ^[A-Za-z0-9._/-]+$ || "$tag" == -* || "$tag" == */..* || "$tag" == *..* ) ]]; then
               echo "Invalid Linux release tag input: $tag" >&2
@@ -196,8 +195,8 @@ jobs:
           mkdir -p "$asset_dir"
           gh run download "$SIDECAR_STAGING_RUN_ID" --repo "$GITHUB_REPOSITORY" --name linux-sidecar-assets --dir "$asset_dir"
           run_info="$(gh run view "$SIDECAR_STAGING_RUN_ID" --repo "$GITHUB_REPOSITORY" --json conclusion,name --jq '.name + "|" + .conclusion')"
-          if [[ "$run_info" != "Linux Sidecar Staging|success" ]]; then
-            echo "sidecar_staging_run_id must reference a successful Linux Sidecar Staging run. Got: $run_info" >&2
+          if [[ "$run_info" != "Linux Sidecar Staging|success" && "$run_info" != "Phase 8 Engine Staging|success" ]]; then
+            echo "sidecar_staging_run_id must reference a successful Linux Sidecar Staging or Phase 8 Engine Staging run. Got: $run_info" >&2
             exit 1
           fi
           npm run prepare:linux-sidecars -- --asset-dir "$asset_dir"

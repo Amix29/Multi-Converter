@@ -126,7 +126,6 @@ jobs:
             echo "engine_staging_run_id must be a numeric GitHub Actions run ID." >&2
             exit 1
           fi
-          fi
           for tag in "$SIDECAR_RELEASE_TAG" "$ENGINE_RELEASE_TAG"; do
             if [[ -n "$tag" && ( ! "$tag" =~ ^[A-Za-z0-9._/-]+$ || "$tag" == -* || "$tag" == */..* || "$tag" == *..* ) ]]; then
               echo "Invalid release tag input: $tag" >&2

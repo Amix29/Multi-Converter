@@ -45,9 +45,16 @@ export function assertReleaseWorkflow(releaseWorkflow) {
   assert.match(releaseNotesValidationLibrary, /Linux\\s\+AppImage\\s\+verification\\s\+\(\?:failed\|did\\s\+not\\s\+pass\|not\\s\+completed\|pending/, "shared release-note validation must reject failed or pending Linux AppImage verification wording");
   assert.match(releaseNotesValidationLibrary, /draft-only or do-not-publish wording/, "shared release-note validation must reject draft-only publication warnings");
   assert.match(releaseNotesValidationLibrary, /Linux\\s\+Conversion\\s\+Matrix/, "shared release-note validation must protect full Linux conversion coverage claims");
-  assert.match(releasePreflightJob, /Require V1\.0\.6 platform release readiness/, "release preflight must require V1.0.6 readiness before platform verification");
-  assert.match(releasePreflightJob, /steps\.mode\.outputs\.include_macos == 'true' \|\| steps\.mode\.outputs\.include_linux == 'true'/, "release preflight must require readiness when macOS or Linux publication is requested");
-  assert.match(releasePreflightJob, /npm run status:v1\.0\.6 -- --require-ready/, "release preflight must fail before platform runner allocation while V1.0.6 is not ready");
+  assert.match(releasePreflightJob, /- name: Require V1\.0\.7 release readiness\n\s+run: npm run status:v1\.0\.7 -- --require-ready/, "every release run must require complete V1.0.7 evidence before using platform runners");
+  assert.doesNotMatch(releaseWorkflow, /^ {2}push:|--latest|--draft=false|gh release create/m, "release workflow must never publish: the maintainer publishes the verified draft");
+  assert.match(releasePreflightJob, /--json isDraft --jq \.isDraft\)" != "true"/, "release preflight must refuse a published release");
+  const windowsOrder = ["npx playwright install chromium", "npm run check", "npm run tauri:build", "npm run verify:windows-engine-package", "- name: Prepare and validate clean release assets"].map(text => releaseWindowsJob.indexOf(text));
+  assert.ok(windowsOrder.every((position, index) => position > (windowsOrder[index - 1] ?? 0)), "the release must check, build and verify the Windows installer before preparing assets");
+  const uploadStep = releaseWindowsJob.split("- name: Fill the draft release with exact assets")[1];
+  assert.ok(uploadStep.indexOf('$isDraft -ne "true"') > 0 && uploadStep.indexOf('$isDraft -ne "true"') < uploadStep.indexOf("gh release delete-asset"), "assets may only change on a draft release");
+  for (const job of ["release-preflight", "macos-dmg-verify", "linux-appimage-verify", "windows"]) {
+    assert.match(workflowJob(releaseWorkflow, job), /permissions:\s+contents: write/, job + " cannot see a draft release without write access");
+  }
   assert.match(releaseWorkflow, /macos-dmg-verify:/, "release workflow must include a macOS DMG verification job");
   assert.match(releaseWorkflow, /macos-dmg-verify:[\s\S]*?needs:\s+release-preflight/, "macOS DMG verification must wait for the cheap preflight");
   assert.match(releaseWorkflow, /needs\.release-preflight\.outputs\.include_macos == 'true'/, "macOS DMG verification must only run when preflight confirms macOS publication");

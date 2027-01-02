@@ -4,12 +4,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { assertWorkflowActionPins, reviewedRustAction } from "./lib/workflow-action-pins.mjs";
 
+import { assertWorkflowShellSyntax } from "./lib/workflow-shell-syntax.mjs";
 import { readWorkflow, workflowJob } from "./lib/workflow-source.mjs";
 import { assertWindowsCiContracts } from "./lib/windows-ci-contracts.mjs";
 import { assertWindowsPdfiumWorkflowContracts } from "./lib/windows-pdfium-workflow-contracts.mjs";
 
 const root = process.cwd(), packageJson = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 assertWorkflowActionPins(root);
+assertWorkflowShellSyntax(root);
 const buildWorkflow = readWorkflow("build.yml");
 const nativeFormatsWorkflow = readWorkflow("native-format-tests.yml");
 const nativeGates = ["npm run test:conversions -- --video-stress", "npm run test:lossless-compression", "npm run test:ocr:runtime", "npm run test:ocr:corpus", "python -X utf8 -B tools/format-tests/verify_export_presets.py test-results/export-presets/${{ inputs.platform }}.json"];

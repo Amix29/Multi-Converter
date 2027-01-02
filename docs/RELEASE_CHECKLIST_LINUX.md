@@ -195,10 +195,12 @@ Before publication, test the final downloaded AppImage on a clean Linux desktop:
 
 Run `OCR Runtime Staging` and `Phase 8 Engine Staging` on the exact
 `codex/test` checkpoint, then provide those successful run IDs to `Linux
-AppImage Build` together with the approved V1.0.6 Linux sidecar staging run.
+AppImage Build`. The Phase 8 run also provides the sidecars: pass its ID as
+`sidecar_staging_run_id` too. They are the reviewed FFmpeg files of the
+checksum-pinned V1.0.6 AppImage, because their upstream archive is no longer online.
 The workflow verifies run identity and head SHA, stages the official Linux x64
 CPU worker and one shared model tree, and rejects foreign macOS/Windows runtime
-archives. PDFium is the locked 149.0.7825.0 library with wrapper 0.3.0; the
+archives. PDFium is the locked 149.0.7825.0 library with wrapper 0.4.0; the
 other approved V1.0.6 engine inputs remain byte-identical.
 
 The native harness launches the exact AppImage twice under isolated HOME/XDG

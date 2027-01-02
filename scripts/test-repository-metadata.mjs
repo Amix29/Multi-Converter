@@ -26,6 +26,8 @@ assert.equal(packageJson.scripts["status:v1.0.5"], "node scripts/report-v1-0-5-s
 assert.equal(packageJson.scripts["test:v1.0.5-status"], "node scripts/test-v1-0-5-status.mjs", "V1.0.5 status assertion script must be exposed through npm");
 assert.equal(packageJson.scripts["status:v1.0.6"], "node scripts/report-v1-0-6-status.mjs", "V1.0.6 status report script must be exposed through npm");
 assert.equal(packageJson.scripts["test:v1.0.6-status"], "node scripts/test-v1-0-6-status.mjs", "V1.0.6 status assertion script must be exposed through npm");
+assert.equal(packageJson.scripts["status:v1.0.7"], "node scripts/report-v1-0-7-status.mjs", "V1.0.7 status script must be available");
+assert.equal(packageJson.scripts["test:v1.0.7-status"], "node scripts/test-v1-0-7-status.mjs", "V1.0.7 status test must be available");
 assert.equal(packageJson.scripts["test:secret-leaks"], "node scripts/test-secret-leaks.mjs", "secret leak scan must be exposed through npm");
 assert.equal(packageJson.scripts["test:production-config"], "node scripts/test-production-config.mjs", "production config test must be exposed through npm");
 assert.match(packageJson.scripts.check, /npm run test:secret-leaks/, "main check script must include the secret leak scan");

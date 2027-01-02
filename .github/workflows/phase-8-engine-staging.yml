@@ -79,6 +79,15 @@ jobs:
             test -n "$source"
             mv "$source" "engine-sources/linux-x64/$engine"
           done
+          sidecars="$RUNNER_TEMP/linux-sidecar-assets"
+          mkdir -p "$sidecars"
+          for tool in ffmpeg ffprobe; do
+            source=$(find "$appdir" -type f \( -name "$tool" -o -name "$tool-x86_64-unknown-linux-gnu" \) -print -quit)
+            test -n "$source"
+            install -m755 "$source" "$sidecars/$tool-x86_64-unknown-linux-gnu"
+            (cd "$sidecars" && sha256sum "$tool-x86_64-unknown-linux-gnu" > "$tool-x86_64-unknown-linux-gnu.sha256")
+          done
+          npm run prepare:linux-sidecars -- --asset-dir "$sidecars"
       - name: Prepare locked PDFium 149.0.7825.0 and wrapper 0.4.0
         shell: bash
         run: |
@@ -107,6 +116,11 @@ jobs:
           path: ${{ runner.temp }}/mc-phase-8-engine-assets
           if-no-files-found: error
           compression-level: 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-sidecar-assets
+          path: ${{ runner.temp }}/linux-sidecar-assets
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pdfium-0.4-package-evidence-${{ matrix.platform }}

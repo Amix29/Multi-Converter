@@ -2043,6 +2043,24 @@ OCR/sidecar inference, platform packaging or the existing release gates.
 The comparison and proposed advanced capabilities are in
 [V1_0_7_EDITOR_WORD_REVIEW.md](V1_0_7_EDITOR_WORD_REVIEW.md).
 
+## Release Evidence
+
+`npm run status:v1.0.7` reads this list, and the release workflow refuses to
+start while a line is not `success`. The evidence must belong to the released build.
+
+- Windows, macOS and Linux CI: pending (run 53287429890 is still finishing its macOS job)
+- OCR quality gate on all platforms: success (run 53122556372, 718/718 and 138/138 on each platform)
+- OCR repair resources reachable over HTTPS: success (2027-01-02, all three ensemble archives answer HTTP 200)
+- Windows clean installation: pending (to confirm on the final installer)
+- Windows upgrade from V1.0.6: pending (to confirm on the final installer)
+- macOS DMG Build: pending (not run yet for V1.0.7)
+- Manual clean-Mac DMG check: pending (needs the signed DMG)
+- Linux AppImage Build: pending (not run yet for V1.0.7)
+- Manual Linux AppImage launch: pending (needs the signed AppImage)
+- npm run test:secret-leaks: success (2027-01-02)
+- npm run test:production-config: success (2027-01-02)
+- Release notes reviewed: pending (maintainer review)
+
 ## Release Closure Requirements
 
 V1.0.7 may be marked ready only when:
