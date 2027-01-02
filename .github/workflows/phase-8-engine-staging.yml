@@ -104,7 +104,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run package:linux-engines -- --release-base-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/"
+          npm run package:linux-engines -- --release-base-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/linux-engine-staging-$GITHUB_RUN_ID/"
           replacement="$RUNNER_TEMP/mc-pdfium-replacement"
           output="$RUNNER_TEMP/mc-phase-8-engine-assets"
           evidence="$RUNNER_TEMP/mc-pdfium-evidence/${{ matrix.platform }}.json"

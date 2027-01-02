@@ -133,6 +133,9 @@ assert.match(pythonAudit, /macos-aarch64/);
 assert.match(pythonAudit, /linux-x64/);
 
 assert.match(engines, /^name: Phase 8 Engine Staging$/m);
+// The signed AppImage embeds this manifest, and its build rejects workflow-run URLs.
+assert.match(engines, /package:linux-engines -- --release-base-url "[^"]*\/releases\/download\/linux-engine-staging-\$GITHUB_RUN_ID\/"/);
+assert.doesNotMatch(engines, /--release-base-url "[^"]*\/actions\/runs\//);
 for (const workflow of [native, engines]) {
   assert.match(workflow, /asset=Multi-Converter_linux-x64\.AppImage/);
   assert.match(workflow, /aa743940ed29e7426877f82b54e951681697906a5c1750dca8aee5b973093fce .*sha256sum -c - && .*--appimage-extract/);

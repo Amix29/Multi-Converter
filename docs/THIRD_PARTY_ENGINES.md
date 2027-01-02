@@ -40,7 +40,7 @@ Do not publish an archive if its license, notices, binary origin, redistribution
 
 For bundled FFmpeg/ffprobe binaries, the same rule applies even though they are stored in `src-tauri/binaries` instead of a downloadable ZIP.
 
-## Active V1.0.6 engine families
+## Active V1.0.7 engine families
 
 | Engine | Mode | License warning | Release requirement |
 | --- | --- | --- | --- |
